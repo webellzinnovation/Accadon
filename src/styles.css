@@ -219,3 +219,10 @@ h1,h2,h3,h4,.tour-list-card h2,.tour-detail-heading h2,.tour-context-rail h3,.sc
 .console-shell .console-filters .live-secondary{min-height:44px;padding:8px 16px}
 .console-shell{background:#fff}
 .live-shell.console-shell{background:#fff}
+/* Console revision 3: one shared corner curve (12px, same as inputs and outline buttons)
+   on primary buttons too, and consistent gaps around button rows. */
+.console-shell .button,.console-shell .button.primary,.console-shell button.primary{border-radius:12px}
+.console-shell .live-record-actions{gap:10px;margin-top:12px}
+.console-shell .live-main>.live-record-actions{margin:0 0 16px}
+.console-shell .live-form-card form>.button{margin-top:4px}
+.console-shell .console-user-list .live-record>.live-record-actions{margin:0 0 0 auto}
