@@ -168,3 +168,54 @@ h1,h2,h3,h4,.tour-list-card h2,.tour-detail-heading h2,.tour-context-rail h3,.sc
 .console-shell .console-user-list{grid-template-columns:1fr}
 .console-shell .live-form-card form{align-items:start}
 .console-shell .live-form-card label.live-checkbox{align-self:center;align-items:center}
+/* Console revision 2 (his feedback): WHITE main content, sidebar keeps dark bg;
+   buttons back to the rounded outline shape; form spacing restored. Fonts untouched. */
+.console-shell .live-main{background:#fff;color:var(--app-ink)}
+.console-shell .live-main .live-topbar{color:var(--app-muted);border-bottom-color:var(--app-line)}
+.console-shell .live-main .live-page-heading h1{color:var(--app-ink)}
+.console-shell .live-main .live-page-heading p{color:var(--app-muted)}
+.console-shell .live-main .live-metrics article{background:#fff;border:1px solid var(--app-line);border-top:3px solid #bdf522}
+.console-shell .live-main .live-metrics small,.console-shell .live-main .live-metrics span{color:var(--app-muted)}
+.console-shell .live-main .live-metrics strong{color:var(--app-ink)}
+.console-shell .live-main .live-record{background:#fff;border-color:var(--app-line);color:var(--app-ink)}
+.console-shell .live-main .live-record:hover{border-color:var(--app-purple)}
+.console-shell .live-main .live-record h3{color:var(--app-ink)}
+.console-shell .live-main .live-record>p,.console-shell .live-main .live-record>small{color:var(--app-muted)}
+.console-shell .live-main .live-record>b{color:var(--app-ink)}
+.console-shell .live-main .live-record dt{color:var(--app-muted)}
+.console-shell .live-main .live-record dd{color:var(--app-ink)}
+.console-shell .live-main .live-record dl>div{border-bottom-color:var(--app-line)}
+.console-shell .live-main .live-form-card{background:#fff;border-color:var(--app-line);color:var(--app-ink)}
+.console-shell .live-main .live-form-card h2{color:var(--app-ink)}
+.console-shell .live-main .live-form-card label{color:var(--app-ink)}
+.console-shell .live-main .live-form-card label small{color:var(--app-muted)}
+.console-shell .live-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff!important;border-color:var(--app-line)!important;color:var(--app-ink)!important}
+.console-shell .live-main :is(input,select,textarea)::placeholder{color:var(--app-muted)}
+.console-shell .live-main select option{background:#fff;color:var(--app-ink)}
+.console-shell .live-main input:focus-visible,.console-shell .live-main select:focus-visible,.console-shell .live-main textarea:focus-visible{outline-color:var(--app-purple)}
+.console-shell .live-main button:focus-visible,.console-shell .live-main a:focus-visible{outline-color:var(--app-purple)}
+.console-shell .live-main .live-muted{color:var(--app-muted)}
+.console-shell .live-main .live-empty{background:var(--app-surface);border-color:var(--app-line);color:var(--app-muted)}
+.console-shell .live-main .live-empty h3{color:var(--app-ink)}
+.console-shell .live-main .live-empty>span{color:var(--app-purple)}
+.console-shell .live-main .live-stage-note{background:var(--app-surface);border:1px solid var(--app-line);border-left:3px solid #bdf522;color:var(--app-ink)}
+.console-shell .live-main .live-stage-note b{color:var(--app-purple)}
+.console-shell .live-main .live-stage-note p{color:var(--app-muted)}
+.console-shell .live-main .live-error{background:var(--app-loss);border-color:var(--app-loss-ink);color:var(--app-loss-ink)}
+.console-shell .live-main .live-notice{background:var(--app-win);border-color:var(--app-win-ink);color:var(--app-win-ink)}
+.console-shell .live-main .ui-chip.green{background:var(--app-win);border-color:var(--app-win-ink);color:var(--app-win-ink)}
+.console-shell .live-main .ui-chip.amber{background:#fff0d7;border-color:#e3cf9f;color:#79551e}
+.console-shell .live-main .ui-chip.red{background:var(--app-loss);border-color:var(--app-loss-ink);color:var(--app-loss-ink)}
+.console-shell .live-main .console-activity small{color:var(--app-muted)}
+/* Buttons: back to the rounded outline shape he pointed at (Open academy style) */
+.console-shell .live-secondary,.console-shell .live-record-actions .live-secondary,.console-shell .console-filters .live-secondary{border-radius:12px;padding:10px 15px;min-height:0;font-size:12px}
+.console-shell .live-main .live-secondary{background:transparent;border:1px solid var(--app-line);color:var(--app-ink)}
+.console-shell .live-main .live-secondary:hover{border-color:var(--app-purple);color:var(--app-purple)}
+/* Spacing restored inside forms and filter row */
+.console-shell .live-form-card form{gap:16px}
+.console-shell .live-form-card label{gap:8px}
+.console-shell .console-filters{margin:0 0 16px}
+.console-shell .console-filters select,.console-shell .console-filters input{min-height:44px;padding:8px 12px}
+.console-shell .console-filters .live-secondary{min-height:44px;padding:8px 16px}
+.console-shell{background:#fff}
+.live-shell.console-shell{background:#fff}
