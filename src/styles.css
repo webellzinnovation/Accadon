@@ -107,3 +107,64 @@ h1,h2,h3,h4,.tour-list-card h2,.tour-detail-heading h2,.tour-context-rail h3,.sc
 @media (max-width:900px){.login-menu{margin-left:0}.login-menu-list{position:static;box-shadow:none;border:none;background:transparent;padding:4px 0 4px 18px}}
 
 .parent-child-sections>section.parent-training{grid-column:1/-1}.parent-match-list{display:grid;gap:8px;margin-top:12px}.parent-match-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--app-muted);border-top:1px solid var(--app-line);padding-top:8px}.parent-match-row .ui-chip{font-size:10px}
+
+/* Console compact pass (superadmin only, .console-shell): density and arrangement only.
+   No color, font-family, font-size or radius changes - same theme, tighter layout. */
+.console-shell{grid-template-columns:200px minmax(0,1fr)}
+.console-shell .live-sidebar{padding:18px 14px;gap:14px}
+.console-shell .live-brand{gap:4px}
+.console-shell .live-role{padding:6px 10px}
+.console-shell .live-sidebar nav{gap:3px}
+.console-shell .live-sidebar nav button{padding:9px 10px}
+.console-shell .live-sidebar-foot{gap:6px;font-size:12px}
+.console-shell .live-sidebar-foot button{padding:8px}
+.console-shell .live-main{padding:0 24px 32px}
+.console-shell .live-topbar{padding:12px 0}
+.console-shell .live-page-heading{margin:16px 0 14px;gap:14px}
+.console-shell .live-page-heading h1{margin:6px 0}
+.console-shell .live-page-heading p{margin:0}
+.console-shell .live-metrics{gap:12px;margin:14px 0}
+.console-shell .live-metrics article{padding:14px 16px;display:grid;gap:2px;align-content:start}
+.console-shell .live-record-grid{gap:12px;margin:14px 0}
+.console-shell .live-record{padding:14px 16px;display:grid;gap:3px;align-content:start}
+.console-shell .live-record h3,.console-shell .live-record p{margin:0}
+.console-shell .live-record-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.console-shell .live-record-actions .live-secondary,.console-shell .live-secondary{padding:7px 12px;min-height:0}
+.console-shell .live-form-card{padding:18px 20px}
+.console-shell .live-form-card h2{margin:0 0 12px}
+.console-shell .live-form-card form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end}
+.console-shell .live-form-card form>.button,.console-shell .live-form-card form>.live-checkbox,.console-shell .live-form-card form>p,.console-shell .live-form-card form>.live-metrics{grid-column:1/-1}
+.console-shell .live-form-card form>.button{width:auto;justify-self:start;padding:10px 18px}
+.console-shell .live-form-card label{gap:6px}
+.console-shell .live-stage-note{padding:12px 16px;margin:14px 0}
+.console-shell .live-empty{padding:30px 20px}
+.console-shell .console-columns{gap:14px}
+.console-shell .console-activity{gap:4px}
+.console-shell .console-filters{display:grid;grid-template-columns:max-content max-content minmax(160px,1fr) max-content;gap:10px;margin:0 0 14px;align-items:center}
+.console-shell .console-filters select,.console-shell .console-filters input{min-height:38px;width:100%;padding:6px 10px}
+.console-shell .console-filters .live-secondary{min-height:38px;padding:6px 16px}
+/* Users & roles: one dense row per account instead of a card grid */
+.console-shell .console-user-list{grid-template-columns:1fr;gap:8px}
+.console-shell .console-user-list .live-record{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:12px 16px}
+.console-shell .console-user-list .live-record>.ui-chip{order:-1}
+.console-shell .console-user-list .live-record>h3{min-width:170px}
+.console-shell .console-user-list .live-record>.live-record-actions{margin:0 0 0 auto}
+.console-shell .console-user-list .live-record>form{flex-basis:100%;display:grid;grid-template-columns:repeat(3,max-content) max-content;gap:10px;align-items:end;margin-top:8px}
+.console-shell .console-user-list .live-record>form>.button{width:auto;padding:8px 16px}
+@media(max-width:900px){.console-shell .console-filters{grid-template-columns:1fr 1fr}.console-shell .console-user-list .live-record>form{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+ .console-shell{grid-template-columns:1fr}
+ .console-shell .live-main{padding:0 16px 28px}
+ .console-shell .live-form-card form{grid-template-columns:1fr}
+ .console-shell .console-filters{grid-template-columns:1fr}
+ .console-shell .console-user-list .live-record{align-items:flex-start;gap:2px 12px}
+ .console-shell .console-user-list .live-record>.live-record-actions{margin:6px 0 0}
+ .console-shell .console-user-list .live-record>form{grid-template-columns:1fr}
+}
+/* Console compact pass - refinements after pixel inspection */
+.console-shell .live-metrics{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.console-shell .live-record-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.console-shell .live-record{justify-items:start}
+.console-shell .console-user-list{grid-template-columns:1fr}
+.console-shell .live-form-card form{align-items:start}
+.console-shell .live-form-card label.live-checkbox{align-self:center;align-items:center}
