@@ -3,7 +3,7 @@
 <head>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accadon UI kit - design system v1</title>
@@ -21,12 +21,13 @@
 }
 *{margin:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:'Barlow',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
-h1,h2,h3,h4{font-family:'Barlow Semi Condensed',Arial,sans-serif;font-weight:800;letter-spacing:0}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+h1,h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
+h3,h4{font-family:'Archivo',Arial,sans-serif;font-weight:800;letter-spacing:0}
 button{font-family:inherit;cursor:pointer}
 /* Shell */
 .sitehead{background:var(--shell-head);padding:13px 26px;display:flex;align-items:center;gap:26px;border-bottom:1px solid #d9c8f5;position:sticky;top:0;z-index:40}
-.logo{font-family:'Barlow Semi Condensed',Arial,sans-serif;font-weight:800;font-size:19px;color:var(--shell-side);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:19px;color:var(--shell-side);display:flex;align-items:center;gap:8px;text-decoration:none}
 .logo i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--orange)}
 .sitehead nav{display:flex;gap:20px;flex:1}
 .sitehead nav a{font-size:13px;color:#4a3a63;text-decoration:none;font-weight:600}
@@ -53,7 +54,7 @@ h1{font-size:34px;margin:6px 0 4px}
 .sub{font-size:16px;color:var(--mut);margin-bottom:8px;max-width:660px}
 section{margin-top:34px}
 .sec-h{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
-.sec-h b{font-family:'Barlow Semi Condensed',Arial,sans-serif;font-weight:800;font-size:24px}
+.sec-h b{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:24px}
 .sec-h span{font-size:14px;color:var(--mut)}
 /* Tokens */
 .swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
@@ -247,13 +248,13 @@ tr:last-child td{border-bottom:0}
     <div class="sw"><i style="background:#fffbeb;border-bottom:3px solid #b45309"></i><b>Pending</b><small>#fffbeb · #b45309</small></div>
     <div class="sw"><i style="background:#fff1f2;border-bottom:3px solid #be123c"></i><b>Danger</b><small>#fff1f2 · #be123c</small></div>
    </div>
-   <div class="swtitle">Typography · Barlow Semi Condensed headings + Barlow body - bold, brisk, sporty (Google Fonts, free)</div>
+   <div class="swtitle">Typography · DX Neuegrid headings + Trap sub-headings &amp; body - previewed with free Google stand-ins Space Grotesk + Archivo until the licensed files are added</div>
    <div class="typecol">
-    <div class="typerow"><small>page-title · Barlow Semi Condensed 34px 800</small><h1 style="font-size:34px">Your tournament desk</h1></div>
-    <div class="typerow"><small>card-title · Barlow Semi Condensed 24px 800</small><h3 style="font-size:24px">CreaseLine Cricket Academy</h3></div>
-    <div class="typerow"><small>body · Barlow 17px / 1.6</small><p style="font-size:17px;color:#334155">Manage saved tournaments across your permitted workspace.</p></div>
-    <div class="typerow"><small>muted · Barlow 14px</small><p style="font-size:14px;color:#64748b">Bengaluru · Koramangala · Coach: Arun</p></div>
-    <div class="typerow"><small>eyebrow · Barlow 12px 700 caps</small><span style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#94a3b8">ACADEMY ADMIN / STAGE 1</span></div>
+    <div class="typerow"><small>page-title · Neuegrid / Space Grotesk 34px 700</small><h1 style="font-size:34px">Your tournament desk</h1></div>
+    <div class="typerow"><small>card-title · Trap / Archivo 24px 800</small><h3 style="font-size:24px">CreaseLine Cricket Academy</h3></div>
+    <div class="typerow"><small>body · Trap / Archivo 17px / 1.6</small><p style="font-size:17px;color:#334155">Manage saved tournaments across your permitted workspace.</p></div>
+    <div class="typerow"><small>muted · Trap / Archivo 14px</small><p style="font-size:14px;color:#64748b">Bengaluru · Koramangala · Coach: Arun</p></div>
+    <div class="typerow"><small>eyebrow · Archivo 12px 700 caps</small><span style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#94a3b8">ACADEMY ADMIN / STAGE 1</span></div>
    </div>
    <div class="swtitle">Radius & spacing</div>
    <div class="rscale">
