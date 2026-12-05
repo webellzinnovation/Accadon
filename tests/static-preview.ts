@@ -16,7 +16,7 @@ try{
   await page.goto('http://127.0.0.1:4189/Accadon');assert(await page.locator('h1').innerText().then(t=>t.toLowerCase().includes('all in play')));
   for(const href of await page.locator('a[href]').evaluateAll(els=>els.map(el=>el.getAttribute('href')!)))assert(!href.startsWith('/')||href.startsWith('/Accadon/'),`Escaping base: ${href}`);
   if(width<800){await page.getByRole('button',{name:'Menu',exact:false}).click();await page.locator('header nav.open').waitFor();await page.getByRole('button',{name:'Close',exact:false}).click();}
-  await page.goto('http://127.0.0.1:4189/Accadon/#/inquiry?interest=coaching');assert.equal(await page.locator('select[name=interest]').inputValue(),'coaching');
+  await page.goto('http://127.0.0.1:4189/Accadon/#/inquiry?interest=coaching');assert.equal(await page.locator('input[name=interest]').inputValue(),'coaching');
   await page.getByRole('link',{name:'How we use your details'}).click();await page.waitForFunction(()=>document.querySelector('h1')?.textContent?.includes('details')); assert.equal(errors.length,0);await page.close();
  }
  console.log('PASS: file-only static host /Accadon and /Accadon/, base-scoped links, no auth POST, inquiry query and privacy at 1440/390/320.');

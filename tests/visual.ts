@@ -62,7 +62,7 @@ try {
       assert.equal(await page.getByRole('button',{name:'Menu'}).getAttribute('aria-expanded'),'false');
     }
     await page.goto('http://127.0.0.1:5173/inquiry?interest=coaching');
-    assert.equal(await page.locator('select[name=interest]').inputValue(),'coaching');
+    assert.equal(await page.locator('input[name=interest]').inputValue(),'coaching');
     await page.locator('input[name=name]').fill('Visual Test');
     await page.locator('input[name=phone]').fill('9876543210');
     await page.locator('input[name=city]').fill('Test city');

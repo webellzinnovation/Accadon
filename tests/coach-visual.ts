@@ -9,7 +9,7 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  await page.getByRole('heading',{name:'Create a batch'}).waitFor();
  await page.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players ↗'}).click();
  await page.getByRole('heading',{name:'U-13 Badminton · players'}).waitFor();
- await page.getByLabel('Add a player').selectOption({label:'Trainee Player 3'});await page.getByRole('button',{name:'Add to batch'}).click();
+ await page.getByLabel('Add a player').click();await page.getByRole('option',{name:'Trainee Player 3',exact:true}).click();await page.getByRole('button',{name:'Add to batch'}).click();
  await page.getByText('Player added to the batch.').waitFor();
  assert.equal(await page.locator('.live-record-actions span',{hasText:'Trainee Player'}).count()>=0,true);
  await page.screenshot({path:`artifacts/coach/admin-batches-${width}.png`,fullPage:true});
@@ -22,8 +22,8 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  await cpage.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players ↗'}).click();
  await cpage.getByRole('button',{name:'Assess ↗'}).first().click();
  await cpage.getByRole('heading',{name:'Record an assessment'}).waitFor();
- await cpage.getByLabel('Player').selectOption({index:1});
- await cpage.getByLabel('Overall rating').selectOption('4');
+ await cpage.getByLabel('Player',{exact:true}).click();await cpage.getByRole('option').nth(1).click();
+ await cpage.getByLabel('Overall rating').click();await cpage.getByRole('option',{name:'4 - Strong',exact:true}).click();
  await cpage.getByLabel('Strengths').fill('Quick feet, honest effort.');
  await cpage.getByLabel('Next focus').fill('Backhand clears under pressure.');
  await cpage.getByRole('button',{name:'Record assessment'}).click();

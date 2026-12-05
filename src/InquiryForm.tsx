@@ -1,4 +1,5 @@
 import {KitIcon} from './KitIcon';
+import {KitSelect} from './KitPickers';
 import { useRef, useState } from 'react';
 export function InquiryForm({ interest = 'tournaments', full = false }: { interest?: string; full?: boolean }) {
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export function InquiryForm({ interest = 'tournaments', full = false }: { intere
       <label>City<input name="city" required minLength={2} maxLength={120} aria-invalid={!!fields.city}/>{fieldError('city')}</label>
       <label>Your role<input name="role" required minLength={2} maxLength={80} placeholder="Owner, manager, coach…" aria-invalid={!!fields.role}/>{fieldError('role')}</label>
     </div>
-    <label>What do you need?<select name="interest" value={program} onChange={e => setProgram(e.target.value)}><option value="tournaments">Free tournament pages</option><option value="coaching">Academy coaching management</option><option value="both">Both</option></select></label>
+    <KitSelect label="What do you need?" value={program} options={[{value:'tournaments',label:'Free tournament pages'},{value:'coaching',label:'Academy coaching management'},{value:'both',label:'Both'}]} onChange={setProgram}/><input type="hidden" name="interest" value={program}/>
     {full && <label>Email <span>(optional)</span><input name="email" type="email" autoComplete="email" maxLength={254}/></label>}
     <label>Anything else? <span>(optional)</span><textarea name="message" rows={3} maxLength={2000} placeholder="Tell us what you want to manage."/></label>
     <div className="honey" aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label></div>

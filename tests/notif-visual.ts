@@ -11,8 +11,8 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  await cpage.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players ↗'}).click();
  await cpage.getByRole('button',{name:'Assess ↗'}).first().click();
  await cpage.getByRole('heading',{name:'Record an assessment'}).waitFor();
- await cpage.getByLabel('Player').selectOption({index:1});
- await cpage.getByLabel('Overall rating').selectOption('4');
+ await cpage.getByLabel('Player',{exact:true}).click();await cpage.getByRole('option').nth(1).click();
+ await cpage.getByLabel('Overall rating').click();await cpage.getByRole('option',{name:'4 - Strong',exact:true}).click();
  await cpage.getByLabel('Strengths').fill('Quick feet, honest effort.');
  await cpage.getByLabel('Next focus').fill('Backhand clears under pressure.');
  await cpage.getByRole('button',{name:'Record assessment'}).click();
