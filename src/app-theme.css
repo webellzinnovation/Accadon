@@ -137,6 +137,10 @@ h1,h2,h3,h4{font-family:'Trebuchet MS',Arial,sans-serif!important;font-weight:80
 :is(.live-shell,.live-login) button:focus-visible,:is(.live-shell,.live-login) a:focus-visible{outline-color:#65a30d}
 .live-sidebar{background:#231139}
 .live-sidebar nav button{background:#3b205966}
+/* Even buttons (his Dec 5 12:14 feedback): labels centered, corners matched to the fields, form buttons full width. */
+:is(.live-login,.live-shell) :is(.button,.live-secondary,.live-danger){justify-content:center;gap:10px;border-radius:var(--app-input-radius,12px)}
+:is(.live-login,.live-shell) form>.button,:is(.live-login,.live-shell) form>div>.button{width:100%;grid-column:1/-1}
+.live-form-actions :is(.button,.live-secondary){flex:1}
 .live-login .accadon-brand,.live-sidebar .accadon-brand{color:#f0e7fb}
 .live-shell .live-form-card .accadon-brand{color:#302044}
 
