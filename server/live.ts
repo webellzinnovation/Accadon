@@ -69,6 +69,21 @@ export function liveRouter(pool?:pg.Pool){
    pool!.query("SELECT name,sport,starts_on,venue FROM tournaments WHERE academy_id=$1 AND status='published' AND entry_scope='open' ORDER BY starts_on ASC NULLS LAST LIMIT 12",[aid]),
    pool!.query("SELECT display_name FROM app_users WHERE academy_id=$1 AND role IN('academy_admin','organizer') AND active=true ORDER BY created_at LIMIT 8",[aid])]);
   res.json({site:{template_id:site.template_id,sections:site.sections,slug:site.slug,name:site.name,city:site.city,sports:sports.rows.map((r:{sport:string})=>r.sport),tournaments:events.rows,coaches:coaches.rows.map((r:{display_name:string})=>r.display_name)}})}catch(e){next(e)}});
+ router.get('/public/tournaments/:id',async(req,res,next)=>{try{
+  const id=z.uuid().parse(req.params.id);
+  const t=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.id=$1`,[id])).rows[0];
+  if(!t||!['published','completed'].includes(t.status))throw new HttpError(404,'This tournament page is not available.');
+  const draw=(await pool!.query("SELECT id,format FROM tournament_draws WHERE tournament_id=$1 AND status='active'",[id])).rows[0];
+  const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
+  let standings:null|{name:string;played:number;won:number;drawn:number;lost:number;points:number}[]=null;
+  if(draw&&draw.format==='round_robin'){
+   const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
+   standings=roundRobinStandings(matches).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points}));
+  }
+  const finalRound=matches.length?Math.max(...matches.map(m=>m.round)):0;
+  const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
+  res.json({tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city},drawn:!!draw,format:draw?.format||t.format,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name})),standings,champion});
+ }catch(e){next(e)}});
  router.use(async(req,res,next)=>{try{
   const cookie=req.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('accadon_session='))?.split('=')[1];
   if(!cookie||!/^[A-Za-z0-9_-]{43}$/.test(cookie))throw new HttpError(401,'Sign in to your live workspace.');

@@ -1,0 +1,68 @@
+import {useEffect,useState} from 'react';
+import {KitIcon} from './KitIcon';
+
+type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
+type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;entry_scope:'open'|'club';organizer_name:string;city:string|null};drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;champion:string|null};
+
+const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
+const fmt=(f:string)=>f.replaceAll('_',' ');
+const stateChip=(s:string)=>s==='completed'?'g':s==='scheduled'?'s':'a';
+const stateLabel=(s:string)=>s==='completed'?'Completed':s==='scheduled'?'Scheduled':s==='bye'?'Bye':s;
+
+function PubMatch({m,format}:{m:PMatch;format:string}){
+ const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
+ const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
+ const label=format==='single_elimination'?null:`Round ${m.round}`;
+ return <article className="competition-match wttx-match">
+  <div className="wttx-meta"><span><b>M{m.position+1}</b>{label?` · ${label}`:''}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
+  <div className="wttx-rows">
+   <div className={`wttx-row${aWin?' win':''}`}><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span></div>
+   <div className={`wttx-row${bWin?' win':''}`}><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span></div>
+  </div>
+  <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{stateLabel(m.status)}</span><span>{m.winner_name?`${m.winner_name} advances`:''}</span></div>
+ </article>;
+}
+
+export function PublicTournament({id}:{id:string}){
+ const [data,setData]=useState<PData|null>(null);
+ const [error,setError]=useState('');
+ const [loading,setLoading]=useState(true);
+ const [tab,setTab]=useState<'matches'|'draw'>('matches');
+ useEffect(()=>{let off=false;(async()=>{try{
+  const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
+  if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
+  const d=await r.json();if(!off){setData(d);setTab(d.format==='round_robin'?'matches':'draw')}
+ }catch(e){if(!off)setError((e as Error).message)}finally{if(!off)setLoading(false)}})();return()=>{off=true}},[id]);
+ if(loading)return <main className="simple-page pub-t"><p role="status">Loading tournament…</p></main>;
+ if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon ↗</a></main>;
+ const t=data.tournament;
+ const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
+ const maxRound=rounds.length?rounds[rounds.length-1]:0;
+ const roundName=(r:number)=>data.format==='single_elimination'?(r===maxRound?'Final':r===maxRound-1?'Semi-finals':r===maxRound-2?'Quarter-finals':`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
+ return <main className="simple-page pub-t">
+  <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>
+  <header className="pub-t-head">
+   <div>
+    <div className="eyebrow">{t.status==='completed'?'TOURNAMENT RESULTS':'LIVE TOURNAMENT'}</div>
+    <h1>{t.name}</h1>
+    <p>{sportName(t.sport)} · {fmt(t.format)} · {t.organizer_name}{t.city?` · ${t.city}`:''}{t.venue?` · ${t.venue}`:''}{t.starts_on?` · Starts ${t.starts_on.slice(0,10)}`:''}</p>
+   </div>
+   <div className="pub-t-chips"><span className={`wttx-chip ${t.status==='completed'?'g':'a'}`}>{t.status==='completed'?'Completed':'Published'}</span>{t.entry_scope==='club'&&<span className="wttx-chip s">In-club event</span>}</div>
+  </header>
+  {data.champion&&<p className="live-success" role="status">Champion: <b>{data.champion}</b></p>}
+  {!data.drawn?<div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>:<>
+   <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">
+    {data.format!=='round_robin'&&<button role="tab" aria-selected={tab==='draw'} onClick={()=>setTab('draw')}>Draw</button>}
+    <button role="tab" aria-selected={tab==='matches'} onClick={()=>setTab('matches')}>{data.format==='round_robin'?'Matches & standings':'Matches'}</button>
+   </div>
+   {tab==='draw'&&data.format!=='round_robin'&&<div className="wttx-bracket-scroll" tabIndex={0} role="region" aria-label="Scrollable knockout bracket"><div className="competition-bracket wttx-bracket">{rounds.map(r=><div className="competition-round wttx-bcol" key={r}><h4>{roundName(r)}</h4><div className="wttx-bcol-matches">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format}/>)}</div></div>)}</div></div>}
+   {tab==='matches'&&<>
+    {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
+    <div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format}/>)}</div>)}</div>
+   </>}
+  </>}
+  <p className="pub-t-foot">Public tournament page by Accadon. Entries and scoring are managed by the organizer; contact the academy for corrections.</p>
+  <a className="button primary" href={import.meta.env.BASE_URL}>Run your own tournament <KitIcon name="arrow"/></a>
+ </main>;
+}
