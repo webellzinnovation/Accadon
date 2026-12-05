@@ -21,10 +21,10 @@ try{
  await page.getByRole('button',{name:'Preview event',exact:false}).first().click();assert(await page.locator('.tour-upcoming-preview').isVisible());assert(await page.locator('.tour-upcoming-preview').innerText().then(s=>s.includes('No real registration')));
  await page.screenshot({path:`artifacts/tournaments/upcoming-${width}.png`});
  for(let i=0;i<5;i++){
- await page.getByLabel('Select tournament and category').selectOption(String(i));
+ await page.getByLabel('Select tournament / category').click();await page.getByRole('option').nth(i).click();
  for(const tab of ['Overview','Matches','Draws','Players','Results']){await page.getByRole('tab',{name:tab,exact:true}).click();assert(await page.getByRole('tabpanel').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}/${i}/${tab}`)}
  await page.getByRole('tab',{name:'Matches',exact:true}).click();assert.equal(await page.locator('.competition-match-grid .competition-match').count(),[9,7,6,7,9][i]);await page.locator('.tour-detail').screenshot({path:`artifacts/tournaments/all-matches-${i}-${width}.png`});
- await page.getByLabel('Match state',{exact:true}).selectOption('Scheduled');assert(await page.locator('.competition-match-grid .competition-match').count()>0);await page.getByLabel('Match state',{exact:true}).selectOption('All states');
+ await page.getByLabel('Match state',{exact:true}).click();await page.getByRole('option',{name:'Scheduled',exact:true}).click();assert(await page.locator('.competition-match-grid .competition-match').count()>0);await page.getByLabel('Match state',{exact:true}).click();await page.getByRole('option',{name:'All states',exact:true}).click();
  await page.getByRole('tab',{name:'Draws',exact:true}).click();assert.equal(await page.locator('.competition-group').count(),[2,0,1,1,2][i]);
  if(i!==2){await page.getByRole('group',{name:'Knockout round'}).getByRole('button',{name:'Final',exact:true}).click();assert(await page.locator('.competition-round.active-round').innerText().then(t=>t.includes('Winner SF1')||t.includes('League rank 1')))}
  await page.locator('.tour-detail').screenshot({path:`artifacts/tournaments/draws-${i}-${width}.png`});

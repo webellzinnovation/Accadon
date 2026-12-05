@@ -263,3 +263,17 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 @media(max-width:640px){.draw-matches{grid-template-columns:1fr}}
 
 .coach-monogram{background:linear-gradient(145deg,#3b2059,#2b1744);border:1px solid #644681;border-radius:16px;color:#bdf522}
+
+/* Kit select/date components used outside the .kit demo page (global rollout).
+   Mirrors the approved kit: light field, 3px energy-orange menu top, purple selected option. */
+.kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;font-size:14px;color:#74528d;font-weight:650}
+.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9;border-radius:12px;padding:12px 16px;color:#61417d;font-family:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kit-select-trigger:hover:not(:disabled),.kit-date-trigger:hover{border-color:#b38bcf}
+.kit-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid #a57bc8;outline-offset:3px;border-color:#9a6cbd}
+.kit-select-trigger .kit-icon-art,.kit-date-trigger .kit-icon-art{width:18px;height:18px;flex:none}
+.kit-select-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;min-width:min(230px,calc(100vw - 32px));z-index:40;max-height:240px;overflow-y:auto;background:#f8f2fc;border:1px solid #d6bee9;border-top:3px solid #fe8616;border-radius:14px;padding:6px;box-shadow:inset 0 1px 0 #fff,0 22px 65px #37214e26,0 3px 12px #70508c14}
+.kit-select-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px;border-radius:10px;color:#735b89;text-align:left;font-size:15px;font-weight:550;cursor:pointer}
+.kit-select-menu button[aria-selected=true]{background:#8054aa;color:#fff}
+.kit-select-menu button.is-focused:not([aria-selected=true]){background:#e2d2ef;color:#62437d}
+.kit-select-menu button>span{display:flex;align-items:center;justify-content:center;flex:none}
