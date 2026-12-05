@@ -164,7 +164,7 @@ section{margin-top:34px}
 .wtt-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mut);margin-bottom:6px}
 .wtt-meta b{color:var(--ink);font-weight:700}
 .wtt-rows{display:grid;gap:2px}
-.wtt-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:3px 0}
+.wtt-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:3px 0}
 .wtt-row .p{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--mut)}
 .wtt-row .p b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wtt-row .tag{flex:none;font-size:9px;font-weight:800;letter-spacing:.06em;color:#5b21b6;background:#f3eafa;border-radius:6px;padding:3px 6px}
@@ -173,13 +173,22 @@ section{margin-top:34px}
 .wtt-row .gs b{font-weight:400;min-width:14px;text-align:center}
 .wtt-row.win .p,.wtt-row.win .p b{color:var(--ink)}
 .wtt-row.win .p b{font-weight:800}
-.wtt-row.win .gw{color:var(--ink)}
+.wtt-row.win .gw{color:var(--orange-vivid)}
+.wtt-ava{width:22px;height:22px;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:.02em}
+.wtt-ava.tbd{border:1.5px dashed #cbd5e1;background:transparent;color:#94a3b8}
 .wtt-row.win .gs b{color:var(--mut)}
 .wtt-row.win .gs b.gwin{color:var(--ink);font-weight:800}
 .wtt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid var(--rowline);font-size:11px;color:var(--faint)}
 .wtt-bracket-scroll{overflow-x:auto;padding-bottom:4px}
 .wtt-bracket{display:grid;grid-template-columns:repeat(3,max-content);gap:0 34px;align-items:center;min-width:0}
-.wtt-bcol{display:grid;gap:14px;align-content:space-around;position:relative;height:100%}
+.wtt-bcol{display:grid;gap:14px;align-content:space-around;position:relative;z-index:1;height:100%}
+.wtt-node{position:relative;z-index:1}
+.wtt-sched{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;font-size:11px;color:var(--faint)}
+.wtt-mc{font-size:11px;font-weight:700;color:var(--orange-vivid);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.wtt-bracket-wrap{position:relative;min-width:0}
+.wtt-links{position:absolute;inset:0;pointer-events:none;z-index:0}
+.wtt-links path{fill:none;stroke:#cbd5e1;stroke-width:1.5}
+.wtt-links path.hot{stroke:var(--orange-vivid)}
 .wtt-bcol>h4{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 2px}
 .wtt-bm{border:1px solid var(--line);border-radius:12px;padding:9px 12px 7px;width:238px;background:#fff;position:relative}
 .wtt-bm .wtt-row{padding:2px 0}
@@ -568,34 +577,34 @@ tr:last-child td{border-bottom:0}
      <div><div class="wtt-round">Semi-finals</div><div class="wtt-matches" style="margin-top:8px">
       <div class="wtt-match"><div class="wtt-meta"><span><b>SF1</b> · Semi-final</span><span>Table 03 · Best of 5</span></div>
        <div class="wtt-rows">
-        <div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span><span class="gs"><b class="gwin">11</b><b>8</b><b class="gwin">11</b><b class="gwin">11</b></span></div>
-        <div class="wtt-row"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span><span class="gs"><b>7</b><b class="gwin">11</b><b>6</b><b>8</b></span></div>
+        <div class="wtt-row win"><span class="wtt-ava">AK</span><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span><span class="gs"><b class="gwin">11</b><b>8</b><b class="gwin">11</b><b class="gwin">11</b></span></div>
+        <div class="wtt-row"><span class="wtt-ava">VS</span><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span><span class="gs"><b>7</b><b class="gwin">11</b><b>6</b><b>8</b></span></div>
        </div>
        <div class="wtt-foot"><span class="chip g">Completed · Demo</span><span>Winner advances to Final</span></div></div>
       <div class="wtt-match"><div class="wtt-meta"><span><b>SF2</b> · Semi-final</span><span>Table 02 · Best of 5</span></div>
        <div class="wtt-rows">
-        <div class="wtt-row"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span><span class="gs"><b class="gwin">11</b><b>9</b><b class="gwin">11</b><b>—</b></span></div>
-        <div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span><span class="gs"><b>8</b><b class="gwin">11</b><b>7</b><b>—</b></span></div>
+        <div class="wtt-row"><span class="wtt-ava">RP</span><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span><span class="gs"><b class="gwin">11</b><b>9</b><b class="gwin">11</b><b>—</b></span></div>
+        <div class="wtt-row"><span class="wtt-ava">AN</span><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span><span class="gs"><b>8</b><b class="gwin">11</b><b>7</b><b>—</b></span></div>
        </div>
        <div class="wtt-foot"><span class="chip a">In progress · Demo</span><span>Game 5 · 6-4</span></div></div>
      </div></div>
-     <div><div class="wtt-round">Knockout bracket</div>
-      <div class="wtt-bracket-scroll"><div class="wtt-bracket" style="margin-top:8px">
+     <div><div class="wtt-round">Knockout bracket · connected tree</div>
+      <div class="wtt-bracket-scroll"><div class="wtt-bracket-wrap" id="wttBracket" style="margin-top:8px"><svg class="wtt-links" aria-hidden="true"></svg><div class="wtt-bracket">
        <div class="wtt-bcol"><h4>Quarter-finals</h4>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF1</b></span><span>T1</span></div><div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Ishan D.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF2</b></span><span>T2</span></div><div class="wtt-row win"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Kabir T.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF3</b></span><span>T1</span></div><div class="wtt-row win"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Dev M.</b><span class="tag">WWX</span></span><span class="gw">0</span></div></div>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF4</b></span><span>T3</span></div><div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">3</span></div><div class="wtt-row win"><span class="p"><b>Isha R.</b><span class="tag">WWX</span></span><span class="gw">1</span></div></div>
+        <div class="wtt-node" data-hot><div class="wtt-bm"><div class="wtt-row win"><span class="wtt-ava">AK</span><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="wtt-ava">ID</span><span class="p"><b>Ishan D.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div><div class="wtt-sched"><span>Wed, 25 Nov · 15:00</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
+        <div class="wtt-node" data-hot><div class="wtt-bm"><div class="wtt-row win"><span class="wtt-ava">VS</span><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="wtt-ava">KT</span><span class="p"><b>Kabir T.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div><div class="wtt-sched"><span>Wed, 25 Nov · 15:00</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
+        <div class="wtt-node" data-hot><div class="wtt-bm"><div class="wtt-row win"><span class="wtt-ava">RP</span><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="wtt-ava">DM</span><span class="p"><b>Dev M.</b><span class="tag">WWX</span></span><span class="gw">0</span></div></div><div class="wtt-sched"><span>Wed, 25 Nov · 15:45</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
+        <div class="wtt-node" data-hot><div class="wtt-bm"><div class="wtt-row win"><span class="wtt-ava">AN</span><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="wtt-ava">IR</span><span class="p"><b>Isha R.</b><span class="tag">WWX</span></span><span class="gw">1</span></div></div><div class="wtt-sched"><span>Wed, 25 Nov · 15:45</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
        </div>
        <div class="wtt-bcol"><h4>Semi-finals</h4>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>SF1</b></span><span>T3</span></div><div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div>
-        <div class="wtt-bm"><div class="wtt-meta"><span><b>SF2</b></span><span>T2</span></div><div class="wtt-row"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span></div><div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div>
+        <div class="wtt-node" data-hot><div class="wtt-bm"><div class="wtt-row win"><span class="wtt-ava">AK</span><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="wtt-ava">VS</span><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div><div class="wtt-sched"><span>Thu, 26 Nov · 12:30</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
+        <div class="wtt-node"><div class="wtt-bm"><div class="wtt-row"><span class="wtt-ava">RP</span><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span></div><div class="wtt-row"><span class="wtt-ava">AN</span><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div><div class="wtt-sched"><span>Thu, 26 Nov · 12:30 · Live, game 5</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
        </div>
        <div class="wtt-bcol"><h4>Final</h4>
-        <div class="wtt-bm winner-card"><div class="wtt-meta"><span><b>F</b></span><span>T1</span></div><div class="wtt-row"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">—</span></div><div class="wtt-row"><span class="p"><b>SF2 winner</b></span><span class="gw">—</span></div></div>
-        <div class="wtt-champ"><div><small>Champion</small><b>To be decided</b></div></div>
+        <div class="wtt-node"><div class="wtt-bm"><div class="wtt-row"><span class="wtt-ava">AK</span><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">—</span></div><div class="wtt-row"><span class="wtt-ava tbd">–</span><span class="p"><b>SF2 winner</b></span><span class="gw">—</span></div></div><div class="wtt-sched"><span>Fri, 27 Nov · 14:00</span><a class="wtt-mc" href="#wtt">Match Centre</a></div></div>
+        <div class="wtt-node"><div class="wtt-champ"><div><small>Champion</small><b>To be decided</b></div></div></div>
        </div>
-      </div></div>
+      </div></div></div>
      </div>
      <div><div class="wtt-round">Group A · Round robin</div>
       <div class="wtt-group" style="margin-top:8px"><table><caption>Top 2 qualify for the knockout</caption><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr>
@@ -607,7 +616,7 @@ tr:last-child td{border-bottom:0}
      </div>
     </div>
    </div>
-   <p class="glassnote">Replaces the big match cards: each match is two dense rows - name with academy tag, games won, per-game points in tabular figures, status chip, table and round in the meta line. Knockouts get a real bracket tree (scrolls sideways on phones), round robins get compact group tables with qualification rows tinted. Layout pattern only; styling, fonts and chips are our kit. All names fictional.</p>
+   <p class="glassnote">Replaces the big match cards: each match is two dense rows - avatar slot, name with academy tag, games won, per-game points in tabular figures. Winner's score in bold orange, loser grey. The knockout is a connected tree: cards joined by elbow lines across rounds (orange once a certified winner advances), date/time and a Match Centre link under each card, later rounds vertically centered against their feeders. Round robins get compact group tables with qualification rows tinted. Layout pattern only, in the spirit of the WTT original he referenced; styling, fonts and chips are our kit, no WTT assets. All names fictional.</p>
   </section>
 
   <section id="icons"><div class="sec-h"><b>11 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
@@ -676,6 +685,29 @@ const moDd=document.getElementById('moDd');
 moDd.querySelector('.mo-dd-btn').onclick=e=>{e.stopPropagation();const open=moDd.classList.toggle('open');moDd.querySelector('.mo-dd-btn').setAttribute('aria-expanded',open)};
 moDd.querySelectorAll('.mo-dd-menu button').forEach(o=>o.onclick=()=>{moDd.querySelector('.mo-dd-btn span').textContent=o.textContent;moDd.classList.remove('open')});
 document.addEventListener('click',e=>{if(!moDd.contains(e.target))moDd.classList.remove('open')});
+/* Connected knockout bracket: elbow links between rounds, measured after layout */
+function drawWttLinks(){
+ const wrap=document.getElementById('wttBracket');if(!wrap)return;
+ const svg=wrap.querySelector('.wtt-links');const base=wrap.getBoundingClientRect();
+ const cols=[...wrap.querySelectorAll('.wtt-bcol')];let out='';
+ const counts=cols.map(c=>c.querySelectorAll('.wtt-node:has(.wtt-bm)').length);
+ cols.forEach((col,r)=>{
+  if(r===cols.length-1)return;const cur=counts[r],nxt=counts[r+1];if(!cur||!nxt)return;
+  const dNodes=cols[r+1].querySelectorAll('.wtt-node:has(.wtt-bm)');
+  col.querySelectorAll('.wtt-node').forEach((node,i)=>{
+   const t=Math.min(nxt-1,Math.floor(i*nxt/cur));
+   const sCard=node.querySelector('.wtt-bm,.wtt-champ');const dCard=dNodes[t]&&dNodes[t].querySelector('.wtt-bm,.wtt-champ');
+   if(!sCard||!dCard)return;
+   const s=sCard.getBoundingClientRect(),d=dCard.getBoundingClientRect();
+   const x1=(s.right-base.left).toFixed(1),y1=(s.top+s.height/2-base.top).toFixed(1);
+   const x2=(d.left-base.left).toFixed(1),y2=(d.top+d.height/2-base.top).toFixed(1);
+   const mx=((s.right-base.left+d.left-base.left)/2).toFixed(1);
+   out+=`<path d="M${x1},${y1}H${mx}V${y2}H${x2}"${node.hasAttribute('data-hot')?' class="hot"':''}/>`;
+  });
+ });
+ svg.setAttribute('width',wrap.scrollWidth);svg.setAttribute('height',wrap.scrollHeight);svg.innerHTML=out;
+}
+window.addEventListener('load',drawWttLinks);window.addEventListener('resize',drawWttLinks);
 </script>
 </body>
 </html>
