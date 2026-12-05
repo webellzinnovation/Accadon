@@ -53,6 +53,22 @@ button{font-family:inherit;cursor:pointer}
 h1{font-size:34px;margin:6px 0 4px}
 .sub{font-size:16px;color:var(--mut);margin-bottom:8px;max-width:660px}
 section{margin-top:34px}
+/* Glass highlights - sparing use only (KPI cards, live-match highlight, hero cards on dark) */
+.glasstage{margin-top:6px;border-radius:var(--r-card);padding:22px;background:radial-gradient(ellipse at 12% 0,#7c3aed 0,transparent 55%),radial-gradient(ellipse at 95% 88%,#fb6400 0,transparent 52%),linear-gradient(140deg,#2a1150,#1a0b33);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);border:1px solid rgba(255,255,255,.34);border-radius:var(--r-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 44px rgba(12,4,28,.35);padding:18px;color:#fff}
+.glass small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.glass strong{font-family:'Space Grotesk',Arial,sans-serif;font-size:34px;font-weight:700;display:block;margin:4px 0 2px;line-height:1.1}
+.glass>span{font-size:13px;color:rgba(255,255,255,.78)}
+.glass .gl-live{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--lime);border:1px solid rgba(189,245,34,.45);background:rgba(189,245,34,.12);border-radius:var(--r-chip);padding:5px 10px;text-transform:uppercase}
+.glass h3{color:#fff;font-size:19px;margin:10px 0 3px}
+.glass p{font-size:14px;color:rgba(255,255,255,.8);margin:0 0 10px}
+.glass .gl-score{font-family:'Space Grotesk',Arial,sans-serif;font-size:42px;font-weight:700;color:#fff;line-height:1}
+.glassrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.18);padding-top:12px;margin-top:12px;font-size:13px;color:rgba(255,255,255,.85)}
+.glasstage .hero{grid-column:1/-1;padding:26px}
+.glasstage .hero h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:26px;margin:6px 0}
+.glassnote{margin-top:12px;font-size:13px;color:var(--mut);max-width:660px}
+@media(max-width:900px){.glasstage{grid-template-columns:1fr}}
+
 .sec-h{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
 .sec-h b{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:24px}
 .sec-h span{font-size:14px;color:var(--mut)}
@@ -189,7 +205,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <header class="sitehead">
  <a class="logo" href="#"><i></i>Accadon</a>
- <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#icons">Icons</a></nav>
+ <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#glass">Glass</a><a href="#icons">Icons</a></nav>
  <span class="kitflag">Design kit v1 · draft for approval</span>
  <button class="menu-btn" id="menuBtn">Menu</button>
 </header>
@@ -350,7 +366,17 @@ tr:last-child td{border-bottom:0}
    <div class="empty"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><h3>No batches yet</h3><p>Create the first batch, assign a coach, then add players from their active memberships.</p><button class="btn pri">Create a batch</button></div>
   </section>
 
-  <section id="icons"><div class="sec-h"><b>07 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
+  <section id="glass"><div class="sec-h"><b>07 · Glass highlights</b><span>frosted blur · translucent · thin light border · same iOS radius - sparing use, never on tables or forms</span></div>
+   <div class="glasstage">
+    <div class="glass"><small>Registered players</small><strong>132</strong><span>Across 6 batches · KPI card</span></div>
+    <div class="glass"><small>Attendance today</small><strong>87%</strong><span>42 of 48 marked present · KPI card</span></div>
+    <div class="glass"><span class="gl-live">Live · Table 03</span><h3>U17 singles · Semi-final</h3><p>Aarav K vs Vihaan S · Games 2-1 · Best of 5</p><div class="glassrow"><span>Game 4 in play</span><span class="gl-score">9 : 7</span></div></div>
+    <div class="glass hero"><small>Hero card on a dark stage</small><h3>City Circuit Open - finals day</h3><p>Hero panels, KPI stats and the live-match highlight may use glass on dark backgrounds. Tables, forms, dialogs and everyday cards stay solid white.</p><button class="btn pri sm">Open tournament ↗</button></div>
+   </div>
+   <p class="glassnote">Rule: glass is a highlight material, not a surface. Use it for KPI/stat cards, the live-match highlight and hero cards on dark backgrounds. Never on tables, forms, dialogs or dense lists - those stay solid for readability.</p>
+  </section>
+
+  <section id="icons"><div class="sec-h"><b>08 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
    <div class="icongrid" id="icongrid"></div>
   </section>
  </main>
