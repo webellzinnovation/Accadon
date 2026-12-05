@@ -32,7 +32,7 @@ const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,
 for(const pr of profs.slice(0,2))await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT $1,$2,id,$3 FROM academy_memberships WHERE profile_id=$4",[randomUUID(),bt,cAdm,pr]);
 }
 if(process.env.FIXTURE_HISTORY==='1'){
-const hAcad=randomUUID(),hAdm=randomUUID(),hCoach=randomUUID(),hPar=randomUUID(),hKid=randomUUID(),hRR=randomUUID(),hOpen=randomUUID(),hDraw=randomUUID(),hBatch=randomUUID(),hMem=randomUUID();
+const hAcad=randomUUID(),hAdm=randomUUID(),hCoach=randomUUID(),hPar=randomUUID(),hKid=randomUUID(),hRR=randomUUID(),hOpen=randomUUID(),hDraw=randomUUID(),hBatch=randomUUID(),hMem=randomUUID(),hFam=randomUUID(),hFresh=randomUUID();
 const hHash=await hashPassword('Browser-test-only-password');
 await query("INSERT INTO academies(id,name,city) VALUES($1,'History Test Academy','Bengaluru')",[hAcad]);
 await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'history-admin@example.test','History Admin',$2,'academy_admin',$3),($4,'history-coach@example.test','Rekha',$2,'coach',$3)",[hAdm,hHash,hAcad,hCoach]);
@@ -55,6 +55,9 @@ await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,stat
 await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Badminton','badminton',$3,'Mon/Wed 5-6 PM','Court 2')",[hBatch,hAcad,hCoach]);
 await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) VALUES($1,$2,$3,$4)",[randomUUID(),hBatch,hMem,hAdm]);
 await query("INSERT INTO assessments(id,academy_id,profile_id,batch_id,coach_id,assessed_on,rating,strengths,focus) VALUES($1,$2,$3,$4,$5,'2026-10-10',4,'Fast footwork and steady clears','Net shots under pressure')",[randomUUID(),hAcad,hKid,hBatch,hCoach]);
+await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'history-family@example.test','History Family',$2,'family',$3)",[hFam,hHash,hAcad]);
+await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[hFam,hKid]);
+await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,'Summer Sprint','badminton','single_elimination','published','Court 5','2026-12-20')",[hFresh,hAcad,hAdm]);
 }
 if(process.env.FIXTURE_PAYMENTS==='1'){
 const pAcad=randomUUID(),pAcad2=randomUUID(),pAdm=randomUUID(),pPlay=randomUUID(),pProf=randomUUID(),pT=randomUUID(),pT2=randomUUID(),pT3=randomUUID(),pEntry=randomUUID(),pEntry2=randomUUID(),pEntry3=randomUUID();
