@@ -10,7 +10,7 @@
  --shell-head:#ebdfff;--shell-side:#231139;--shell-foot:#30194a;--shell-line:#3a2263;
  --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--rowline:#f1f5f9;
  --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
- --orange:#fe8616;--orange-ink:#241238;--lime:#bdf522;--lime-ink:#4d7c0f;--lime-mid:#65a30d;
+ --orange:#fe8616;--orange-ink:#241238;--orange-deep:#c94a06;--lime:#bdf522;--lime-ink:#4d7c0f;--lime-mid:#65a30d;
  --green-bg:#ecfdf5;--green-line:#a7f3d0;--green-ink:#047857;
  --amber-bg:#fffbeb;--amber-line:#fde68a;--amber-ink:#b45309;
  --red-bg:#fff1f2;--red-line:#fecdd3;--red-ink:#be123c;
@@ -69,7 +69,7 @@ section{margin-top:34px}
 .sp{background:#e9ddf7;border:1px solid #d6c1ed}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);min-height:48px;padding:0 22px;font-size:12px;font-weight:700;border:1px solid transparent;text-decoration:none}
-.btn.pri{background:var(--orange);color:var(--orange-ink)}
+.btn.pri{background:var(--orange-deep);color:#fff}
 .btn.pri:hover{filter:brightness(.95)}
 .btn.sec{background:var(--card);border-color:var(--line);color:#475569}
 .btn.sec:hover{border-color:#a3e635;color:var(--lime-ink)}
@@ -85,9 +85,9 @@ section{margin-top:34px}
 /* Forms */
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
 .f{display:grid;gap:6px;font-size:12px;font-weight:600;color:#334155;align-content:start}
-.f input[type=text],.f input[type=email],.f select,.f textarea{border:1px solid var(--line);border-radius:var(--r-btn);min-height:48px;padding:10px 13px;font-size:13px;color:var(--ink);background:#fff;font-family:inherit;width:100%}
+.f input[type=text],.f input[type=email],.f textarea{border:1px solid var(--line);border-radius:var(--r-btn);min-height:48px;padding:10px 13px;font-size:13px;color:var(--ink);background:#fff;font-family:inherit;width:100%}
 .f textarea{min-height:74px;resize:vertical}
-.f input:focus-visible,.f select:focus-visible,.f textarea:focus-visible,.dd-btn:focus-visible,.dp-btn:focus-visible,.ed-body:focus-visible{outline:3px solid var(--lime-mid);outline-offset:1px;border-color:var(--lime-mid)}
+.f input:focus-visible,.f textarea:focus-visible,.dd-btn:focus-visible,.dp-btn:focus-visible,.ed-body:focus-visible{outline:3px solid var(--lime-mid);outline-offset:1px;border-color:var(--lime-mid)}
 .f small{font-weight:400;color:var(--faint)}
 .chk{display:flex;align-items:center;gap:9px;font-weight:400;color:var(--mut)}
 .chk input{width:18px;height:18px;accent-color:var(--lime-mid)}
@@ -265,7 +265,7 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section id="buttons"><div class="sec-h"><b>02 · Buttons - one set</b><span>12px radius · 48px height · 12px/700 centered label</span></div>
-   <div class="btnrow"><button class="btn pri">Save register</button><button class="btn sec">Review register ↗</button><button class="btn dan">Withdraw entry</button><button class="btn dis" disabled>Disabled</button><p class="cap">on white · primary orange / secondary outline / danger outline / disabled</p></div>
+   <div class="btnrow"><button class="btn pri">Save register</button><button class="btn sec">Review register ↗</button><button class="btn dan">Withdraw entry</button><button class="btn dis" disabled>Disabled</button><p class="cap">on white · primary white-on-orange (4.70:1 AA) / secondary outline / danger outline / disabled</p></div>
    <div class="btnrow"><button class="btn pri sm">Mark attendance</button><button class="btn sec sm">Open academy ↗</button><p class="cap">compact · 36px height, same radius and weight (card actions)</p></div>
    <div class="btnrow dark"><button class="btn pri">Create academy</button><button class="btn secd">Sign out</button><p class="cap">on the dark shell · same orange primary, dark-outline secondary</p></div>
   </section>
@@ -274,7 +274,15 @@ tr:last-child td{border-bottom:0}
    <div class="inrow">
     <label class="f">Tournament name<input type="text" value="Winter Smash Open"></label>
     <label class="f">Venue<input type="text" placeholder="Indoor stadium"></label>
-    <label class="f">Native select<select><option>Published</option><option>Draft</option><option>Completed</option></select></label>
+    <div class="f">Status dropdown
+     <div class="dd" id="dd2">
+      <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">Published</span><svg class="ic" viewBox="0 0.5 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+      <div class="dd-menu" role="listbox">
+       <button role="option" data-v="Published" class="on">Published <span>✓</span></button>
+       <button role="option" data-v="Draft">Draft <span></span></button>
+       <button role="option" data-v="Completed">Completed <span></span></button>
+      </div>
+     </div><small>same component as the sport picker - no native selects anywhere</small></div>
     <div class="f">Custom dropdown
      <div class="dd" id="dd1">
       <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">Badminton</span><svg class="ic" viewBox="0 0.5 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
@@ -284,7 +292,7 @@ tr:last-child td{border-bottom:0}
        <button role="option" data-v="Football">Football <span></span></button>
        <button role="option" data-v="Table tennis">Table tennis <span></span></button>
       </div>
-     </div><small>Custom styled listbox, same radius as fields</small></div>
+     </div><small>The one dropdown pattern - curved list, same radius as fields</small></div>
     <div class="f">Date picker
      <div class="dp" id="dp1">
       <button type="button" class="dp-btn" aria-haspopup="dialog" aria-expanded="false"><span class="dp-val">Pick a date</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4ZM8 2v6M16 2v6M4 10h16"/></svg></button>
@@ -354,11 +362,13 @@ const side=document.getElementById('side');
 document.getElementById('menuBtn').onclick=()=>side.classList.toggle('open');
 const navBtns=[...document.querySelectorAll('#sideNav button')];
 navBtns.forEach(b=>b.onclick=()=>{navBtns.forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).scrollIntoView({behavior:'smooth'});side.classList.remove('open')});
-// Custom dropdown
-const dd=document.getElementById('dd1');
-dd.querySelector('.dd-btn').onclick=e=>{e.stopPropagation();dd.classList.toggle('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded',dd.classList.contains('open'))};
-dd.querySelectorAll('.dd-menu button').forEach(o=>o.onclick=()=>{dd.querySelectorAll('.dd-menu button').forEach(x=>{x.classList.remove('on');x.querySelector('span').textContent=''});o.classList.add('on');o.querySelector('span').textContent='✓';dd.querySelector('.dd-val').textContent=o.dataset.v;dd.classList.remove('open')});
-document.addEventListener('click',e=>{if(!dd.contains(e.target))dd.classList.remove('open');if(!dp.contains(e.target))dp.classList.remove('open')});
+// Custom dropdown (the only dropdown - native selects are never used)
+const dds=[...document.querySelectorAll('.dd')];
+dds.forEach(dd=>{
+ dd.querySelector('.dd-btn').onclick=e=>{e.stopPropagation();const willOpen=!dd.classList.contains('open');dds.forEach(x=>{x.classList.remove('open');x.querySelector('.dd-btn').setAttribute('aria-expanded','false')});if(willOpen){dd.classList.add('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded','true')}};
+ dd.querySelectorAll('.dd-menu button').forEach(o=>o.onclick=()=>{dd.querySelectorAll('.dd-menu button').forEach(x=>{x.classList.remove('on');x.querySelector('span').textContent=''});o.classList.add('on');o.querySelector('span').textContent='✓';dd.querySelector('.dd-val').textContent=o.dataset.v;dd.classList.remove('open')});
+});
+document.addEventListener('click',e=>{dds.forEach(dd=>{if(!dd.contains(e.target))dd.classList.remove('open')});if(!dp.contains(e.target))dp.classList.remove('open')});
 // Date picker
 const dp=document.getElementById('dp1');let dpCursor=new Date();let dpSel=null;
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -378,7 +388,7 @@ document.getElementById('openModal').onclick=()=>{document.getElementById('modal
 document.getElementById('openModal2').onclick=()=>{document.getElementById('modalTitle').textContent='Publish the Winter Smash draw?';document.getElementById('modalBody').textContent='Players and parents can see fixtures immediately. You can still edit scores after publishing.';scrim.classList.add('open')};
 document.getElementById('modalYes').onclick=document.getElementById('modalNo').onclick=()=>scrim.classList.remove('open');
 scrim.onclick=e=>{if(e.target===scrim)scrim.classList.remove('open')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){scrim.classList.remove('open');dd.classList.remove('open');dp.classList.remove('open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){scrim.classList.remove('open');dds.forEach(x=>x.classList.remove('open'));dp.classList.remove('open')}});
 // Icons (the app's stroke set)
 const icons={arrow:'M6 18L18 6M6 6h12v12',close:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L19 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',calendar:'M4 5h16v16H4ZM8 2v6M16 2v6M4 10h16',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l4 2',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',people:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6',target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',trophy:'M3 6l5 5 4-7 4 7 5-5-2 13H5ZM6 22h12',spark:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z',bolt:'M14 2L5 14h6l-1 8 9-13h-6Z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',edit:'M4 16L16 4l4 4L8 20H4ZM13 7l4 4',grid:'M4 4h16v16H4ZM4 9h16M4 14h16M9 4v16M14 4v16',competition:'M3 15l6-6 6 6 6-6'};
 document.getElementById('icongrid').innerHTML=Object.entries(icons).map(([n,d])=>'<div class="iconcell"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg><small>'+n+'</small></div>').join('');
