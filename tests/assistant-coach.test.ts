@@ -13,7 +13,7 @@ const pw='Synthetic-test-only-password';
 
 async function setup(){
  const db=new PGlite();
- for(const f of ['003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','008_independent_organizers','010_coaching','011_notifications','013_tournament_scope','014_assistant_coach','015_attendance'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
+ for(const f of ['003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','008_independent_organizers','010_coaching','011_notifications','013_tournament_scope','014_assistant_coach','015_attendance','016_packages'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
  const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};
  const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;
  const a=randomUUID(),other=randomUUID();
