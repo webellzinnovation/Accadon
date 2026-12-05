@@ -86,7 +86,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-role{background:#bdf52214;color:#bdf522;border:1px solid #bdf52240;font-weight:700}
 .live-sidebar nav button{color:#c9b8dc;border-radius:12px}
 .live-sidebar nav button:hover{color:#fff}
-.live-sidebar nav button[aria-current=page]{background:#3b2059;color:#bdf522;box-shadow:inset 3px 0 0 #bdf522;font-weight:700}
+.live-sidebar nav button[aria-current=page]{background:rgba(255,255,255,.13);color:#fff;font-weight:700}
 .live-sidebar-foot b{color:#f2e9ff}
 .live-sidebar-foot small{color:#a991bc}
 .live-sidebar-foot button{background:transparent;border:1px solid #644681;color:#d2c0e3;border-radius:12px}
