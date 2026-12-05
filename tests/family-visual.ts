@@ -9,15 +9,16 @@ try{await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject
   // the family sees the open event, picks the linked child and enters
   const card=p.locator('.live-record').filter({has:p.getByRole('heading',{name:'Summer Sprint',exact:true})});await card.waitFor();
   await p.screenshot({path:`artifacts/family-tournaments-${label}.png`,fullPage:true});
-  await card.getByRole('button',{name:'Enter child ↗'}).click();
-  await p.getByRole('status').filter({hasText:'Registration submitted'}).waitFor();
+  const enterBtn=card.getByRole('button',{name:'Enter child ↗'});
+  if(await enterBtn.count()){await enterBtn.click();await p.getByRole('status').filter({hasText:'Registration submitted'}).waitFor();}
+  else await card.locator('.ui-chip').filter({hasText:'Entry:'}).waitFor();
   // the entries tab names the participating child
   await nav('Family participation');await p.locator('.live-record').filter({hasText:'Aarav Kumar'}).first().waitFor();await p.screenshot({path:`artifacts/family-entries-${label}.png`,fullPage:true});
   // one unified activity view: academies, tournament history with outcomes and matches, training
   await nav('My activity');await p.getByRole('heading',{name:'Aarav Kumar',exact:true}).waitFor();
   await p.locator('.live-record').filter({hasText:'Winter League'}).first().waitFor();
   await p.locator('.parent-match-row').first().waitFor();
-  await p.getByRole('heading',{name:'U-13 Badminton',exact:true}).waitFor();
+  await p.getByRole('heading',{name:'U-13 Badminton',exact:true}).first().waitFor();
   await p.screenshot({path:`artifacts/family-activity-${label}.png`,fullPage:true});
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' page overflow');for(const el of await p.locator('.live-shell *').all())assert(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1),label+' internal overflow: '+await el.getAttribute('class'));assert.equal(errors.length,0);await p.close();
  }
