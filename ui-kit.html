@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accadon UI kit - design system v1</title>
@@ -18,12 +21,12 @@
 }
 *{margin:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6}
-h1,h2,h3,h4{font-family:'Trebuchet MS',Arial,sans-serif;font-weight:800;letter-spacing:-.035em}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.015em}
 button{font-family:inherit;cursor:pointer}
 /* Shell */
 .sitehead{background:var(--shell-head);padding:13px 26px;display:flex;align-items:center;gap:26px;border-bottom:1px solid #d9c8f5;position:sticky;top:0;z-index:40}
-.logo{font-family:'Trebuchet MS';font-weight:800;font-size:19px;color:var(--shell-side);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:19px;color:var(--shell-side);display:flex;align-items:center;gap:8px;text-decoration:none}
 .logo i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--orange)}
 .sitehead nav{display:flex;gap:20px;flex:1}
 .sitehead nav a{font-size:13px;color:#4a3a63;text-decoration:none;font-weight:600}
@@ -36,7 +39,7 @@ button{font-family:inherit;cursor:pointer}
 .side .acad{font-size:11px;color:var(--shell-side-mut,#9d86c4);margin-top:-12px;color:#9d86c4}
 .rolechip{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--lime);border:1px solid #4a3670;background:#2e1a4e;border-radius:6px;padding:6px 9px;text-transform:uppercase}
 .side nav{display:grid;gap:5px}
-.side nav button{border:0;background:transparent;color:#b8a3d9;padding:11px 12px;font-size:13px;text-align:left;border-radius:var(--r-btn);display:flex;justify-content:space-between;align-items:center}
+.side nav button{border:0;background:transparent;color:#b8a3d9;padding:12px 12px;font-size:15px;text-align:left;border-radius:var(--r-btn);display:flex;justify-content:space-between;align-items:center}
 .side nav button:hover{color:#fff}
 .side nav button.on{background:#3b2059;color:var(--lime);font-weight:700;box-shadow:inset 3px 0 0 var(--lime)}
 .sidefoot{margin-top:auto;display:grid;gap:6px;font-size:12px}
@@ -46,12 +49,12 @@ button{font-family:inherit;cursor:pointer}
 .crumbs{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:11px;color:var(--mut)}
 .crumbs .live{font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--green-ink);background:var(--green-bg);border:1px solid var(--green-line);border-radius:5px;padding:4px 7px}
 .eyebrow{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin-top:24px}
-h1{font-size:26px;margin:6px 0 4px}
-.sub{font-size:13px;color:var(--mut);margin-bottom:8px;max-width:660px}
+h1{font-size:34px;margin:6px 0 4px}
+.sub{font-size:16px;color:var(--mut);margin-bottom:8px;max-width:660px}
 section{margin-top:34px}
 .sec-h{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
-.sec-h b{font-family:'Trebuchet MS';font-size:17px}
-.sec-h span{font-size:11px;color:var(--mut)}
+.sec-h b{font-family:'Fraunces',Georgia,serif;font-size:23px}
+.sec-h span{font-size:14px;color:var(--mut)}
 /* Tokens */
 .swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .sw{background:var(--card);border:1px solid var(--line);border-radius:var(--r-btn);overflow:hidden}
@@ -68,41 +71,41 @@ section{margin-top:34px}
 .spscale{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
 .sp{background:#e9ddf7;border:1px solid #d6c1ed}
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);min-height:48px;padding:0 22px;font-size:12px;font-weight:700;border:1px solid transparent;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);min-height:52px;padding:0 28px;font-size:17px;font-weight:600;border:1px solid transparent;text-decoration:none}
 .btn.pri{background:var(--orange-deep);color:#fff}
 .btn.pri:hover{filter:brightness(.95)}
 .btn.sec{background:var(--card);border-color:var(--line);color:#475569}
 .btn.sec:hover{border-color:#a3e635;color:var(--lime-ink)}
 .btn.dan{background:var(--card);border-color:var(--red-line);color:var(--red-ink)}
 .btn.dis{background:var(--rowline);color:var(--faint);cursor:not-allowed}
-.btn.sm{min-height:36px;padding:0 15px;font-size:11px}
+.btn.sm{min-height:42px;padding:0 20px;font-size:15px}
 .btn.secd{background:transparent;border-color:#644681;color:#d2c0e3}
 .btn.secd:hover{border-color:var(--lime);color:var(--lime)}
 .btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:10px}
 .btnrow.dark{background:var(--shell-side);border-color:var(--shell-line)}
-.cap{width:100%;font-size:10px;color:var(--faint);font-family:monospace;margin:2px 0 0}
+.cap{width:100%;font-size:12px;color:var(--faint);font-family:monospace;margin:2px 0 0}
 .dark .cap{color:#a991bc}
 /* Forms */
 .inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
-.f{display:grid;gap:6px;font-size:12px;font-weight:600;color:#334155;align-content:start}
-.f input[type=text],.f input[type=email],.f textarea{border:1px solid var(--line);border-radius:var(--r-btn);min-height:48px;padding:10px 13px;font-size:13px;color:var(--ink);background:#fff;font-family:inherit;width:100%}
+.f{display:grid;gap:6px;font-size:14px;font-weight:600;color:#334155;align-content:start}
+.f input[type=text],.f input[type=email],.f textarea{border:1px solid var(--line);border-radius:var(--r-btn);min-height:52px;padding:12px 16px;font-size:16px;color:var(--ink);background:#fff;font-family:inherit;width:100%}
 .f textarea{min-height:74px;resize:vertical}
 .f input:focus-visible,.f textarea:focus-visible,.dd-btn:focus-visible,.dp-btn:focus-visible,.ed-body:focus-visible{outline:3px solid var(--lime-mid);outline-offset:1px;border-color:var(--lime-mid)}
-.f small{font-weight:400;color:var(--faint)}
+.f small{font-weight:400;color:var(--faint);font-size:13px}
 .chk{display:flex;align-items:center;gap:9px;font-weight:400;color:var(--mut)}
 .chk input{width:18px;height:18px;accent-color:var(--lime-mid)}
 /* Custom dropdown */
 .dd{position:relative}
-.dd-btn{width:100%;border:1px solid var(--line);border-radius:var(--r-btn);min-height:48px;padding:10px 13px;font-size:13px;background:#fff;display:flex;justify-content:space-between;align-items:center;color:var(--ink);font-weight:400}
+.dd-btn{width:100%;border:1px solid var(--line);border-radius:var(--r-btn);min-height:52px;padding:12px 16px;font-size:16px;background:#fff;display:flex;justify-content:space-between;align-items:center;color:var(--ink);font-weight:400}
 .dd-btn svg{flex-shrink:0}
 .dd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-btn);box-shadow:0 12px 30px rgba(15,23,42,.14);padding:5px;z-index:20;display:none}
 .dd.open .dd-menu{display:block}
-.dd-menu button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;padding:10px 11px;font-size:13px;border-radius:var(--r-ctl);color:var(--ink);text-align:left}
+.dd-menu button{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;padding:12px 13px;font-size:16px;border-radius:var(--r-ctl);color:var(--ink);text-align:left}
 .dd-menu button:hover{background:var(--rowline)}
 .dd-menu button.on{color:var(--lime-ink);font-weight:700}
 /* Date picker */
 .dp{position:relative}
-.dp-btn{width:100%;border:1px solid var(--line);border-radius:var(--r-btn);min-height:48px;padding:10px 13px;font-size:13px;background:#fff;display:flex;justify-content:space-between;align-items:center;color:var(--ink);font-weight:400}
+.dp-btn{width:100%;border:1px solid var(--line);border-radius:var(--r-btn);min-height:52px;padding:12px 16px;font-size:16px;background:#fff;display:flex;justify-content:space-between;align-items:center;color:var(--ink);font-weight:400}
 .dp-pop{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 30px rgba(15,23,42,.14);padding:12px;z-index:20;width:266px;display:none}
 .dp.open .dp-pop{display:block}
 .dp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -243,13 +246,13 @@ tr:last-child td{border-bottom:0}
     <div class="sw"><i style="background:#fffbeb;border-bottom:3px solid #b45309"></i><b>Pending</b><small>#fffbeb · #b45309</small></div>
     <div class="sw"><i style="background:#fff1f2;border-bottom:3px solid #be123c"></i><b>Danger</b><small>#fff1f2 · #be123c</small></div>
    </div>
-   <div class="swtitle">Typography · Trebuchet headings, Arial body</div>
+   <div class="swtitle">Typography · Fraunces headings, Inter body (Google Fonts, free)</div>
    <div class="typecol">
-    <div class="typerow"><small>page-title · 26px 800</small><h1 style="font-size:26px">Your tournament desk</h1></div>
-    <div class="typerow"><small>card-title · 17px 800</small><h3 style="font-size:17px">CreaseLine Cricket Academy</h3></div>
-    <div class="typerow"><small>body · 13px / 1.6</small><p style="font-size:13px;color:#334155">Manage saved tournaments across your permitted workspace.</p></div>
-    <div class="typerow"><small>muted · 12px</small><p style="font-size:12px;color:#64748b">Bengaluru · Koramangala · Coach: Arun</p></div>
-    <div class="typerow"><small>eyebrow · 10px 800 caps</small><span style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#94a3b8">ACADEMY ADMIN / STAGE 1</span></div>
+    <div class="typerow"><small>page-title · Fraunces 34px 700</small><h1 style="font-size:34px">Your tournament desk</h1></div>
+    <div class="typerow"><small>card-title · Fraunces 23px 700</small><h3 style="font-size:23px">CreaseLine Cricket Academy</h3></div>
+    <div class="typerow"><small>body · Inter 17px / 1.6</small><p style="font-size:17px;color:#334155">Manage saved tournaments across your permitted workspace.</p></div>
+    <div class="typerow"><small>muted · Inter 14px</small><p style="font-size:14px;color:#64748b">Bengaluru · Koramangala · Coach: Arun</p></div>
+    <div class="typerow"><small>eyebrow · Inter 12px 700 caps</small><span style="font-size:12px;font-weight:700;letter-spacing:.12em;color:#94a3b8">ACADEMY ADMIN / STAGE 1</span></div>
    </div>
    <div class="swtitle">Radius & spacing</div>
    <div class="rscale">
@@ -264,9 +267,9 @@ tr:last-child td{border-bottom:0}
    </div>
   </section>
 
-  <section id="buttons"><div class="sec-h"><b>02 · Buttons - one set</b><span>12px radius · 48px height · 12px/700 centered label</span></div>
+  <section id="buttons"><div class="sec-h"><b>02 · Buttons - one set</b><span>12px radius · 52px height · 17px/600 centered label</span></div>
    <div class="btnrow"><button class="btn pri">Save register</button><button class="btn sec">Review register ↗</button><button class="btn dan">Withdraw entry</button><button class="btn dis" disabled>Disabled</button><p class="cap">on white · primary white-on-orange (4.70:1 AA) / secondary outline / danger outline / disabled</p></div>
-   <div class="btnrow"><button class="btn pri sm">Mark attendance</button><button class="btn sec sm">Open academy ↗</button><p class="cap">compact · 36px height, same radius and weight (card actions)</p></div>
+   <div class="btnrow"><button class="btn pri sm">Mark attendance</button><button class="btn sec sm">Open academy ↗</button><p class="cap">compact · 42px height, same radius and weight (card actions)</p></div>
    <div class="btnrow dark"><button class="btn pri">Create academy</button><button class="btn secd">Sign out</button><p class="cap">on the dark shell · same orange primary, dark-outline secondary</p></div>
   </section>
 
