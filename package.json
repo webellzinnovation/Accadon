@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "start": "node dist-server/index.js",
     "db:migrate": "tsx server/migrate.ts",
+    "db:seed-demo": "tsx scripts/seed-demo.ts",
     "test": "tsx --test tests/*.test.ts",
     "test:visual": "tsx tests/visual.ts",
     "test:static": "tsx tests/static-preview.ts",
