@@ -68,6 +68,17 @@ section{margin-top:34px}
 .glasstage .hero h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:26px;margin:6px 0}
 .glassnote{margin-top:12px;font-size:13px;color:var(--mut);max-width:660px}
 @media(max-width:900px){.glasstage{grid-template-columns:1fr}}
+/* Glass shine - subtle diagonal light sweep, hover + gentle idle loop, CSS only */
+.glass{position:relative;overflow:hidden}
+.glass::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.10) 35%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.10) 65%,rgba(255,255,255,0) 100%);transform:translateX(-140%) skewX(-12deg);pointer-events:none;animation:glassIdle 6s ease-in-out infinite}
+.glasstage .glass:nth-child(2)::after{animation-delay:.7s}
+.glasstage .glass:nth-child(3)::after{animation-delay:1.4s}
+.glasstage .glass:nth-child(4)::after{animation-delay:.4s}
+.glass:hover::after{animation:glassSweep 1.2s ease,glassIdle 6s ease-in-out infinite 1.2s}
+@keyframes glassSweep{from{transform:translateX(-140%) skewX(-12deg)}to{transform:translateX(320%) skewX(-12deg)}}
+@keyframes glassIdle{0%{transform:translateX(-140%) skewX(-12deg)}18%{transform:translateX(320%) skewX(-12deg)}100%{transform:translateX(320%) skewX(-12deg)}}
+@media (prefers-reduced-motion:reduce){.glass::after{animation:none!important;display:none}}
+
 
 .sec-h{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
 .sec-h b{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:24px}
@@ -373,7 +384,7 @@ tr:last-child td{border-bottom:0}
     <div class="glass"><span class="gl-live">Live · Table 03</span><h3>U17 singles · Semi-final</h3><p>Aarav K vs Vihaan S · Games 2-1 · Best of 5</p><div class="glassrow"><span>Game 4 in play</span><span class="gl-score">9 : 7</span></div></div>
     <div class="glass hero"><small>Hero card on a dark stage</small><h3>City Circuit Open - finals day</h3><p>Hero panels, KPI stats and the live-match highlight may use glass on dark backgrounds. Tables, forms, dialogs and everyday cards stay solid white.</p><button class="btn pri sm">Open tournament ↗</button></div>
    </div>
-   <p class="glassnote">Rule: glass is a highlight material, not a surface. Use it for KPI/stat cards, the live-match highlight and hero cards on dark backgrounds. Never on tables, forms, dialogs or dense lists - those stay solid for readability.</p>
+   <p class="glassnote">A slow diagonal light sweep plays on hover and idles about every 6 seconds (off in reduced motion). Rule: glass is a highlight material, not a surface. Use it for KPI/stat cards, the live-match highlight and hero cards on dark backgrounds. Never on tables, forms, dialogs or dense lists - those stay solid for readability.</p>
   </section>
 
   <section id="icons"><div class="sec-h"><b>08 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
