@@ -10,6 +10,7 @@ import { TournamentHome } from './TournamentHome';
 import { TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
 import { InquiryForm } from './InquiryForm';
+import './brand-fonts.css';
 import './styles.css';
 import './app-theme.css';
 import { LiveWorkspace } from './LiveWorkspace';

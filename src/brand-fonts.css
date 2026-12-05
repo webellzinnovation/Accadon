@@ -1,0 +1,11 @@
+/* SINGLE FONT SWAP POINT.
+   Brand fonts for the whole app. When the licensed DX Neuegrid (headings) and
+   Trap (sub-headings/body) files arrive, replace the @import below with
+   @font-face rules pointing at the self-hosted files and update ONLY the two
+   variable values. Everything in the app reads these two variables. */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Archivo:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --font-head: 'Space Grotesk', 'Trebuchet MS', Arial, sans-serif; /* DX Neuegrid stand-in */
+  --font-body: 'Archivo', Arial, Helvetica, sans-serif; /* Trap stand-in */
+}
