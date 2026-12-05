@@ -13,7 +13,7 @@
  --shell-head:#ebdfff;--shell-side:#231139;--shell-foot:#30194a;--shell-line:#3a2263;
  --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--rowline:#f1f5f9;
  --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
- --orange:#fe8616;--orange-ink:#241238;--orange-deep:#c94a06;--lime:#bdf522;--lime-ink:#4d7c0f;--lime-mid:#65a30d;
+ --orange:#fe8616;--orange-ink:#241238;--orange-vivid:#fb6400;--lime:#bdf522;--lime-ink:#4d7c0f;--lime-mid:#65a30d;
  --green-bg:#ecfdf5;--green-line:#a7f3d0;--green-ink:#047857;
  --amber-bg:#fffbeb;--amber-line:#fde68a;--amber-ink:#b45309;
  --red-bg:#fff1f2;--red-line:#fecdd3;--red-ink:#be123c;
@@ -73,8 +73,8 @@ section{margin-top:34px}
 .sp{background:#e9ddf7;border:1px solid #d6c1ed}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r-btn);min-height:52px;padding:0 28px;font-size:17px;font-weight:600;border:1px solid transparent;text-decoration:none}
-.btn.pri{background:var(--orange-deep);color:#fff}
-.btn.pri:hover{filter:brightness(.95)}
+.btn.pri{background:var(--orange-vivid);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(251,100,0,.35)}
+.btn.pri:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(251,100,0,.45)}
 .btn.sec{background:var(--card);border-color:var(--line);color:#475569}
 .btn.sec:hover{border-color:#a3e635;color:var(--lime-ink)}
 .btn.dan{background:var(--card);border-color:var(--red-line);color:var(--red-ink)}
@@ -237,7 +237,7 @@ tr:last-child td{border-bottom:0}
    </div>
    <div class="swtitle">Action & accent</div>
    <div class="swgrid">
-    <div class="sw"><i style="background:#c94a06"></i><b>Primary orange</b><small>#c94a06 · white text 4.70:1</small></div>
+    <div class="sw"><i style="background:#fb6400"></i><b>Primary orange</b><small>#fb6400 · bold white 3.03:1 + glow</small></div>
     <div class="sw"><i style="background:#fe8616"></i><b>Brand orange</b><small>#fe8616 · logo + accents only</small></div>
     <div class="sw"><i style="background:#bdf522"></i><b>Lime accent</b><small>#bdf522 · on dark</small></div>
     <div class="sw"><i style="background:#65a30d"></i><b>Lime on white</b><small>#65a30d / #4d7c0f</small></div>
@@ -270,7 +270,7 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section id="buttons"><div class="sec-h"><b>02 · Buttons - one set</b><span>12px radius · 52px height · 17px/600 centered label</span></div>
-   <div class="btnrow"><button class="btn pri">Save register</button><button class="btn sec">Review register ↗</button><button class="btn dan">Withdraw entry</button><button class="btn dis" disabled>Disabled</button><p class="cap">on white · primary white-on-orange (4.70:1 AA) / secondary outline / danger outline / disabled</p></div>
+   <div class="btnrow"><button class="btn pri">Save register</button><button class="btn sec">Review register ↗</button><button class="btn dan">Withdraw entry</button><button class="btn dis" disabled>Disabled</button><p class="cap">on white · primary bold white on vivid orange #fb6400 (3.03:1, large-text AA) + soft glow / secondary outline / danger outline / disabled</p></div>
    <div class="btnrow"><button class="btn pri sm">Mark attendance</button><button class="btn sec sm">Open academy ↗</button><p class="cap">compact · 42px height, same radius and weight (card actions)</p></div>
    <div class="btnrow dark"><button class="btn pri">Create academy</button><button class="btn secd">Sign out</button><p class="cap">on the dark shell · same orange primary, dark-outline secondary</p></div>
   </section>
