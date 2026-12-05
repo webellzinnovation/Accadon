@@ -68,6 +68,88 @@ section{margin-top:34px}
 .glasstage .hero h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:26px;margin:6px 0}
 .glassnote{margin-top:12px;font-size:13px;color:var(--mut);max-width:660px}
 @media(max-width:900px){.glasstage{grid-template-columns:1fr}}
+/* 08 - Glass theme preview: full dashboard, frosted panels over the gradient */
+.gt-stage{margin-top:6px;border-radius:var(--r-card);padding:22px;background:radial-gradient(ellipse at 8% 0,#7c3aed 0,transparent 55%),radial-gradient(ellipse at 96% 92%,#fb6400 0,transparent 52%),linear-gradient(140deg,#2a1150,#1a0b33)}
+.gt-dash{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;min-width:0}
+.gt-glass{background:rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);border:1px solid rgba(255,255,255,.22);border-radius:var(--r-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 34px rgba(12,4,28,.28)}
+.gt-solid{background:rgba(255,255,255,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.65);border-radius:var(--r-card);box-shadow:0 14px 34px rgba(12,4,28,.25);color:#0f172a}
+.gt-side{padding:16px;display:flex;flex-direction:column;gap:6px;color:#e9dffa}
+.gt-side b{font-family:'Space Grotesk',Arial,sans-serif;font-size:15px;color:#fff;margin-bottom:8px}
+.gt-side nav{display:grid;gap:4px}
+.gt-side nav span{padding:9px 11px;border-radius:10px;font-size:13px;color:rgba(255,255,255,.72)}
+.gt-side nav span.on{background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.gt-side small{margin-top:auto;font-size:10px;color:rgba(255,255,255,.55)}
+.gt-main{display:grid;gap:14px;min-width:0}
+.gt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:#fff}
+.gt-top b{font-size:14px}
+.gt-top .gt-search{flex:1;max-width:260px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 12px;font-size:12px;color:rgba(255,255,255,.75)}
+.gt-top .gt-av{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.gt-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gt-grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;min-width:0}
+.gt-panel{padding:16px;min-width:0}
+.gt-panel h3{font-size:15px;margin:0 0 10px}
+.gt-panel table{width:100%;border-collapse:collapse;font-size:12px}
+.gt-panel th{text-align:left;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid #e2e8f0}
+.gt-panel td{padding:8px;border-bottom:1px solid #eef2f7}
+.gt-panel .gt-form label{display:grid;gap:5px;font-size:11px;font-weight:600;color:#475569;margin-bottom:10px}
+.gt-panel .gt-form input{border:1px solid #dbe3ee;background:rgba(255,255,255,.8);border-radius:10px;padding:9px 11px;font-size:12px}
+.gt-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,7,38,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:var(--r-card);z-index:5}
+.gt-overlay.open{display:flex}
+.gt-modal{width:min(340px,88%);padding:22px;color:#fff}
+.gt-modal h3{color:#fff;font-size:18px;margin:0 0 8px}
+.gt-modal p{font-size:13px;color:rgba(255,255,255,.82);margin:0 0 16px}
+.gt-modal .gt-acts{display:flex;gap:10px;justify-content:flex-end}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))){
+ .gt-glass,.gt-modal{background:rgba(43,23,74,.94)}
+ .gt-solid{background:#ffffff}
+}
+@media (prefers-reduced-transparency: reduce){.gt-glass,.gt-modal{background:rgba(43,23,74,.94)}.gt-solid{background:#ffffff}}
+
+/* 09 - Motion: one token set, CSS-first demos */
+.mo-tokens{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mo-tokens code{background:#fff;border:1px solid var(--line);border-radius:var(--r-chip);padding:8px 12px;font-size:12px;color:#5b21b6}
+.mo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mo-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:16px;min-width:0;overflow:hidden}
+.mo-card>small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.mo-stage{background:var(--bg);border:1px solid var(--rowline);border-radius:12px;padding:14px;min-height:86px;display:flex;flex-direction:column;gap:8px;justify-content:center;position:relative;overflow:hidden}
+.mo-page{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;font-weight:600}
+.mo-page small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.mo-card.play .mo-page{animation:moRoute var(--dur-slow,300ms) cubic-bezier(.22,1,.36,1)}
+@keyframes moRoute{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.mo-btn{border:0;border-radius:12px;background:var(--orange-vivid);color:#fff;font-weight:700;font-size:14px;padding:12px 18px;align-self:flex-start;box-shadow:0 6px 18px rgba(251,100,0,.32);transition:transform 150ms cubic-bezier(.22,1,.36,1),box-shadow 150ms cubic-bezier(.22,1,.36,1)}
+.mo-btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(251,100,0,.4)}
+.mo-btn:active{transform:scale(.96)}
+.mo-lift{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;transition:transform 220ms cubic-bezier(.22,1,.36,1),box-shadow 220ms cubic-bezier(.22,1,.36,1)}
+.mo-lift:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(35,17,57,.12)}
+.mo-dd{position:relative}
+.mo-dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px}
+.mo-dd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:12px;padding:5px;display:none;z-index:6;box-shadow:0 12px 28px rgba(35,17,57,.14)}
+.mo-dd.open .mo-dd-menu{display:block;animation:moPop 220ms cubic-bezier(.22,1,.36,1)}
+.mo-dd-menu button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:9px 11px;border-radius:8px;font-size:13px}
+.mo-dd-menu button:hover{background:#f3eafa}
+@keyframes moPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.mo-tabs{display:flex;gap:6px}
+.mo-tabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;color:var(--mut)}
+.mo-tabs button.on{background:#231139;color:#fff;border-color:#231139}
+.mo-tabpanel{font-size:12px;color:var(--mut)}
+.mo-card.play .mo-tabpanel{animation:moFade 220ms cubic-bezier(.22,1,.36,1)}
+@keyframes moFade{from{opacity:0}to{opacity:1}}
+.mo-toast{position:absolute;left:14px;right:14px;bottom:12px;background:#231139;color:#fff;border-radius:12px;padding:11px 14px;font-size:12px;display:none;box-shadow:0 12px 28px rgba(35,17,57,.3)}
+.mo-toast.show{display:block;animation:moToast 300ms cubic-bezier(.22,1,.36,1)}
+@keyframes moToast{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mo-list{display:grid;gap:6px}
+.mo-list div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px}
+.mo-card.play .mo-list div{animation:moRoute 300ms cubic-bezier(.22,1,.36,1) both}
+.mo-card.play .mo-list div:nth-child(2){animation-delay:60ms}
+.mo-card.play .mo-list div:nth-child(3){animation-delay:120ms}
+.mo-card.play .mo-list div:nth-child(4){animation-delay:180ms}
+.mo-skel{display:grid;gap:8px}
+.mo-skel span{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,#eef1f6 25%,#e0e6ef 50%,#eef1f6 75%);background-size:200% 100%;animation:moSkel 1.4s linear infinite}
+.mo-skel span:nth-child(1){width:55%;height:18px}
+@keyframes moSkel{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.mo *,.mo-card.play *{animation:none!important;transition:none!important}.mo-toast.show{animation:none!important}}
+@media(max-width:900px){.mo{grid-template-columns:1fr}.gt-dash{grid-template-columns:1fr}.gt-grid2{grid-template-columns:1fr}.gt-kpis{grid-template-columns:1fr}}
+
 /* Glass shine - subtle diagonal light sweep, hover + gentle idle loop, CSS only */
 .glass{position:relative;overflow:hidden}
 .glass::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.10) 35%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.10) 65%,rgba(255,255,255,0) 100%);transform:translateX(-140%) skewX(-12deg);pointer-events:none;animation:glassIdle 6s ease-in-out infinite}
@@ -216,7 +298,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <header class="sitehead">
  <a class="logo" href="#"><i></i>Accadon</a>
- <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#glass">Glass</a><a href="#icons">Icons</a></nav>
+ <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#glass">Glass</a><a href="#glass-theme">Glass theme</a><a href="#motion">Motion</a><a href="#icons">Icons</a></nav>
  <span class="kitflag">Design kit v1 · draft for approval</span>
  <button class="menu-btn" id="menuBtn">Menu</button>
 </header>
@@ -231,6 +313,9 @@ tr:last-child td{border-bottom:0}
    <button data-t="editor">Text editor <span>›</span></button>
    <button data-t="overlays">Popups & tabs <span>›</span></button>
    <button data-t="data">Cards & data <span>›</span></button>
+   <button data-t="glass">Glass <span>›</span></button>
+   <button data-t="glass-theme">Glass theme <span>›</span></button>
+   <button data-t="motion">Motion <span>›</span></button>
    <button data-t="icons">Icons <span>›</span></button>
   </nav>
   <div class="sidefoot"><b>Accadon design system</b><small>v1 · white content on dark shell</small></div>
@@ -387,7 +472,45 @@ tr:last-child td{border-bottom:0}
    <p class="glassnote">A slow diagonal light sweep plays on hover and idles about every 6 seconds (off in reduced motion). Rule: glass is a highlight material, not a surface. Use it for KPI/stat cards, the live-match highlight and hero cards on dark backgrounds. Never on tables, forms, dialogs or dense lists - those stay solid for readability.</p>
   </section>
 
-  <section id="icons"><div class="sec-h"><b>08 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
+  <section id="glass-theme"><div class="sec-h"><b>08 · Glass theme preview</b><span>one full dashboard in frost - sidebar, top bar, KPIs, table, form, modal · compare with the white workspace</span></div>
+   <div class="gt-stage">
+    <div class="gt-dash">
+     <aside class="gt-side gt-glass"><b>◆ Accadon</b><nav><span class="on">Dashboard</span><span>Tournaments</span><span>Players</span><span>Payments</span></nav><small>Glass theme · preview only</small></aside>
+     <div class="gt-main">
+      <header class="gt-top gt-glass"><b>Academy dashboard</b><span class="gt-search">Search players, batches…</span><span class="gt-av">ND</span></header>
+      <div class="gt-kpis">
+       <div class="glass"><small>Registered players</small><strong>132</strong><span>Across 6 batches</span></div>
+       <div class="glass"><small>Sessions this week</small><strong>18</strong><span>Morning + evening</span></div>
+       <div class="glass"><small>Fees collected</small><strong>92%</strong><span>November cycle</span></div>
+      </div>
+      <div class="gt-grid2">
+       <div class="gt-panel gt-solid"><h3>Attendance today</h3><table><tr><th>Player</th><th>Batch</th><th>Status</th></tr><tr><td>Aarav S</td><td>Foundation</td><td><span class="chip g">Present</span></td></tr><tr><td>Diya M</td><td>Foundation</td><td><span class="chip r">Absent</span></td></tr><tr><td>Rohan K</td><td>Development</td><td><span class="chip a">Excused</span></td></tr></table></div>
+       <div class="gt-panel gt-solid gt-form"><h3>Quick note</h3><div class="gt-form"><label>Batch<input value="Foundation"/></label><label>Note<input value="Nets moved to Court A"/></label><button class="btn pri sm">Save note</button></div></div>
+      </div>
+      <div><button class="btn sec sm" id="gtOpen" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff">Preview modal in glass theme</button></div>
+     </div>
+     <div class="gt-overlay" id="gtOverlay"><div class="gt-modal gt-glass"><h3>Publish the Winter Smash draw?</h3><p>Players and parents can see fixtures immediately. Frosted modal over a dimmed, blurred stage.</p><div class="gt-acts"><button class="btn sec sm" id="gtClose" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff">Cancel</button><button class="btn pri sm">Publish draw</button></div></div></div>
+    </div>
+   </div>
+   <p class="glassnote">Frosted panels sit over the brand gradient; tables and forms use a more opaque frost (92% white) with dark text so body copy stays AA. Performance: backdrop-filter repaints the blur on scroll and can drop frames on low-end phones. Fallbacks ship with it: no backdrop-filter support, or prefers-reduced-transparency, gets solid panels via @supports and a media query. App-wide use only after approval.</p>
+  </section>
+
+  <section id="motion"><div class="sec-h"><b>09 · Motion</b><span>one token set · 150-300ms · one easing curve · CSS-first · reduced-motion respected</span></div>
+   <div class="mo-tokens"><code>--dur-fast: 150ms</code><code>--dur-med: 220ms</code><code>--dur-slow: 300ms</code><code>--ease: cubic-bezier(.22, 1, .36, 1)</code></div>
+   <div class="mo">
+    <div class="mo-card" id="moPageCard"><small>Page / route fade-slide · 300ms</small><div class="mo-stage"><div class="mo-page">Tournaments<small>12 open events near you</small></div></div><button class="btn sec sm" id="moPageReplay">Replay</button></div>
+    <div class="mo-card"><small>Button hover + press · 150ms</small><div class="mo-stage"><button class="mo-btn">Save tournament</button></div></div>
+    <div class="mo-card"><small>Card hover lift · 220ms</small><div class="mo-stage"><div class="mo-lift"><b>Winter Smash Open</b><br/><span style="color:var(--mut);font-size:12px">Badminton · Round robin · 24 Dec</span></div></div></div>
+    <div class="mo-card"><small>Dropdown / popup open · 220ms</small><div class="mo-stage"><div class="mo-dd" id="moDd"><button class="mo-dd-btn" aria-expanded="false"><span>Choose a sport</span><span>⌄</span></button><div class="mo-dd-menu"><button>Badminton</button><button>Cricket</button><button>Table tennis</button></div></div></div></div>
+    <div class="mo-card" id="moTabCard"><small>Tab switch · 220ms</small><div class="mo-stage"><div class="mo-tabs" id="moTabs"><button class="on">Matches</button><button>Standings</button></div><div class="mo-tabpanel" id="moTabPanel">6 fixtures · 2 in progress · Semi-finals next</div></div></div>
+    <div class="mo-card"><small>Toast · 300ms in</small><div class="mo-stage"><button class="btn sec sm" id="moToastBtn">Show toast</button><div class="mo-toast" id="moToast">Draw published. Players can see fixtures now.</div></div></div>
+    <div class="mo-card" id="moListCard"><small>List item entrance · staggered</small><div class="mo-stage"><div class="mo-list"><div>Aarav S · Foundation · Present</div><div>Diya M · Foundation · Absent</div><div>Rohan K · Development · Excused</div><div>Meera J · Development · Present</div></div></div><button class="btn sec sm" id="moListReplay">Replay</button></div>
+    <div class="mo-card"><small>Skeleton loading · shimmer</small><div class="mo-stage"><div class="mo-skel"><span></span><span></span><span style="width:80%"></span><span style="width:65%"></span></div></div></div>
+   </div>
+   <p class="glassnote">One easing curve everywhere, durations 150-300ms, CSS transitions and keyframes only - no animation library. With prefers-reduced-motion, every animation and transition above switches off. App-wide rollout only after approval.</p>
+  </section>
+
+  <section id="icons"><div class="sec-h"><b>10 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
    <div class="icongrid" id="icongrid"></div>
   </section>
  </main>
@@ -434,6 +557,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){scrim.classList.rem
 // Icons (the app's stroke set)
 const icons={arrow:'M6 18L18 6M6 6h12v12',close:'M6 6l12 12M18 6L6 18',check:'M5 12l5 5L19 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',calendar:'M4 5h16v16H4ZM8 2v6M16 2v6M4 10h16',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l4 2',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',people:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 20v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6',target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',trophy:'M3 6l5 5 4-7 4 7 5-5-2 13H5ZM6 22h12',spark:'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z',bolt:'M14 2L5 14h6l-1 8 9-13h-6Z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',edit:'M4 16L16 4l4 4L8 20H4ZM13 7l4 4',grid:'M4 4h16v16H4ZM4 9h16M4 14h16M9 4v16M14 4v16',competition:'M3 15l6-6 6 6 6-6'};
 document.getElementById('icongrid').innerHTML=Object.entries(icons).map(([n,d])=>'<div class="iconcell"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg><small>'+n+'</small></div>').join('');
+
+// Glass theme modal
+const gtOverlay=document.getElementById('gtOverlay');
+document.getElementById('gtOpen').onclick=()=>gtOverlay.classList.add('open');
+document.getElementById('gtClose').onclick=()=>gtOverlay.classList.remove('open');
+gtOverlay.onclick=e=>{if(e.target===gtOverlay)gtOverlay.classList.remove('open')};
+// Motion demos
+const replay=(card)=>{card.classList.remove('play');void card.offsetWidth;card.classList.add('play')};
+document.getElementById('moPageReplay').onclick=()=>replay(document.getElementById('moPageCard'));
+document.getElementById('moListReplay').onclick=()=>replay(document.getElementById('moListCard'));
+const moTabs=document.getElementById('moTabs');const moTabPanel=document.getElementById('moTabPanel');
+const moTabData={'Matches':'6 fixtures · 2 in progress · Semi-finals next','Standings':'Aarav S leads · 9 pts · 3 wins'};
+moTabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{moTabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');moTabPanel.textContent=moTabData[b.textContent];replay(document.getElementById('moTabCard'))});
+const moToast=document.getElementById('moToast');let moToastT=null;
+document.getElementById('moToastBtn').onclick=()=>{moToast.classList.remove('show');void moToast.offsetWidth;moToast.classList.add('show');clearTimeout(moToastT);moToastT=setTimeout(()=>moToast.classList.remove('show'),2600)};
+const moDd=document.getElementById('moDd');
+moDd.querySelector('.mo-dd-btn').onclick=e=>{e.stopPropagation();const open=moDd.classList.toggle('open');moDd.querySelector('.mo-dd-btn').setAttribute('aria-expanded',open)};
+moDd.querySelectorAll('.mo-dd-menu button').forEach(o=>o.onclick=()=>{moDd.querySelector('.mo-dd-btn span').textContent=o.textContent;moDd.classList.remove('open')});
+document.addEventListener('click',e=>{if(!moDd.contains(e.target))moDd.classList.remove('open')});
 </script>
 </body>
 </html>
