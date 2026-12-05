@@ -10,17 +10,18 @@ const fmt=(f:string)=>f.replaceAll('_',' ');
 const stateChip=(s:string)=>s==='completed'?'g':s==='scheduled'?'s':'a';
 const stateLabel=(s:string)=>s==='completed'?'Completed':s==='scheduled'?'Scheduled':s==='bye'?'Bye':s;
 
-function PubMatch({m,format}:{m:PMatch;format:string}){
+function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
  const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
  const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
- const label=format==='single_elimination'?null:`Round ${m.round}`;
+ const prefix=format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
+ const label=`${prefix}${m.position}`;
  return <article className="competition-match wttx-match">
-  <div className="wttx-meta"><span><b>M{m.position+1}</b>{label?` · ${label}`:''}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
+  <div className="wttx-meta"><span><b>{label}</b></span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
   <div className="wttx-rows">
    <div className={`wttx-row${aWin?' win':''}`}><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span></div>
    <div className={`wttx-row${bWin?' win':''}`}><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span></div>
   </div>
-  <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{stateLabel(m.status)}</span><span>{m.winner_name?`${m.winner_name} advances`:''}</span></div>
+  <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{stateLabel(m.status)}</span><span>{format==='single_elimination'&&m.winner_name?`${m.winner_name} advances`:''}</span></div>
  </article>;
 }
 
@@ -56,10 +57,10 @@ export function PublicTournament({id}:{id:string}){
     {data.format!=='round_robin'&&<button role="tab" aria-selected={tab==='draw'} onClick={()=>setTab('draw')}>Draw</button>}
     <button role="tab" aria-selected={tab==='matches'} onClick={()=>setTab('matches')}>{data.format==='round_robin'?'Matches & standings':'Matches'}</button>
    </div>
-   {tab==='draw'&&data.format!=='round_robin'&&<div className="wttx-bracket-scroll" tabIndex={0} role="region" aria-label="Scrollable knockout bracket"><div className="competition-bracket wttx-bracket">{rounds.map(r=><div className="competition-round wttx-bcol" key={r}><h4>{roundName(r)}</h4><div className="wttx-bcol-matches">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format}/>)}</div></div>)}</div></div>}
+   {tab==='draw'&&data.format!=='round_robin'&&<div className="wttx-bracket-scroll" tabIndex={0} role="region" aria-label="Scrollable knockout bracket"><div className="competition-bracket wttx-bracket">{rounds.map(r=><div className="competition-round wttx-bcol" key={r}><h4>{roundName(r)}</h4><div className="wttx-bcol-matches">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div></div>)}</div></div>}
    {tab==='matches'&&<>
     {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
-    <div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format}/>)}</div>)}</div>
+    <div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div>)}</div>
    </>}
   </>}
   <p className="pub-t-foot">Public tournament page by Accadon. Entries and scoring are managed by the organizer; contact the academy for corrections.</p>
