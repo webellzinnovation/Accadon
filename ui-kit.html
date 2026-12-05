@@ -148,6 +148,54 @@ section{margin-top:34px}
 .mo-skel span:nth-child(1){width:55%;height:18px}
 @keyframes moSkel{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.mo *,.mo-card.play *{animation:none!important;transition:none!important}.mo-toast.show{animation:none!important}}
+
+/* 10 - Tournament page (WTT-style layout): dense match rows, bracket tree, group tables */
+.wtt{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;margin-top:6px}
+.wtt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wtt-head b{font-family:'Space Grotesk',Arial,sans-serif;font-size:19px}
+.wtt-head span{font-size:12px;color:var(--mut)}
+.wtt-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
+.wtt-tabs button{border:0;background:transparent;padding:11px 14px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2.5px solid transparent}
+.wtt-tabs button.on{color:var(--ink);border-bottom-color:var(--orange-vivid)}
+.wtt-body{padding:16px 18px;display:grid;gap:20px}
+.wtt-round{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.wtt-matches{display:grid;gap:8px}
+.wtt-match{border:1px solid var(--line);border-radius:12px;padding:10px 14px 8px}
+.wtt-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mut);margin-bottom:6px}
+.wtt-meta b{color:var(--ink);font-weight:700}
+.wtt-rows{display:grid;gap:2px}
+.wtt-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:3px 0}
+.wtt-row .p{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--mut)}
+.wtt-row .p b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wtt-row .tag{flex:none;font-size:9px;font-weight:800;letter-spacing:.06em;color:#5b21b6;background:#f3eafa;border-radius:6px;padding:3px 6px}
+.wtt-row .gw{font-family:'Space Grotesk',Arial,sans-serif;font-size:17px;font-weight:700;width:20px;text-align:center;color:var(--mut)}
+.wtt-row .gs{display:flex;gap:9px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.wtt-row .gs b{font-weight:400;min-width:14px;text-align:center}
+.wtt-row.win .p,.wtt-row.win .p b{color:var(--ink)}
+.wtt-row.win .p b{font-weight:800}
+.wtt-row.win .gw{color:var(--ink)}
+.wtt-row.win .gs b{color:var(--mut)}
+.wtt-row.win .gs b.gwin{color:var(--ink);font-weight:800}
+.wtt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid var(--rowline);font-size:11px;color:var(--faint)}
+.wtt-bracket-scroll{overflow-x:auto;padding-bottom:4px}
+.wtt-bracket{display:grid;grid-template-columns:repeat(3,max-content);gap:0 34px;align-items:center;min-width:0}
+.wtt-bcol{display:grid;gap:14px;align-content:space-around;position:relative;height:100%}
+.wtt-bcol>h4{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 2px}
+.wtt-bm{border:1px solid var(--line);border-radius:12px;padding:9px 12px 7px;width:238px;background:#fff;position:relative}
+.wtt-bm .wtt-row{padding:2px 0}
+.wtt-bm .wtt-meta{margin-bottom:4px}
+.wtt-bm.winner-card{border-color:#c9b5df;background:#fbf8fe}
+.wtt-champ{display:flex;align-items:center;gap:10px;border:1px dashed var(--orange);background:#fff7f0;border-radius:12px;padding:12px 14px;width:238px}
+.wtt-champ b{font-size:14px}
+.wtt-champ small{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.wtt-group{border:1px solid var(--line);border-radius:12px;overflow:auto}
+.wtt-group table{width:100%;border-collapse:collapse;font-size:13px;min-width:430px}
+.wtt-group caption{text-align:left;font-size:12px;font-weight:700;padding:10px 14px 4px}
+.wtt-group th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.wtt-group td{padding:8px 10px;border-bottom:1px solid var(--rowline);font-variant-numeric:tabular-nums}
+.wtt-group tr.q td{background:#f4fbf1}
+.wtt-group td.pts{font-weight:800}
+@media(max-width:700px){.wtt-body{padding:12px}.wtt-row .gs{gap:6px;font-size:11px}}
 @media(max-width:900px){.mo{grid-template-columns:1fr}.gt-dash{grid-template-columns:1fr}.gt-grid2{grid-template-columns:1fr}.gt-kpis{grid-template-columns:1fr}}
 
 /* Glass shine - subtle diagonal light sweep, hover + gentle idle loop, CSS only */
@@ -298,7 +346,7 @@ tr:last-child td{border-bottom:0}
 <body>
 <header class="sitehead">
  <a class="logo" href="#"><i></i>Accadon</a>
- <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#glass">Glass</a><a href="#glass-theme">Glass theme</a><a href="#motion">Motion</a><a href="#icons">Icons</a></nav>
+ <nav><a href="#tokens">Tokens</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#overlays">Popups</a><a href="#data">Data</a><a href="#glass">Glass</a><a href="#glass-theme">Glass theme</a><a href="#motion">Motion</a><a href="#wtt">Tournament</a><a href="#icons">Icons</a></nav>
  <span class="kitflag">Design kit v1 · draft for approval</span>
  <button class="menu-btn" id="menuBtn">Menu</button>
 </header>
@@ -316,6 +364,7 @@ tr:last-child td{border-bottom:0}
    <button data-t="glass">Glass <span>›</span></button>
    <button data-t="glass-theme">Glass theme <span>›</span></button>
    <button data-t="motion">Motion <span>›</span></button>
+   <button data-t="wtt">Tournament <span>›</span></button>
    <button data-t="icons">Icons <span>›</span></button>
   </nav>
   <div class="sidefoot"><b>Accadon design system</b><small>v1 · white content on dark shell</small></div>
@@ -510,7 +559,57 @@ tr:last-child td{border-bottom:0}
    <p class="glassnote">One easing curve everywhere, durations 150-300ms, CSS transitions and keyframes only - no animation library. With prefers-reduced-motion, every animation and transition above switches off. App-wide rollout only after approval.</p>
   </section>
 
-  <section id="icons"><div class="sec-h"><b>10 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
+  <section id="wtt"><div class="sec-h"><b>10 · Tournament page (WTT-style layout)</b><span>dense match rows · bracket tree · group tables - layout pattern in the spirit of pro tour results pages, our kit styling</span></div>
+   <div class="wtt">
+    <div class="wtt-head"><div><b>City Circuit Open</b><br/><span>U17 singles · Table tennis · Bengaluru · Fictional demo</span></div><span class="chip g">Live</span></div>
+    <div class="wtt-tabs"><button class="on">Matches</button><button>Draw</button><button>Groups</button><button>Schedule</button></div>
+    <div class="wtt-body">
+     <div><div class="wtt-round">Semi-finals</div><div class="wtt-matches" style="margin-top:8px">
+      <div class="wtt-match"><div class="wtt-meta"><span><b>SF1</b> · Semi-final</span><span>Table 03 · Best of 5</span></div>
+       <div class="wtt-rows">
+        <div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span><span class="gs"><b class="gwin">11</b><b>8</b><b class="gwin">11</b><b class="gwin">11</b></span></div>
+        <div class="wtt-row"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span><span class="gs"><b>7</b><b class="gwin">11</b><b>6</b><b>8</b></span></div>
+       </div>
+       <div class="wtt-foot"><span class="chip g">Completed · Demo</span><span>Winner advances to Final</span></div></div>
+      <div class="wtt-match"><div class="wtt-meta"><span><b>SF2</b> · Semi-final</span><span>Table 02 · Best of 5</span></div>
+       <div class="wtt-rows">
+        <div class="wtt-row"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span><span class="gs"><b class="gwin">11</b><b>9</b><b class="gwin">11</b><b>—</b></span></div>
+        <div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span><span class="gs"><b>8</b><b class="gwin">11</b><b>7</b><b>—</b></span></div>
+       </div>
+       <div class="wtt-foot"><span class="chip a">In progress · Demo</span><span>Game 5 · 6-4</span></div></div>
+     </div></div>
+     <div><div class="wtt-round">Knockout bracket</div>
+      <div class="wtt-bracket-scroll"><div class="wtt-bracket" style="margin-top:8px">
+       <div class="wtt-bcol"><h4>Quarter-finals</h4>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF1</b></span><span>T1</span></div><div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Ishan D.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF2</b></span><span>T2</span></div><div class="wtt-row win"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Kabir T.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF3</b></span><span>T1</span></div><div class="wtt-row win"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Dev M.</b><span class="tag">WWX</span></span><span class="gw">0</span></div></div>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>QF4</b></span><span>T3</span></div><div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">3</span></div><div class="wtt-row win"><span class="p"><b>Isha R.</b><span class="tag">WWX</span></span><span class="gw">1</span></div></div>
+       </div>
+       <div class="wtt-bcol"><h4>Semi-finals</h4>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>SF1</b></span><span>T3</span></div><div class="wtt-row win"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">3</span></div><div class="wtt-row"><span class="p"><b>Vihaan S.</b><span class="tag">FSP</span></span><span class="gw">1</span></div></div>
+        <div class="wtt-bm"><div class="wtt-meta"><span><b>SF2</b></span><span>T2</span></div><div class="wtt-row"><span class="p"><b>Rohan P.</b><span class="tag">NCA</span></span><span class="gw">2</span></div><div class="wtt-row"><span class="p"><b>Arjun N.</b><span class="tag">CCC</span></span><span class="gw">2</span></div></div>
+       </div>
+       <div class="wtt-bcol"><h4>Final</h4>
+        <div class="wtt-bm winner-card"><div class="wtt-meta"><span><b>F</b></span><span>T1</span></div><div class="wtt-row"><span class="p"><b>Aarav K.</b><span class="tag">NCA</span></span><span class="gw">—</span></div><div class="wtt-row"><span class="p"><b>SF2 winner</b></span><span class="gw">—</span></div></div>
+        <div class="wtt-champ"><div><small>Champion</small><b>To be decided</b></div></div>
+       </div>
+      </div></div>
+     </div>
+     <div><div class="wtt-round">Group A · Round robin</div>
+      <div class="wtt-group" style="margin-top:8px"><table><caption>Top 2 qualify for the knockout</caption><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr>
+       <tr class="q"><td>1</td><td>Aarav K. <span class="tag">NCA</span></td><td>3</td><td>3</td><td>0</td><td class="pts">6</td></tr>
+       <tr class="q"><td>2</td><td>Vihaan S. <span class="tag">FSP</span></td><td>3</td><td>2</td><td>1</td><td class="pts">5</td></tr>
+       <tr><td>3</td><td>Kabir T. <span class="tag">CCC</span></td><td>3</td><td>1</td><td>2</td><td class="pts">4</td></tr>
+       <tr><td>4</td><td>Dev M. <span class="tag">WWX</span></td><td>3</td><td>0</td><td>3</td><td class="pts">3</td></tr>
+      </table></div>
+     </div>
+    </div>
+   </div>
+   <p class="glassnote">Replaces the big match cards: each match is two dense rows - name with academy tag, games won, per-game points in tabular figures, status chip, table and round in the meta line. Knockouts get a real bracket tree (scrolls sideways on phones), round robins get compact group tables with qualification rows tinted. Layout pattern only; styling, fonts and chips are our kit. All names fictional.</p>
+  </section>
+
+  <section id="icons"><div class="sec-h"><b>11 · Icons</b><span>the app's stroke icon set, 24-unit box, never font glyphs</span></div>
    <div class="icongrid" id="icongrid"></div>
   </section>
  </main>
