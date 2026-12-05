@@ -5,10 +5,10 @@ import {readFileSync} from 'node:fs';
 import {seedDemo} from '../server/seed-demo.js';
 import {verifyPassword} from '../server/live.js';
 
-const MIGRATIONS=['001_inquiries','002_academy_inquiries','003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching','011_notifications','012_payments','013_tournament_scope'];
+const MIGRATIONS=['001_inquiries','002_academy_inquiries','003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching','011_notifications','012_payments','013_tournament_scope','014_assistant_coach'];
 const PW='Demo-seed-password-1';
-const KEYS=['ADMIN_CREASELINE','COACH_CREASELINE','FAMILY_CREASELINE','ORGANIZER_CREASELINE','ADMIN_SMASHCRAFTERS','COACH_SMASHCRAFTERS','FAMILY_SMASHCRAFTERS','ORGANIZER_SMASHCRAFTERS','PARENT','PLAYER'];
-const EMAILS:Record<string,string>={ADMIN_CREASELINE:'admin@creaseline.test',COACH_CREASELINE:'coach@creaseline.test',FAMILY_CREASELINE:'family@creaseline.test',ORGANIZER_CREASELINE:'tournaments@creaseline.test',ADMIN_SMASHCRAFTERS:'admin@smashcrafters.test',COACH_SMASHCRAFTERS:'coach@smashcrafters.test',FAMILY_SMASHCRAFTERS:'family@smashcrafters.test',ORGANIZER_SMASHCRAFTERS:'tournaments@smashcrafters.test',PARENT:'parent@accadon.test',PLAYER:'player@accadon.test'};
+const KEYS=['ADMIN_CREASELINE','COACH_CREASELINE','ASSISTANT_CREASELINE','FAMILY_CREASELINE','ORGANIZER_CREASELINE','ADMIN_SMASHCRAFTERS','COACH_SMASHCRAFTERS','ASSISTANT_SMASHCRAFTERS','FAMILY_SMASHCRAFTERS','ORGANIZER_SMASHCRAFTERS','PARENT','PLAYER'];
+const EMAILS:Record<string,string>={ADMIN_CREASELINE:'admin@creaseline.test',COACH_CREASELINE:'coach@creaseline.test',ASSISTANT_CREASELINE:'assistant@creaseline.test',FAMILY_CREASELINE:'family@creaseline.test',ORGANIZER_CREASELINE:'tournaments@creaseline.test',ADMIN_SMASHCRAFTERS:'admin@smashcrafters.test',COACH_SMASHCRAFTERS:'coach@smashcrafters.test',ASSISTANT_SMASHCRAFTERS:'assistant@smashcrafters.test',FAMILY_SMASHCRAFTERS:'family@smashcrafters.test',ORGANIZER_SMASHCRAFTERS:'tournaments@smashcrafters.test',PARENT:'parent@accadon.test',PLAYER:'player@accadon.test'};
 
 async function boot(){
  const db=new PGlite();
@@ -26,7 +26,7 @@ test('demo seed creates one login per role with valid credentials and correct sc
   assert.equal(r.rows.length,1,`missing account ${EMAILS[key]}`);
   assert.ok(await verifyPassword(PW,r.rows[0].password_hash as string),`password does not verify for ${EMAILS[key]}`);
  }
- const scoped=await query("SELECT email FROM app_users WHERE email LIKE '%.test' AND ((role IN ('academy_admin','family','coach') AND academy_id IS NULL) OR (role IN ('organizer','parent','player') AND academy_id IS NOT NULL))");
+ const scoped=await query("SELECT email FROM app_users WHERE email LIKE '%.test' AND ((role IN ('academy_admin','family','coach','assistant_coach') AND academy_id IS NULL) OR (role IN ('organizer','parent','player') AND academy_id IS NOT NULL))");
  assert.equal(scoped.rows.length,0,'role/academy scoping violated');
  const subs=await query("SELECT COUNT(*)::int AS n FROM academy_subscriptions s JOIN academies a ON a.id=s.academy_id WHERE a.name IN ('CreaseLine','SmashCrafters')");
  assert.equal(subs.rows[0].n,2);

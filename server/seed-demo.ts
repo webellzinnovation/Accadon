@@ -16,10 +16,12 @@ interface AccountSpec{key:string;email:string;name:string;role:string;academy?:'
 const ACCOUNTS:AccountSpec[]=[
  {key:'ADMIN_CREASELINE',email:'admin@creaseline.test',name:'CreaseLine Admin',role:'academy_admin',academy:'creaseline'},
  {key:'COACH_CREASELINE',email:'coach@creaseline.test',name:'Deepak Coach',role:'coach',academy:'creaseline'},
+ {key:'ASSISTANT_CREASELINE',email:'assistant@creaseline.test',name:'Farhan Assistant',role:'assistant_coach',academy:'creaseline'},
  {key:'FAMILY_CREASELINE',email:'family@creaseline.test',name:'CreaseLine Family',role:'family',academy:'creaseline'},
  {key:'ORGANIZER_CREASELINE',email:'tournaments@creaseline.test',name:'CreaseLine Events',role:'organizer'},
  {key:'ADMIN_SMASHCRAFTERS',email:'admin@smashcrafters.test',name:'SmashCrafters Admin',role:'academy_admin',academy:'smashcrafters'},
  {key:'COACH_SMASHCRAFTERS',email:'coach@smashcrafters.test',name:'Meera Coach',role:'coach',academy:'smashcrafters'},
+ {key:'ASSISTANT_SMASHCRAFTERS',email:'assistant@smashcrafters.test',name:'Ishaan Assistant',role:'assistant_coach',academy:'smashcrafters'},
  {key:'FAMILY_SMASHCRAFTERS',email:'family@smashcrafters.test',name:'SmashCrafters Family',role:'family',academy:'smashcrafters'},
  {key:'ORGANIZER_SMASHCRAFTERS',email:'tournaments@smashcrafters.test',name:'SmashCrafters Events',role:'organizer'},
  {key:'PARENT',email:'parent@accadon.test',name:'Rohit Kapoor',role:'parent'},
