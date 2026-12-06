@@ -180,9 +180,9 @@ section{margin-top:34px}
 .wtt-row.win .gs b.gwin{color:var(--ink);font-weight:800}
 .wtt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid var(--rowline);font-size:11px;color:var(--faint)}
 .wtt-bracket-scroll{overflow-x:auto;padding-bottom:4px}
-.wtt-bracket{display:grid;grid-template-columns:repeat(3,max-content);gap:0 34px;align-items:center;min-width:0}
-.wtt-bcol{display:grid;gap:14px;align-content:space-around;position:relative;z-index:1;height:100%}
-.wtt-node{position:relative;z-index:1}
+.wtt-bracket{display:grid;grid-template-columns:repeat(3,max-content);gap:0 34px;align-items:start;min-width:0}
+.wtt-bcol{position:relative;z-index:1;width:238px}
+.wtt-node{position:relative;z-index:1;margin-bottom:14px}
 .wtt-sched{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;font-size:11px;color:var(--faint)}
 .wtt-mc{font-size:11px;font-weight:700;color:var(--orange-vivid);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .wtt-bracket-wrap{position:relative;min-width:0}
@@ -816,27 +816,72 @@ const moDd=document.getElementById('moDd');
 moDd.querySelector('.mo-dd-btn').onclick=e=>{e.stopPropagation();const open=moDd.classList.toggle('open');moDd.querySelector('.mo-dd-btn').setAttribute('aria-expanded',open)};
 moDd.querySelectorAll('.mo-dd-menu button').forEach(o=>o.onclick=()=>{moDd.querySelector('.mo-dd-btn span').textContent=o.textContent;moDd.classList.remove('open')});
 document.addEventListener('click',e=>{if(!moDd.contains(e.target))moDd.classList.remove('open')});
-/* Connected knockout bracket: elbow links between rounds, measured after layout */
+/* Connected knockout bracket: balanced tree. Every card is vertically centred on the matches that feed it, and each column pair shares one trunk x, so elbows are symmetric.
+   A link is orange (hot) once its source match advances; pending links stay grey. */
 function drawWttLinks(){
  const wrap=document.getElementById('wttBracket');if(!wrap)return;
- const svg=wrap.querySelector('.wtt-links');const base=wrap.getBoundingClientRect();
- const cols=[...wrap.querySelectorAll('.wtt-bcol')];let out='';
- const counts=cols.map(c=>c.querySelectorAll('.wtt-node:has(.wtt-bm)').length);
- cols.forEach((col,r)=>{
-  if(r===cols.length-1)return;const cur=counts[r],nxt=counts[r+1];if(!cur||!nxt)return;
-  const dNodes=cols[r+1].querySelectorAll('.wtt-node:has(.wtt-bm)');
-  col.querySelectorAll('.wtt-node').forEach((node,i)=>{
-   const t=Math.min(nxt-1,Math.floor(i*nxt/cur));
-   const sCard=node.querySelector('.wtt-bm,.wtt-champ');const dCard=dNodes[t]&&dNodes[t].querySelector('.wtt-bm,.wtt-champ');
-   if(!sCard||!dCard)return;
-   const s=sCard.getBoundingClientRect(),d=dCard.getBoundingClientRect();
-   const x1=(s.right-base.left).toFixed(1),y1=(s.top+s.height/2-base.top).toFixed(1);
-   const x2=(d.left-base.left).toFixed(1),y2=(d.top+d.height/2-base.top).toFixed(1);
-   const mx=((s.right-base.left+d.left-base.left)/2).toFixed(1);
-   out+=`<path d="M${x1},${y1}H${mx}V${y2}H${x2}"${node.hasAttribute('data-hot')?' class="hot"':''}/>`;
+ const cols=[...wrap.querySelectorAll('.wtt-bcol')];if(!cols.length)return;
+ const G=14;
+ // reset to natural flow for measurement
+ cols.forEach(col=>{col.style.height='';[...col.querySelectorAll('.wtt-node')].forEach(n=>{n.style.position='';n.style.top='';n.style.left='';n.style.right='';n.style.marginBottom=''})});
+ const data=cols.map(col=>{const nodes=[...col.querySelectorAll('.wtt-node')];return{col,nodes,h:nodes.map(n=>n.offsetHeight),matchIdx:nodes.map((n,i)=>n.querySelector('.wtt-bm')?i:-1).filter(i=>i>=0)}});
+ const headH=Math.max(...data.map(c=>{const h4=c.col.querySelector('h4');return h4?h4.offsetHeight:0}));
+ const baseLine=headH+10;
+ const Y=data.map(()=>[]);
+ // first round stacks evenly
+ {const c=data[0];let y=baseLine;c.nodes.forEach((n,i)=>{Y[0][i]=y;y+=c.h[i]+G})}
+ // later rounds: centre each card on its feeders, keep a minimum gap, stack cards with no feeders (champion slot) below
+ for(let r=1;r<data.length;r++){
+  const cur=data[r-1].matchIdx.length,nxt=data[r].matchIdx.length;
+  data[r].nodes.forEach((n,j)=>{
+   let top;
+   const mi=data[r].matchIdx.indexOf(j);
+   if(mi>=0&&cur&&nxt){
+    const feeders=data[r-1].matchIdx.filter(i=>Math.min(nxt-1,Math.floor(i*nxt/cur))===mi);
+    if(feeders.length){
+     const center=feeders.reduce((a,i)=>a+Y[r-1][i]+data[r-1].h[i]/2,0)/feeders.length;
+     top=center-data[r].h[j]/2;
+    }
+   }
+   const minTop=j?Y[r][j-1]+data[r].h[j-1]+G:baseLine;
+   if(top===undefined||top<minTop)top=minTop;
+   Y[r][j]=top;
   });
- });
- svg.setAttribute('width',wrap.scrollWidth);svg.setAttribute('height',wrap.scrollHeight);svg.innerHTML=out;
+ }
+ let total=0;
+ data.forEach((c,r)=>{if(c.nodes.length)total=Math.max(total,Y[r][c.nodes.length-1]+c.h[c.h.length-1])});
+ const apply=()=>data.forEach((c,r)=>{c.col.style.height=total+'px';c.nodes.forEach((n,i)=>{n.style.position='absolute';n.style.top=Y[r][i]+'px';n.style.left='0';n.style.right='0';n.style.marginBottom='0'})});
+ apply();
+ // correction pass: centre the CARD (not the node, which carries a schedule footer) on its feeder cards, left to right
+ const cardCenter=n=>{const b=n.querySelector('.wtt-bm,.wtt-champ');const r=(b||n).getBoundingClientRect();return r.top+r.height/2};
+ for(let r=1;r<data.length;r++){
+  const cur=data[r-1].matchIdx.length,nxt=data[r].matchIdx.length;if(!cur||!nxt)continue;
+  data[r].matchIdx.forEach((j,mi)=>{
+   const feeders=data[r-1].matchIdx.filter(i=>Math.min(nxt-1,Math.floor(i*nxt/cur))===mi);
+   if(!feeders.length)return;
+   const desired=feeders.reduce((a,i)=>a+cardCenter(data[r-1].nodes[i]),0)/feeders.length;
+   const delta=desired-cardCenter(data[r].nodes[j]);
+   if(Math.abs(delta)>0.5){Y[r][j]+=delta;data[r].nodes[j].style.top=Y[r][j]+'px'}
+  });
+ }
+ // links: one shared trunk x per column pair
+ const base=wrap.getBoundingClientRect();const svg=wrap.querySelector('.wtt-links');let out='';
+ for(let r=0;r<data.length-1;r++){
+  const cur=data[r].matchIdx.length,nxt=data[r+1].matchIdx.length;if(!cur||!nxt)continue;
+  let x1=0,x2=0;
+  data[r].matchIdx.forEach(i=>{const rc=data[r].nodes[i].querySelector('.wtt-bm').getBoundingClientRect();x1=Math.max(x1,rc.right-base.left)});
+  data[r+1].matchIdx.forEach(j=>{const rc=data[r+1].nodes[j].querySelector('.wtt-bm').getBoundingClientRect();const l=rc.left-base.left;x2=x2?Math.min(x2,l):l});
+  const mx=((x1+x2)/2).toFixed(1);
+  data[r].matchIdx.forEach((i,mi)=>{
+   const t=Math.min(nxt-1,Math.floor(mi*nxt/cur));
+   const dCard=data[r+1].nodes[data[r+1].matchIdx[t]];
+   const s=data[r].nodes[i].querySelector('.wtt-bm').getBoundingClientRect(),d=dCard.querySelector('.wtt-bm').getBoundingClientRect();
+   const sx=(s.right-base.left).toFixed(1),y1=(s.top+s.height/2-base.top).toFixed(1);
+   const dx=(d.left-base.left).toFixed(1),y2=(d.top+d.height/2-base.top).toFixed(1);
+   out+=`<path d="M${sx},${y1}H${mx}V${y2}H${dx}"${data[r].nodes[i].hasAttribute('data-hot')?' class="hot"':''}/>`;
+  });
+ }
+ svg.setAttribute('width',wrap.scrollWidth);svg.setAttribute('height',Math.max(wrap.scrollHeight,total));svg.innerHTML=out;
 }
 window.addEventListener('load',drawWttLinks);window.addEventListener('resize',drawWttLinks);
 
