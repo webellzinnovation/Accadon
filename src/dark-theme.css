@@ -64,3 +64,4 @@ body.glass-on .header :is(.menu-toggle,button){color:#fff;border-color:var(--dg-
 body.glass-on .theme-toggle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}
 .header nav .theme-toggle{margin-left:12px}
 html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+@media(min-width:1001px) and (max-width:1220px){.header nav{gap:14px}.header nav .theme-toggle{margin-left:0}.header nav .login-link{padding-inline:12px}}
