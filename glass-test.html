@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accadon - Glass direction test</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --shell-head:#ebdfff;--shell-side:#231139;--shell-line:#3a2263;
+ --bg:#f8fafc;--card:#fff;--line:#e2e8f0;
+ --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
+ --orange-vivid:#fb6400;
+ --violet:#8b5cf6;--purple:#7c3aed;
+ --r-btn:12px;--r-card:16px;
+}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.pagehead h1{font-size:30px}
+.pagehead p{color:var(--mut);font-size:15px;max-width:560px}
+.note{font-size:13px;color:var(--faint);margin:0 0 28px}
+section{margin:44px 0}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.sec-h b{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:24px}
+.sec-h span{font-size:13px;color:var(--faint);font-family:monospace}
+.sec-p{font-size:14px;color:var(--mut);max-width:640px;margin-bottom:16px}
+
+/* ---------- the glass recipe ----------
+   One background layer: a brand gradient, oversized, drifting slowly.
+   One rib layer: vertical repeating gradient, shimmering.
+   One frost layer on top: backdrop blur panel.
+   Everything CSS-only. Reduced motion turns the drift off. */
+
+.glassbg{
+ position:relative;overflow:hidden;isolation:isolate;
+ background:
+  radial-gradient(120% 90% at 15% 10%,rgba(139,92,246,.85),transparent 55%),
+  radial-gradient(110% 100% at 85% 20%,rgba(251,100,0,.55),transparent 50%),
+  radial-gradient(120% 120% at 60% 95%,rgba(217,70,239,.45),transparent 55%),
+  radial-gradient(100% 100% at 30% 85%,rgba(59,130,246,.35),transparent 55%),
+  linear-gradient(160deg,#2a1145,#1a0b30 60%,#231139);
+ background-size:160% 160%;
+ animation:drift 26s ease-in-out infinite alternate;
+}
+.glassbg::before{ /* vertical ribs */
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:repeating-linear-gradient(90deg,
+   rgba(255,255,255,.075) 0 2px,
+   rgba(255,255,255,.015) 2px 14px,
+   transparent 14px 30px);
+ mix-blend-mode:screen;
+ animation:ribslide 18s linear infinite;
+}
+.glassbg::after{ /* soft moving sheen across the ribs */
+ content:"";position:absolute;inset:-20% -40%;z-index:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.10) 50%,transparent 58%);
+ animation:sheen 9s ease-in-out infinite;
+}
+@keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
+@keyframes ribslide{from{transform:translateX(0)}to{transform:translateX(30px)}}
+@keyframes sheen{0%,100%{transform:translateX(-18%)}50%{transform:translateX(18%)}}
+
+.frost{
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+ backdrop-filter:blur(18px) saturate(130%);
+ -webkit-backdrop-filter:blur(18px) saturate(130%);
+ border:1px solid rgba(255,255,255,.30);
+ border-radius:var(--r-card);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 18px 44px rgba(12,4,28,.32);
+}
+
+/* ---------- demo 1: sidebar ---------- */
+.shellmock{display:flex;border-radius:var(--r-card);overflow:hidden;border:1px solid var(--line);min-height:430px;background:#fff}
+.side{width:250px;flex-shrink:0;padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.side .brand{display:flex;align-items:center;gap:9px;padding:2px 10px 16px;color:#fff;font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:18px}
+.side .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--orange-vivid)}
+.navitem{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#e9e2f4;font-size:15px;font-weight:500;text-decoration:none;
+ background:rgba(255,255,255,.05);border:1px solid transparent;
+ transition:background .25s,transform .15s,border-color .25s}
+.navitem small{margin-left:auto;font-size:11px;color:#cbb8e8;font-family:monospace}
+.navitem:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);transform:translateX(3px)}
+.navitem:active{transform:translateX(3px) scale(.985)}
+.navitem.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.side .foot{margin-top:auto;position:relative;z-index:1;padding:12px;border-radius:12px;font-size:13px;color:#d9cdef;
+ background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.main{flex:1;padding:26px 30px;background:#fff}
+.main h3{font-size:21px;margin-bottom:4px}
+.main p{font-size:14px;color:var(--mut);max-width:460px}
+.cardrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.wcard b{font-family:'Space Grotesk',Arial,sans-serif;font-size:24px;display:block}
+.wcard span{font-size:13px;color:var(--mut)}
+
+/* ---------- demo 2: hero band ---------- */
+.hero{border-radius:var(--r-card);padding:56px 44px;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.hero .frost{position:relative;z-index:1;max-width:520px;padding:30px 32px;color:#fff;transition:transform .2s,box-shadow .2s}
+.hero .frost:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 26px 54px rgba(12,4,28,.4)}
+.hero .frost h3{font-size:27px;line-height:1.15;margin-bottom:8px}
+.hero .frost p{font-size:14.5px;color:rgba(255,255,255,.82)}
+.hero .pill{position:relative;z-index:1;display:inline-block;margin-bottom:14px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#fff;
+ background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+
+/* kit buttons, unchanged from the rules */
+.btn{min-height:52px;padding:12px 28px;border-radius:var(--r-btn);font-size:17px;font-weight:600;border:1px solid var(--line);background:#fff;color:#475569;transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(251,100,0,.35)}
+.btn.sec{background:#fff;color:#475569}
+.btnrow{position:relative;z-index:1;display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- demo 3: public tournament backdrop ---------- */
+.pub{border-radius:var(--r-card);padding:70px 24px;display:flex;justify-content:center}
+.pub .frost{position:relative;z-index:1;width:min(560px,100%);padding:36px 38px;color:#fff;text-align:center;transition:transform .2s}
+.pub .frost:hover{transform:translateY(-3px)}
+.pub .frost .tag{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.05em;background:rgba(251,100,0,.85);color:#fff;margin-bottom:16px}
+.pub .frost h3{font-size:31px;margin-bottom:6px}
+.pub .frost .meta{font-size:14px;color:rgba(255,255,255,.8);margin-bottom:24px}
+.pub .frost .btn{width:100%}
+
+/* ---------- compare toggle (CSS only) ---------- */
+.cmp{position:relative}
+.cmp input{position:absolute;opacity:0;pointer-events:none}
+.cmp .tog{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin-bottom:16px}
+.cmp .tog label{padding:8px 18px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}
+.cmp input:checked + .tog label[for=glassoff]{background:#fff}
+.cmp .tog label[for=glasson]{background:#231139;color:#fff}
+.cmp input:checked ~ .tog label[for=glassoff]{background:#231139;color:#fff}
+.cmp input:checked ~ .tog label[for=glasson]{background:#fff;color:var(--mut)}
+.cmp input:checked ~ .flat{ display:block}
+.cmp input:checked ~ .glassed{display:none}
+.flat{display:none}
+.flat .shellmock .side{background:var(--shell-side)}
+.flat .shellmock .side .navitem{background:transparent;border-color:transparent}
+.flat .shellmock .side .navitem.on{background:rgba(255,255,255,.12)}
+.flat .hero{background:var(--shell-head)}
+.flat .hero .frost{background:#fff;border:1px solid var(--line);box-shadow:0 14px 34px rgba(12,4,28,.12);color:var(--ink)}
+.flat .hero .frost p{color:var(--mut)}
+.flat .hero .pill{background:#f1e8fb;border-color:#e2d3f5;color:#74528d}
+.flat .pub{background:linear-gradient(160deg,#2a1145,#231139)}
+.flat .pub .frost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+
+/* ---------- demo 4: tournament home concept ---------- */
+.thome{border:1px solid var(--line);border-radius:var(--r-card);background:#fff;overflow:hidden}
+.th-hero{padding:38px 36px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.th-hero .tt{position:relative;z-index:1;color:#fff}
+.th-hero .tt .crumb{font-size:12.5px;font-weight:600;letter-spacing:.06em;color:rgba(255,255,255,.75);margin-bottom:10px}
+.th-hero .tt h3{font-size:34px;line-height:1.1;margin-bottom:6px}
+.th-hero .tt .meta{font-size:14.5px;color:rgba(255,255,255,.85)}
+.th-cta{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.avatars{display:flex;align-items:center}
+.avatars i{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#fff;margin-left:-9px}
+.avatars i:first-child{margin-left:0}
+.avatars i.more{background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.avatars small{color:rgba(255,255,255,.85);font-size:12.5px;margin-left:10px}
+
+.th-strip{display:flex;gap:8px;padding:18px 36px 0;overflow-x:auto}
+.day{flex-shrink:0;min-width:64px;padding:9px 0 10px;text-align:center;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--mut);cursor:pointer;transition:transform .15s,border-color .2s}
+.day:hover{transform:translateY(-2px);border-color:#c9b3e6}
+.day b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:17px;color:var(--ink)}
+.day span{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.day.on{background:var(--shell-side);border-color:var(--shell-side);color:#cdbce6}
+.day.on b{color:#fff}
+.day.on b::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--orange-vivid);margin:3px auto 0}
+
+.th-chips{display:flex;gap:8px;padding:16px 36px 4px;flex-wrap:wrap}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip.on{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff;box-shadow:0 6px 16px rgba(251,100,0,.3)}
+
+.th-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px 36px 4px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.stat b{font-family:'Space Grotesk',Arial,sans-serif;font-size:25px;display:block;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--mut)}
+.stat em{font-style:normal;font-size:11.5px;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+
+.th-label{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:18px;padding:22px 36px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.th-label a{font-size:13px;font-weight:600;color:var(--orange-vivid);text-decoration:none}
+
+.th-matches{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 36px 8px}
+.mt{border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;background:#fff;transition:transform .18s,box-shadow .18s}
+.mt:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(12,4,28,.1)}
+.mt .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mt .cat{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.03em}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+.badge.live{background:#fff1f2;border:1px solid #fecdd3;color:#be123c}
+.badge.live i{width:7px;height:7px;border-radius:50%;background:#e11d48;animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.badge.up{background:#fffbeb;border:1px solid #fde68a;color:#b45309}
+.badge.done{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.mt .row{display:flex;align-items:center;gap:10px;padding:5px 0}
+.mt .row .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;flex-shrink:0}
+.mt .row .nm{font-size:14.5px;font-weight:500;color:var(--ink)}
+.mt .row .sc{margin-left:auto;font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;font-weight:700;color:var(--faint)}
+.mt .row.win .nm{font-weight:700}
+.mt .row.win .sc{color:var(--orange-vivid)}
+.mt.done .row.win .sc{color:#047857}
+.mt .foot{margin-top:10px;padding-top:9px;border-top:1px solid var(--rowline,#f1f5f9);font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between}
+
+.th-bracket{padding:0 36px 34px}
+.br{display:flex;gap:26px;overflow-x:auto;padding:6px 2px 10px}
+.br .col{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:150px;flex:1}
+.br .col h5{font-family:'Space Grotesk',Arial,sans-serif;font-size:11px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;margin-bottom:2px}
+.br .pair{position:relative;display:flex;flex-direction:column;gap:12px}
+.br .pair::after{content:"";position:absolute;right:-14px;top:26%;bottom:26%;width:14px;border:1.5px solid #d7c6ea;border-left:none;border-radius:0 9px 9px 0}
+.br .m{background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 11px;font-size:12.5px;position:relative;transition:transform .15s}
+.br .m:hover{transform:scale(1.03)}
+.br .m .r{display:flex;justify-content:space-between;padding:2px 0;color:var(--mut)}
+.br .m .r b{color:var(--ink);font-weight:600}
+.br .m .r .w{color:var(--orange-vivid);font-weight:800}
+.br .m.fin{border-color:var(--orange-vivid);box-shadow:0 8px 20px rgba(251,100,0,.16)}
+
+@media (max-width:860px){
+ .cardrow{grid-template-columns:1fr}
+ .side{width:200px}
+ .hero{padding:40px 22px}
+}
+@media (max-width:900px){
+ .th-matches{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+ .shellmock{flex-direction:column}
+ .th-hero,.th-strip,.th-chips,.th-stats,.th-label,.th-matches,.th-bracket{padding-left:18px;padding-right:18px}
+ .th-matches,.th-stats{grid-template-columns:1fr}
+ .th-hero .tt h3{font-size:26px}
+ .side{width:100%;flex-direction:row;flex-wrap:wrap;padding:14px}
+ .side .brand{width:100%;padding-bottom:10px}
+ .navitem{padding:9px 11px;font-size:14px}
+ .side .foot{display:none}
+ .hero .frost,.pub .frost{padding:24px 20px}
+ /* light on mobile: smaller blur, no sheen layer */
+ .frost{backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%)}
+ .glassbg::after{display:none}
+}
+
+@media (prefers-reduced-motion: reduce){
+ .glassbg,.glassbg::before,.glassbg::after{animation:none}
+ .navitem,.frost,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div class="pagehead">
+  <div>
+   <h1>Glass direction - test page</h1>
+   <p>Mockup only. Three places the ribbed fractal glass could live: the sidebar, the page hero band, and the public tournament backdrop. Nothing here touches the app.</p>
+  </div>
+ </div>
+ <p class="note">CSS only. Gradient drifts slowly, ribs shimmer, panels react to hover/press. Honors prefers-reduced-motion. Blur is reduced on small screens.</p>
+
+ <div class="cmp">
+  <input type="checkbox" id="glassoff">
+  <div class="tog">
+   <label for="glasson">Glass on</label>
+   <label for="glassoff">Glass off (current app)</label>
+  </div>
+
+  <div class="glassed">
+
+  <section>
+   <div class="sec-h"><b>1 · Sidebar</b><span>dark purple + ribs + frost</span></div>
+   <p class="sec-p">The sidebar keeps its deep purple base; the ribbed gradient glass sits behind the nav, items stay frosted chips. Workspace content stays plain white.</p>
+   <div class="shellmock">
+    <div class="side glassbg">
+     <div class="brand"><span class="dot"></span>Accadon</div>
+     <a class="navitem on" href="#">Dashboard</a>
+     <a class="navitem" href="#">Tournaments <small>12</small></a>
+     <a class="navitem" href="#">Players</a>
+     <a class="navitem" href="#">Coaching</a>
+     <a class="navitem" href="#">Payments</a>
+     <div class="foot">Monsoon Open<br>Round of 16 - live now</div>
+    </div>
+    <div class="main">
+     <h3>Workspace stays white</h3>
+     <p>Only the sidebar carries the glass. Content area keeps the approved white cards and slate text, no changes.</p>
+     <div class="cardrow">
+      <div class="wcard"><b>128</b><span>Active players</span></div>
+      <div class="wcard"><b>12</b><span>Tournaments</span></div>
+      <div class="wcard"><b>4.8</b><span>Avg. rating</span></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section>
+   <div class="sec-h"><b>2 · Page hero band</b><span>frosted card over drifting brand gradient</span></div>
+   <p class="sec-p">The header/hero band gets the fractal glass backdrop with a frosted summary card. Buttons are the kit components, unchanged.</p>
+   <div class="hero glassbg">
+    <div class="frost">
+     <span class="pill">LIVE TOURNAMENT</span>
+     <h3>Monsoon Open - Round of 16</h3>
+     <p>32 players, 4 categories. Draws published, scores updating in real time for everyone with the link.</p>
+    </div>
+    <div class="btnrow">
+     <button class="btn pri">Open match centre</button>
+     <button class="btn sec">Share page</button>
+    </div>
+   </div>
+  </section>
+
+  <section>
+   <div class="sec-h"><b>3 · Public tournament backdrop</b><span>the free public page</span></div>
+   <p class="sec-p">The public page an academy shares gets the full glass backdrop with one frosted card. This is the page parents and players see.</p>
+   <div class="pub glassbg">
+    <div class="frost">
+     <span class="tag">FREE ENTRY</span>
+     <h3>Monsoon Open 2026</h3>
+     <div class="meta">Dec 12-14 · Riverside Sports Club · 4 categories</div>
+     <button class="btn pri">Register</button>
+    </div>
+   </div>
+  </section>
+
+  </div><!-- /glassed -->
+
+  <div class="flat">
+  <section>
+   <div class="sec-h"><b>Current app, for comparison</b><span>flat sidebar, lavender hero, dark pub header</span></div>
+   <div class="shellmock">
+    <div class="side">
+     <div class="brand" style="color:#fff"><span class="dot"></span>Accadon</div>
+     <a class="navitem on" href="#" style="color:#fff">Dashboard</a>
+     <a class="navitem" href="#" style="color:#e9e2f4">Tournaments <small>12</small></a>
+     <a class="navitem" href="#" style="color:#e9e2f4">Players</a>
+     <a class="navitem" href="#" style="color:#e9e2f4">Coaching</a>
+    </div>
+    <div class="main">
+     <h3>Workspace stays white</h3>
+     <p>Same layout, glass layers off.</p>
+    </div>
+   </div>
+   <div style="height:20px"></div>
+   <div class="hero">
+    <div class="frost">
+     <span class="pill">LIVE TOURNAMENT</span>
+     <h3>Monsoon Open - Round of 16</h3>
+     <p>32 players, 4 categories. Draws published, scores updating in real time.</p>
+    </div>
+    <div class="btnrow">
+     <button class="btn pri">Open match centre</button>
+     <button class="btn sec">Share page</button>
+    </div>
+   </div>
+   <div style="height:20px"></div>
+   <div class="pub">
+    <div class="frost">
+     <span class="tag">FREE ENTRY</span>
+     <h3 style="color:#fff">Monsoon Open 2026</h3>
+     <div class="meta" style="color:rgba(255,255,255,.8);margin-bottom:24px">Dec 12-14 · Riverside Sports Club</div>
+     <button class="btn pri">Register</button>
+    </div>
+   </div>
+  </section>
+  </div><!-- /flat -->
+
+ </div><!-- /cmp -->
+
+ <section>
+  <div class="sec-h"><b>4 · Tournament home concept</b><span>engaging sports-home in our brand + kit</span></div>
+  <p class="sec-p">One usable mockup of a tournament home: glass hero with a single Register CTA, weekday strip, category chips, stat cards, live / upcoming / done match tiles and the road to the final. White workspace, kit buttons, brand accents. Idea patterns only - no copied logos, text or layouts.</p>
+  <div class="thome">
+
+   <div class="th-hero glassbg">
+    <div class="tt">
+     <div class="crumb">RIVERSIDE SPORTS CLUB · FREE ENTRY</div>
+     <h3>Monsoon Open 2026</h3>
+     <div class="meta">Dec 12-14 · 4 categories · Draws live</div>
+    </div>
+    <div class="th-cta">
+     <div class="avatars">
+      <i style="background:#7c3aed">AR</i><i style="background:#fb6400">SK</i><i style="background:#0ea5e9">MP</i><i style="background:#d946ef">NJ</i><i class="more">+28</i>
+      <small>32 registered</small>
+     </div>
+     <button class="btn pri">Register</button>
+    </div>
+   </div>
+
+   <div class="th-strip">
+    <div class="day"><span>Thu</span><b>10</b></div>
+    <div class="day"><span>Fri</span><b>11</b></div>
+    <div class="day on"><span>Sat</span><b>12</b></div>
+    <div class="day"><span>Sun</span><b>13</b></div>
+    <div class="day"><span>Mon</span><b>14</b></div>
+   </div>
+
+   <div class="th-chips">
+    <button class="chip on">All categories</button>
+    <button class="chip">Open Singles</button>
+    <button class="chip">U-15 Boys</button>
+    <button class="chip">Women</button>
+    <button class="chip">Doubles</button>
+   </div>
+
+   <div class="th-stats">
+    <div class="stat"><b>32</b><span>Players</span></div>
+    <div class="stat"><b>14</b><span>Matches today</span></div>
+    <div class="stat"><b>3 <em>LIVE</em></b><span>Courts in play</span></div>
+   </div>
+
+   <div class="th-label">Matches <a href="#">View all</a></div>
+   <div class="th-matches">
+    <div class="mt">
+     <div class="top"><span class="cat">OPEN SINGLES · COURT 1</span><span class="badge live"><i></i>LIVE</span></div>
+     <div class="row win"><span class="av" style="background:#7c3aed">AR</span><span class="nm">Arjun Rao</span><span class="sc">2</span></div>
+     <div class="row"><span class="av" style="background:#0ea5e9">MP</span><span class="nm">Manav Patel</span><span class="sc">1</span></div>
+     <div class="foot"><span>3rd set · 32:12</span><span>Best of 5</span></div>
+    </div>
+    <div class="mt">
+     <div class="top"><span class="cat">U-15 BOYS · COURT 2</span><span class="badge live"><i></i>LIVE</span></div>
+     <div class="row"><span class="av" style="background:#d946ef">SK</span><span class="nm">Sana Khan</span><span class="sc">11</span></div>
+     <div class="row win"><span class="av" style="background:#fb6400">DV</span><span class="nm">Dev Verma</span><span class="sc">14</span></div>
+     <div class="foot"><span>2nd game · 18:40</span><span>Rally to 21</span></div>
+    </div>
+    <div class="mt">
+     <div class="top"><span class="cat">WOMEN · COURT 1</span><span class="badge up">14:30</span></div>
+     <div class="row"><span class="av" style="background:#64748b">NJ</span><span class="nm">Nisha Jain</span><span class="sc">-</span></div>
+     <div class="row"><span class="av" style="background:#94a3b8">RT</span><span class="nm">Riya Thomas</span><span class="sc">-</span></div>
+     <div class="foot"><span>Upcoming · Court 1</span><span>Quarterfinal</span></div>
+    </div>
+    <div class="mt done">
+     <div class="top"><span class="cat">OPEN SINGLES</span><span class="badge done">DONE</span></div>
+     <div class="row win"><span class="av" style="background:#047857">KA</span><span class="nm">Kabir Anand</span><span class="sc">3</span></div>
+     <div class="row"><span class="av" style="background:#94a3b8">LS</span><span class="nm">Leo D'Souza</span><span class="sc">0</span></div>
+     <div class="foot"><span>Final · 21-14 21-11 21-9</span><span>54 min</span></div>
+    </div>
+    <div class="mt done">
+     <div class="top"><span class="cat">DOUBLES</span><span class="badge done">DONE</span></div>
+     <div class="row win"><span class="av" style="background:#047857">RS</span><span class="nm">Rao / Sharma</span><span class="sc">2</span></div>
+     <div class="row"><span class="av" style="background:#94a3b8">PK</span><span class="nm">Patel / Khan</span><span class="sc">1</span></div>
+     <div class="foot"><span>Semifinal · 21-19 18-21 21-17</span><span>1 h 6 min</span></div>
+    </div>
+    <div class="mt">
+     <div class="top"><span class="cat">U-15 BOYS · COURT 3</span><span class="badge up">16:00</span></div>
+     <div class="row"><span class="av" style="background:#64748b">AB</span><span class="nm">Advit Bhat</span><span class="sc">-</span></div>
+     <div class="row"><span class="av" style="background:#94a3b8">ZR</span><span class="nm">Zaid Rahman</span><span class="sc">-</span></div>
+     <div class="foot"><span>Upcoming · Court 3</span><span>Round of 16</span></div>
+    </div>
+   </div>
+
+   <div class="th-label">Road to the final <a href="#">Full bracket</a></div>
+   <div class="th-bracket">
+    <div class="br">
+     <div class="col">
+      <h5>Quarterfinal</h5>
+      <div class="pair">
+       <div class="m"><div class="r"><b>Arjun Rao</b><span class="w">3</span></div><div class="r"><b>Manav Patel</b><span>1</span></div></div>
+       <div class="m"><div class="r"><b>Sana Khan</b><span>2</span></div><div class="r"><b>Dev Verma</b><span class="w">3</span></div></div>
+      </div>
+      <div class="pair">
+       <div class="m"><div class="r"><b>Kabir Anand</b><span class="w">3</span></div><div class="r"><b>Leo D'Souza</b><span>0</span></div></div>
+       <div class="m"><div class="r"><b>Nisha Jain</b><span>-</span></div><div class="r"><b>Riya Thomas</b><span>-</span></div></div>
+      </div>
+     </div>
+     <div class="col">
+      <h5>Semifinal</h5>
+      <div class="pair">
+       <div class="m"><div class="r"><b>Arjun Rao</b><span>-</span></div><div class="r"><b>Dev Verma</b><span>-</span></div></div>
+       <div class="m"><div class="r"><b>Kabir Anand</b><span>-</span></div><div class="r"><b>QF 4 winner</b><span>-</span></div></div>
+      </div>
+     </div>
+     <div class="col">
+      <h5>Final</h5>
+      <div class="m fin"><div class="r"><b>SF 1 winner</b><span>-</span></div><div class="r"><b>SF 2 winner</b><span>-</span></div></div>
+     </div>
+    </div>
+   </div>
+
+  </div>
+ </section>
+
+</div>
+</body>
+</html>
