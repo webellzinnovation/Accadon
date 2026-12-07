@@ -115,6 +115,7 @@ for(const width of [1440,390]){
    return out;
   });
   for(const d of brkDevs)deviations.push('bracket: '+d);
+  expectBtn('bracket card action (small)',await probe(page,'.wttx-bracket .draw-match-actions .live-secondary',pairProps),true);
   await page.locator('.wttx-bracket-scroll').screenshot({path:`artifacts/uirules/bracket-${width}.png`});
   await page.close();
   // 5. register dialog via the A4 deep link (player path, fresh signed-out session)

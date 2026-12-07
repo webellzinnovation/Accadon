@@ -16,8 +16,9 @@ instances and add the case to that test. Reference: ui-kit.html (gh-pages).
   #4d7c0f text. On dark login surfaces: transparent, #644681 border,
   #d2c0e3 text (kit .btn.secd).
 - Danger (.live-danger): white, #fecdd3 border, #be123c text.
-- Dense rows (record action rows only): kit small size, 42px, padding
-  8px 20px, 15px / 600 (kit .btn.sm). Nothing else may invent a size.
+- Dense rows (record action rows and bracket card actions like
+  Result/Fixture): kit small size, 42px, padding 8px 20px, 15px / 600
+  (kit .btn.sm). Nothing else may invent a size.
 - Paired dialog/form buttons (.live-form-actions): identical height,
   radius, font size and padding, and equal width (flex 1).
 - One CSS block owns all of this (end of app-theme.css). No per-instance
@@ -46,6 +47,9 @@ between the cards that feed it (centre of the card, not the node).
 out of the source card's right-edge centre, ONE shared vertical trunk
 x per column pair, horizontal into the target card's left-edge centre.
 No stubs, no border-trick approximations, no hand-placed flex stacks.
+- Cards keep one consistent size per bracket; card action buttons
+  (Result / Fixture) use the kit small button (42px / 15px, see
+  Buttons > Dense rows) and share width equally when paired.
 - Cards keep one consistent size per bracket; the winner row is bold
 with an orange score; a link turns orange ("hot") once its source
 match has a certified winner who advances, otherwise grey.
