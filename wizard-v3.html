@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Accadon - Creation wizard v3 test</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--rowline:#f1f5f9;
+ --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
+ --orange:#fb6400;--orange2:#ff8a3c;--deep:#231139;
+ --glass:rgba(255,255,255,.055);--glass-line:rgba(255,255,255,.11);
+ --dink:#f4f1fa;--dmut:#b7a6d4;--dfaint:#8b7aa8;
+ --r-btn:12px;--r-card:18px;
+}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.pagehead{margin-bottom:8px}
+.pagehead h1{font-size:30px}
+.pagehead p{color:var(--mut);font-size:15px;max-width:640px}
+.note{font-size:13px;color:var(--faint);margin:0 0 28px}
+.mockpage h2{font-size:22px}
+.mockbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:14px;flex-wrap:wrap}
+.mockrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.mockrow b{font-size:15px}
+.mockrow small{display:block;color:var(--mut);font-size:12.5px}
+.mockrow .tag{font-size:11px;font-weight:800;letter-spacing:.05em;padding:4px 10px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+.mockpage .btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 28px;border-radius:var(--r-btn);font-size:17px;font-weight:600;line-height:1.3;border:1px solid var(--line);background:#fff;color:#475569;transition:transform .18s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,background .2s,border-color .2s}
+.btn:active{transform:scale(.95)}
+
+/* ============ premium dark wizard ============ */
+.overlay{position:fixed;inset:0;background:rgba(9,4,20,.62);backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;animation:fadeIn .3s ease}
+.overlay[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}}
+.dlg{background:linear-gradient(165deg,#1d1332 0%,#150d27 55%,#110a20 100%);border:1px solid rgba(255,255,255,.09);border-radius:22px;max-width:1180px;width:100%;max-height:92vh;overflow:auto;color:var(--dink);box-shadow:0 40px 120px rgba(5,2,14,.7),inset 0 1px 0 rgba(255,255,255,.07);animation:dlgIn .5s cubic-bezier(.16,1.2,.3,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 0}
+.dlg-head b{font-family:'Space Grotesk',Arial,sans-serif;font-size:19px;letter-spacing:-.01em}
+.dlg-close{width:38px;height:38px;border-radius:11px;border:1px solid var(--glass-line);background:var(--glass);color:var(--dmut);font-size:15px;transition:all .2s}
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:24px;align-items:start;padding:18px 28px 28px}
+.panel{padding:2px 0 0;min-width:0}
+
+/* progress: slim track + glow fill */
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.prog .track{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.prog .fill{display:block;height:100%;width:12.5%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--orange2));box-shadow:0 0 12px rgba(251,100,0,.55);transition:width .6s cubic-bezier(.22,.9,.26,1)}
+.prog .plabel{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dfaint);white-space:nowrap}
+.stepline{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;gap:12px}
+.stepline b{font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;letter-spacing:-.015em}
+.stepline span{font-size:11.5px;color:var(--dfaint);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+
+/* springy step transitions */
+.steps{position:relative;overflow:hidden}
+.step{transition:opacity .3s ease,transform .3s ease}
+.step.in-right{animation:stepInR .5s cubic-bezier(.2,1.25,.35,1)}
+.step.in-left{animation:stepInL .5s cubic-bezier(.2,1.25,.35,1)}
+@keyframes stepInR{from{opacity:0;transform:translateX(34px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes stepInL{from{opacity:0;transform:translateX(-34px) scale(.985)}to{opacity:1;transform:none}}
+
+/* dark glass kit controls */
+.btn.pri{background:linear-gradient(135deg,var(--orange),#f2530a);border:1px solid rgba(255,150,80,.4);color:#fff;font-weight:700;box-shadow:0 10px 26px rgba(251,80,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.sec{background:var(--glass);border:1px solid var(--glass-line);color:var(--dink)}
+.btn.sm{min-height:42px;padding:8px 20px;font-size:15px}
+.actions{display:flex;gap:12px;margin-top:26px}
+.actions .btn{flex:1}
+label.fl{display:block;font-size:12.5px;font-weight:600;color:var(--dmut);margin:0 0 6px;letter-spacing:.01em}
+.fld,.sel{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;min-height:48px;padding:12px 14px;font-size:14px;color:#fff;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+.fld::placeholder{color:var(--dfaint)}
+.fld:focus-visible,.sel:focus-visible{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(251,100,0,.28)}
+.sel option{background:#1d1332;color:#fff}
+textarea.fld{min-height:74px;resize:vertical}
+.frow{margin-bottom:14px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stephint{font-size:13px;color:var(--dmut)}
+.chkrow{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dmut);margin-top:6px}
+.chkrow input{width:18px;height:18px;accent-color:var(--orange)}
+
+/* sport + event type tiles */
+.sports{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sport{border:1px solid var(--glass-line);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;background:var(--glass);text-align:left;position:relative;transition:transform .2s cubic-bezier(.2,1.4,.4,1),border-color .2s,box-shadow .25s,background .2s}
+.sport.on{border-color:var(--orange);background:rgba(251,100,0,.1);box-shadow:0 0 0 1px var(--orange),0 12px 28px rgba(251,100,0,.22)}
+.sport .sw{width:56px;height:40px;border-radius:9px;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.sport .sw svg{display:block;width:100%;height:100%}
+.sport b{display:block;font-size:15px;color:#fff}
+.sport small{font-size:12px;color:var(--dmut)}
+.sport.soon{opacity:.5;cursor:not-allowed}
+.sport .badge{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(35,17,57,.9);color:#cbb3ea;border:1px solid rgba(255,255,255,.14)}
+.seclabel{font-size:13px;font-weight:700;color:#fff;margin:20px 0 10px}
+.etypes{display:flex;gap:10px}
+.etype{flex:1;min-width:104px;border:1px solid var(--glass-line);border-radius:14px;background:var(--glass);padding:12px 14px;text-align:left;transition:transform .18s cubic-bezier(.2,1.4,.4,1),border-color .2s,box-shadow .25s,background .2s}
+.etype b{display:block;font-size:15px;color:#fff}
+.etype small{font-size:11.5px;color:var(--dmut)}
+.etype.on{border-color:var(--orange);background:rgba(251,100,0,.12);box-shadow:0 0 0 1px var(--orange),0 8px 22px rgba(251,100,0,.2)}
+.etype:active,.pchip:active,.sport:active{transform:scale(.96)}
+
+/* category chips + cards */
+.pregroup{margin-bottom:16px}
+.pregroup>b{display:block;font-size:12px;font-weight:700;color:var(--dfaint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{padding:8px 14px;border-radius:10px;border:1px solid var(--glass-line);background:var(--glass);font-size:13px;font-weight:600;color:var(--dmut);transition:all .18s cubic-bezier(.2,1.3,.4,1)}
+.pchip.on{border-color:var(--orange);color:#fff;background:linear-gradient(135deg,rgba(251,100,0,.9),rgba(242,83,10,.9));box-shadow:0 6px 16px rgba(251,100,0,.35)}
+.catadd{display:flex;gap:10px;margin-top:8px}
+.catadd .fld{flex:1}
+.catcard{border:1px solid var(--glass-line);border-radius:16px;padding:14px;margin-top:12px;background:rgba(255,255,255,.04);animation:cardIn .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.catcard .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.catcard .chead b{font-size:14.5px;color:#fff}
+.catcard .chead button{border:1px solid var(--glass-line);background:var(--glass);color:var(--dmut);width:26px;height:26px;border-radius:8px;font-size:13px}
+.catcard .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.catcard .cgrid .frow{margin-bottom:0}
+.prow{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:8px;margin-top:8px;align-items:end}
+.prow .x{border:1px solid var(--glass-line);background:var(--glass);color:var(--dmut);border-radius:10px;height:48px;font-size:14px}
+.addrow{margin-top:10px}
+.addrow .btn{width:100%}
+
+/* stepper */
+.stepper{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.stepper button{width:52px;height:52px;border-radius:14px;border:1px solid var(--glass-line);background:var(--glass);font-size:22px;font-weight:700;color:var(--dink);transition:all .18s cubic-bezier(.2,1.4,.4,1)}
+.stepper button:active{transform:scale(.9)}
+.stepper b{font-family:'Space Grotesk',Arial,sans-serif;font-size:46px;min-width:72px;text-align:center;color:#fff}
+
+/* review */
+.review{display:grid;gap:0;border:1px solid var(--glass-line);border-radius:16px;overflow:hidden}
+.review .rr{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;font-size:14px;background:rgba(255,255,255,.03)}
+.review .rr+.rr{border-top:1px solid rgba(255,255,255,.06)}
+.review .rr span{color:var(--dmut);flex-shrink:0}
+.review .rr b{font-weight:600;text-align:right;color:#fff}
+.drawnote{font-size:12.5px;color:var(--dmut);background:rgba(255,255,255,.05);border:1px solid var(--glass-line);border-radius:12px;padding:10px 14px;margin-top:12px}
+
+/* 3D arena stage */
+.stage{position:sticky;top:20px;border-radius:var(--r-card);overflow:hidden;border:1px solid rgba(255,255,255,.1);background:radial-gradient(120% 90% at 50% 0%,#2c1a4e 0%,#1a1030 55%,#130b24 100%);box-shadow:0 24px 60px rgba(6,2,16,.5)}
+.stage-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#e9e2f4;font-size:13px;border-bottom:1px solid rgba(255,255,255,.07)}
+.stage-head b{font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;color:#fff}
+.stage-head span{font-size:11.5px;color:var(--dmut)}
+.stage-canvas{position:relative}
+#arena3d{display:block;width:100%;height:440px}
+.stage-legend{display:flex;gap:14px;padding:12px 18px 16px;color:var(--dmut);font-size:12px;flex-wrap:wrap}
+.stage-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+@media(hover:hover){
+ .btn.pri:hover{box-shadow:0 14px 34px rgba(251,80,0,.55);transform:translateY(-1px)}
+ .btn.sec:hover{border-color:rgba(255,255,255,.28)}
+ .sport:not(.soon):hover,.etype:hover{transform:translateY(-2px)}
+ .dlg-close:hover{border-color:rgba(255,255,255,.3);color:#fff}
+ .stepper button:hover{border-color:var(--orange);color:var(--orange2)}
+}
+@media (max-width:960px){
+ .wiz{grid-template-columns:1fr}
+ .stage{position:static}
+ #arena3d{height:380px}
+}
+@media (max-width:560px){
+ .overlay{padding:0}
+ .dlg{border-radius:0;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;min-height:0;display:flex;flex-direction:column}
+ .dlg-head{flex:none;padding:16px 18px 12px}
+ .wiz{display:block;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 22px;padding-bottom:80px}
+ .panel{display:contents}
+ .prog{position:sticky;top:0;background:#160e27;padding:14px 0;margin-bottom:0;z-index:5}
+ .stepline{margin-bottom:14px}
+ .actions{position:sticky;bottom:0;background:#160e27;border-top:1px solid rgba(255,255,255,.09);padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));margin:18px -18px 0;z-index:5}
+ .stage{position:static;margin-top:18px}
+ #arena3d{height:320px}
+ .sports{grid-template-columns:1fr}
+ .frow2{grid-template-columns:1fr}
+ .catcard .cgrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation-duration:.001s!important;animation-delay:.001s!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div class="pagehead">
+  <h1>Tournament creation wizard v3 - test page</h1>
+  <p>Premium dark glass wizard with a real 3D low-poly isometric hall (Three.js, self-hosted, free). Same 8 steps, fields and behaviour as v2. Nothing here touches the app.</p>
+ </div>
+ <p class="note">Three.js r147 (MIT, vendored locally). No paid or copied assets. Honors prefers-reduced-motion.</p>
+
+ <div class="mockpage">
+  <div class="mockbar"><h2>Tournaments</h2><button class="btn pri" id="openWiz">+ Create tournament</button></div>
+  <div class="mockrow"><div><b>Monsoon Open 2026</b><small>Badminton · Dec 12-14 · Riverside Sports Club</small></div><span class="tag">PUBLISHED</span></div>
+  <div class="mockrow"><div><b>Winter League</b><small>Table tennis · Jan 9-17 · City Hall</small></div><span class="tag">PUBLISHED</span></div>
+ </div>
+
+ <div class="overlay" id="wizOverlay" hidden>
+ <div class="dlg" role="dialog" aria-modal="true" aria-label="Create tournament">
+  <div class="dlg-head"><b>Create tournament</b><button class="dlg-close" id="closeWiz" aria-label="Close">✕</button></div>
+ <div class="wiz">
+  <div class="panel">
+   <div class="prog"><div class="track"><span class="fill" id="progFill"></span></div><span class="plabel" id="progLabel">Step 1 of 8</span></div>
+   <div class="stepline"><b id="stepTitle">Sport &amp; event type</b><span id="stepCount">Sport</span></div>
+   <div class="steps" id="steps">
+
+    <section class="step" data-name="Sport &amp; event type">
+     <p class="stephint" style="margin-bottom:14px">Pick the sport. The hall repaints itself.</p>
+     <div class="sports" id="sportList"></div>
+     <p class="seclabel">Event type - pick one or more</p>
+     <div class="etypes" id="etypeList"></div>
+     <p class="stephint" id="etypeHint" style="margin-top:10px"></p>
+    </section>
+
+    <section class="step" data-name="Basics" hidden>
+     <div class="frow"><label class="fl" for="fName">Tournament name</label><input class="fld" id="fName" placeholder="Winter League" value="Winter League"></div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fAcademy">Academy</label><select class="sel" id="fAcademy"><option>Bracket Test Academy</option><option>Riverside Sports Club</option></select></div>
+      <div class="frow"><label class="fl" for="fSport">Sport</label><select class="sel" id="fSport"><option>Table tennis</option></select></div>
+     </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fFormat">Format</label><select class="sel" id="fFormat"><option>Round robin</option><option>Knockout</option><option>Groups + knockout</option><option>Swiss</option></select></div>
+      <div class="frow"><label class="fl" for="fStatus">Status</label><select class="sel" id="fStatus"><option>draft</option><option>published</option></select></div>
+     </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fStart">Start date</label><input class="fld" id="fStart" type="date" value="2027-01-09"></div>
+      <div class="frow"><label class="fl" for="fEnd">End date</label><input class="fld" id="fEnd" type="date" value="2027-01-17"></div>
+     </div>
+     <div class="frow"><label class="fl" for="fVenue">Venue</label><input class="fld" id="fVenue" placeholder="City Hall" value="City Hall"></div>
+     <div class="frow"><label class="fl" for="fDesc">Description</label><textarea class="fld" id="fDesc" placeholder="What players should know...">Annual winter table tennis league with grouped categories.</textarea></div>
+    </section>
+
+    <section class="step" data-name="Registration" hidden>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fRegOpen">Registration opens</label><input class="fld" id="fRegOpen" type="date" value="2026-12-01"></div>
+      <div class="frow"><label class="fl" for="fRegClose">Registration closes</label><input class="fld" id="fRegClose" type="date" value="2026-12-18"></div>
+     </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fFee">Entry fee (₹, 0 = free)</label><input class="fld" id="fFee" type="number" min="0" value="0"></div>
+      <div class="frow"><label class="fl" for="fScope">Who can enter</label><select class="sel" id="fScope"><option>Open tournament - anyone can enter, listed publicly</option><option>Club only - members of the academy</option></select></div>
+     </div>
+     <p class="stephint">Leave the dates blank to keep registration open while the event is published. A category fee overrides this event fee.</p>
+    </section>
+
+    <section class="step" data-name="Categories" hidden>
+     <p class="stephint" style="margin-bottom:12px">Tap to pick categories, grouped by your event types. Each one raises a flag in the hall and carries its own type.</p>
+     <div id="preGroups"></div>
+     <div class="catadd"><input class="fld" id="fCat" placeholder="Add your own..."><button class="btn sec sm" id="addCat" style="min-height:48px">Add</button></div>
+     <div id="catCards"></div>
+    </section>
+
+    <section class="step" data-name="Prizes" hidden>
+     <p class="stephint" style="margin-bottom:12px">Event-wide prizes (optional). Category prizes are set on each category card.</p>
+     <div id="prizeRows"></div>
+     <div class="addrow"><button class="btn sec sm" id="addPrize">+ Add prize</button></div>
+    </section>
+
+    <section class="step" data-name="Tables" hidden>
+     <p class="stephint">How many tables run in parallel? The hall lays them out.</p>
+     <div class="stepper">
+      <button id="cMinus" aria-label="Fewer tables">-</button>
+      <b id="cCount">4</b>
+      <button id="cPlus" aria-label="More tables">+</button>
+     </div>
+     <p class="stephint" id="cHint"></p>
+    </section>
+
+    <section class="step" data-name="Series" hidden>
+     <div class="frow"><label class="fl" for="fSeries">Ranking series</label><select class="sel" id="fSeries"><option value="">No series</option><option>City TT Circuit 2027</option></select></div>
+     <label class="chkrow"><input type="checkbox" id="fSeriesNew"> Create a new series for this event</label>
+     <div class="frow" id="fSeriesNameRow" hidden style="margin-top:10px"><label class="fl" for="fSeriesName">New series name</label><input class="fld" id="fSeriesName" placeholder="City TT Circuit 2027"></div>
+    </section>
+
+    <section class="step" data-name="Review" hidden>
+     <div class="review" id="reviewBox"></div>
+     <p class="drawnote">Choosing a format does not generate a draw - the draw is generated from accepted entries later. Published events become visible to player and parent accounts.</p>
+    </section>
+
+   </div>
+   <div class="actions">
+    <button class="btn sec" id="back">Back</button>
+    <button class="btn pri" id="next">Continue</button>
+   </div>
+  </div>
+
+  <div class="stage">
+   <div class="stage-head"><b>Arena preview</b><span id="arenaSub">Table tennis · 4 tables</span></div>
+   <div class="stage-canvas"><canvas id="arena3d"></canvas></div>
+   <div class="stage-legend" id="arenaLegend"></div>
+  </div>
+ </div>
+ </div>
+ </div>
+
+</div>
+<script src="three.min.js"></script>
+<script>
+/* ---------- data ---------- */
+const SPORTS = {
+ tabletennis:{label:'Table tennis', sub:'2.74 x 1.53 m tables', soon:false},
+ badminton:  {label:'Badminton',    sub:'13.4 x 6.1 m courts',  soon:true},
+ tennis:     {label:'Tennis',       sub:'23.8 x 11 m courts',   soon:true},
+ pickleball: {label:'Pickleball',   sub:'13.4 x 6.1 m courts',  soon:true},
+};
+const ETYPES = {
+ singles:{label:'Singles', hint:'Players enter on their own.'},
+ doubles:{label:'Doubles', hint:'Players register with a named partner.'},
+ team:   {label:'Team',    hint:'Players register as a named team.'},
+};
+const CAT_TYPES=['Open','Under 11','Under 13','Under 15','Under 17','Under 19','Veterans'];
+const CAT_GENDERS=['Any','Boys / Men','Girls / Women','Mixed'];
+const CAT_FORMATS=['Same as event','Round robin','Knockout','Groups + knockout','Swiss'];
+const PRIZE_FOR=['Winner','Runner-up','Semi-finalists','Quarter-finalists'];
+const PRIZE_KIND=['Cash','Cup / trophy','Medal','Gear'];
+const CATPRE = {
+ singles:[['Open Singles','Open','Any'],["Men's Singles",'Open','Boys / Men'],["Women's Singles",'Open','Girls / Women'],
+  ['U-11 Boys','Under 11','Boys / Men'],['U-11 Girls','Under 11','Girls / Women'],['U-13 Boys','Under 13','Boys / Men'],['U-13 Girls','Under 13','Girls / Women'],
+  ['U-15 Boys','Under 15','Boys / Men'],['U-15 Girls','Under 15','Girls / Women'],['U-17 Boys','Under 17','Boys / Men'],['U-17 Girls','Under 17','Girls / Women'],
+  ['U-19 Boys','Under 19','Boys / Men'],['U-19 Girls','Under 19','Girls / Women'],['Veterans 40+','Veterans','Any'],['Veterans 50+','Veterans','Any'],['Veterans 60+','Veterans','Any']],
+ doubles:[['Open Doubles','Open','Any'],["Men's Doubles",'Open','Boys / Men'],["Women's Doubles",'Open','Girls / Women'],
+  ['U-15 Boys Doubles','Under 15','Boys / Men'],['U-15 Girls Doubles','Under 15','Girls / Women'],['U-17 Boys Doubles','Under 17','Boys / Men'],
+  ['U-19 Boys Doubles','Under 19','Boys / Men'],['U-19 Girls Doubles','Under 19','Girls / Women'],['Mixed Doubles','Open','Mixed']],
+ team:[['Open Team','Open','Any'],['U-15 Team','Under 15','Any'],['U-19 Team','Under 19','Any'],['Veterans Team','Veterans','Any'],['Mixed Team','Open','Mixed']],
+};
+const state = {
+ sport:'tabletennis', etypes:['singles'],
+ cats:[{n:'Open Singles',et:'singles',t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false},
+       {n:'U-15 Boys',et:'singles',t:'Under 15',g:'Boys / Men',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false}],
+ prizes:[{f:'Winner',k:'Cup / trophy',amt:''}],
+ courts:4, step:0,
+};
+const STEPS = ['Sport & event type','Basics','Registration','Categories','Prizes','Tables','Series','Review'];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- wizard shell ---------- */
+const stepsEl = document.getElementById('steps');
+const stepEls = [...stepsEl.querySelectorAll('.step')];
+function showStep(to){
+ const from = state.step;
+ if(to===from)return;
+ stepEls[from].hidden = true;
+ const nxt = stepEls[to];
+ nxt.hidden = false;
+ nxt.classList.remove('in-left','in-right');
+ void nxt.offsetWidth;
+ nxt.classList.add(from<to?'in-right':'in-left');
+ state.step = to;
+ document.getElementById('stepTitle').textContent = STEPS[to];
+ document.getElementById('stepCount').textContent = '';
+ document.getElementById('progFill').style.width = ((to+1)/STEPS.length*100)+'%';
+ document.getElementById('progLabel').textContent = 'Step '+(to+1)+' of '+STEPS.length;
+ document.getElementById('back').style.visibility = to===0?'hidden':'visible';
+ document.getElementById('next').textContent = to===STEPS.length-1?'Create tournament':'Continue';
+ if(to===STEPS.length-1)fillReview();
+ const wiz=document.querySelector('.wiz'); if(wiz.scrollTop)wiz.scrollTop=0;
+}
+document.getElementById('next').onclick = ()=>{ if(state.step<STEPS.length-1)showStep(state.step+1); };
+document.getElementById('back').onclick = ()=>{ if(state.step>0)showStep(state.step-1); };
+
+/* sport tiles with top-view swatches */
+const LN='rgba(255,255,255,.85)';
+const SWATCH={
+ tabletennis:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#2563eb"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".8"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/></svg>',
+ badminton:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#7c3aed"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="6" x2="49" y2="6" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="32" x2="49" y2="32" stroke="'+LN+'" stroke-width=".7"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/><line x1="19.2" y1="3" x2="19.2" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="32.8" y1="3" x2="32.8" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="19" x2="19.2" y2="19" stroke="'+LN+'" stroke-width=".7"/><line x1="32.8" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+ tennis:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#fb8c3c"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="7" x2="49" y2="7" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="31" x2="49" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="26" y1="2" x2="26" y2="36" stroke="#fff" stroke-width="1.5"/><line x1="13.6" y1="7" x2="13.6" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="38.4" y1="7" x2="38.4" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="13.6" y1="19" x2="38.4" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+ pickleball:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#0ea5e9"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/><line x1="18.7" y1="3" x2="18.7" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="33.3" y1="3" x2="33.3" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="19" x2="18.7" y2="19" stroke="'+LN+'" stroke-width=".7"/><line x1="33.3" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+};
+const sportList = document.getElementById('sportList');
+Object.entries(SPORTS).forEach(([id,s])=>{
+ const b=document.createElement('button');
+ b.className='sport'+(id===state.sport?' on':'')+(s.soon?' soon':'');
+ b.innerHTML='<span class="sw">'+SWATCH[id]+'</span><span><b>'+s.label+'</b><small>'+s.sub+'</small></span>'+(s.soon?'<span class="badge">Coming soon</span>':'');
+ if(!s.soon){
+  b.onclick=()=>{ state.sport=id; [...sportList.children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); drawArena(); };
+ } else { b.disabled=true; b.setAttribute('aria-disabled','true'); }
+ sportList.appendChild(b);
+});
+
+/* event type multi-select */
+const etypeList=document.getElementById('etypeList');
+function renderEtypes(){
+ etypeList.innerHTML='';
+ Object.entries(ETYPES).forEach(([id,e])=>{
+  const on=state.etypes.includes(id);
+  const b=document.createElement('button');b.className='etype'+(on?' on':'');
+  b.setAttribute('aria-pressed',on?'true':'false');
+  b.innerHTML='<b>'+e.label+'</b><small>'+e.hint+'</small>';
+  b.onclick=()=>{
+   const i=state.etypes.indexOf(id);
+   if(i>=0){ if(state.etypes.length===1)return; state.etypes.splice(i,1); }
+   else state.etypes.push(id);
+   renderEtypes(); renderCatGroups();
+  };
+  etypeList.appendChild(b);
+ });
+ document.getElementById('etypeHint').textContent='Selected: '+state.etypes.map(e=>ETYPES[e].label).join(' + ')+'. Categories below are grouped by these.';
+}
+
+/* categories */
+const preGroups=document.getElementById('preGroups');
+const catCards=document.getElementById('catCards');
+function renderCatGroups(){
+ preGroups.innerHTML='';
+ state.etypes.forEach(et=>{
+  const grp=document.createElement('div');grp.className='pregroup';
+  grp.innerHTML='<b>'+ETYPES[et].label+'</b>';
+  const row=document.createElement('div');row.className='pre';
+  CATPRE[et].forEach(p=>{
+   const on=state.cats.some(c=>c.n===p[0]);
+   const b=document.createElement('button');b.className='pchip'+(on?' on':'');b.textContent=p[0];
+   b.setAttribute('aria-pressed',on?'true':'false');
+   b.onclick=()=>{
+    const i=state.cats.findIndex(c=>c.n===p[0]);
+    if(i>=0)state.cats.splice(i,1);
+    else state.cats.push({n:p[0],et:et,t:p[1],g:p[2],fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false});
+    renderCatGroups(); renderCatCards(); drawArena();
+   };
+   row.appendChild(b);
+  });
+  grp.appendChild(row); preGroups.appendChild(grp);
+ });
+}
+function renderCatCards(){
+ catCards.innerHTML='';
+ state.cats.forEach((c,i)=>{
+  const card=document.createElement('div');card.className='catcard';
+  const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
+  card.innerHTML=
+   '<div class="chead"><b>'+c.n+'</b><button aria-label="Remove '+c.n+'">✕</button></div>'
+   +'<div class="cgrid">'
+   +'<div class="frow"><label class="fl">Type</label><select class="sel" data-k="t">'+sel(c.t,CAT_TYPES)+'</select></div>'
+   +'<div class="frow"><label class="fl">Gender</label><select class="sel" data-k="g">'+sel(c.g,CAT_GENDERS)+'</select></div>'
+   +'<div class="frow"><label class="fl">Fee (₹, blank = event fee)</label><input class="fld" data-k="fee" type="number" min="0" placeholder="0" value="'+c.fee+'"></div>'
+   +'<div class="frow"><label class="fl">Entry cap</label><input class="fld" data-k="cap" type="number" min="2" placeholder="No cap" value="'+c.cap+'"></div>'
+   +'<div class="frow" style="grid-column:1/-1"><label class="fl">Format</label><select class="sel" data-k="fmt">'+sel(c.fmt,CAT_FORMATS)+'</select></div>'
+   +'</div>'
+   +'<div class="catprizes"></div>'
+   +'<div class="addrow"><button class="btn sec sm addcp">+ Add category prize</button></div>';
+  card.querySelector('.chead button').onclick=()=>{ state.cats.splice(i,1); renderCatGroups(); renderCatCards(); drawArena(); };
+  card.querySelectorAll('[data-k]').forEach(inp=>{ inp.onchange=()=>{ c[inp.dataset.k]=inp.value; }; });
+  const cp=card.querySelector('.catprizes');
+  c.prizes.forEach((pz,j)=>{
+   const r=document.createElement('div');r.className='prow';
+   r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
+    +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
+    +'<div><label class="fl">Amount (₹)</label><input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'"></div>'
+    +'<button class="x" aria-label="Remove prize">✕</button>';
+   const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
+   ss[0].onchange=()=>pz.f=ss[0].value; ss[1].onchange=()=>pz.k=ss[1].value; amt.onchange=()=>pz.amt=amt.value;
+   r.querySelector('.x').onclick=()=>{ c.prizes.splice(j,1); renderCatCards(); };
+   cp.appendChild(r);
+  });
+  card.querySelector('.addcp').onclick=()=>{ c.prizes.push({f:'Winner',k:'Cash',amt:''}); renderCatCards(); };
+  catCards.appendChild(card);
+ });
+}
+document.getElementById('addCat').onclick=()=>{
+ const inp=document.getElementById('fCat');const v=inp.value.trim();if(!v)return;
+ if(!state.cats.some(c=>c.n===v))state.cats.push({n:v,et:state.etypes[0],t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:true});
+ inp.value='';renderCatGroups();renderCatCards();drawArena();
+};
+
+/* event-wide prizes */
+const prizeRows=document.getElementById('prizeRows');
+function renderPrizes(){
+ prizeRows.innerHTML='';
+ const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
+ state.prizes.forEach((pz,j)=>{
+  const r=document.createElement('div');r.className='prow';
+  r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
+   +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
+   +'<div><label class="fl">'+(pz.k==='Cup / trophy'?'Cup image (optional)':'Amount (₹)')+'</label>'
+   +(pz.k==='Cup / trophy'?'<input class="fld" type="file" accept="image/*" style="padding:10px 12px">':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">')+'</div>'
+   +'<button class="x" aria-label="Remove prize">✕</button>';
+  const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
+  ss[0].onchange=()=>pz.f=ss[0].value;
+  ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizes(); };
+  if(amt&&amt.type==='number')amt.onchange=()=>pz.amt=amt.value;
+  r.querySelector('.x').onclick=()=>{ state.prizes.splice(j,1); renderPrizes(); };
+  prizeRows.appendChild(r);
+ });
+}
+document.getElementById('addPrize').onclick=()=>{ state.prizes.push({f:'Winner',k:'Cash',amt:''}); renderPrizes(); };
+
+/* tables */
+document.getElementById('cMinus').onclick=()=>{ state.courts=Math.max(1,state.courts-1); syncCourts(); };
+document.getElementById('cPlus').onclick=()=>{ state.courts=Math.min(12,state.courts+1); syncCourts(); };
+function syncCourts(){ document.getElementById('cCount').textContent=state.courts;
+ document.getElementById('cHint').textContent=state.courts+' '+(state.courts===1?'table':'tables')+' in parallel - matches finish '+(state.courts>=8?'fastest, needs a big hall':state.courts>=4?'in good time':'slowly, cosy hall')+'.';
+ drawArena(); }
+
+/* series */
+document.getElementById('fSeriesNew').onchange=e=>{ document.getElementById('fSeriesNameRow').hidden=!e.target.checked; };
+
+/* review */
+function fillReview(){
+ const g=id=>document.getElementById(id).value;
+ const newS=document.getElementById('fSeriesNew').checked;
+ const rows=[
+  ['Sport',SPORTS[state.sport].label],
+  ['Event types',state.etypes.map(e=>ETYPES[e].label).join(' + ')],
+  ['Name',g('fName')],['Academy',g('fAcademy')],['Format',g('fFormat')],['Status',g('fStatus')],
+  ['Dates',g('fStart')+' to '+g('fEnd')],['Venue',g('fVenue')],['Description',g('fDesc')],
+  ['Registration',(g('fRegOpen')||'open')+' to '+(g('fRegClose')||'close at publish')],
+  ['Entry fee',g('fFee')==='0'||!g('fFee')?'Free':'₹'+g('fFee')],['Who can enter',g('fScope').split(' - ')[0]],
+  ['Categories',state.cats.length?state.cats.map(c=>c.n+' ('+ETYPES[c.et].label+')').join(', '):'None - one open event'],
+  ['Event prizes',state.prizes.length?state.prizes.map(p=>p.f+': '+p.k+(p.amt?' ₹'+p.amt:'')).join(', '):'None'],
+  ['Tables',state.courts],
+  ['Series',newS?('New: '+(g('fSeriesName')||'unnamed')):(g('fSeries')||'No series')],
+ ];
+ document.getElementById('reviewBox').innerHTML=rows.map(r=>'<div class="rr"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+}
+</script>
+<script>
+/* ---------- 3D low-poly isometric hall (Three.js, fixed iso camera) ---------- */
+const canvas=document.getElementById('arena3d');
+const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const camera=new THREE.OrthographicCamera(-30,30,20,-20,1,400);
+const ISO_DIR=new THREE.Vector3(1,0.82,1).normalize();
+scene.add(new THREE.HemisphereLight(0xd8ccff,0x241a3d,0.85));
+const key=new THREE.DirectionalLight(0xfff0dc,0.95);
+key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.bias=-0.0004;
+scene.add(key);
+const lampLight=new THREE.PointLight(0xffc978,0.9,40);
+scene.add(lampLight);
+const hall=new THREE.Group();
+scene.add(hall);
+const FLAGS=[0xfb6400,0x8b5cf6,0x0ea5e9,0xd946ef,0x22c55e,0xeab308];
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.82,metalness:.04},o||{}));
+function box(w,h,d,c,x,y,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;return m}
+let tables=[],flags=[],fitCur=null,fitTarget=null,anims=[];
+
+function makeTable(x,z,topY){
+ const t=new THREE.Group();
+ const CW=7,CD=5,H=1.9;
+ // legs
+ [[-CW/2+.55,-CD/2+.55],[CW/2-.55,-CD/2+.55],[-CW/2+.55,CD/2-.55],[CW/2-.55,CD/2-.55]].forEach(l=>{
+  t.add(box(.26,H,.26,0x334155,l[0],H/2,l[1]));
+ });
+ // top + apron
+ t.add(box(CW,H*.18,CD,0x1e40af,0,H,0));
+ const top=box(CW,.1,CD,0x2563eb,0,H+.1,0);t.add(top);
+ // white edge + centre lines
+ t.add(box(CW,.04,.09,0xffffff,0,H+.16,-CD/2+.1,{roughness:.5}));
+ t.add(box(CW,.04,.09,0xffffff,0,H+.16,CD/2-.1,{roughness:.5}));
+ t.add(box(.09,.04,CD,0xffffff,0,H+.16,0,{roughness:.5}));
+ // net: posts + band + top cord
+ t.add(box(.1,.95,.1,0x172554,0,H+.47,-CD/2));
+ t.add(box(.1,.95,.1,0x172554,0,H+.47,CD/2));
+ t.add(box(.07,.62,CD,0xdfe6f2,0,H+.5,0,{transparent:true,opacity:.55,roughness:.4}));
+ t.add(box(.1,.05,CD,0xffffff,0,H+.82,0,{roughness:.4}));
+ // paddles + ball
+ const p1=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,10),M(0xef4444));p1.position.set(-1.6,H+.2,1.5);p1.castShadow=true;t.add(p1);
+ const p2=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.08,10),M(0x1f2937));p2.position.set(-.8,H+.2,2.2);p2.castShadow=true;t.add(p2);
+ const ball=new THREE.Mesh(new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),M(0xffffff,{roughness:.35})).geometry,M(0xffffff));ball.position.set(.9,H+.32,.6);ball.castShadow=true;t.add(ball);
+ t.position.set(x,topY,z);
+ return t;
+}
+
+function buildHall(n){
+ while(hall.children.length)hall.remove(hall.children[0]);
+ tables=[];flags=[];anims=[];
+ const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+ const CW=7,CD=5,GAP=3.2;
+ const lastRow=cols-(cols*rows-n), lastOff=(cols-lastRow)*(CW+GAP)/2;
+ const W=cols*CW+(cols-1)*GAP, D=rows*CD+(rows-1)*GAP;
+ const PAD=2.6,FM=7.5,GB=3.4,PH=2.1,TH=2.4,WH=17,FH=.35;
+ const pw=W+2*PAD,pd=D+2*PAD,fw=pw+2*FM,fd=pd+2*FM,gw=fw+2*GB,gd=fd+2*GB;
+ // base slab + floor
+ hall.add(box(gw,TH,gd,0x46405a,0,-TH/2,0));
+ hall.add(box(fw,FH,fd,0xcfc8dc,0,FH/2,0));
+ // walls (north + west)
+ const wallA=box(fw+.6,WH,.6,0xd9d2e4,0,WH/2,-fd/2,{roughness:.9});hall.add(wallA);
+ const wallB=box(.6,WH,fd+.6,0xab9fc0,-fw/2,WH/2,0,{roughness:.9});hall.add(wallB);
+ // window on north wall: emissive pane + frame
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(fw*.24,WH*.32),M(0xbfe0ff,{emissive:0x9ec8f5,emissiveIntensity:.55,roughness:.3}));
+ win.position.set(-fw*.19,WH*.62,-fd/2+.36);hall.add(win);
+ for(let i=0;i<4;i++){const fx=-fw*.19-fw*.12+fw*.08*i;hall.add(box(.28,WH*.32,.2,0x6b6480,fx,WH*.62,-fd/2+.3));}
+ hall.add(box(fw*.24,.28,.2,0x6b6480,-fw*.19,WH*.62,-fd/2+.3));
+ // vent on north wall
+ hall.add(box(fw*.18,WH*.14,.24,0x8f88a0,fw*.2,WH*.68,-fd/2+.3));
+ for(let i=0;i<3;i++)hall.add(box(fw*.18,.22,.3,0x5f5872,fw*.2,WH*.68-WH*.045+WH*.045*i,-fd/2+.32));
+ // shutter door on west wall
+ hall.add(box(.3,WH*.55,fd*.34,0x9a93ab,-fw/2+.3,WH*.275,-fd*.26,{roughness:.85}));
+ for(let i=1;i<6;i++)hall.add(box(.34,.3,fd*.34,0x6f6880,-fw/2+.3,WH*.55*i/6,-fd*.26));
+ // wall lamp + warm pool
+ hall.add(box(.9,.5,1.4,0x3f3a4b,-fw/2+.45,WH*.6,fd*.22));
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.34,8,8),M(0xffd98a,{emissive:0xffc978,emissiveIntensity:1.2}));
+ bulb.position.set(-fw/2+.8,WH*.6-.45,fd*.22);hall.add(bulb);
+ lampLight.position.set(-fw/2+2.2,WH*.55,fd*.22);
+ // platform + mat
+ hall.add(box(pw,PH,pd,0x514a63,0,FH+PH/2,0));
+ hall.add(box(pw-1.8,.14,pd-1.8,0xf4536a,0,FH+PH+.07,0,{roughness:.7}));
+ // stairs at platform front-left
+ for(let j=0;j<3;j++){
+  const sz=PH*(2-j)/3;
+  hall.add(box(2.8,sz,.85,-pw/2+2.2,FH+sz/2,pd/2+.43+j*.85));
+ }
+ const rail=box(.12,3.1,.12,0x3f3a4b,-pw/2+.9,FH+1.5,pd/2+1.7,{});
+ const rail2=box(.12,2.1,.12,0x3f3a4b,-pw/2+.9,FH+1.05,pd/2+3);
+ hall.add(rail,rail2);
+ const slope=box(.1,.1,2.6,0x3f3a4b,-pw/2+.9,FH+2.35,pd/2+2.35);slope.rotation.x=-.45;hall.add(slope);
+ // category flags along north wall base
+ state.cats.forEach((c,i)=>{
+  const fg=new THREE.Group();
+  fg.add(box(.1,3.4,.1,0x4a4456,0,1.7,0));
+  fg.add(box(1.5,.85,.06,FLAGS[i%FLAGS.length],.8,3.1,0,{roughness:.5}));
+  fg.position.set(-fw/2+2+i*4.4,FH,-fd/2+1.6);
+  fg.userData.pop={t:-(i*.09),from:.01};
+  flags.push(fg);hall.add(fg);
+ });
+ // tables, far to near
+ for(let i=0;i<n;i++){
+  const cxi=i%cols, cyi=Math.floor(i/cols);
+  const x=-W/2+CW/2+cxi*(CW+GAP)+(cyi===rows-1?lastOff:0), z=-D/2+CD/2+cyi*(CD+GAP);
+  const t=makeTable(x,z,FH+PH+.14);
+  t.userData.pop={t:-(i*.07),from:.01};
+  t.scale.setScalar(.01);
+  tables.push(t);hall.add(t);
+ }
+ // key light follows content
+ key.position.set(W*.7+20,42,D*.4+24);
+ const sc=key.shadow.camera;
+ sc.left=-(gw*.8);sc.right=gw*.8;sc.top=gd*.8;sc.bottom=-(gd*.8);sc.far=160;sc.updateProjectionMatrix();
+ // measured fit: bounding box -> ortho frustum with margin
+ hall.updateMatrixWorld(true);
+ const bb=new THREE.Box3().setFromObject(hall);
+ const c=bb.getCenter(new THREE.Vector3());
+ camera.position.copy(c).addScaledVector(ISO_DIR,120);
+ camera.lookAt(c);
+ camera.updateMatrixWorld(true);
+ const inv=camera.matrixWorldInverse;
+ let hx=0,hy=0;
+ for(let i=0;i<8;i++){
+  const p=new THREE.Vector3(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).applyMatrix4(inv);
+  hx=Math.max(hx,Math.abs(p.x));hy=Math.max(hy,Math.abs(p.y));
+ }
+ const rect=canvas.parentElement.getBoundingClientRect();
+ const aspect=Math.max(rect.width,1)/Math.max(rect.height,1);
+ let hw=hx*1.1, hh=hy*1.1;
+ if(hw/hh>aspect)hh=hw/aspect;else hw=hh*aspect;
+ fitTarget={l:-hw,r:hw,t:hh,b:-hh};
+ if(!fitCur||REDUCED){fitCur=Object.assign({},fitTarget);applyFit();}
+}
+function applyFit(){
+ if(!fitCur)return;
+ camera.left=fitCur.l;camera.right=fitCur.r;camera.top=fitCur.t;camera.bottom=fitCur.b;
+ camera.updateProjectionMatrix();
+}
+const easeOutBack=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const clock=new THREE.Clock();
+function tick(){
+ requestAnimationFrame(tick);
+ const dt=Math.min(clock.getDelta(),.05), el=clock.elapsedTime;
+ // camera push toward new fit
+ if(fitTarget&&fitCur){
+  const k=REDUCED?1:Math.min(1,dt*5);
+  ['l','r','t','b'].forEach(p=>{fitCur[p]+=(fitTarget[p]-fitCur[p])*k;});
+  applyFit();
+ }
+ // pop-in tables + flags
+ [...tables,...flags].forEach(o=>{
+  const p=o.userData.pop;if(!p)return;
+  if(p.t<1){p.t+=dt/.45;o.scale.setScalar(Math.max(.01,p.from+(1-p.from)*easeOutBack(Math.max(0,Math.min(1,p.t)))));}
+  else if(o.scale.x!==1)o.scale.setScalar(1);
+ });
+ // gentle idle float
+ if(!REDUCED)hall.position.y=Math.sin(el*.8)*.18;
+ renderer.render(scene,camera);
+}
+function resize(){
+ const r=canvas.parentElement.getBoundingClientRect();
+ renderer.setSize(Math.max(r.width,1),Math.max(r.height,1),false);
+ buildHall(state.courts);
+}
+new ResizeObserver(resize).observe(canvas.parentElement);
+
+function drawArena(){
+ document.getElementById('arenaSub').textContent='Table tennis - '+state.courts+' '+(state.courts===1?'table':'tables')+(state.cats.length?' - '+state.cats.length+' '+(state.cats.length===1?'category':'categories'):'');
+ document.getElementById('arenaLegend').innerHTML='<span><i style="background:#2563eb"></i>Table</span><span><i style="background:#f4536a"></i>Platform mat</span><span><i style="background:#fb6400"></i>Category flags</span>';
+ buildHall(state.courts);
+}
+
+/* measured-test hooks */
+window.__arenaCount=()=>tables.length;
+window.__arenaFits=()=>{
+ hall.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ const bb=new THREE.Box3().setFromObject(hall);let ok=true;
+ for(let i=0;i<8;i++){
+  const p=new THREE.Vector3(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).project(camera);
+  if(Math.abs(p.x)>1.01||Math.abs(p.y)>1.01)ok=false;
+ }
+ return ok;
+};
+window.__arenaSet=(sport,n)=>{ if(SPORTS[sport]&&!SPORTS[sport].soon)state.sport=sport; state.courts=n; syncCourts(); };
+
+/* modal open/close */
+const overlay=document.getElementById('wizOverlay');
+document.getElementById('openWiz').onclick=()=>{ overlay.hidden=false; resize(); };
+document.getElementById('closeWiz').onclick=()=>{ overlay.hidden=true; };
+overlay.addEventListener('mousedown',e=>{ if(e.target===overlay)overlay.hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true; });
+
+/* init */
+renderEtypes(); renderCatGroups(); renderCatCards(); renderPrizes();
+document.getElementById('cCount').textContent=state.courts;
+document.getElementById('cHint').textContent='4 tables in parallel - matches finish in good time.';
+document.getElementById('back').style.visibility='hidden';
+document.getElementById('progFill').style.width='12.5%';
+resize(); tick();
+</script>
+</body>
+</html>
