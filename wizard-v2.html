@@ -121,6 +121,20 @@ textarea.fld{min-height:74px;resize:vertical}
 .catcard .cgrid .frow{margin-bottom:0}
 .prow{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:8px;margin-top:8px;align-items:end}
 .prow .x{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:10px;height:48px;font-size:14px}
+/* upload tile */
+.upz-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;padding:8px 10px;border-radius:12px;border:1px dashed var(--line);background:#fff;color:var(--mut);font-size:12px;font-weight:600;text-align:center;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.upz-btn svg{flex-shrink:0}
+.upz-file{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.upz-thumb{width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
+.upz-name{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upz-rm{flex-shrink:0;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:12px;cursor:pointer}
+.upz.drag .upz-btn{border-color:var(--orange-vivid);color:var(--orange-vivid);background:#fff4ec}
+.upz-btn[hidden],.upz-file[hidden]{display:none}
+@media (max-width:560px){
+ .prow{grid-template-columns:1fr 1fr;position:relative;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+ .prow>div:nth-child(3){grid-column:1/-1}
+ .prow .x{position:absolute;top:8px;right:8px;width:26px;height:26px}
+}
 .addrow{margin-top:10px}
 .addrow .btn{width:100%}
 
@@ -160,6 +174,8 @@ textarea.fld{min-height:74px;resize:vertical}
  .btn.sec:hover{border-color:#a3e635;color:var(--lime-ink)}
  .dlg-close:hover{border-color:#fecdd3;color:#be123c}
  .stepper button:hover{border-color:var(--orange-vivid);color:var(--orange-vivid)}
+ .upz-btn:hover{border-color:var(--orange-vivid);color:var(--orange-vivid)}
+ .upz-rm:hover{color:var(--ink);border-color:#cbd5e1}
  .sport:not(.soon):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(12,4,28,.08)}
 }
 @media (max-width:960px){
@@ -483,6 +499,29 @@ document.getElementById('addCat').onclick=()=>{
  inp.value='';renderCatGroups();renderCatCards();drawArena();
 };
 
+/* glass upload tile: hidden native input, styled dropzone, thumb preview, remove */
+function makeUploadTile(onPick,existing){
+ const w=document.createElement('div');w.className='upz';
+ w.innerHTML='<input type="file" accept="image/*" hidden>'
+  +'<button type="button" class="upz-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Upload cup image</span></button>'
+  +'<div class="upz-file" hidden><img class="upz-thumb" alt="Cup image preview"><span class="upz-name"></span><button type="button" class="upz-rm" aria-label="Remove image">\u2715</button></div>';
+ const inp=w.querySelector('input'),btn=w.querySelector('.upz-btn'),file=w.querySelector('.upz-file'),
+  thumb=w.querySelector('.upz-thumb'),name=w.querySelector('.upz-name');
+ const show=(f)=>{
+  if(!f){file.hidden=true;btn.hidden=false;inp.value='';onPick(null);return;}
+  thumb.src=URL.createObjectURL(f);name.textContent=f.name;name.title=f.name;
+  btn.hidden=true;file.hidden=false;onPick(f);
+ };
+ btn.onclick=()=>inp.click();
+ inp.onchange=()=>show(inp.files[0]||null);
+ w.querySelector('.upz-rm').onclick=()=>show(null);
+ ['dragover','dragenter'].forEach(ev=>w.addEventListener(ev,e=>{e.preventDefault();w.classList.add('drag');}));
+ ['dragleave','drop'].forEach(ev=>w.addEventListener(ev,e=>{e.preventDefault();w.classList.remove('drag');}));
+ w.addEventListener('drop',e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&f.type.indexOf('image/')===0)show(f);});
+ if(existing)show(existing);
+ return w;
+}
+
 /* event-wide prizes */
 const prizeRows=document.getElementById('prizeRows');
 function renderPrizes(){
@@ -493,12 +532,13 @@ function renderPrizes(){
   r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
    +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
    +'<div><label class="fl">'+(pz.k==='Cup / trophy'?'Cup image (optional)':'Amount (₹)')+'</label>'
-   +(pz.k==='Cup / trophy'?'<input class="fld" type="file" accept="image/*" style="padding:10px 12px">':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">')+'</div>'
+   +(pz.k==='Cup / trophy'?'<div class="upzcell"></div>':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">')+'</div>'
    +'<button class="x" aria-label="Remove prize">✕</button>';
-  const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
+  const ss=r.querySelectorAll('select'),amt=r.querySelector('input[type=number]');
   ss[0].onchange=()=>pz.f=ss[0].value;
   ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizes(); };
-  if(amt&&amt.type==='number')amt.onchange=()=>pz.amt=amt.value;
+  if(amt)amt.onchange=()=>pz.amt=amt.value;
+  if(pz.k==='Cup / trophy')r.querySelector('.upzcell').appendChild(makeUploadTile(f=>{pz.cup=f||null;},pz.cup));
   r.querySelector('.x').onclick=()=>{ state.prizes.splice(j,1); renderPrizes(); };
   prizeRows.appendChild(r);
  });
