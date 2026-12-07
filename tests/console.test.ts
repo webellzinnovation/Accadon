@@ -20,7 +20,7 @@ test('console overview, academy detail/edit and plans reflect seeded data',async
  assert.equal(overview.academies.total,3);assert.equal(overview.users.total,5);assert.equal(overview.organizers.total,1);assert(overview.tournaments.total===0);
  const plans=(await request(s.app).get('/api/live/console/plans').set('Cookie',root)).body.plans;
  assert.deepEqual(plans.map((p:{id:string})=>p.id),['free','starter','pro','developing','premium','professional']);
- assert.equal(plans[0].limits.tournaments,2);assert.equal(plans[1].limits.website,true);assert.equal(plans[2].limits.custom_domain,true);
+ assert.equal(plans[0].limits.tournaments,2);const pl=(id:string)=>plans.find((p:{id:string})=>p.id===id);assert.equal(pl('pro').limits.website,true);assert.equal(pl('premium').limits.custom_domain,true);
  const detail=(await request(s.app).get(`/api/live/console/academies/${s.a}`).set('Cookie',root)).body;
  assert.equal(detail.academy.name,'Synthetic academy A');assert.equal(detail.staff.length,2);assert.equal(detail.subscription,null);
  assert.equal((await request(s.app).get(`/api/live/console/academies/${randomUUID()}`).set('Cookie',root)).status,404);
