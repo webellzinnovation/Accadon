@@ -14,7 +14,7 @@ async function audit(page,label){
       const kids=[...c.children].filter(vis);
       for(let i=1;i<kids.length;i++){
         const a=kids[i-1].getBoundingClientRect(),b=kids[i].getBoundingClientRect();
-        const sameRow=Math.abs(a.top-b.top)<4;
+        const sameRow=a.bottom>b.top&&b.bottom>a.top&&(b.left>=a.right-1||a.left>=b.right-1);
         const gap=sameRow?Math.round(b.left-a.right):Math.round(b.top-a.bottom);
         out.push({sel:(c.className||c.tagName).toString().slice(0,40),a:(kids[i-1].className||kids[i-1].tagName).toString().slice(0,30),b:(kids[i].className||kids[i].tagName).toString().slice(0,30),gap,axis:sameRow?'x':'y'});
       }
