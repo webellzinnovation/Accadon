@@ -109,9 +109,9 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-record dd{color:#0f172a}
 .live-shell .live-form-card{background:#fff;border:1px solid #e2e8f0;border-radius:var(--app-radius);color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .live-shell .live-form-card h2{color:#0f172a}
-.live-shell .live-form-card label{color:#334155}
+.live-shell .live-form-card label{color:#74528d;font-size:13px;font-weight:600}
 .live-shell .live-form-card label small{color:#94a3b8}
-:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff!important;border-color:#e2e8f0!important;color:#0f172a!important}
+:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:linear-gradient(120deg,#f4ecfc,#eaddf5)!important;border:1px solid #d6bee9!important;border-radius:12px;color:#61417d!important;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
 :is(.live-shell) :is(input,select,textarea)::placeholder{color:#94a3b8}
 :is(.live-shell) select option{background:#fff;color:#0f172a}
 :is(.live-shell) input:focus-visible,:is(.live-shell) select:focus-visible,:is(.live-shell) textarea:focus-visible{outline-color:#65a30d}
@@ -291,8 +291,8 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 
 /* Kit select/date components used outside the .kit demo page (global rollout).
    Mirrors the approved kit: light field, 3px energy-orange menu top, purple selected option. */
-.kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;font-size:14px;color:#74528d;font-weight:650}
-.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9;border-radius:12px;padding:12px 16px;color:#61417d;font-family:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0;font-size:13px;color:#74528d;font-weight:600}
+.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9;border-radius:12px;padding:12px 14px;color:#61417d;font-family:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
 .kit-select-trigger:hover:not(:disabled),.kit-date-trigger:hover{border-color:#b38bcf}
 .kit-select-trigger:disabled{opacity:.55;cursor:not-allowed}
 .kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid #a57bc8;outline-offset:3px;border-color:#9a6cbd}
@@ -428,7 +428,8 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 @media(max-width:520px){.role-picker-grid{grid-template-columns:1fr}}
 .tf-label-preview{display:flex;flex-direction:column;gap:4px}
 .tf-label-preview>span{font-size:12px;color:#64748b;font-weight:500}
-.tf-label-preview>b{font-size:14px;color:#0f172a;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-weight:600}
+.tf-label-preview>span{font-size:13px;color:#74528d;font-weight:600}
+.tf-label-preview>b{display:flex;align-items:center;font-size:14px;color:#61417d;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9;border-radius:12px;padding:12px 14px;min-height:48px;font-weight:600;box-sizing:border-box}
 .tf-prizes{margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:10px}
 .tf-prizes-label{display:block;font-size:12px;color:#64748b;font-weight:500;margin-bottom:6px}
 .tf-prize{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px}
@@ -445,27 +446,14 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .pub-prizes li b{margin-right:6px}
 .tf-prize-upload{cursor:pointer;font-size:12px;padding:6px 10px;width:fit-content}
 
-/* Form consistency pass: one label style, one field style for every input, select, date and textarea */
-:is(.tf,.live-form-card,.parent-shell) :is(label,.kit-select-field,.kit-date-field,.tf-prizes-label){font-size:13px;font-weight:600;color:#74528d;gap:6px}
-:is(.tf,.live-form-card,.parent-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.kit-select-trigger,.kit-date-trigger,.tf-label-preview b){
- background:linear-gradient(120deg,#f4ecfc,#eaddf5);
- border:1px solid #d6bee9;
- border-radius:12px;
- padding:12px 14px;
- min-height:48px;
- width:100%;
- font-size:14px;
- font-weight:500;
- color:#61417d;
- font-family:inherit;
- box-sizing:border-box;
-}
-:is(.tf,.live-form-card,.parent-shell) .tf-label-preview b{display:flex;align-items:center;font-weight:600}
-:is(.tf,.live-form-card,.parent-shell) :is(input,textarea,select):focus{border-color:#9a6cbd;outline:2px solid #a57bc8;outline-offset:2px}
-:is(.tf,.live-form-card,.parent-shell) :is(input,textarea)::placeholder{color:#a58bbf;font-size:13px}
-:is(.tf,.live-form-card,.parent-shell) :is(input[type=checkbox],input[type=radio]){accent-color:#7c3aed}
-:is(.tf,.live-form-card,.parent-shell) textarea{min-height:96px}
-:is(.tf,.live-form-card,.parent-shell) label small{font-weight:400;color:#94a3b8}
 :is(.tf,.live-form-card,.parent-shell) input[type=date]{color-scheme:light;color:#61417d}
 :is(.tf,.live-form-card,.parent-shell) input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
 :is(.tf,.live-form-card,.parent-shell) :is(.kit-select-trigger,.kit-date-trigger)>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+/* Draw scoring inputs stay compact; the shared field style above owns all forms */
+.draw-panel :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff!important;border-color:#e2e8f0!important;color:#0f172a!important;min-height:38px;border-radius:10px;padding:8px 10px;font-size:13px}
+.draw-panel :is(.kit-select-trigger,.kit-date-trigger){min-height:38px;padding:8px 10px;font-size:13px}
+:is(.live-shell) :is(input,textarea)::placeholder{color:#a58bbf;font-size:13px}
+:is(.live-shell) :is(input,textarea,select):focus{border-color:#9a6cbd!important;outline:2px solid #a57bc8;outline-offset:2px}
+:is(.live-shell) :is(input[type=checkbox],input[type=radio]){accent-color:#7c3aed}
+:is(.live-shell) textarea{min-height:96px}
