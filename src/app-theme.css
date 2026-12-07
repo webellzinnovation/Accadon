@@ -111,16 +111,12 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-shell .live-form-card h2{color:#0f172a}
 .live-shell .live-form-card label{color:#74528d;font-size:13px;font-weight:600}
 .live-shell .live-form-card label small{color:#94a3b8}
-:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:linear-gradient(120deg,#f4ecfc,#eaddf5)!important;border:1px solid #d6bee9!important;border-radius:12px;color:#61417d!important;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
+:is(.live-shell,.live-login) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:linear-gradient(120deg,#f4ecfc,#eaddf5)!important;border:1px solid #d6bee9!important;border-radius:12px;color:#61417d!important;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
 :is(.live-shell) :is(input,select,textarea)::placeholder{color:#94a3b8}
 :is(.live-shell) select option{background:#fff;color:#0f172a}
 :is(.live-shell) input:focus-visible,:is(.live-shell) select:focus-visible,:is(.live-shell) textarea:focus-visible{outline-color:#65a30d}
 .live-shell .live-muted{color:#64748b}
-.live-shell .live-secondary{background:#fff;border:1px solid #e2e8f0;color:#475569;border-radius:12px}
-.live-shell .live-secondary:hover{border-color:#a3e635;color:#4d7c0f}
-.live-login .live-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:12px;background:transparent;border:1px solid #644681;color:#d2c0e3;text-decoration:none;font-weight:600;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .live-login .live-secondary:hover{border-color:#bdf522;color:#bdf522}
-.live-login-intro>a.live-secondary{display:inline-flex;margin-top:24px}
 .live-shell .live-danger{background:#fff;border:1px solid #fecdd3;color:#be123c;border-radius:12px}
 .live-shell .live-error{background:#fff1ed;border-color:#edc1b5;color:#913b25}
 .live-shell .live-success{background:#f0f7e8;border-color:#bfd3aa;color:#3a612b}
@@ -141,7 +137,6 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-sidebar{background:#231139}
 .live-sidebar nav button{background:#3b205966}
 /* Even buttons (his Dec 5 12:14 feedback): labels centered, corners matched to the fields, form buttons full width. */
-:is(.live-login,.live-shell) :is(.button,.live-secondary,.live-danger){justify-content:center;gap:10px;border-radius:var(--app-input-radius,12px)}
 :is(.live-login,.live-shell) form>.button,:is(.live-login,.live-shell) form>div>.button{width:100%;grid-column:1/-1}
 .live-form-actions :is(.button,.live-secondary){flex:1}
 .live-login .accadon-brand,.live-sidebar .accadon-brand{color:#f0e7fb}
@@ -444,7 +439,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .pub-prizes li{display:flex;align-items:center;gap:8px;font-size:13px}
 .pub-prizes li img{width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
 .pub-prizes li b{margin-right:6px}
-.live-shell label.tf-prize-upload{cursor:pointer;width:fit-content;font-size:12px;padding:11px 13px;font-weight:400;color:#475569;display:inline-flex;align-items:center}
+.live-shell label.tf-prize-upload{cursor:pointer;width:fit-content}
 
 :is(.tf,.live-form-card,.parent-shell) input[type=date]{color-scheme:light;color:#61417d}
 :is(.tf,.live-form-card,.parent-shell) input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
@@ -457,5 +452,15 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 :is(.live-shell) :is(input,textarea,select):focus{border-color:#9a6cbd!important;outline:2px solid #a57bc8;outline-offset:2px}
 :is(.live-shell) :is(input[type=checkbox],input[type=radio]){accent-color:#7c3aed}
 :is(.live-shell) textarea{min-height:96px}
-.pub-t-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 4px}
-.pub-t-cta-note{font-size:12px;color:var(--app-muted);max-width:380px;line-height:1.6}
+/* === UI kit buttons: single source of truth (mirrors the approved ui-kit .btn).
+   Default size 52px / 17px / 600; kit small 42px / 15px only in dense record-action rows.
+   Paired buttons in form actions share width. Never override per instance. */
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button,.live-secondary,.live-danger,.workspace-primary){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 28px;border-radius:12px;font-size:17px;font-weight:600;line-height:1.3;border:1px solid #e2e8f0;background:#fff;color:#475569;cursor:pointer;text-decoration:none;box-sizing:border-box;box-shadow:none;transform:none;margin-top:0}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button.primary,.workspace-primary){background:#fb6400;color:#fff;border-color:#fb6400;font-weight:700;box-shadow:0 6px 16px rgba(251,100,0,.35)}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button.primary,.workspace-primary):hover{filter:brightness(1.05);transform:none}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button:not(.primary),.live-secondary,.live-danger):hover{transform:none}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) .live-danger{background:#fff;border-color:#fecdd3;color:#be123c}
+:is(.live-shell,.pub-t,.app-dialog) :is(.button:not(.primary),.live-secondary):hover{border-color:#a3e635;color:#4d7c0f}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button,.live-secondary,.live-danger,.workspace-primary):disabled{opacity:.55;cursor:wait}
+.live-login .live-secondary{background:transparent;border-color:#644681;color:#d2c0e3}
+:is(.live-shell,.console-shell) .live-record-actions :is(.button,.live-secondary,.live-danger){min-height:42px;padding:8px 20px;font-size:15px}
