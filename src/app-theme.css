@@ -571,3 +571,10 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 .app-dialog form .reg-guardian legend{margin-bottom:2px}
 .app-dialog form .live-muted{margin:0;line-height:1.5}
 .app-dialog form .live-form-actions{margin-top:12px;gap:10px}
+
+/* kit spacing (docs/kit-spacing.md): audit fixes */
+.live-record>.live-record-actions+.live-record-actions{margin-top:12px}
+.live-metrics strong{margin:14px 0}
+.live-record>p+.live-muted,.live-record>.live-muted{margin-top:6px}
+.app-dialog form>.live-muted+.live-form-actions{margin-top:-2px}
+@media(max-width:650px){.live-metrics article{column-gap:12px}}

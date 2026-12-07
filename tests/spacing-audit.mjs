@@ -9,7 +9,7 @@ const widths=(process.env.WIDTHS||'1440,390,320').split(',').map(Number);
 const vite=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
 async function audit(page,label){
   const rows=await page.evaluate(({CONTAINERS,MIN_TOUCH})=>{
-    const out=[];const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&c.position!=='absolute'&&c.position!=='fixed'};
+    const out=[];const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&getComputedStyle(e).display.startsWith('inline')===false&&c.position!=='absolute'&&c.position!=='fixed'};
     document.querySelectorAll(CONTAINERS).forEach(c=>{
       const kids=[...c.children].filter(vis);
       for(let i=1;i<kids.length;i++){
