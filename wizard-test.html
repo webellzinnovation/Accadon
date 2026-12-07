@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accadon - Creation wizard test</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f8fafc;--card:#fff;--line:#e2e8f0;--rowline:#f1f5f9;
+ --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
+ --orange-vivid:#fb6400;--violet:#8b5cf6;--purple:#7c3aed;--deep:#231139;
+ --field-bg:linear-gradient(120deg,#f4ecfc,#eaddf5);--field-line:#d6bee9;--field-ink:#61417d;--label:#74528d;
+ --r-btn:12px;--r-card:16px;
+}
+*{margin:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+.pagehead{margin-bottom:8px}
+.pagehead h1{font-size:30px}
+.pagehead p{color:var(--mut);font-size:15px;max-width:600px}
+.note{font-size:13px;color:var(--faint);margin:0 0 28px}
+
+/* mock app page behind the modal */
+.mockpage h2{font-size:22px}
+.mockbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:14px;flex-wrap:wrap}
+.mockrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.mockrow b{font-size:15px}
+.mockrow small{display:block;color:var(--mut);font-size:12.5px}
+.mockrow .tag{font-size:11px;font-weight:800;letter-spacing:.05em;padding:4px 10px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857}
+
+/* wizard modal */
+.overlay{position:fixed;inset:0;background:rgba(18,7,38,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;animation:fadeIn .25s ease}
+.overlay[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}}
+.dlg{background:#fff;border-radius:20px;max-width:1140px;width:100%;max-height:92vh;overflow:auto;animation:dlgIn .38s cubic-bezier(.2,1.1,.3,1);box-shadow:0 30px 80px rgba(12,4,28,.35)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(20px) scale(.965)}to{opacity:1;transform:none}}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:20px 26px 0}
+.dlg-head b{font-family:'Space Grotesk',Arial,sans-serif;font-size:19px}
+.dlg-close{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;color:var(--mut)}
+.dlg-close:hover{border-color:#fecdd3;color:#be123c}
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:22px;align-items:start;padding:18px 26px 26px}
+.panel{padding:4px 0 0}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.prog .dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--faint);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
+.prog .dot.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.prog .dot.done{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff}
+.prog .bar{flex:1;height:3px;border-radius:99px;background:var(--rowline);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--orange-vivid);width:0;transition:width .45s cubic-bezier(.22,.8,.3,1)}
+.stepline{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.stepline b{font-family:'Space Grotesk',Arial,sans-serif;font-size:21px}
+.stepline span{font-size:12.5px;color:var(--faint);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+
+/* step animation */
+.steps{position:relative;overflow:hidden}
+.step{transition:opacity .34s ease,transform .34s ease}
+.step.out-left{opacity:0;transform:translateX(-26px);pointer-events:none;position:absolute;inset:0}
+.step.out-right{opacity:0;transform:translateX(26px);pointer-events:none;position:absolute;inset:0}
+.step.in-right{animation:stepInR .34s ease}
+.step.in-left{animation:stepInL .34s ease}
+@keyframes stepInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes stepInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+
+/* kit controls (docs/ui-rules.md) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 28px;border-radius:var(--r-btn);font-size:17px;font-weight:600;line-height:1.3;border:1px solid var(--line);background:#fff;color:#475569;transition:filter .15s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(251,100,0,.35)}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.sec:hover{border-color:#a3e635;color:#4d7c0f}
+.actions{display:flex;gap:12px;margin-top:24px}
+.actions .btn{flex:1}
+label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:0 0 6px}
+.fld{width:100%;background:var(--field-bg);border:1px solid var(--field-line);border-radius:12px;min-height:48px;padding:12px 14px;font-size:14px;color:var(--field-ink);font-family:inherit}
+.fld::placeholder{color:#a58bbf}
+.frow{margin-bottom:14px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* sport cards */
+.sports{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sport{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;background:#fff;text-align:left;transition:border-color .2s,transform .15s,box-shadow .2s}
+.sport:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(12,4,28,.08)}
+.sport.on{border-color:var(--orange-vivid);box-shadow:0 8px 20px rgba(251,100,0,.18)}
+.sport .sw{width:52px;height:38px;border-radius:8px;flex-shrink:0;border:1px solid rgba(0,0,0,.06)}
+.sport b{display:block;font-size:15px;color:var(--ink)}
+.sport small{font-size:12px;color:var(--mut)}
+
+/* category chips */
+.catadd{display:flex;gap:10px}
+.catadd .fld{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--mut);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.chip button{border:0;background:var(--rowline);color:var(--mut);width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+.chip button:hover{background:#fecdd3;color:#be123c}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+
+/* tables stepper */
+.stepper{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700;color:var(--mut);transition:all .15s}
+.stepper button:hover{border-color:var(--orange-vivid);color:var(--orange-vivid)}
+.stepper button:active{transform:scale(.94)}
+.stepper b{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;min-width:70px;text-align:center}
+.stephint{font-size:13px;color:var(--mut)}
+
+/* review */
+.review{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.review .rr{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;font-size:14.5px;background:#fff}
+.review .rr+.rr{border-top:1px solid var(--rowline)}
+.review .rr span{color:var(--mut)}
+.review .rr b{font-weight:600;text-align:right}
+
+/* arena */
+.arena-card{position:sticky;top:20px;background:var(--deep);border-radius:var(--r-card);overflow:hidden;border:1px solid #3a2263}
+.arena-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#e9e2f4;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)}
+.arena-head b{font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;color:#fff}
+.arena-head span{font-size:11.5px;color:#b7a6d4}
+.arena-wrap{padding:6px 6px 0;position:relative}
+#arena{width:100%;height:auto;display:block}
+.arena-float{animation:afloat 7s ease-in-out infinite}
+@keyframes afloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.acourt{animation:courtIn .5s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes courtIn{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none}}
+.aflag{animation:pop .4s cubic-bezier(.2,1.4,.4,1) backwards}
+.arena-legend{display:flex;gap:14px;padding:12px 18px 16px;color:#b7a6d4;font-size:12px;flex-wrap:wrap}
+.arena-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+@media (max-width:960px){
+ .wiz{grid-template-columns:1fr}
+ .arena-card{position:static}
+}
+@media (max-width:560px){
+ .overlay{padding:0}
+ .dlg{border-radius:0;max-height:100vh;min-height:100vh}
+ .panel{padding:2px 0 0}
+ .wiz{padding:14px 18px 22px}
+ .sports{grid-template-columns:1fr}
+ .frow2{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+ .arena-float{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div class="pagehead">
+  <h1>Tournament creation wizard - test page</h1>
+  <p>Mockup of creation as a step-by-step popup wizard with a live isometric arena. Click the orange button, then Next through the steps. Nothing here touches the app.</p>
+ </div>
+ <p class="note">Pure SVG + CSS, no libraries, no paid assets. Kit buttons and fields per docs/ui-rules.md. Honors prefers-reduced-motion.</p>
+
+ <div class="mockpage">
+  <div class="mockbar"><h2>Tournaments</h2><button class="btn pri" id="openWiz">+ Create tournament</button></div>
+  <div class="mockrow"><div><b>Monsoon Open 2026</b><small>Badminton · Dec 12-14 · Riverside Sports Club</small></div><span class="tag">PUBLISHED</span></div>
+  <div class="mockrow"><div><b>Winter League</b><small>Table tennis · Jan 9-17 · City Hall</small></div><span class="tag">PUBLISHED</span></div>
+ </div>
+
+ <div class="overlay" id="wizOverlay" hidden>
+ <div class="dlg" role="dialog" aria-modal="true" aria-label="Create tournament">
+  <div class="dlg-head"><b>Create tournament</b><button class="dlg-close" id="closeWiz" aria-label="Close">✕</button></div>
+ <div class="wiz">
+  <div class="panel">
+   <div class="prog" id="prog"></div>
+   <div class="stepline"><b id="stepTitle">Sport</b><span id="stepCount">Step 1 of 5</span></div>
+   <div class="steps" id="steps">
+
+    <section class="step" data-name="Sport">
+     <p class="stephint" style="margin-bottom:14px">Pick the sport. The arena repaints itself.</p>
+     <div class="sports" id="sportList"></div>
+    </section>
+
+    <section class="step" data-name="Basics" hidden>
+     <div class="frow"><label class="fl" for="fName">Tournament name</label><input class="fld" id="fName" placeholder="Monsoon Open 2026" value="Monsoon Open 2026"></div>
+     <div class="frow"><label class="fl" for="fVenue">Venue</label><input class="fld" id="fVenue" placeholder="Riverside Sports Club" value="Riverside Sports Club"></div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fStart">Starts</label><input class="fld" id="fStart" type="date" value="2026-12-12"></div>
+      <div class="frow"><label class="fl" for="fEnd">Ends</label><input class="fld" id="fEnd" type="date" value="2026-12-14"></div>
+     </div>
+    </section>
+
+    <section class="step" data-name="Categories" hidden>
+     <p class="stephint" style="margin-bottom:12px">Each category raises a flag in the arena.</p>
+     <div class="catadd"><input class="fld" id="fCat" placeholder="Open Singles"><button class="btn sec" id="addCat" style="min-height:48px">Add</button></div>
+     <div class="chips" id="catChips"></div>
+    </section>
+
+    <section class="step" data-name="Tables / courts" hidden>
+     <p class="stephint">How many playing surfaces run in parallel? The arena lays them out.</p>
+     <div class="stepper">
+      <button id="cMinus" aria-label="Fewer courts">-</button>
+      <b id="cCount">4</b>
+      <button id="cPlus" aria-label="More courts">+</button>
+     </div>
+     <p class="stephint" id="cHint"></p>
+    </section>
+
+    <section class="step" data-name="Review" hidden>
+     <div class="review" id="reviewBox"></div>
+    </section>
+
+   </div>
+   <div class="actions">
+    <button class="btn sec" id="back">Back</button>
+    <button class="btn pri" id="next">Continue</button>
+   </div>
+  </div>
+
+  <div class="arena-card">
+   <div class="arena-head"><b>Arena preview</b><span id="arenaSub">Badminton · 4 courts</span></div>
+   <div class="arena-wrap"><svg id="arena" viewBox="0 0 640 430" role="img" aria-label="Isometric arena preview"></svg></div>
+   <div class="arena-legend" id="arenaLegend"></div>
+  </div>
+ </div>
+ </div>
+ </div>
+
+</div>
+<script>
+/* ---------- data ---------- */
+const SPORTS = {
+ badminton:  {label:'Badminton',    sub:'13.4 x 6.1 m courts',  court:'#7c3aed', courtSide:'#5b21b6', lines:'rgba(255,255,255,.6)', net:true,  table:false},
+ tabletennis:{label:'Table tennis', sub:'2.74 x 1.53 m tables', court:'#2563eb', courtSide:'#1e40af', lines:'rgba(255,255,255,.85)', net:false, table:true},
+ tennis:     {label:'Tennis',       sub:'23.8 x 11 m courts',   court:'#fb8c3c', courtSide:'#c2571b', lines:'rgba(255,255,255,.65)', net:true,  table:false},
+ pickleball: {label:'Pickleball',   sub:'13.4 x 6.1 m courts',  court:'#0ea5e9', courtSide:'#0369a1', lines:'rgba(255,255,255,.6)', net:true,  table:false},
+};
+const FLAGS = ['#fb6400','#8b5cf6','#0ea5e9','#d946ef','#22c55e','#eab308'];
+const state = { sport:'badminton', cats:['Open Singles','U-15 Boys'], courts:4, step:0 };
+const STEPS = ['Sport','Basics','Categories','Tables / courts','Review'];
+
+/* ---------- wizard ---------- */
+const stepsEl = document.getElementById('steps');
+const stepEls = [...stepsEl.querySelectorAll('.step')];
+const prog = document.getElementById('prog');
+STEPS.forEach((n,i)=>{
+ if(i){const bar=document.createElement('div');bar.className='bar';bar.innerHTML='<i></i>';prog.appendChild(bar)}
+ const d=document.createElement('div');d.className='dot';d.textContent=i+1;prog.appendChild(d);
+});
+function showStep(to){
+ const from = state.step;
+ if(to===from)return;
+ const cur = stepEls[from], nxt = stepEls[to];
+ cur.classList.add(from<to?'out-left':'out-right');
+ setTimeout(()=>{ cur.hidden=true; cur.classList.remove('out-left','out-right'); }, from<to?0:0);
+ cur.hidden = true;
+ nxt.hidden = false;
+ nxt.classList.remove('in-left','in-right');
+ void nxt.offsetWidth;
+ nxt.classList.add(from<to?'in-right':'in-left');
+ state.step = to;
+ document.getElementById('stepTitle').textContent = STEPS[to];
+ document.getElementById('stepCount').textContent = 'Step '+(to+1)+' of 5';
+ [...prog.querySelectorAll('.dot')].forEach((d,i)=>{ d.classList.toggle('on',i===to); d.classList.toggle('done',i<to); d.textContent = i<to?'✓':i+1; });
+ [...prog.querySelectorAll('.bar i')].forEach((b,i)=>{ b.style.width = i<to?'100%':'0'; });
+ document.getElementById('back').style.visibility = to===0?'hidden':'visible';
+ document.getElementById('next').textContent = to===STEPS.length-1?'Create tournament':'Continue';
+ if(to===STEPS.length-1)fillReview();
+}
+document.getElementById('next').onclick = ()=>{ if(state.step<STEPS.length-1)showStep(state.step+1); };
+document.getElementById('back').onclick = ()=>{ if(state.step>0)showStep(state.step-1); };
+
+/* sport picker */
+const sportList = document.getElementById('sportList');
+Object.entries(SPORTS).forEach(([id,s])=>{
+ const b=document.createElement('button');b.className='sport'+(id===state.sport?' on':'');
+ b.innerHTML='<span class="sw" style="background:'+s.court+'"></span><span><b>'+s.label+'</b><small>'+s.sub+'</small></span>';
+ b.onclick=()=>{ state.sport=id; [...sportList.children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); drawArena(); };
+ sportList.appendChild(b);
+});
+
+/* categories */
+const catChips=document.getElementById('catChips');
+function renderCats(){
+ catChips.innerHTML='';
+ state.cats.forEach((c,i)=>{
+  const el=document.createElement('span');el.className='chip';el.style.animationDelay=(i*40)+'ms';
+  el.innerHTML=c+' <button aria-label="Remove '+c+'">✕</button>';
+  el.querySelector('button').onclick=()=>{ state.cats.splice(i,1); renderCats(); drawArena(); };
+  catChips.appendChild(el);
+ });
+}
+document.getElementById('addCat').onclick=()=>{
+ const inp=document.getElementById('fCat');const v=inp.value.trim();if(!v)return;
+ state.cats.push(v);inp.value='';renderCats();drawArena();
+};
+
+/* courts */
+document.getElementById('cMinus').onclick=()=>{ state.courts=Math.max(1,state.courts-1); syncCourts(); };
+document.getElementById('cPlus').onclick=()=>{ state.courts=Math.min(12,state.courts+1); syncCourts(); };
+function syncCourts(){ document.getElementById('cCount').textContent=state.courts;
+ document.getElementById('cHint').textContent=state.courts+' '+(SPORTS[state.sport].table?'tables':'courts')+' in parallel - matches finish '+(state.courts>=8?'fastest, needs a big hall':state.courts>=4?'in good time':'slowly, cosy hall')+'.';
+ drawArena(); }
+
+/* review */
+function fillReview(){
+ const g=id=>document.getElementById(id).value;
+ const rows=[['Sport',SPORTS[state.sport].label],['Name',g('fName')],['Venue',g('fVenue')],['Dates',g('fStart')+' to '+g('fEnd')],['Categories',state.cats.join(', ')||'None yet'],['Tables / courts',state.courts]];
+ document.getElementById('reviewBox').innerHTML=rows.map(r=>'<div class="rr"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
+}
+
+/* ---------- isometric arena (pure SVG) ---------- */
+const svg=document.getElementById('arena');
+const COS=0.866, SIN=0.5;
+function iso(cx,cy,s){
+ return (x,y,z)=>[cx+(x-y)*COS*s, cy+(x+y)*SIN*s-(z||0)*s];
+}
+function poly(pts){return pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}
+function el(tag,attrs,parent){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+
+function drawArena(){
+ svg.innerHTML='';
+ const S=SPORTS[state.sport], n=state.courts;
+ const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+ // world units: court 10 x 6 (table 6 x 4.4), gap 3
+ const CW=S.table?7:10, CD=S.table?5:6, GAP=3.2;
+ const W=cols*CW+(cols-1)*GAP, D=rows*CD+(rows-1)*GAP;
+ const s=Math.min(300/W*1.9, 180/D*1.9, 15);
+ const cx=320, cy=150-(rows-1)*8;
+ const P=iso(cx,cy,s);
+
+ const g=el('g',{class:'arena-float'});
+ // hall floor: padded iso rhombus
+ const fx=-6, fy=-6, fw=W+12, fd=D+12;
+ el('polygon',{points:poly([P(fx,fy),P(fx+fw,fy),P(fx+fw,fy+fd),P(fx,fy+fd)]),fill:'#31194f',stroke:'rgba(255,255,255,.14)','stroke-width':1.5},g);
+ // floor sheen stripes
+ for(let i=0;i<5;i++){const t0=fx+ (fw+fd)*i/5 - fd, t1=t0+3;
+  el('polygon',{points:poly([P(Math.max(fx,t0),fy),P(Math.min(fx+fw,t0+fd),fy+Math.min(fd,t0+fd-fx)),P(Math.min(fx+fw,t1+fd),fy+Math.min(fd,t1+fd-fx)),P(Math.max(fx,t1),fy)]),fill:'rgba(255,255,255,.035)'},g);}
+ // category flags along the back edge
+ state.cats.forEach((c,i)=>{
+  const fx0=fx+1.5+i*4.2, fy0=fy+0.8;
+  const fg=el('g',{class:'aflag'},g);fg.style.animationDelay=(i*90)+'ms';
+  el('line',{x1:P(fx0,fy0)[0],y1:P(fx0,fy0)[1],x2:P(fx0,fy0,3.4)[0],y2:P(fx0,fy0,3.4)[1],stroke:'#cbb8e8','stroke-width':1.4},fg);
+  const tip=P(fx0,fy0,3.4);
+  el('polygon',{points:poly([[tip[0],tip[1]],[tip[0]+15,tip[1]+4.5],[tip[0],tip[1]+9]]),fill:FLAGS[i%FLAGS.length]},fg);
+ });
+ // courts
+ for(let i=0;i<n;i++){
+  const cxi=i%cols, cyi=Math.floor(i/cols);
+  const x=cxi*(CW+GAP), y=cyi*(CD+GAP);
+  const cg=el('g',{class:'acourt'},g);cg.style.animationDelay=(i*70)+'ms';
+  if(S.table){
+   // table as a raised box: two side faces + top
+   const H=2.2;
+   el('polygon',{points:poly([P(x,y+CD),P(x+CW,y+CD),P(x+CW,y+CD,H),P(x,y+CD,H)]),fill:S.courtSide},cg);
+   el('polygon',{points:poly([P(x+CW,y),P(x+CW,y+CD),P(x+CW,y+CD,H),P(x+CW,y,H)]),fill:'#172554'},cg);
+   el('polygon',{points:poly([P(x,y,H),P(x+CW,y,H),P(x+CW,y+CD,H),P(x,y+CD,H)]),fill:S.court,stroke:S.lines,'stroke-width':.8},cg);
+   el('line',{x1:P(x+CW/2,y,H)[0],y1:P(x+CW/2,y,H)[1],x2:P(x+CW/2,y+CD,H)[0],y2:P(x+CW/2,y+CD,H)[1],stroke:S.lines,'stroke-width':.7},cg);
+   // net
+   el('line',{x1:P(x,y+CD/2,H+.9)[0],y1:P(x,y+CD/2,H+.9)[1],x2:P(x+CW,y+CD/2,H+.9)[0],y2:P(x+CW,y+CD/2,H+.9)[1],stroke:'rgba(255,255,255,.9)','stroke-width':1.1},cg);
+  } else {
+   // flat court with border + centre service cross + optional net
+   el('polygon',{points:poly([P(x,y),P(x+CW,y),P(x+CW,y+CD),P(x,y+CD)]),fill:S.court,stroke:S.lines,'stroke-width':1},cg);
+   el('polygon',{points:poly([P(x+.7,y+.5),P(x+CW-.7,y+.5),P(x+CW-.7,y+CD-.5),P(x+.7,y+CD-.5)]),fill:'none',stroke:S.lines,'stroke-width':.7},cg);
+   el('line',{x1:P(x+CW/2,y+.5)[0],y1:P(x+CW/2,y+.5)[1],x2:P(x+CW/2,y+CD-.5)[0],y2:P(x+CW/2,y+CD-.5)[1],stroke:S.lines,'stroke-width':.6},cg);
+   if(S.net){
+    el('line',{x1:P(x,y+CD/2,1.4)[0],y1:P(x,y+CD/2,1.4)[1],x2:P(x+CW,y+CD/2,1.4)[0],y2:P(x+CW,y+CD/2,1.4)[1],stroke:'rgba(255,255,255,.85)','stroke-width':1.3},cg);
+    el('line',{x1:P(x,y+CD/2,0)[0],y1:P(x,y+CD/2,0)[1],x2:P(x,y+CD/2,1.4)[0],y2:P(x,y+CD/2,1.4)[1],stroke:'rgba(255,255,255,.5)','stroke-width':1},cg);
+    el('line',{x1:P(x+CW,y+CD/2,0)[0],y1:P(x+CW,y+CD/2,0)[1],x2:P(x+CW,y+CD/2,1.4)[0],y2:P(x+CW,y+CD/2,1.4)[1],stroke:'rgba(255,255,255,.5)','stroke-width':1},cg);
+   }
+  }
+ }
+ // caption
+ const cap=S.label+' - '+n+' '+(S.table?(n===1?'table':'tables'):(n===1?'court':'courts'))+(state.cats.length?' - '+state.cats.length+' '+(state.cats.length===1?'category':'categories'):'');
+ el('text',{x:320,y:415,'text-anchor':'middle',fill:'#b7a6d4','font-size':13,'font-family':'Archivo,Arial,sans-serif'},g).textContent=cap;
+ document.getElementById('arenaSub').textContent=cap;
+ document.getElementById('arenaLegend').innerHTML='<span><i style="background:'+S.court+'"></i>'+(S.table?'Table':'Court')+'</span><span><i style="background:#fb6400"></i>Category flags</span>';
+}
+
+/* modal open/close */
+const overlay=document.getElementById('wizOverlay');
+document.getElementById('openWiz').onclick=()=>{ overlay.hidden=false; };
+document.getElementById('closeWiz').onclick=()=>{ overlay.hidden=true; };
+overlay.addEventListener('mousedown',e=>{ if(e.target===overlay)overlay.hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true; });
+
+/* init */
+renderCats(); syncCourts();
+showStep(0);
+document.getElementById('back').style.visibility='hidden';
+</script>
+</body>
+</html>
