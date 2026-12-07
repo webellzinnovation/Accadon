@@ -143,6 +143,14 @@ textarea.fld{min-height:74px;resize:vertical}
 .upz-rm{flex-shrink:0;width:26px;height:26px;border-radius:8px;border:1px solid var(--glass-line);background:transparent;color:var(--dmut);font-size:12px;cursor:pointer}
 .upz.drag .upz-btn{border-color:var(--orange);color:var(--orange2);background:rgba(251,100,0,.08)}
 .upz-btn[hidden],.upz-file[hidden]{display:none}
+.pzmedia{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.pzprev{flex:1 1 200px;display:flex;align-items:center;gap:10px;border:1px solid var(--glass-line);border-radius:12px;background:rgba(255,255,255,.04);padding:6px 10px 6px 6px;min-height:48px}
+.pzvid{width:52px;height:52px;border-radius:9px;object-fit:cover;flex-shrink:0;border:1px solid var(--glass-line);background:#000}
+.pzcap{min-width:0}
+.pzcap b{display:block;font-size:12px;color:#fff}
+.pzcap span{display:block;font-size:11px;color:var(--dmut);line-height:1.35}
+.pzmedia .upz{flex:1 1 200px;display:flex}
+.pzmedia .upz-btn,.pzmedia .upz-file{height:100%}
 @media (max-width:560px){
  .prow{grid-template-columns:1fr 1fr;position:relative;border:1px solid var(--glass-line);border-radius:14px;padding:12px;background:rgba(255,255,255,.04)}
  .prow>div:nth-child(3){grid-column:1/-1}
@@ -342,7 +350,8 @@ const CAT_TYPES=['Open','Under 11','Under 13','Under 15','Under 17','Under 19','
 const CAT_GENDERS=['Any','Boys / Men','Girls / Women','Mixed'];
 const CAT_FORMATS=['Same as event','Round robin','Knockout','Groups + knockout','Swiss'];
 const PRIZE_FOR=['Winner','Runner-up','Semi-finalists','Quarter-finalists'];
-const PRIZE_KIND=['Cash','Cup / trophy','Medal','Gear'];
+const PRIZE_KIND=['Cash','Cup / trophy','Cup + cash','Medal','Gear'];
+const PRIZE_CLIPS={'Cup / trophy':'cup','Cash':'cash','Cup + cash':'cupcash'}; // his default celebration clips
 const CATPRE = {
  singles:[['Open Singles','Open','Any'],["Men's Singles",'Open','Boys / Men'],["Women's Singles",'Open','Girls / Women'],
   ['U-11 Boys','Under 11','Boys / Men'],['U-11 Girls','Under 11','Girls / Women'],['U-13 Boys','Under 13','Boys / Men'],['U-13 Girls','Under 13','Girls / Women'],
@@ -519,10 +528,10 @@ function makeUploadTile(onPick,existing){
   +'<div class="upz-file" hidden><img class="upz-thumb" alt="Cup image preview"><span class="upz-name"></span><button type="button" class="upz-rm" aria-label="Remove image">\u2715</button></div>';
  const inp=w.querySelector('input'),btn=w.querySelector('.upz-btn'),file=w.querySelector('.upz-file'),
   thumb=w.querySelector('.upz-thumb'),name=w.querySelector('.upz-name');
- const show=(f)=>{
-  if(!f){file.hidden=true;btn.hidden=false;inp.value='';onPick(null);return;}
+ const show=(f,notify)=>{
+  if(!f){file.hidden=true;btn.hidden=false;inp.value='';if(notify!==false)onPick(null);return;}
   thumb.src=URL.createObjectURL(f);name.textContent=f.name;name.title=f.name;
-  btn.hidden=true;file.hidden=false;onPick(f);
+  btn.hidden=true;file.hidden=false;if(notify!==false)onPick(f);
  };
  btn.onclick=()=>inp.click();
  inp.onchange=()=>show(inp.files[0]||null);
@@ -530,7 +539,7 @@ function makeUploadTile(onPick,existing){
  ['dragover','dragenter'].forEach(ev=>w.addEventListener(ev,e=>{e.preventDefault();w.classList.add('drag');}));
  ['dragleave','drop'].forEach(ev=>w.addEventListener(ev,e=>{e.preventDefault();w.classList.remove('drag');}));
  w.addEventListener('drop',e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&f.type.indexOf('image/')===0)show(f);});
- if(existing)show(existing);
+ if(existing)show(existing,false);
  return w;
 }
 
@@ -544,13 +553,30 @@ function renderPrizes(){
   r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
    +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
    +'<div><label class="fl">'+(pz.k==='Cup / trophy'?'Cup image (optional)':'Amount (₹)')+'</label>'
-   +(pz.k==='Cup / trophy'?'<div class="upzcell"></div>':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">')+'</div>'
+   +(pz.k==='Cup / trophy'?'<div class="upzcell"></div>':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">') +'</div>'
    +'<button class="x" aria-label="Remove prize">✕</button>';
   const ss=r.querySelectorAll('select'),amt=r.querySelector('input[type=number]');
   ss[0].onchange=()=>pz.f=ss[0].value;
   ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizes(); };
   if(amt)amt.onchange=()=>pz.amt=amt.value;
-  if(pz.k==='Cup / trophy')r.querySelector('.upzcell').appendChild(makeUploadTile(f=>{pz.cup=f||null;},pz.cup));
+  const tile=()=>makeUploadTile(f=>{pz.cup=f||null;renderPrizes();},pz.cup);
+  if(pz.k==='Cup / trophy')r.querySelector('.upzcell').appendChild(tile());
+  const clip=PRIZE_CLIPS[pz.k];
+  if(clip){
+   const media=document.createElement('div');media.className='pzmedia';
+   const prev=document.createElement('div');prev.className='pzprev';
+   if(pz.cup){
+    const img=document.createElement('img');img.className='pzvid';img.alt='Your cup image';img.src=URL.createObjectURL(pz.cup);
+    prev.appendChild(img);
+    prev.insertAdjacentHTML('beforeend','<div class="pzcap"><b>Your cup image</b><span>Replaces the default celebration</span></div>');
+   }else{
+    prev.insertAdjacentHTML('beforeend','<video class="pzvid" autoplay muted loop playsinline preload="metadata"><source src="prize-'+clip+'.webm" type="video/webm"><source src="prize-'+clip+'.mp4" type="video/mp4"></video>'
+     +'<div class="pzcap"><b>Default celebration</b><span>'+(pz.k==='Cash'?'Plays automatically on the prize page':'Plays automatically - upload your own image to replace it')+'</span></div>');
+   }
+   media.appendChild(prev);
+   if(pz.k==='Cup + cash')media.appendChild(tile());
+   r.appendChild(media);
+  }
   r.querySelector('.x').onclick=()=>{ state.prizes.splice(j,1); renderPrizes(); };
   prizeRows.appendChild(r);
  });
