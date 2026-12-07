@@ -65,3 +65,22 @@ body.glass-on .theme-toggle{background:rgba(255,255,255,.08);border-color:rgba(2
 .header nav .theme-toggle{margin-left:12px}
 html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
 @media(min-width:1001px) and (max-width:1220px){.header nav{gap:14px}.header nav .theme-toggle{margin-left:0}.header nav .login-link{padding-inline:12px}}
+/* landing + marketing pages */
+body.glass-on:not(.pub-dark) :is(main>section,.section,.simple-page):not(.software-experience){background:transparent;color:var(--dg-ink)}
+body.glass-on:not(.pub-dark) :is(main,.simple-page) :is(h1,h2,h3,h4,strong,b){color:var(--dg-ink);font-family:var(--font-head)}
+body.glass-on:not(.pub-dark) :is(main,.simple-page) :is(p,small,li,dt,dd,label,.small-print,.section-heading p){color:var(--dg-mute)}
+body.glass-on:not(.pub-dark) :is(main,.simple-page) .eyebrow{color:var(--dg-neon)}
+body.glass-on:not(.pub-dark) main :is(article,.coach-card,.form-panel,.step,.system-node,.concept-pill,.secondary-link,.compact-live-board *):is(article,.coach-card,.form-panel,.step,.system-node,.secondary-link){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink);backdrop-filter:blur(20px) saturate(200%)}
+body.glass-on:not(.pub-dark) main :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink)}
+body.glass-on:not(.pub-dark) :is(.home-concept-note,.event-hub.live-board,.academy-network,.system-diagram){background:var(--dg-glass);color:var(--dg-mute);border-color:var(--dg-edge)}
+body.glass-on:not(.pub-dark) :is(.event-hub,.academy-network){background:transparent}
+body.glass-on:not(.pub-dark) .home-concept-note{background:rgba(255,255,255,.06);color:var(--dg-mute)}
+body.glass-on:not(.pub-dark) .home-concept-note *{color:inherit}
+body.glass-on:not(.pub-dark) .home-concept-note .eyebrow,body.glass-on:not(.pub-dark) .home-concept-note b{color:var(--dg-neon)}
+body.glass-on:not(.pub-dark) :is(.showcase-card,.academy-network article,.academy-network button,.academy-network a,.compact-live-board button,.live-board article,.system-diagram *){background:var(--dg-glass)!important;border-color:var(--dg-edge)!important;color:var(--dg-ink)!important}
+body.glass-on:not(.pub-dark) :is(.showcase-card,.live-board article,.academy-network a) :is(h2,h3,h4,strong,b,span,p,small,dt,dd,time){color:inherit!important}
+body.glass-on:not(.pub-dark) .showcase-card *{color:var(--dg-ink)!important}
+body.glass-on :is(main,.simple-page) :is(input,select,textarea){background:rgba(255,255,255,.08)!important;color:var(--dg-ink)!important;border-color:var(--dg-edge)!important}
+body.glass-on footer{background:transparent;color:var(--dg-mute)}
+body.glass-on footer :is(.accadon-brand,.accadon-brand *){color:#fff}
+body.glass-on footer :is(p,a,small,span){color:var(--dg-mute)}
