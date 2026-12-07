@@ -313,12 +313,14 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
        {step===0&&<section className={'step'+animClass} data-name="Sport & event type">
         <p className="stephint" style={{marginBottom:14}}>Pick the sport. The hall repaints itself.</p>
         <div className="sports">
-         {sportCatalog.map(s=>(
-          <button type="button" key={s.id} className={'sport'+(s.id===sport?' on':'')} onClick={()=>setSport(s.id)}>
+         {sportCatalog.map(s=>{
+          const soon=s.id!=='table_tennis';
+          return <button type="button" key={s.id} className={'sport'+(s.id===sport?' on':'')+(soon?' soon':'')} disabled={soon} onClick={()=>{if(!soon)setSport(s.id);}}>
            <span className="sw" dangerouslySetInnerHTML={{__html:SWATCH[s.id]||SWATCH.football}}/>
            <span><b>{s.name}</b><small>{SPORT_SUB[s.id]||''}</small></span>
-          </button>
-         ))}
+           {soon&&<span className="badge">Coming soon</span>}
+          </button>;
+         })}
         </div>
         <p className="seclabel">Event type - pick one or more</p>
         <div className="etypes">
