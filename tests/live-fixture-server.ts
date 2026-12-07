@@ -20,6 +20,10 @@ await query("INSERT INTO app_users(id,email,display_name,password_hash,role,acad
 await query("INSERT INTO academy_subscriptions(id,academy_id,plan_id,status) VALUES($1,$2,'pro','active')",[randomUUID(),dAcad]);
 await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,'Winter Round Robin','badminton','round_robin','published','Hall A','2026-12-05'),($4,$2,$3,'Winter Knockout','badminton','single_elimination','published','Hall B','2026-12-12')",[rrT,dAcad,dAdm,seT]);
 for(let i=0;i<5;i++){const p=randomUUID();await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[p,`draws-p${i+1}@example.test`,`Draws Player ${i+1}`,await hashPassword('Browser-test-only-password')]);if(i<4)await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),rrT,p]);await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),seT,p]);}
+{const ccT=randomUUID(),cA=randomUUID(),cB=randomUUID();
+await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,'Two Category Cup','table_tennis','single_elimination','published','Hall C','2026-12-20')",[ccT,dAcad,dAdm]);
+await query("INSERT INTO tournament_categories(id,tournament_id,event_type,kind,label,format) VALUES($1,$2,'singles','open','Open A','round_robin'),($3,$2,'singles','open','Open B','single_elimination')",[cA,ccT,cB]);
+for(let i=0;i<7;i++){const p=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')",[p,`cat-p${i+1}@example.test`,`Cat Player ${i+1}`,await hashPassword('Browser-test-only-password')]);await query("INSERT INTO tournament_entries(id,tournament_id,player_id,category_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),ccT,p,i<3?cA:cB])}}
 }
 if(process.env.FIXTURE_COACH==='1'){
 const cAcad=randomUUID(),cAdm=randomUUID(),cCoach=randomUUID();
