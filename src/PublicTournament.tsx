@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {KitIcon} from './KitIcon';
 import {WttBracket,wttInitials} from './components/WttBracket';
 
-type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
+type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
 type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;entry_scope:'open'|'club';organizer_name:string;city:string|null};drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;champion:string|null};
 
@@ -10,6 +10,9 @@ const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton'
 const fmt=(f:string)=>f.replaceAll('_',' ');
 const stateChip=(s:string)=>s==='completed'?'g':s==='scheduled'?'s':'a';
 const stateLabel=(s:string)=>s==='completed'?'Completed':s==='scheduled'?'Scheduled':s==='bye'?'Bye':s;
+const resultLabel=(m:PMatch)=>m.status==='completed'?(m.result_type==='walkover'?'Walkover':m.result_type==='retired'?'Retired':'Completed'):stateLabel(m.status);
+function GameScores({sets,side,win}:{sets:{a:number;b:number}[]|null;side:0|1;win:boolean}){if(!sets||!sets.length)return null;return <span className="gs">{sets.map((g,i)=><b key={i} className={(side===0?g.a:g.b)>(side===0?g.b:g.a)?'gwin':undefined}>{side===0?g.a:g.b}</b>)}</span>}
+const advanceNote=(m:PMatch)=>{if(!m.winner_name)return'';if(m.result_type==='walkover')return`${m.winner_name} advances on a walkover`;if(m.result_type==='retired')return`${m.winner_name} advances - opponent retired`;return`${m.winner_name} advances`};
 
 const matchPrefix=(format:string,maxRound:number,m:PMatch)=>format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
 
@@ -20,10 +23,10 @@ function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
  return <article className="competition-match wttx-match">
   <div className="wttx-meta"><span><b>{label}</b></span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
   <div className="wttx-rows">
-   <div className={`wttx-row${aWin?' win':''}`}><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span></div>
-   <div className={`wttx-row${bWin?' win':''}`}><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span></div>
+   <div className={`wttx-row${aWin?' win':''}`}><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
+   <div className={`wttx-row${bWin?' win':''}`}><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
   </div>
-  <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{stateLabel(m.status)}</span><span>{format==='single_elimination'&&m.winner_name?`${m.winner_name} advances`:''}</span></div>
+  <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{resultLabel(m)}</span><span>{format==='single_elimination'?advanceNote(m):''}</span></div>
  </article>;
 }
 
@@ -35,11 +38,11 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
  return <>
   <article className="competition-match wttx-match brk">
    <div className="wttx-rows">
-    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span></div>
-    <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span></div>
+    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
+    <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
    </div>
   </article>
-  <div className="wttx-sched"><span>{label} · {stateLabel(m.status)}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
+  <div className="wttx-sched"><span>{label} · {resultLabel(m)}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
  </>;
 }
 
