@@ -22,6 +22,8 @@ const fs = require('fs');
         const v = document.querySelector('.step:not([hidden]) .pzprev video');
         return {
           src: v ? v.querySelector('source').getAttribute('src') : null,
+          poster: v ? v.poster : null, controls: v ? v.controls : true, noCast: v ? v.disableRemotePlayback && v.disablePictureInPicture : false,
+          t: v ? v.currentTime : 0, rs: v ? v.readyState : 0,
           auto: v && v.autoplay, muted: v && v.muted, loop: v && v.loop, inline: v && v.playsInline,
           hasAmount: !!document.querySelector('.step:not([hidden]) .prow input[type=number]'),
           tiles: document.querySelectorAll('.step:not([hidden]) .prow .upz').length,
@@ -29,6 +31,9 @@ const fs = require('fs');
       });
       if (st.src !== src) bad.push(`@${w} ${kind}: clip ${st.src} != ${src}`);
       if (!(st.auto && st.muted && st.loop && st.inline)) bad.push(`@${w} ${kind}: video attrs ${JSON.stringify(st)}`);
+      if (!st.poster || !st.poster.endsWith('.jpg')) bad.push(`@${w} ${kind}: no poster`);
+      if (st.controls || !st.noCast) bad.push(`@${w} ${kind}: cast/pip not disabled`);
+      if (!(st.t > 0 && st.rs >= 3)) bad.push(`@${w} ${kind}: not decoding, t=${st.t} rs=${st.rs}`);
       if (kind === 'Cup + cash' && !(st.hasAmount && st.tiles === 1)) bad.push(`@${w} Cup + cash: amount=${st.hasAmount} tiles=${st.tiles}`);
       if (kind === 'Cup / trophy' && st.tiles !== 1) bad.push(`@${w} Cup / trophy: tiles=${st.tiles}`);
       if (kind === 'Cash' && st.tiles !== 0) bad.push(`@${w} Cash: tiles=${st.tiles}`);
