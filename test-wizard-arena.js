@@ -8,7 +8,7 @@ const SPORTS = ['badminton', 'tabletennis', 'tennis', 'pickleball'];
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const bad = [];
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.goto('http://127.0.0.1:8899/wizard-test.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#arena .acourt',{state:'attached'});
     for (const sport of SPORTS) {
@@ -27,6 +27,16 @@ const SPORTS = ['badminton', 'tabletennis', 'tennis', 'pickleball'];
           svg.querySelectorAll('.aflag').forEach((f, i) => check(f, 'flag' + (i + 1)));
           const floor = svg.querySelector('.arena-float > polygon');
           if (floor) check(floor, 'floor');
+          // exactly n distinct, non-overlapping surfaces
+          const courts = [...svg.querySelectorAll('.acourt')];
+          if (courts.length !== count) out.push('expected ' + count + ' surfaces, drew ' + courts.length);
+          const boxes = courts.map(c => c.getBBox());
+          for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+            const A = boxes[a], B = boxes[b];
+            const ox = Math.min(A.x + A.width, B.x + B.width) - Math.max(A.x, B.x);
+            const oy = Math.min(A.y + A.height, B.y + B.height) - Math.max(A.y, B.y);
+            if (ox > 0.5 && oy > 0.5) out.push('surfaces ' + (a + 1) + ' and ' + (b + 1) + ' overlap by ' + ox.toFixed(1) + 'x' + oy.toFixed(1));
+          }
           return out;
         }, [sport, n]);
         over.forEach(o => bad.push(`${sport} x${n} @${width}: ${o}`));
