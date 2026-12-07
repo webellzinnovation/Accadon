@@ -37,3 +37,25 @@ body.glass-on .live-shell.glass-theme :is(h1,h2,h3,h4,strong,b,label,dd){color:v
 body.glass-on .header .accadon-brand,body.glass-on .header .accadon-brand *{color:#fff}
 body.glass-on .live-shell.glass-theme .live-topbar{align-items:center;padding:10px 20px}
 @media(max-width:650px){body.glass-on .live-shell.glass-theme .live-sidebar{margin-bottom:12px}body.glass-on .live-shell.glass-theme .live-topbar .live-secondary{white-space:nowrap}}
+/* public tournament page */
+body.pub-dark .pub-t{color:var(--dg-ink)}
+body.pub-dark .pub-t :is(h1,h2,h3,h4,strong,b,th,dd,.pts,.gs,.gw){color:var(--dg-ink);font-family:var(--font-head)}
+body.pub-dark .pub-t :is(p,small,dt,td,li,.pub-t-desc,.wttx-meta,.pub-t-cta-note,span){color:var(--dg-mute)}
+body.pub-dark .pub-t :is(.pub-card,.pub-hero,.pub-panel,.pub-t-info,.pub-t-reg,.competition-group,.competition-match,.live-empty,.live-success,.wttx-sched){background:var(--dg-glass);border:1px solid var(--dg-edge);border-radius:20px;backdrop-filter:blur(20px) saturate(200%)}
+body.pub-dark .pub-t .eyebrow{color:var(--dg-neon)}
+body.pub-dark .pub-t :is(.button.primary){background:var(--dg-neon);color:#1b0d00;border-color:var(--dg-neon)}
+body.pub-dark .pub-t :is(.button.pub-share,.secondary-link){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink)}
+body.pub-dark .pub-t :is(.button.pub-share,.secondary-link):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(255,122,26,.3)}
+body.pub-dark .pub-t .tour-detail-tabs button{background:transparent;color:var(--dg-mute);border-color:var(--dg-edge)}
+body.pub-dark .pub-t .tour-detail-tabs button[aria-selected=true],body.pub-dark .pub-t .tour-detail-tabs button[aria-current=true]{background:rgba(255,255,255,.14);color:var(--dg-ink)}
+body.pub-dark .pub-t table :is(th,td){border-color:var(--dg-edge)}
+body.pub-dark .pub-bar,body.pub-dark .pub-bar .tour-detail-tabs{background:transparent;border:0}
+body.pub-dark .pub-bar .tour-detail-tabs button{background:transparent;color:var(--dg-mute)}
+body.pub-dark .pub-bar .tour-detail-tabs button[aria-selected=true]{color:var(--dg-ink);border-bottom:3px solid var(--dg-neon)}
+body.pub-dark .pub-t-info :is(.pub-panel,.pub-card){background:none;border:0;border-radius:0;backdrop-filter:none}
+body.pub-dark .pub-t .secondary-link{display:inline-flex;align-items:center;padding:10px 16px;border-radius:12px}
+body.pub-dark footer,body.pub-dark .footer{background:transparent;color:var(--dg-mute);border-color:var(--dg-edge)}
+body.pub-dark footer :is(.accadon-brand,.accadon-brand *),body.pub-dark footer :is(h2,h3,b,strong){color:#fff}
+body.pub-dark footer :is(p,a,small,span){color:var(--dg-mute)}
+body.pub-dark .pub-panel :is(.pub-t-info,.pub-t-reg,.pub-card){background:none;border:0;border-radius:0;backdrop-filter:none}
+body.glass-on .header :is(.menu-toggle,button){color:#fff;border-color:var(--dg-edge)}
