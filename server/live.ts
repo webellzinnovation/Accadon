@@ -11,6 +11,12 @@ import {promisify} from 'node:util';
 import {z} from 'zod';
 import type pg from 'pg';
 const scrypt=promisify(scryptCb);
+async function requireApprovedAcademy(pool:pg.Pool|undefined,user:{role:string;academy_id?:string|null}){
+ if(user.role!=='academy_admin'||!user.academy_id)return;
+ const r=await pool!.query('SELECT approval_status FROM academies WHERE id=$1',[user.academy_id]);const st=r.rows[0]?.approval_status;
+ if(st==='pending')throw new HttpError(403,'Your academy is waiting for approval. You can sign in as soon as it is approved.');
+ if(st==='rejected')throw new HttpError(403,'Your academy request was not approved. Please contact Accadon.');
+}
 const roles=['superadmin','academy_admin','organizer','family','player','parent','coach','assistant_coach'] as const;
 export type Actor={id:string;email:string;display_name:string;role:typeof roles[number];academy_id:string|null;impersonator_id?:string|null;role_pending?:boolean};
 export async function hashPassword(password:string){const salt=randomBytes(16).toString('hex');const key=await scrypt(password,salt,64) as Buffer;return `scrypt:${salt}:${key.toString('hex')}`}
@@ -52,6 +58,7 @@ export function liveRouter(pool?:pg.Pool){
   // Each sign-in portal honours only its own roles; everything else gets the same generic error.
   const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
   if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'Email or password is incorrect.');
+  await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
@@ -74,6 +81,7 @@ export function liveRouter(pool?:pg.Pool){
   }
   const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
   if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
+  await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
@@ -86,7 +94,7 @@ export function liveRouter(pool?:pg.Pool){
     if(!i.academy_name)throw new HttpError(422,'Name your academy.');
     const academyId=randomUUID();
     await transaction(pool!,async c=>{
-      await c.query("INSERT INTO academies(id,name,city,published,onboarding_step) VALUES($1,$2,$3,false,1)",[academyId,i.academy_name,i.city||'']);
+      await c.query("INSERT INTO academies(id,name,city,published,onboarding_step,approval_status) VALUES($1,$2,$3,false,1,'pending')",[academyId,i.academy_name,i.city||'']);
       await c.query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,'academy_admin',$5)",[id,i.email,i.display_name,hash,academyId]);
       await c.query('INSERT INTO audit_events(id,actor_id,academy_id,action,entity_id) VALUES($1,$2,$3,$4,$5)',[randomUUID(),id,academyId,'academy_registered',academyId]);await c.query("INSERT INTO academy_subscriptions(id,academy_id,plan_id,status,tournaments_credit) VALUES($1,$2,'free','trial',2)",[randomUUID(),academyId])});
     res.status(201).json({created:true,next:'onboarding'});
@@ -156,6 +164,7 @@ export function liveRouter(pool?:pg.Pool){
  router.post('/logout',async(_req,res,next)=>{try{await pool!.query('DELETE FROM app_sessions WHERE token_hash=$1',[res.locals.tokenHash]);const secure=process.env.NODE_ENV==='production'?'; Secure':'';res.setHeader('Set-Cookie',[`accadon_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`,`accadon_impersonator=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`]);res.json({signedOut:true})}catch(e){next(e)}});
  router.post('/password',async(req,res,next)=>{try{const actor=res.locals.actor as Actor;const input=z.object({current_password:z.string().min(1).max(128),new_password:password}).parse(req.body);const user=(await pool!.query('SELECT password_hash FROM app_users WHERE id=$1',[actor.id])).rows[0];if(!await verifyPassword(input.current_password,user.password_hash))throw new HttpError(401,'Current password is incorrect.');const hash=await hashPassword(input.new_password);await transaction(pool!,async c=>{await c.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[hash,actor.id]);await c.query('DELETE FROM app_sessions WHERE user_id=$1',[actor.id]);await audit(c,actor,'password_changed',actor.id,actor.academy_id)});res.json({saved:true,signInAgain:true})}catch(e){next(e)}});
  router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);res.json({academies:(await pool!.query('SELECT id,name,city,published,onboarding_step,created_at FROM academies ORDER BY created_at DESC LIMIT 200')).rows})}catch(e){next(e)}});
+ router.patch('/academies/:id/approval',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);const i=z.object({status:z.enum(['pending','approved','rejected'])}).parse(req.body);const r=await pool!.query('UPDATE academies SET approval_status=$1 WHERE id=$2 RETURNING id,name,approval_status',[i.status,String(req.params.id)]);if(!r.rowCount)throw new HttpError(404,'Academy not found.');res.json({academy:r.rows[0]})}catch(e){next(e)}});
  router.post('/academies',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);const input=z.object({name:z.string().trim().min(2).max(120),city:z.string().trim().max(120)}).parse(req.body);const id=randomUUID();await transaction(pool!,async c=>{await c.query('INSERT INTO academies(id,name,city) VALUES($1,$2,$3)',[id,input.name,input.city]);await audit(c,a,'academy_created',id,id)});res.status(201).json({id})}catch(e){next(e)}});
  router.get('/users',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);res.json({users:(await pool!.query('SELECT id,email,display_name,role,academy_id,active,created_at FROM app_users WHERE ($1::uuid IS NULL OR academy_id=$1) ORDER BY created_at DESC LIMIT 200',[a.role==='superadmin'?null:a.academy_id])).rows})}catch(e){next(e)}});
  router.post('/users',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const i=userInput.parse(req.body);if(['superadmin','player','parent'].includes(i.role))throw new HttpError(403,'Use owner bootstrap for superadmins or public self-signup for independent players.');if(i.role==='organizer')throw new HttpError(403,'Tournament organizers register independently at the partner portal.');if(!i.academy_id)throw new HttpError(422,'Select an academy.');if(a.role==='academy_admin'&&(i.academy_id!==a.academy_id||!['family','coach','assistant_coach'].includes(i.role)))throw new HttpError(403,'Only family, coach and assistant coach accounts in your own academy are allowed.');const hash=await hashPassword(i.password);const id=randomUUID();await transaction(pool!,async c=>{await c.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,$6)',[id,i.email,i.display_name,hash,i.role,i.academy_id]);await audit(c,a,'user_created',id,i.academy_id)});res.status(201).json({id})}catch(e){next(e)}});

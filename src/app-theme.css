@@ -586,3 +586,16 @@ html[data-vt=tab]::view-transition-new(root){animation:320ms cubic-bezier(.22,1,
 @keyframes app-fade-out{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+
+/* login dropdown: kit spacing (pill 44px, panel padding 6, item padding 10/14, gap 2, offset 8) */
+.login-menu{position:relative;display:inline-flex}
+.login-menu-trigger{cursor:pointer;font:inherit}
+.login-menu-caret svg{transition:transform .3s cubic-bezier(.22,1,.36,1);transform:rotate(90deg)}
+.login-menu-caret[data-open=true] svg{transform:rotate(-90deg)}
+.login-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:260px;display:grid;gap:2px;padding:6px;background:#fff;border:1px solid var(--app-line);border-radius:14px;box-shadow:0 18px 40px rgba(41,21,77,.18);animation:app-page-in .25s cubic-bezier(.22,1,.36,1) both}
+.login-menu-panel a{display:grid;gap:2px;padding:10px 14px;border-radius:10px;color:var(--app-ink);text-decoration:none}
+.login-menu-panel a b{font-size:15px;font-weight:700}
+.login-menu-panel a small{font-size:13px;color:var(--app-muted)}
+.login-menu-panel a:hover,.login-menu-panel a:focus-visible{background:var(--app-surface);outline:none}
+@media(max-width:1000px){.login-menu{display:grid}.login-menu-panel{position:static;margin-top:8px;min-width:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.login-menu-panel{animation:none}.login-menu-caret svg{transition:none}}
