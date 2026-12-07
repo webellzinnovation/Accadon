@@ -1,7 +1,7 @@
 // Creation slice: series, registration window, categories with fees and caps.
 import {test} from 'node:test';import assert from 'node:assert/strict';import request from 'supertest';import {PGlite} from '@electric-sql/pglite';import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';import type pg from 'pg';import {createApp} from '../server/app.js';import {hashPassword} from '../server/live.js';
 const origin='http://127.0.0.1:5173';const pw='Synthetic-test-only-password';
-async function setup(){const db=new PGlite();for(const f of ['003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching','011_notifications','012_payments','013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;const a=randomUUID();await query("INSERT INTO academies(id,name,published) VALUES($1,'Creation academy',true)",[a]);const hash=await hashPassword(pw);const admin=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'admin@example.test','Admin',$2,'academy_admin',$3)",[admin,hash,a]);const players:string[]=[];for(let i=0;i<4;i++){const p=randomUUID();players.push(p);await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[p,`p${i+1}@example.test`,`Player ${i+1}`,hash]);const pr=randomUUID();await query("INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)",[pr,p,`Player ${i+1}`])}const app=createApp(undefined,pool);async function login(email:string,portal='partner'){const r=await request(app).post('/api/live/login').set('Origin',origin).send({email,password:pw,portal});assert.equal(r.status,200,JSON.stringify(r.body));return r.headers['set-cookie'][0].split(';')[0]}return{db,app,a,admin,players,login}}
+async function setup(){const db=new PGlite();for(const f of ['003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching','011_notifications','012_payments','013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth','023_onboarding','024_category_format','025_prizes'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;const a=randomUUID();await query("INSERT INTO academies(id,name,published) VALUES($1,'Creation academy',true)",[a]);const hash=await hashPassword(pw);const admin=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'admin@example.test','Admin',$2,'academy_admin',$3)",[admin,hash,a]);const players:string[]=[];for(let i=0;i<4;i++){const p=randomUUID();players.push(p);await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[p,`p${i+1}@example.test`,`Player ${i+1}`,hash]);const pr=randomUUID();await query("INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)",[pr,p,`Player ${i+1}`])}const app=createApp(undefined,pool);async function login(email:string,portal='partner'){const r=await request(app).post('/api/live/login').set('Origin',origin).send({email,password:pw,portal});assert.equal(r.status,200,JSON.stringify(r.body));return r.headers['set-cookie'][0].split(';')[0]}return{db,app,a,admin,players,login}}
 
 test('series: create, list scoped to the organizer, attach a tournament',async()=>{const s=await setup();try{
  const admin=await s.login('admin@example.test');
@@ -77,4 +77,36 @@ test('registration: window enforced, category required, cap enforced',async()=>{
  assert(closed.status===201||closed.status===402,'created or plan-capped');
  if(closed.status===201){const late=await request(s.app).post('/api/live/entries').set('Origin',origin).set('Cookie',p3).send({tournament_id:closed.body.id});
   assert.equal(late.status,409);assert(late.body.error.includes('closed'))}
+}finally{await s.db.close()}});
+
+test('prizes: category and event prizes saved, listed, shown publicly; invalid refused',async()=>{const s=await setup();try{
+ const admin=await s.login('admin@example.test');
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+ const bad=await request(s.app).post('/api/live/tournaments').set('Origin',origin).set('Cookie',admin).send({name:'Bad prize',sport:'badminton',format:'round_robin',status:'draft',venue:'',academy_id:s.a,categories:[{kind:'open',label:'Open Singles',prizes:[{position:'winner',kind:'cash'}]}]});
+ assert.equal(bad.status,422,'cash prize without an amount is refused');
+ const mk=await request(s.app).post('/api/live/tournaments').set('Origin',origin).set('Cookie',admin).send({name:'Prize cup',sport:'badminton',format:'round_robin',status:'published',venue:'',starts_on:null,academy_id:s.a,prizes:[{position:'winner',kind:'cup',image:png}],categories:[{kind:'age',label:'Under 15 Boys',max_age:14,gender:'male',prizes:[{position:'winner',kind:'cash',amount_paise:500000},{position:'runner_up',kind:'medal',image:png}]}]});
+ assert.equal(mk.status,201,JSON.stringify(mk.body));
+ const list=(await request(s.app).get('/api/live/tournaments/'+mk.body.id+'/categories').set('Cookie',admin)).body;
+ assert.equal(list.categories[0].prizes.length,2);assert.equal(list.categories[0].prizes[0].amount_paise,500000);assert.equal(list.categories[0].prizes[1].image,png);
+ assert.equal(list.tournament_prizes.length,1);assert.equal(list.tournament_prizes[0].kind,'cup');
+ const pub=(await request(s.app).get('/api/live/public/tournaments/'+mk.body.id)).body;
+ assert.equal(pub.categories[0].prizes.length,2,'public page carries category prizes');
+ assert.equal(pub.tournament_prizes.length,1,'public page carries event prizes');
+ const upd=await request(s.app).put('/api/live/tournaments/'+mk.body.id).set('Origin',origin).set('Cookie',admin).send({name:'Prize cup',sport:'badminton',format:'round_robin',status:'draft',venue:'',starts_on:null,academy_id:s.a,categories:[{kind:'open',label:'Open Singles'}]});
+ assert.equal(upd.status,200,JSON.stringify(upd.body));
+ const after=(await request(s.app).get('/api/live/tournaments/'+mk.body.id+'/categories').set('Cookie',admin)).body;
+ assert.equal(after.categories[0].prizes.length,0);assert.equal(after.tournament_prizes.length,0);
+}finally{await s.db.close()}});
+
+test('category format: stored and validated; format override blocks tournament-wide draw',async()=>{const s=await setup();try{
+ const admin=await s.login('admin@example.test');
+ const bad=await request(s.app).post('/api/live/tournaments').set('Origin',origin).set('Cookie',admin).send({name:'Bad fmt',sport:'badminton',format:'round_robin',status:'draft',venue:'',academy_id:s.a,categories:[{kind:'open',label:'Open',format:'ladder'}]});
+ assert.equal(bad.status,422,'unknown category format is refused');
+ const mk=await request(s.app).post('/api/live/tournaments').set('Origin',origin).set('Cookie',admin).send({name:'Fmt cup',sport:'badminton',format:'single_elimination',status:'published',venue:'',starts_on:null,academy_id:s.a,categories:[{kind:'open',label:'Open Singles',format:'round_robin'}]});
+ assert.equal(mk.status,201,JSON.stringify(mk.body));
+ const list=(await request(s.app).get('/api/live/tournaments/'+mk.body.id+'/categories').set('Cookie',admin)).body;
+ assert.equal(list.categories[0].format,'round_robin','category format stored');
+ for(const p of s.players)await s.db.query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),mk.body.id,p]);
+ const draw=await request(s.app).post('/api/live/tournaments/'+mk.body.id+'/draw').set('Origin',origin).set('Cookie',admin).send({});
+ assert.equal(draw.status,422);assert(draw.body.error.includes('own format'),JSON.stringify(draw.body));
 }finally{await s.db.close()}});

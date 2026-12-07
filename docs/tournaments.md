@@ -80,3 +80,10 @@ deliberately left out (offered as optional later).
   linking to a registered account later.
 - Tests: `tests/creation-api.test.ts` (5 API tests), `tests/creation-visual.ts`
   (form + public page at 1440 and 390).
+
+## Category types, names, formats and prizes (Dec 7)
+
+- Category Type lists each age band (Under 9/11/13/15/17/19), a custom age band, and Open, Men's, Women's, Corporate, Veterans (plus Team for team events). Picking an age band sets the maximum age automatically; a custom band exposes min/max inputs.
+- Category names are generated from Type + Gender + event type (e.g. "Under 15 Boys Doubles") and shown read-only. There is no manual label field.
+- Each category can carry its own format (migration 024). Blank means the tournament format applies. A tournament-wide draw is refused (422) while any category has its own format; per-category draws arrive with the format-config slice.
+- Prizes (migration 025): per category and per event, up to 8 each. Positions winner/runner-up/semi-finalist/quarter-finalist/participation/other; kinds cup, medal, cash, other. Cash needs an amount in paise; cup and medal can carry an image (PNG/JPEG/WebP data URL, max 400 KB); "other" needs a short description. Prizes are listed by GET /tournaments/:id/categories (categories[].prizes, tournament_prizes) and shown on the public tournament page (event prizes above the category cards, category prizes inside each card).

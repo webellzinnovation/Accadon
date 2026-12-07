@@ -28,13 +28,29 @@ for(const width of [1440,390]){
  await page.getByLabel('Registration closes').fill('2026-12-18');
  // Categories
  await page.getByRole('button',{name:'+ Add category'}).click();
- await page.getByLabel('Label').fill("Under 15 Boys' Doubles");
- await page.getByLabel('Min age').fill('10');await page.getByLabel('Max age').fill('15');
- await page.getByLabel('Fee (₹, blank = event fee)').fill('300');
- await page.getByLabel('Entry cap').fill('16');
+ const card1=page.locator('.tf-cat').first();
+ await card1.getByRole('combobox',{name:'Type'}).click();
+ await page.getByRole('option',{name:'Under 15',exact:true}).click();
+ // picking a band must hide the min/max inputs and auto-name the category
+ assert.equal(await card1.getByLabel('Min age').count(),0,'age band hides min age input');
+ await card1.getByRole('combobox',{name:'Gender'}).click();
+ await page.getByRole('option',{name:'Boys / Men'}).click();
+ assert.equal(await card1.locator('.tf-label-preview b').innerText(),'Under 15 Boys Doubles','generated category name');
+ await card1.getByLabel('Fee (₹, blank = event fee)').fill('300');
+ await card1.getByLabel('Entry cap').fill('16');
+ await card1.getByRole('combobox',{name:'Format'}).click();
+ await page.getByRole('option',{name:'Round robin'}).click();
+ await card1.getByRole('button',{name:'+ Add prize'}).click();
+ const prize1=card1.locator('.tf-prize').first();
+ await prize1.getByRole('combobox',{name:'Prize type'}).click();
+ await page.getByRole('option',{name:'Cash',exact:true}).click();
+ await prize1.getByLabel('Amount (₹)').fill('5000');
  await page.getByRole('button',{name:'+ Add category'}).click();
  const card2=page.locator('.tf-cat').nth(1);
- await card2.getByLabel('Label').fill('Open Doubles');
+ await card2.getByRole('combobox',{name:'Type'}).click();
+ await page.getByRole('option',{name:'Open',exact:true}).click();
+ assert.equal(await card2.locator('.tf-label-preview b').innerText(),'Open Doubles','generated open category name');
+ await page.getByRole('button',{name:'+ Add prize'}).last().click();
  await page.locator('.live-form-card').screenshot({path:`artifacts/creation/form-${width}.png`});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`form @${width}: no horizontal scroll`);
  // Save and check the public page
@@ -55,8 +71,11 @@ for(const width of [1440,390]){
  const href=await page.locator('.live-record').filter({hasText:'Visual Cup'}).getByRole('link',{name:'Public page ↗'}).getAttribute('href');
  await page.goto('http://127.0.0.1:5173/'+href);
  await page.locator('.pub-t-cats').waitFor();
- assert(await page.locator('.pub-t-cats').getByText("Under 15 Boys' Doubles").count()===1,'category 1 on public page');
+ assert(await page.locator('.pub-t-cats').getByText('Under 15 Boys Doubles').count()===1,'category 1 on public page');
  assert(await page.locator('.pub-t-cats').getByText('Open Doubles').count()===1,'category 2 on public page');
+ assert(await page.locator('.pub-t-cats').getByText('Round robin').count()===1,'category format on public page');
+ assert(await page.locator('.pub-t-cats').getByText('₹5,000').count()===1,'cash prize on public page');
+ assert(await page.locator('.pub-t-prizes').getByText('Cup / trophy').count()===1,'event prize on public page');
  assert(await page.getByText('Annual test doubles cup with grouped categories.').count()===1,'description on public page');
  await page.screenshot({path:`artifacts/creation/public-${width}.png`,fullPage:true});
  assert.deepEqual(errors,[]);

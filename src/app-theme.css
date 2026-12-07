@@ -418,3 +418,29 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .google-signin-or:before,.google-signin-or:after{content:'';flex:1;border-top:1px solid #e2e8f0}
 .live-login .google-signin-or{color:#a991bc}
 .live-login .google-signin-or:before,.live-login .google-signin-or:after{border-color:#644681}
+/* First-sign-in role picker */
+.role-picker{max-width:640px;margin:0 auto}
+.role-picker-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.role-picker-grid button{display:grid;gap:8px;text-align:left;padding:18px;border:1px solid var(--app-line);border-radius:12px;background:var(--app-surface);cursor:pointer;color:var(--app-ink)}
+.role-picker-grid button:hover{border-color:var(--app-purple)}
+.role-picker-grid b{font-size:15px}
+.role-picker-grid span{font-size:12px;line-height:1.6;color:var(--app-muted)}
+@media(max-width:520px){.role-picker-grid{grid-template-columns:1fr}}
+.tf-label-preview{display:flex;flex-direction:column;gap:4px}
+.tf-label-preview>span{font-size:12px;color:#64748b;font-weight:500}
+.tf-label-preview>b{font-size:14px;color:#0f172a;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-weight:600}
+.tf-prizes{margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:10px}
+.tf-prizes-label{display:block;font-size:12px;color:#64748b;font-weight:500;margin-bottom:6px}
+.tf-prize{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px}
+.tf-prize-image{display:flex;flex-direction:column;gap:4px}
+.tf-prize-image>span{font-size:12px;color:#64748b;font-weight:500}
+.tf-prize-image-row{display:flex;align-items:center;gap:8px}
+.tf-prize-image-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
+.tf-prize-remove{display:flex;align-items:flex-end}
+.pub-t-prizes{margin:14px 0}
+.pub-t-prizes h3{margin:0 0 8px;font-size:15px}
+.pub-prizes{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pub-prizes li{display:flex;align-items:center;gap:8px;font-size:13px}
+.pub-prizes li img{width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
+.pub-prizes li b{margin-right:6px}
+.tf-prize-upload{cursor:pointer;font-size:12px;padding:6px 10px;width:fit-content}

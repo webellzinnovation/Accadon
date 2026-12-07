@@ -2,17 +2,22 @@ import {useState,type FormEvent} from 'react';
 import {KitSelect,KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
 
-export type CatRow={id?:string;event_type?:'singles'|'doubles'|'team';kind:string;label:string;gender?:string|null;min_age?:number|null;max_age?:number|null;fee_paise?:number;max_entries?:number|null;entries?:number};
+export type PrizeRow={id?:string;position:string;kind:string;amount_paise?:number|null;image?:string|null;note?:string};
+export type CatRow={id?:string;event_type?:'singles'|'doubles'|'team';kind:string;label:string;gender?:string|null;min_age?:number|null;max_age?:number|null;fee_paise?:number;max_entries?:number|null;format?:string|null;entries?:number;prizes?:PrizeRow[]};
 export type SeriesRow={id:string;name:string;sport:string;events?:number};
 export type EditingTournament={id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;entry_fee_paise?:number;entry_scope?:string};
 
-type CatDraft={kind:string;label:string;gender:string;min_age:string;max_age:string;fee:string;cap:string};
+type PrizeDraft={position:string;kind:string;amount:string;image:string|null;imageErr:string;note:string};
+type CatDraft={kind:string;gender:string;min_age:string;max_age:string;fee:string;cap:string;format:string;prizes:PrizeDraft[]};
 type EventType='singles'|'doubles'|'team';
 
-const blankCat=():CatDraft=>({kind:'age',label:'',gender:'any',min_age:'',max_age:'',fee:'',cap:''});
-const fromRow=(c:CatRow):CatDraft=>({kind:c.kind,label:c.label,gender:c.gender||'any',min_age:c.min_age!=null?String(c.min_age):'',max_age:c.max_age!=null?String(c.max_age):'',fee:c.fee_paise?String(c.fee_paise/100):'',cap:c.max_entries!=null?String(c.max_entries):''});
+const blankPrize=():PrizeDraft=>({position:'winner',kind:'cup',amount:'',image:null,imageErr:'',note:''});
+const blankCat=():CatDraft=>({kind:'age',gender:'any',min_age:'',max_age:'',fee:'',cap:'',format:'',prizes:[]});
+const fromRow=(c:CatRow):CatDraft=>({kind:c.kind,gender:c.gender||'any',min_age:c.min_age!=null?String(c.min_age):'',max_age:c.max_age!=null?String(c.max_age):'',fee:c.fee_paise?String(c.fee_paise/100):'',cap:c.max_entries!=null?String(c.max_entries):'',format:c.format||'',prizes:(c.prizes||[]).map(p=>({position:p.position,kind:p.kind,amount:p.amount_paise?String(p.amount_paise/100):'',image:p.image||null,imageErr:'',note:p.note||''}))});
+const AGE_BANDS=[9,11,13,15,17,19];
 const kindOptions=(team:boolean)=>[
- {value:'age',label:'Age group (Under 9 to Under 19)'},
+ ...AGE_BANDS.map(n=>({value:'age:'+n,label:'Under '+n})),
+ {value:'age',label:'Custom age band'},
  {value:'open',label:'Open'},
  {value:'mens',label:"Men's"},
  {value:'womens',label:"Women's"},
@@ -20,11 +25,39 @@ const kindOptions=(team:boolean)=>[
  {value:'veterans',label:'Veterans'},
  ...(team?[{value:'team',label:'Team'}]:[]),
 ];
+const catLabel=(c:CatDraft,eventType:EventType)=>{
+ let base='Open';
+ if(c.kind==='age'){const band=c.max_age&&AGE_BANDS.includes(Number(c.max_age)+1)?'Under '+(Number(c.max_age)+1):c.max_age?'Under '+(Number(c.max_age)+1):c.min_age?c.min_age+' and above':'Age group';base=band}
+ else base={open:'Open',mens:"Men's",womens:"Women's",corporate:'Corporate',veterans:'Veterans',team:'Team'}[c.kind]||'Open';
+ const genderWord=c.kind==='mens'||c.kind==='womens'||c.gender==='any'?'':c.gender==='male'?(c.kind==='age'?'Boys':'Men'):c.gender==='female'?(c.kind==='age'?'Girls':'Women'):'Mixed';
+ const suffix=c.kind==='team'?'':eventType==='doubles'?'Doubles':eventType==='team'?'Team':'';
+ return [base,genderWord,suffix].filter(Boolean).join(' ')};
+const PRIZE_POSITIONS=[['winner','Winner'],['runner_up','Runner-up'],['semi_finalist','Semi-finalist'],['quarter_finalist','Quarter-finalist'],['participation','Participation'],['other','Other']] as const;
+const PRIZE_KINDS=[['cup','Cup / trophy'],['medal','Medal'],['cash','Cash'],['other','Other']] as const;
+const prizePayload=(p:PrizeDraft)=>({position:p.position,kind:p.kind,amount_paise:p.kind==='cash'&&p.amount?Math.max(1,Math.round(Number(p.amount)*100)):null,image:p.image,note:p.note.trim()});
+const CAT_FORMATS=[['round_robin','Round robin'],['single_elimination','Single elimination'],['groups_elimination','Groups + elimination'],['double_elimination','Double elimination'],['swiss','Swiss'],['league_playoffs','League + playoffs']] as const;
+function PrizesEditor({prizes,onChange,label}:{prizes:PrizeDraft[];onChange:(ps:PrizeDraft[])=>void;label:string}){
+ const upd=(i:number,patch:Partial<PrizeDraft>)=>onChange(prizes.map((p,j)=>j===i?{...p,...patch}:p));
+ return <div className="tf-prizes"><span className="tf-prizes-label">{label}</span>
+  {prizes.map((p,i)=><div className="tf-prize" key={i}>
+   <div className="tf-grid">
+    <KitSelect label="For" value={p.position} options={PRIZE_POSITIONS.map(([value,l])=>({value,label:l}))} onChange={v=>upd(i,{position:v})}/>
+    <KitSelect label="Prize type" value={p.kind} options={PRIZE_KINDS.map(([value,l])=>({value,label:l}))} onChange={v=>upd(i,{kind:v})}/>
+    {p.kind==='cash'&&<label>Amount (₹)<input type="number" min="1" step="1" value={p.amount} onChange={e=>upd(i,{amount:e.target.value})} placeholder="e.g. 5000"/></label>}
+    {p.kind==='other'&&<label>Description<input maxLength={200} value={p.note} onChange={e=>upd(i,{note:e.target.value})} placeholder="e.g. Kit bag + strings"/></label>}
+    {(p.kind==='cup'||p.kind==='medal')&&<div className="tf-prize-image"><span>{p.kind==='cup'?'Cup image':'Medal image'} (optional)</span><div className="tf-prize-image-row">{p.image?<img src={p.image} alt={`${p.position} ${p.kind} preview`}/>:null}<label className="live-secondary tf-prize-upload">{p.image?'Replace image':'Choose image'}<input type="file" hidden accept="image/png,image/jpeg,image/webp" aria-label={`Upload ${p.kind} image`} onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>400*1024){upd(i,{image:null,imageErr:'Image must be under 400 KB.'});e.target.value='';return}const r=new FileReader();r.onload=()=>upd(i,{image:String(r.result),imageErr:''});r.readAsDataURL(f)}}/></label></div>{p.imageErr&&<small className="live-error">{p.imageErr}</small>}</div>}
+    <div className="tf-prize-remove"><button type="button" className="app-circle-button" aria-label={`Remove prize ${i+1}`} onClick={()=>onChange(prizes.filter((_,j)=>j!==i))}><KitIcon name="close"/></button></div>
+   </div>
+  </div>)}
+  {prizes.length<8&&<button type="button" className="live-secondary tf-add" onClick={()=>onChange([...prizes,blankPrize()])}>+ Add prize</button>}
+ </div>}
+const catTypeValue=(c:CatDraft)=>c.kind==='age'?(c.max_age&&AGE_BANDS.includes(Number(c.max_age)+1)?'age:'+(Number(c.max_age)+1):'age'):c.kind;
 
 /** Tournament create/edit form: event type first, then basics, registration, categories and series. */
-export function TournamentForm({editing,initialCategories,series,user,academies,sportCatalog,formats,busy,onCancel,onSubmit}:{
+export function TournamentForm({editing,initialCategories,initialPrizes,series,user,academies,sportCatalog,formats,busy,onCancel,onSubmit}:{
  editing:EditingTournament|null;
  initialCategories:CatRow[];
+ initialPrizes?:PrizeRow[];
  series:SeriesRow[];
  user:{role:string;academy_id:string|null};
  academies:{id:string;name:string}[];
@@ -36,6 +69,7 @@ export function TournamentForm({editing,initialCategories,series,user,academies,
 }){
  const [eventType,setEventType]=useState<EventType>(initialCategories[0]?.event_type||'singles');
  const [cats,setCats]=useState<CatDraft[]>(initialCategories.map(fromRow));
+ const [prizes,setPrizes]=useState<PrizeDraft[]>((initialPrizes||[]).map(p=>({position:p.position,kind:p.kind,amount:p.amount_paise?String(p.amount_paise/100):'',image:p.image||null,imageErr:'',note:p.note||''})));
  const [seriesSel,setSeriesSel]=useState(editing?.series_id||'');
  const [newSeries,setNewSeries]=useState(false);
  const pickType=(t:EventType)=>{setEventType(t);if(t!=='team')setCats(cs=>cs.map(c=>c.kind==='team'?{...c,kind:'open'}:c))};
@@ -43,15 +77,17 @@ export function TournamentForm({editing,initialCategories,series,user,academies,
  const submit=(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();
   const v=Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string,string>;
-  const categories=cats.filter(c=>c.label.trim().length>=2).map(c=>({
+  const categories=cats.filter(c=>catLabel(c,eventType).length>=2).map(c=>({
    event_type:eventType,
    kind:c.kind,
-   label:c.label.trim(),
+   label:catLabel(c,eventType),
    gender:c.gender==='any'?null:c.gender,
    min_age:c.min_age?Number(c.min_age):null,
    max_age:c.max_age?Number(c.max_age):null,
    fee_paise:Math.max(0,Math.round(Number(c.fee||0)*100)),
    max_entries:c.cap?Number(c.cap):null,
+   format:c.format||null,
+   prizes:c.prizes.map(prizePayload),
   }));
   void onSubmit({
    name:v.name,sport:v.sport,format:v.format,status:v.status,
@@ -59,7 +95,7 @@ export function TournamentForm({editing,initialCategories,series,user,academies,
    registration_opens:v.registration_opens||null,registration_closes:v.registration_closes||null,
    series_id:seriesSel||null,academy_id:v.academy_id||null,
    entry_fee_paise:Math.max(0,Math.round(Number(v.entry_fee||0)*100)),
-   entry_scope:v.entry_scope||'open',description:v.description||'',categories,
+   entry_scope:v.entry_scope||'open',description:v.description||'',categories,prizes:prizes.map(prizePayload),
    ...(newSeries&&v.new_series_name?.trim()?{new_series:{name:v.new_series_name.trim(),sport:v.sport,ranking_standard:v.new_series_standard?.trim()||''}}:{}),
   });
  };
@@ -101,16 +137,27 @@ export function TournamentForm({editing,initialCategories,series,user,academies,
    {cats.map((c,i)=><div className="tf-cat" key={i}>
     <div className="tf-cat-head"><strong>Category {i+1}</strong><button type="button" className="app-circle-button" aria-label={`Remove category ${i+1}`} onClick={()=>setCats(cs=>cs.filter((_,j)=>j!==i))}><KitIcon name="close"/></button></div>
     <div className="tf-grid">
-     <label>Label<input value={c.label} onChange={e=>upd(i,{label:e.target.value})} maxLength={60} placeholder={eventType==='team'?'e.g. Corporate A':eventType==='doubles'?"e.g. Under 15 Boys' Doubles":'e.g. Under 13 Boys'}/></label>
-     <KitSelect label="Type" value={c.kind} options={kindOptions(eventType==='team')} onChange={k=>upd(i,{kind:k})}/>
+     <div className="tf-label-preview"><span>Category name</span><b>{catLabel(c,eventType)}</b></div>
+     <KitSelect label="Type" value={catTypeValue(c)} options={kindOptions(eventType==='team')} onChange={v=>{
+      if(v.startsWith('age:')){const n=Number(v.slice(4));upd(i,{kind:'age',min_age:'',max_age:String(n-1)})}
+      else if(v==='age')upd(i,{kind:'age'})
+      else upd(i,{kind:v,min_age:'',max_age:''})
+     }}/>
      <KitSelect label="Gender" value={c.gender} options={[{value:'any',label:'Any'},{value:'male',label:'Boys / Men'},{value:'female',label:'Girls / Women'},{value:'mixed',label:'Mixed'}]} onChange={g=>upd(i,{gender:g})}/>
-     {c.kind==='age'&&<label>Min age<input type="number" min="0" max="120" value={c.min_age} onChange={e=>upd(i,{min_age:e.target.value})} placeholder="Any"/></label>}
-     {c.kind==='age'&&<label>Max age<input type="number" min="0" max="120" value={c.max_age} onChange={e=>upd(i,{max_age:e.target.value})} placeholder="Any"/></label>}
+     {c.kind==='age'&&catTypeValue(c)==='age'&&<label>Min age<input type="number" min="0" max="120" value={c.min_age} onChange={e=>upd(i,{min_age:e.target.value})} placeholder="Any"/></label>}
+     {c.kind==='age'&&catTypeValue(c)==='age'&&<label>Max age<input type="number" min="0" max="120" value={c.max_age} onChange={e=>upd(i,{max_age:e.target.value})} placeholder="Any"/></label>}
      <label>Fee (₹, blank = event fee)<input type="number" min="0" step="1" value={c.fee} onChange={e=>upd(i,{fee:e.target.value})}/></label>
      <label>Entry cap<input type="number" min="2" max="10000" value={c.cap} onChange={e=>upd(i,{cap:e.target.value})} placeholder="No cap"/></label>
+     <KitSelect label="Format" value={c.format} options={[{value:'',label:'Same as event'},...CAT_FORMATS.map(([value,l])=>({value,label:l}))]} onChange={v=>upd(i,{format:v})}/>
     </div>
+    <PrizesEditor prizes={c.prizes} onChange={ps=>upd(i,{prizes:ps})} label="Prizes for this category (optional)"/>
    </div>)}
    {cats.length<12&&<button type="button" className="live-secondary tf-add" onClick={()=>setCats(cs=>[...cs,blankCat()])}>+ Add category</button>}
+  </fieldset>
+  <fieldset className="tf-section">
+   <legend>Prizes (optional)</legend>
+   <p className="live-muted">Event-wide prizes. Category prizes are set on each category above.</p>
+   <PrizesEditor prizes={prizes} onChange={setPrizes} label="Event prizes"/>
   </fieldset>
   <fieldset className="tf-section">
    <legend>Series (optional)</legend>

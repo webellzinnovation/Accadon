@@ -5,8 +5,9 @@ import {WttBracket,wttInitials} from './components/WttBracket';
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
-type PCat={id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null};
-type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null};categories:PCat[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
+type PPrize={position:string;kind:string;amount_paise:number|null;image:string|null;note:string};
+type PCat={id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null;format?:string|null;prizes?:PPrize[]};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null};categories:PCat[];tournament_prizes?:PPrize[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
 const fmt=(f:string)=>f.replaceAll('_',' ');
@@ -26,6 +27,10 @@ const regLine=(t:{registration_opens:string|null;registration_closes:string|null
  if(t.registration_closes)return `Registration open - closes ${day(t.registration_closes)}`;
  if(t.registration_opens)return 'Registration open';
  return ''};
+const FORMAT_NAMES:Record<string,string>={round_robin:'Round robin',single_elimination:'Single elimination',groups_elimination:'Groups + elimination',double_elimination:'Double elimination',swiss:'Swiss',league_playoffs:'League + playoffs'};
+const POSITION_NAMES:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
+const prizeText=(p:PPrize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
+const PrizeList=({prizes}:{prizes:PPrize[]})=><ul className="pub-prizes">{prizes.map((p,i)=><li key={i}>{p.image&&<img src={p.image} alt={`${POSITION_NAMES[p.position]||p.position} ${p.kind}`}/>}<span><b>{POSITION_NAMES[p.position]||p.position}</b>{prizeText(p)}</span></li>)}</ul>;
 const catMeta=(c:PCat)=>[c.event_type!=='singles'?c.event_type:null,c.gender,c.max_age!=null?`Under ${c.max_age+1}`:c.min_age!=null?`${c.min_age}+`:null,c.max_entries?`${c.max_entries} spots`:null].filter(Boolean).join(' · ');
 const matchPrefix=(format:string,maxRound:number,m:PMatch)=>format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
 
@@ -91,7 +96,8 @@ export function PublicTournament({id}:{id:string}){
    </div>
    <div className="pub-t-chips"><span className={`wttx-chip ${t.status==='completed'?'g':'a'}`}>{t.status==='completed'?'Completed':'Published'}</span>{t.entry_scope==='club'&&<span className="wttx-chip s">In-club event</span>}</div>
   </header>
-  {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span></article>)}</div>}
+  {(data.tournament_prizes&&data.tournament_prizes.length>0)&&<section className="pub-t-prizes"><h3>Prizes</h3><PrizeList prizes={data.tournament_prizes}/></section>}
+  {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>}
   {data.champion&&<p className="live-success" role="status">Champion: <b>{data.champion}</b></p>}
   {!data.drawn?<div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>:<>
    <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">
