@@ -581,7 +581,8 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 
 /* page transitions: expo-out cross-fade with a short rise; no text effects */
 @keyframes app-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-::view-transition-old(root){animation:180ms cubic-bezier(.22,1,.36,1) both app-fade-out}
-::view-transition-new(root){animation:320ms cubic-bezier(.22,1,.36,1) both app-page-in}
+html[data-vt=tab]::view-transition-old(root){animation:180ms cubic-bezier(.22,1,.36,1) both app-fade-out}
+html[data-vt=tab]::view-transition-new(root){animation:320ms cubic-bezier(.22,1,.36,1) both app-page-in}
 @keyframes app-fade-out{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
