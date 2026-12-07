@@ -7,8 +7,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const bad = [];
-  for (const width of [360, 390, 412]) {
-    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+  for (const [width, height] of [[360, 844], [390, 844], [412, 844], [390, 664]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     await page.goto('http://127.0.0.1:8899/wizard-v2.html', { waitUntil: 'domcontentloaded' });
     await page.click('#openWiz');
     await page.waitForTimeout(300);
@@ -30,11 +30,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
         if (next.bottom > vh + 1 || next.top < 0) out.push('primary action not visible: [' + next.top.toFixed(0) + ',' + next.bottom.toFixed(0) + '] vh ' + vh);
         const back = document.getElementById('back').getBoundingClientRect();
         if (back.bottom > vh + 1) out.push('back button below viewport');
+        const act = getComputedStyle(document.querySelector('.actions'));
+        if (vw <= 560) {
+          if (act.backgroundColor !== 'rgb(255, 255, 255)') out.push('sticky action bar not solid white: ' + act.backgroundColor);
+          if (parseFloat(act.borderTopWidth) < 1) out.push('sticky action bar missing top border');
+          const wizPad = parseFloat(getComputedStyle(document.querySelector('.wiz')).paddingBottom);
+          if (wizPad < 60) out.push('scroll area bottom padding too small: ' + wizPad);
+        }
         const dlg = document.querySelector('.dlg').getBoundingClientRect();
         if (dlg.bottom > vh + 1) out.push('dialog taller than viewport: bottom ' + dlg.bottom.toFixed(1));
         return out;
       });
-      issues.forEach(o => bad.push(`@${width} step${s + 1}: ${o}`));
+      issues.forEach(o => bad.push(`@${width}x${height} step${s + 1}: ${o}`));
     }
     await page.close();
     console.log('mobile fit pass', width, 'violations so far:', bad.length);

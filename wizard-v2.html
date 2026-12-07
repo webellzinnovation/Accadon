@@ -90,7 +90,8 @@ textarea.fld{min-height:74px;resize:vertical}
 .sports{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sport{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;background:#fff;text-align:left;transition:border-color .2s,transform .15s,box-shadow .2s;position:relative}
 .sport.on{border-color:var(--orange-vivid);box-shadow:0 8px 20px rgba(251,100,0,.18)}
-.sport .sw{width:52px;height:38px;border-radius:8px;flex-shrink:0;border:1px solid rgba(0,0,0,.06)}
+.sport .sw{width:52px;height:38px;border-radius:8px;flex-shrink:0;border:1px solid rgba(0,0,0,.06);overflow:hidden}
+.sport .sw svg{display:block;width:100%;height:100%}
 .sport b{display:block;font-size:15px;color:var(--ink)}
 .sport small{font-size:12px;color:var(--mut)}
 .sport.soon{opacity:.55;cursor:not-allowed}
@@ -176,8 +177,9 @@ textarea.fld{min-height:74px;resize:vertical}
  .prog .dot{width:22px;height:22px;font-size:11px}
  .prog .bar{min-width:3px}
  .stepline{margin-bottom:14px}
- .actions{position:sticky;bottom:0;background:#fff;padding:12px 0 6px;margin-top:18px;z-index:5}
+ .actions{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));margin:18px -18px 0;z-index:5}
  .arena-card{position:static;margin-top:18px}
+ .wiz{padding-bottom:80px}
  .sports{grid-template-columns:1fr}
  .frow2,.frow3{grid-template-columns:1fr}
  .catcard .cgrid{grid-template-columns:1fr}
@@ -374,11 +376,19 @@ document.getElementById('next').onclick = ()=>{ if(state.step<STEPS.length-1)sho
 document.getElementById('back').onclick = ()=>{ if(state.step>0)showStep(state.step-1); };
 
 /* sport picker: table tennis is live, the rest are coming soon */
+/* top-view (plan) drawings, own SVG: court lines + net as seen from above */
+const LN='rgba(255,255,255,.85)';
+const SWATCH={
+ tabletennis:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#2563eb"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".8"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/></svg>',
+ badminton:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#7c3aed"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="6" x2="49" y2="6" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="32" x2="49" y2="32" stroke="'+LN+'" stroke-width=".7"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/><line x1="19.2" y1="3" x2="19.2" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="32.8" y1="3" x2="32.8" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="19" x2="19.2" y2="19" stroke="'+LN+'" stroke-width=".7"/><line x1="32.8" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+ tennis:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#fb8c3c"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="3" y1="7" x2="49" y2="7" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="31" x2="49" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="26" y1="2" x2="26" y2="36" stroke="#fff" stroke-width="1.5"/><line x1="13.6" y1="7" x2="13.6" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="38.4" y1="7" x2="38.4" y2="31" stroke="'+LN+'" stroke-width=".7"/><line x1="13.6" y1="19" x2="38.4" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+ pickleball:'<svg viewBox="0 0 52 38"><rect width="52" height="38" fill="#0ea5e9"/><rect x="3" y="3" width="46" height="32" fill="none" stroke="'+LN+'" stroke-width="1"/><line x1="26" y1="1" x2="26" y2="37" stroke="#fff" stroke-width="1.5"/><line x1="18.7" y1="3" x2="18.7" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="33.3" y1="3" x2="33.3" y2="35" stroke="'+LN+'" stroke-width=".7"/><line x1="3" y1="19" x2="18.7" y2="19" stroke="'+LN+'" stroke-width=".7"/><line x1="33.3" y1="19" x2="49" y2="19" stroke="'+LN+'" stroke-width=".7"/></svg>',
+};
 const sportList = document.getElementById('sportList');
 Object.entries(SPORTS).forEach(([id,s])=>{
  const b=document.createElement('button');
  b.className='sport'+(id===state.sport?' on':'')+(s.soon?' soon':'');
- b.innerHTML='<span class="sw" style="background:'+s.court+'"></span><span><b>'+s.label+'</b><small>'+s.sub+'</small></span>'+(s.soon?'<span class="badge">Coming soon</span>':'');
+ b.innerHTML='<span class="sw">'+SWATCH[id]+'</span><span><b>'+s.label+'</b><small>'+s.sub+'</small></span>'+(s.soon?'<span class="badge">Coming soon</span>':'');
  if(!s.soon){
   b.onclick=()=>{ state.sport=id; [...sportList.children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); drawArena(); };
  } else {
