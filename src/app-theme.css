@@ -498,3 +498,7 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 .system-copy,.system-copy li>*{min-width:0}.system-copy h2,.system-copy li p,.system-copy li h3{overflow-wrap:anywhere}
 @media(max-width:760px){.section.system{grid-template-columns:minmax(0,1fr)}.section.system>*{min-width:0}}
 .live-page-heading h1{font-size:34px}
+
+/* slice C: per-category draw sections on the public tournament page (kit card-title 24/800) */
+.pub-t-catdraw{margin-top:40px}
+.pub-t-catdraw>h3{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.2;margin:0 0 14px}

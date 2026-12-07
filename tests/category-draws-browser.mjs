@@ -22,6 +22,13 @@ try{
   const b=await dp.innerText();if(/Standings/.test(b))bad(`${width} Open B is single elimination, no standings`);
   await page.screenshot({path:`artifacts/wizard/catdraw-${SHOT}-B-${width}.png`,fullPage:true});
   const ov=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(ov>0)bad(`${width} horizontal overflow ${ov}`);
+  const tid=(await (await page.context().request.get('http://127.0.0.1:5173/api/live/tournaments')).json()).tournaments.find(t=>t.name==='Two Category Cup').id;
+  await page.goto(`http://127.0.0.1:5173/#/t/${tid}`);await page.getByRole('heading',{name:'Two Category Cup'}).first().waitFor();await page.waitForTimeout(1500);
+  const pub=await page.locator('body').innerText();
+  if(!/Open A/.test(pub)||!/Open B/.test(pub))bad(`${width} public page must show both category draws`);
+  if(!/Cat Player 1/.test(pub)||!/Cat Player 4/.test(pub))bad(`${width} public page missing players`);
+  await page.screenshot({path:`artifacts/wizard/catdraw-${SHOT}-public-${width}.png`,fullPage:true});
+  const ov2=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(ov2>0)bad(`${width} public overflow ${ov2}`);
   await page.close();server.kill();await new Promise(r=>setTimeout(r,800));
  }
  console.log(fails?`FAILED ${fails}`:'ALL PASS');await browser.close();
