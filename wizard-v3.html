@@ -57,8 +57,9 @@ button{font-family:inherit;cursor:pointer}
 .stepline b{font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;letter-spacing:-.015em}
 .stepline span{font-size:11.5px;color:var(--dfaint);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
 
-/* springy step transitions */
-.steps{position:relative;overflow:hidden}
+/* springy step transitions; the 6px bleed keeps selection rings, glows and
+   focus outlines from being clipped by the overflow box */
+.steps{position:relative;overflow:hidden;padding:6px;margin:-6px}
 .step{transition:opacity .3s ease,transform .3s ease}
 .step.in-right{animation:stepInR .5s cubic-bezier(.2,1.25,.35,1)}
 .step.in-left{animation:stepInL .5s cubic-bezier(.2,1.25,.35,1)}
@@ -95,24 +96,39 @@ textarea.fld{min-height:74px;resize:vertical}
 .sport .badge{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(35,17,57,.9);color:#cbb3ea;border:1px solid rgba(255,255,255,.14)}
 .seclabel{font-size:13px;font-weight:700;color:#fff;margin:20px 0 10px}
 .etypes{display:flex;gap:10px}
-.etype{flex:1;min-width:104px;border:1px solid var(--glass-line);border-radius:14px;background:var(--glass);padding:12px 14px;text-align:left;transition:transform .18s cubic-bezier(.2,1.4,.4,1),border-color .2s,box-shadow .25s,background .2s}
+.etype{flex:1 1 0;min-width:0;border:1px solid var(--glass-line);border-radius:14px;background:var(--glass);padding:12px 14px;text-align:left;transition:transform .18s cubic-bezier(.2,1.4,.4,1),border-color .2s,box-shadow .25s,background .2s}
 .etype b{display:block;font-size:15px;color:#fff}
 .etype small{font-size:11.5px;color:var(--dmut)}
 .etype.on{border-color:var(--orange);background:rgba(251,100,0,.12);box-shadow:0 0 0 1px var(--orange),0 8px 22px rgba(251,100,0,.2)}
 .etype:active,.pchip:active,.sport:active{transform:scale(.96)}
 
-/* category chips + cards */
-.pregroup{margin-bottom:16px}
-.pregroup>b{display:block;font-size:12px;font-weight:700;color:var(--dfaint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
-.pre{display:flex;flex-wrap:wrap;gap:8px}
-.pchip{padding:8px 14px;border-radius:10px;border:1px solid var(--glass-line);background:var(--glass);font-size:13px;font-weight:600;color:var(--dmut);transition:all .18s cubic-bezier(.2,1.3,.4,1)}
-.pchip.on{border-color:var(--orange);color:#fff;background:linear-gradient(135deg,rgba(251,100,0,.9),rgba(242,83,10,.9));box-shadow:0 6px 16px rgba(251,100,0,.35)}
-.catadd{display:flex;gap:10px;margin-top:8px}
-.catadd .fld{flex:1}
+/* category dropdown + cards */
+.catpickbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass);color:#fff;font-size:14px;font-weight:600;transition:border-color .2s,box-shadow .25s}
+.catpickbtn .right{display:flex;align-items:center;gap:8px;color:var(--dmut)}
+.catpickbtn .right svg{transition:transform .25s}
+.catpickbtn[aria-expanded="true"]{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),0 8px 22px rgba(251,100,0,.18)}
+.catpickbtn[aria-expanded="true"] .right svg{transform:rotate(180deg)}
+.catpickbtn .n{font-size:11.5px;font-weight:600;color:var(--dmut)}
+.catmenu{margin-top:10px;border:1px solid var(--glass-line);border-radius:16px;background:rgba(20,12,36,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px;max-height:280px;overflow-y:auto;animation:menuIn .3s cubic-bezier(.2,1.25,.35,1)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.catmenu .mg{font-size:11px;font-weight:700;color:var(--dfaint);letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 4px}
+.catmenu .mi{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:13.5px;font-weight:600;text-align:left;transition:background .15s}
+.catmenu .mi .tag{font-size:10.5px;font-weight:700;color:var(--orange);border:1px solid rgba(251,100,0,.5);border-radius:999px;padding:2px 8px;flex-shrink:0}
+.catmenu .mi.added{opacity:.5;cursor:default}
+.catmenu .mi.custom{color:var(--orange2)}
+.catmenu .customrow{display:flex;gap:8px;padding:8px 4px 4px}
+.catmenu .customrow .fld{flex:1;min-height:44px}
+.catmenu .customrow .btn{min-height:44px;width:auto}
 .catcard{border:1px solid var(--glass-line);border-radius:16px;padding:14px;margin-top:12px;background:rgba(255,255,255,.04);animation:cardIn .45s cubic-bezier(.2,1.3,.4,1)}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .catcard .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.catcard .chead b{font-size:14.5px;color:#fff}
+.catcard .chead{margin-bottom:0}.catcard:not(.closed) .chead{margin-bottom:10px}
+.catcard .chead button.ctog{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:2px 0;border-radius:8px}
+.catcard .ctog:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.catcard .cname{font-size:14.5px;font-weight:700;color:#fff}
+.catcard .csum{font-size:11.5px;color:var(--dmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catcard.closed .cbody{display:none}
+.catcard .chead .crm{margin-left:10px;flex-shrink:0}
 .catcard .chead button{border:1px solid var(--glass-line);background:var(--glass);color:var(--dmut);width:26px;height:26px;border-radius:8px;font-size:13px}
 .catcard .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .catcard .cgrid .frow{margin-bottom:0}
@@ -149,6 +165,8 @@ textarea.fld{min-height:74px;resize:vertical}
  .btn.pri:hover{box-shadow:0 14px 34px rgba(251,80,0,.55);transform:translateY(-1px)}
  .btn.sec:hover{border-color:rgba(255,255,255,.28)}
  .sport:not(.soon):hover,.etype:hover{transform:translateY(-2px)}
+ .catpickbtn:hover{border-color:rgba(255,255,255,.28)}
+ .catmenu .mi:not(.added):hover{background:rgba(255,255,255,.08)}
  .dlg-close:hover{border-color:rgba(255,255,255,.3);color:#fff}
  .stepper button:hover{border-color:var(--orange);color:var(--orange2)}
 }
@@ -240,9 +258,9 @@ textarea.fld{min-height:74px;resize:vertical}
     </section>
 
     <section class="step" data-name="Categories" hidden>
-     <p class="stephint" style="margin-bottom:12px">Tap to pick categories, grouped by your event types. Each one raises a flag in the hall and carries its own type.</p>
-     <div id="preGroups"></div>
-     <div class="catadd"><input class="fld" id="fCat" placeholder="Add your own..."><button class="btn sec sm" id="addCat" style="min-height:48px">Add</button></div>
+     <p class="stephint" style="margin-bottom:12px">Add categories from the list, grouped by your event types. Each one raises a flag in the hall and carries its own type.</p>
+     <button type="button" class="catpickbtn" id="catPickBtn" aria-expanded="false"><span>Add category</span><span class="right"><span class="n" id="catPickCount"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+     <div class="catmenu" id="catMenu" hidden></div>
      <div id="catCards"></div>
     </section>
 
@@ -321,8 +339,8 @@ const CATPRE = {
 };
 const state = {
  sport:'tabletennis', etypes:['singles'],
- cats:[{n:'Open Singles',et:'singles',t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false},
-       {n:'U-15 Boys',et:'singles',t:'Under 15',g:'Boys / Men',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false}],
+ cats:[{n:'Open Singles',et:'singles',t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false,open:false},
+       {n:'U-15 Boys',et:'singles',t:'Under 15',g:'Boys / Men',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false,open:false}],
  prizes:[{f:'Winner',k:'Cup / trophy',amt:''}],
  courts:4, step:0,
 };
@@ -386,45 +404,69 @@ function renderEtypes(){
    const i=state.etypes.indexOf(id);
    if(i>=0){ if(state.etypes.length===1)return; state.etypes.splice(i,1); }
    else state.etypes.push(id);
-   renderEtypes(); renderCatGroups();
+   renderEtypes(); renderCatMenu();
   };
   etypeList.appendChild(b);
  });
- document.getElementById('etypeHint').textContent='Selected: '+state.etypes.map(e=>ETYPES[e].label).join(' + ')+'. Categories below are grouped by these.';
+ document.getElementById('etypeHint').textContent='Selected: '+state.etypes.map(e=>ETYPES[e].label).join(' + ')+'. Categories are grouped by these.';
 }
 
 /* categories */
-const preGroups=document.getElementById('preGroups');
 const catCards=document.getElementById('catCards');
-function renderCatGroups(){
- preGroups.innerHTML='';
+const catPickBtn=document.getElementById('catPickBtn');
+const catMenu=document.getElementById('catMenu');
+let catMenuOpen=false,catCustomOpen=false;
+function setCatMenu(open){
+ catMenuOpen=open;if(!open)catCustomOpen=false;
+ catMenu.hidden=!open;
+ catPickBtn.setAttribute('aria-expanded',open?'true':'false');
+ if(open)renderCatMenu();
+}
+catPickBtn.onclick=(e)=>{e.stopPropagation();setCatMenu(!catMenuOpen);};
+catMenu.addEventListener('click',(e)=>e.stopPropagation()); // menu re-renders on click, so keep it from counting as an outside click
+document.addEventListener('click',(e)=>{if(catMenuOpen&&!e.target.closest('#catMenu,#catPickBtn'))setCatMenu(false);});
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&catMenuOpen){setCatMenu(false);e.stopImmediatePropagation();}},true); // capture phase: Escape closes the menu first, not the dialog
+function addCategory(n,et,t,g,custom){
+ if(state.cats.some(c=>c.n===n))return;
+ state.cats.forEach(x=>x.open=false);
+ state.cats.push({n:n,et:et,t:t,g:g,fee:'',cap:'',fmt:'Same as event',prizes:[],custom:!!custom,open:true});
+ renderCatMenu();renderCatCards();drawArena();
+}
+function renderCatMenu(){
+ catMenu.innerHTML='';
  state.etypes.forEach(et=>{
-  const grp=document.createElement('div');grp.className='pregroup';
-  grp.innerHTML='<b>'+ETYPES[et].label+'</b>';
-  const row=document.createElement('div');row.className='pre';
+  const h=document.createElement('div');h.className='mg';h.textContent=ETYPES[et].label;catMenu.appendChild(h);
   CATPRE[et].forEach(p=>{
-   const on=state.cats.some(c=>c.n===p[0]);
-   const b=document.createElement('button');b.className='pchip'+(on?' on':'');b.textContent=p[0];
-   b.setAttribute('aria-pressed',on?'true':'false');
-   b.onclick=()=>{
-    const i=state.cats.findIndex(c=>c.n===p[0]);
-    if(i>=0)state.cats.splice(i,1);
-    else state.cats.push({n:p[0],et:et,t:p[1],g:p[2],fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false});
-    renderCatGroups(); renderCatCards(); drawArena();
-   };
-   row.appendChild(b);
+   const added=state.cats.some(c=>c.n===p[0]);
+   const b=document.createElement('button');b.type='button';b.className='mi'+(added?' added':'');
+   b.innerHTML='<span>'+p[0]+'</span>'+(added?'<span class="tag">Added</span>':'');
+   if(!added)b.onclick=()=>addCategory(p[0],et,p[1],p[2]);
+   catMenu.appendChild(b);
   });
-  grp.appendChild(row); preGroups.appendChild(grp);
  });
+ const cu=document.createElement('button');cu.type='button';cu.className='mi custom';cu.innerHTML='<span>+ Add custom category...</span>';
+ cu.onclick=()=>{catCustomOpen=true;renderCatMenu();};
+ catMenu.appendChild(cu);
+ if(catCustomOpen){
+  const row=document.createElement('div');row.className='customrow';
+  row.innerHTML='<input class="fld" placeholder="Category name..." aria-label="Custom category name"><button class="btn sec sm" type="button">Add</button>';
+  const inp=row.querySelector('input');
+  const go=()=>{const v=inp.value.trim();if(v)addCategory(v,state.etypes[0],'Open','Any',true);};
+  row.querySelector('button').onclick=go;
+  inp.onkeydown=(e)=>{if(e.key==='Enter'){e.preventDefault();go();}};
+  catMenu.appendChild(row);
+  inp.focus();
+ }
 }
 function renderCatCards(){
  catCards.innerHTML='';
+ document.getElementById('catPickCount').textContent=state.cats.length?state.cats.length+' added':'';
  state.cats.forEach((c,i)=>{
   const card=document.createElement('div');card.className='catcard';
   const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
   card.innerHTML=
-   '<div class="chead"><b>'+c.n+'</b><button aria-label="Remove '+c.n+'">✕</button></div>'
-   +'<div class="cgrid">'
+   '<div class="chead"><button type="button" class="ctog" aria-expanded="'+(c.open?'true':'false')+'"><span class="cname">'+c.n+'</span><span class="csum">'+ETYPES[c.et].label+' · '+c.t+' · '+c.g+'</span></button><button class="crm" aria-label="Remove '+c.n+'">✕</button></div>'
+   +'<div class="cbody"><div class="cgrid">'
    +'<div class="frow"><label class="fl">Type</label><select class="sel" data-k="t">'+sel(c.t,CAT_TYPES)+'</select></div>'
    +'<div class="frow"><label class="fl">Gender</label><select class="sel" data-k="g">'+sel(c.g,CAT_GENDERS)+'</select></div>'
    +'<div class="frow"><label class="fl">Fee (₹, blank = event fee)</label><input class="fld" data-k="fee" type="number" min="0" placeholder="0" value="'+c.fee+'"></div>'
@@ -432,8 +474,10 @@ function renderCatCards(){
    +'<div class="frow" style="grid-column:1/-1"><label class="fl">Format</label><select class="sel" data-k="fmt">'+sel(c.fmt,CAT_FORMATS)+'</select></div>'
    +'</div>'
    +'<div class="catprizes"></div>'
-   +'<div class="addrow"><button class="btn sec sm addcp">+ Add category prize</button></div>';
-  card.querySelector('.chead button').onclick=()=>{ state.cats.splice(i,1); renderCatGroups(); renderCatCards(); drawArena(); };
+   +'<div class="addrow"><button class="btn sec sm addcp">+ Add category prize</button></div></div>';
+  if(!c.open)card.classList.add('closed');
+  card.querySelector('.ctog').onclick=()=>{ c.open=!c.open; renderCatCards(); };
+  card.querySelector('.crm').onclick=()=>{ state.cats.splice(i,1); renderCatMenu(); renderCatCards(); drawArena(); };
   card.querySelectorAll('[data-k]').forEach(inp=>{ inp.onchange=()=>{ c[inp.dataset.k]=inp.value; }; });
   const cp=card.querySelector('.catprizes');
   c.prizes.forEach((pz,j)=>{
@@ -451,12 +495,6 @@ function renderCatCards(){
   catCards.appendChild(card);
  });
 }
-document.getElementById('addCat').onclick=()=>{
- const inp=document.getElementById('fCat');const v=inp.value.trim();if(!v)return;
- if(!state.cats.some(c=>c.n===v))state.cats.push({n:v,et:state.etypes[0],t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:true});
- inp.value='';renderCatGroups();renderCatCards();drawArena();
-};
-
 /* event-wide prizes */
 const prizeRows=document.getElementById('prizeRows');
 function renderPrizes(){
@@ -705,7 +743,7 @@ overlay.addEventListener('mousedown',e=>{ if(e.target===overlay)overlay.hidden=t
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true; });
 
 /* init */
-renderEtypes(); renderCatGroups(); renderCatCards(); renderPrizes();
+renderEtypes(); renderCatMenu(); renderCatCards(); renderPrizes();
 document.getElementById('cCount').textContent=state.courts;
 document.getElementById('cHint').textContent='4 tables in parallel - matches finish in good time.';
 document.getElementById('back').style.visibility='hidden';
