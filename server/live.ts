@@ -5,6 +5,7 @@ import {parentRouter} from './parent.js';
 import {notificationsRouter,notify} from './notifications.js';
 import {paymentsRouter,createEntryPayment} from './payments.js';
 import {rateLimit} from 'express-rate-limit';
+import {verifyGoogleIdToken} from './google-auth.js';
 import {randomBytes,randomUUID,scrypt as scryptCb,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
 import {z} from 'zod';
@@ -46,6 +47,28 @@ export function liveRouter(pool?:pg.Pool){
   // Each sign-in portal honours only its own roles; everything else gets the same generic error.
   const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
   if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'Email or password is incorrect.');
+  const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
+  await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
+  res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
+ }catch(e){next(e)}});
+
+ router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null})});
+ router.post('/auth/google',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{
+  const input=z.object({credential:z.string().min(20).max(8192),portal:z.enum(['workspace','partner','superadmin']).optional()}).parse(req.body);
+  const clientId=process.env.GOOGLE_CLIENT_ID;
+  if(!clientId)throw new HttpError(503,'Google sign-in is not configured yet.');
+  let claims;try{claims=await verifyGoogleIdToken(input.credential,clientId)}catch{throw new HttpError(401,'Google sign-in could not be verified. Try again.')}
+  let user=(await pool!.query('SELECT * FROM app_users WHERE google_sub=$1 AND active=true',[claims.sub])).rows[0];
+  if(!user){user=(await pool!.query('SELECT * FROM app_users WHERE email=$1 AND active=true',[claims.email])).rows[0];
+   if(user)await pool!.query('UPDATE app_users SET google_sub=$1 WHERE id=$2',[claims.sub,user.id]);}
+  if(!user){
+   if((input.portal||'workspace')!=='workspace')throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
+   const id=randomUUID();
+   await pool!.query("INSERT INTO app_users(id,email,display_name,role,academy_id,google_sub) VALUES($1,$2,$3,'player',NULL,$4)",[id,claims.email,claims.name.length>=2?claims.name:claims.email.split('@')[0].slice(0,100)||'Player',claims.sub]);
+   user=(await pool!.query('SELECT * FROM app_users WHERE id=$1',[id])).rows[0];
+  }
+  const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
+  if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});

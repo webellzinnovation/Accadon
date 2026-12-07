@@ -412,3 +412,9 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 @media(max-width:430px){.tf-grid{grid-template-columns:1fr}}
 .live-wide-form form.tf{grid-template-columns:1fr}
 .live-form-card label.tf-check{display:flex;flex-direction:row}
+/* Google sign-in on the login cards */
+.google-signin{display:flex;justify-content:center;margin:18px 0 4px;min-height:40px}
+.google-signin-or{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:11px;margin:10px 0 2px}
+.google-signin-or:before,.google-signin-or:after{content:'';flex:1;border-top:1px solid #e2e8f0}
+.live-login .google-signin-or{color:#a991bc}
+.live-login .google-signin-or:before,.live-login .google-signin-or:after{border-color:#644681}
