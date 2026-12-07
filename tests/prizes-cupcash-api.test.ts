@@ -13,6 +13,11 @@ test('cup_cash prize: saves amount and optional image, needs an amount',async()=
  assert.equal(ep.kind,'cup_cash');assert.equal(ep.amount_paise,250000);assert.ok(ep.image);
  const cp=list.categories[0].prizes[0];
  assert.equal(cp.kind,'cup_cash');assert.equal(cp.amount_paise,100000);
+ const cm=list.categories[0].prizes;
+ const cmk=await request(s.app).put('/api/live/tournaments/'+mk.body.id).set('Origin',origin).set('Cookie',admin).send({name:'Cup cash cup',sport:'badminton',format:'round_robin',status:'draft',venue:'',starts_on:null,academy_id:s.a,prizes:[{position:'winner',kind:'cup_medal',image:png}],categories:[{kind:'open',label:'Open Singles'}]});
+ assert.equal(cmk.status,200,JSON.stringify(cmk.body));
+ const list2=(await request(s.app).get('/api/live/tournaments/'+mk.body.id+'/categories').set('Cookie',admin)).body;
+ assert.equal(list2.tournament_prizes[0].kind,'cup_medal');assert.ok(list2.tournament_prizes[0].image);assert.equal(list2.tournament_prizes[0].amount_paise,null);
  const noAmount=await request(s.app).post('/api/live/tournaments').set('Origin',origin).set('Cookie',admin).send({name:'No amount cup',sport:'badminton',format:'round_robin',status:'draft',venue:'',starts_on:null,academy_id:s.a,prizes:[{position:'winner',kind:'cup_cash'}],categories:[]});
  assert.equal(noAmount.status,422,JSON.stringify(noAmount.body));
 }finally{await s.db.close();}});
