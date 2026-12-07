@@ -26,6 +26,7 @@ try{
  const view2=((await (await page.request.get(`http://127.0.0.1:5173/api/live/tournaments/${tid}/draw`)).json()) as {matches:{id:string;round:number;position:number;status:string}[]}).matches;
  const sf=view2.filter(m=>m.round===2).sort((a,b)=>a.position-b.position);
  assert((await score(sf[0].id,{sets:[{a:11,b:5},{a:11,b:5}]})).ok(),'SF1 straight games');
+ const sched=await page.request.patch(`http://127.0.0.1:5173/api/live/matches/${sf[1].id}/schedule`,{headers:apiH,data:{scheduled_at:'2026-12-13T10:30:00.000Z',court:'Court 2'}});assert(sched.ok(),'SF2 fixture set');
  // console DrawPanel: seeds + game scores + scoring editor
  await page.getByRole('button',{name:'Draw & scoring ↗',exact:true}).first().waitFor();
  const card=page.locator('.live-record',{hasText:'Bracket 8'});
@@ -33,6 +34,8 @@ try{
  await page.getByText('Seeds',{exact:true}).waitFor();
  await page.waitForTimeout(700);
  await page.screenshot({path:'artifacts/matchday/panel-1440.png',fullPage:true});
+ await page.setViewportSize({width:390,height:1000});await page.waitForTimeout(400);await page.screenshot({path:'artifacts/matchday/panel-390.png',fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
  // public page: draw tab with game scores, walkover, retired
  for(const width of [1440,390]){
   const pub=await browser.newPage({viewport:{width,height:1000}});const perr:string[]=[];pub.on('pageerror',e=>perr.push(e.message));

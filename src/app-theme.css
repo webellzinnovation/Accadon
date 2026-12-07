@@ -248,20 +248,21 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .draw-panel{display:grid;gap:18px;margin-top:8px}
 .draw-round h3{font-size:15px;margin:14px 0 10px;letter-spacing:.02em}
 .draw-matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.draw-match{border:1px solid #644681;border-radius:10px;padding:12px;display:grid;gap:8px;background:linear-gradient(145deg,#3b2059,#2b1744)}
+.draw-match{border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:grid;gap:8px;background:#fff;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .draw-match.done{border-color:var(--app-purple,#6b30d8)}
 .draw-match-rows{display:grid;gap:4px}
-.draw-match-rows>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 6px;border-radius:6px}
-.draw-match-rows>div.winner{background:#ffffff14;font-weight:700}
-.draw-match-rows b{min-width:20px;text-align:right}
-.draw-chip{font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.draw-match-rows>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 6px;border-radius:6px;color:#1e293b}
+.draw-match-rows>div.winner{background:#ede9fe;font-weight:700}
+.draw-match-rows b{min-width:20px;text-align:right;color:#0f172a}
+.draw-chip{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.08em}
 .draw-score{display:grid;gap:8px}
 .draw-score-row{display:flex;align-items:center;gap:6px}
-.draw-score-row small{min-width:22px;opacity:.75}
-.draw-score input,.draw-score-row input{width:56px;min-height:36px;padding:4px 8px}
+.draw-score-row small{min-width:22px;color:#64748b}
+.draw-score input,.draw-score-row input{width:56px;min-height:36px;padding:4px 8px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px}
+.draw-score-row input[type="text"],.draw-score-row input[type="datetime-local"]{width:auto;flex:1;min-width:0}
 .draw-score-games{display:grid;gap:6px}
-.draw-sets{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;font-variant-numeric:tabular-nums;opacity:.9}
-.draw-sets span{border:1px solid #644681;border-radius:6px;padding:2px 6px}
+.draw-sets{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;font-variant-numeric:tabular-nums;color:#334155}
+.draw-sets span{border:1px solid #e2e8f0;border-radius:6px;padding:2px 6px;background:#f8fafc}
 .draw-seeds,.draw-swap{border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#fff;display:grid;gap:8px;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.05)}
 .draw-seeds h3,.draw-swap h3{font-size:15px}
 .draw-seed-rows{display:grid;gap:8px}
@@ -270,8 +271,8 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .draw-seed-row input{width:70px;min-height:36px;padding:4px 8px}
 .draw-swap-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .draw-standings table{width:100%;border-collapse:collapse;font-size:14px}
-.draw-standings th,.draw-standings td{text-align:left;padding:8px 10px;border-bottom:1px solid #644681}
-.draw-standings th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.draw-standings th,.draw-standings td{text-align:left;padding:8px 10px;border-bottom:1px solid #e2e8f0;color:#334155}
+.draw-standings th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b}
 @media(max-width:640px){.draw-matches{grid-template-columns:1fr}}
 
 .coach-monogram{background:linear-gradient(145deg,#3b2059,#2b1744);border:1px solid #644681;border-radius:16px;color:#bdf522}
