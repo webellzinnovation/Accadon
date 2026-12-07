@@ -143,6 +143,10 @@ textarea.fld{min-height:74px;resize:vertical}
 .upz-rm{flex-shrink:0;width:26px;height:26px;border-radius:8px;border:1px solid var(--glass-line);background:transparent;color:var(--dmut);font-size:12px;cursor:pointer}
 .upz.drag .upz-btn{border-color:var(--orange);color:var(--orange2);background:rgba(251,100,0,.08)}
 .upz-btn[hidden],.upz-file[hidden]{display:none}
+.pzsec{margin-top:18px}
+.pzsec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.pzsec-head b{font-size:14px;color:#fff}
+.pzsec-head span{font-size:11.5px;color:var(--dmut)}
 .pzmedia{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
 .pzprev{flex:1 1 200px;display:flex;align-items:center;gap:10px;border:1px solid var(--glass-line);border-radius:12px;background:rgba(255,255,255,.04);padding:6px 10px 6px 6px;min-height:48px}
 .pzvid{width:52px;height:52px;border-radius:9px;object-fit:cover;flex-shrink:0;border:1px solid var(--glass-line);background:#000}
@@ -289,9 +293,8 @@ textarea.fld{min-height:74px;resize:vertical}
     </section>
 
     <section class="step" data-name="Prizes" hidden>
-     <p class="stephint" style="margin-bottom:12px">Event-wide prizes (optional). Category prizes are set on each category card.</p>
-     <div id="prizeRows"></div>
-     <div class="addrow"><button class="btn sec sm" id="addPrize">+ Add prize</button></div>
+     <p class="stephint" style="margin-bottom:12px">Set prizes per category - a category can carry cup and medal together. Every type plays its default celebration automatically.</p>
+     <div id="prizeSections"></div>
     </section>
 
     <section class="step" data-name="Tables" hidden>
@@ -350,8 +353,8 @@ const CAT_TYPES=['Open','Under 11','Under 13','Under 15','Under 17','Under 19','
 const CAT_GENDERS=['Any','Boys / Men','Girls / Women','Mixed'];
 const CAT_FORMATS=['Same as event','Round robin','Knockout','Groups + knockout','Swiss'];
 const PRIZE_FOR=['Winner','Runner-up','Semi-finalists','Quarter-finalists'];
-const PRIZE_KIND=['Cash','Cup / trophy','Cup + cash','Medal','Gear'];
-const PRIZE_CLIPS={'Cup / trophy':'cup','Cash':'cash','Cup + cash':'cupcash'}; // his default celebration clips
+const PRIZE_KIND=['Cash','Cup / trophy','Cup + cash','Cup + medal','Medal','Gear'];
+const PRIZE_CLIPS={'Cup / trophy':'cup','Cash':'cash','Cup + cash':'cupcash','Cup + medal':'cupmedal','Medal':'medal'}; // his default celebration clips
 const CATPRE = {
  singles:[['Open Singles','Open','Any'],["Men's Singles",'Open','Boys / Men'],["Women's Singles",'Open','Girls / Women'],
   ['U-11 Boys','Under 11','Boys / Men'],['U-11 Girls','Under 11','Girls / Women'],['U-13 Boys','Under 13','Boys / Men'],['U-13 Girls','Under 13','Girls / Women'],
@@ -498,25 +501,11 @@ function renderCatCards(){
    +'<div class="frow"><label class="fl">Entry cap</label><input class="fld" data-k="cap" type="number" min="2" placeholder="No cap" value="'+c.cap+'"></div>'
    +'<div class="frow" style="grid-column:1/-1"><label class="fl">Format</label><select class="sel" data-k="fmt">'+sel(c.fmt,CAT_FORMATS)+'</select></div>'
    +'</div>'
-   +'<div class="catprizes"></div>'
-   +'<div class="addrow"><button class="btn sec sm addcp">+ Add category prize</button></div></div>';
+   +'<p class="stephint" style="margin:10px 0 0">Prizes for this category are set on the Prizes step.</p></div>';
   if(!c.open)card.classList.add('closed');
   card.querySelector('.ctog').onclick=()=>{ c.open=!c.open; renderCatCards(); };
   card.querySelector('.crm').onclick=()=>{ state.cats.splice(i,1); renderCatMenu(); renderCatCards(); drawArena(); };
   card.querySelectorAll('[data-k]').forEach(inp=>{ inp.onchange=()=>{ c[inp.dataset.k]=inp.value; }; });
-  const cp=card.querySelector('.catprizes');
-  c.prizes.forEach((pz,j)=>{
-   const r=document.createElement('div');r.className='prow';
-   r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
-    +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
-    +'<div><label class="fl">Amount (₹)</label><input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'"></div>'
-    +'<button class="x" aria-label="Remove prize">✕</button>';
-   const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
-   ss[0].onchange=()=>pz.f=ss[0].value; ss[1].onchange=()=>pz.k=ss[1].value; amt.onchange=()=>pz.amt=amt.value;
-   r.querySelector('.x').onclick=()=>{ c.prizes.splice(j,1); renderCatCards(); };
-   cp.appendChild(r);
-  });
-  card.querySelector('.addcp').onclick=()=>{ c.prizes.push({f:'Winner',k:'Cash',amt:''}); renderCatCards(); };
   catCards.appendChild(card);
  });
 }
@@ -543,46 +532,61 @@ function makeUploadTile(onPick,existing){
  return w;
 }
 
-/* event-wide prizes */
-const prizeRows=document.getElementById('prizeRows');
-function renderPrizes(){
- prizeRows.innerHTML='';
+/* prizes: shared row builder + per-category sections */
+const prizeSections=document.getElementById('prizeSections');
+const UPLOAD_KINDS=['Cup / trophy','Cup + medal'];
+function prizeRow(pz,remove){
+ const r=document.createElement('div');r.className='prow';
  const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
- state.prizes.forEach((pz,j)=>{
-  const r=document.createElement('div');r.className='prow';
-  r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
-   +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
-   +'<div><label class="fl">'+(pz.k==='Cup / trophy'?'Cup image (optional)':'Amount (₹)')+'</label>'
-   +(pz.k==='Cup / trophy'?'<div class="upzcell"></div>':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">') +'</div>'
-   +'<button class="x" aria-label="Remove prize">✕</button>';
-  const ss=r.querySelectorAll('select'),amt=r.querySelector('input[type=number]');
-  ss[0].onchange=()=>pz.f=ss[0].value;
-  ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizes(); };
-  if(amt)amt.onchange=()=>pz.amt=amt.value;
-  const tile=()=>makeUploadTile(f=>{pz.cup=f||null;renderPrizes();},pz.cup);
-  if(pz.k==='Cup / trophy')r.querySelector('.upzcell').appendChild(tile());
-  const clip=PRIZE_CLIPS[pz.k];
-  if(clip){
-   const media=document.createElement('div');media.className='pzmedia';
-   const prev=document.createElement('div');prev.className='pzprev';
-   if(pz.cup){
-    const img=document.createElement('img');img.className='pzvid';img.alt='Your cup image';img.src=URL.createObjectURL(pz.cup);
-    prev.appendChild(img);
-    prev.insertAdjacentHTML('beforeend','<div class="pzcap"><b>Your cup image</b><span>Replaces the default celebration</span></div>');
-   }else{
-    prev.insertAdjacentHTML('beforeend','<video class="pzvid" autoplay muted loop playsinline disableRemotePlayback disablepictureinpicture preload="auto" poster="prize-'+clip+'.jpg"><source src="prize-'+clip+'.webm" type="video/webm"><source src="prize-'+clip+'.mp4" type="video/mp4"></video>'
-     +'<div class="pzcap"><b>Default celebration</b><span>'+(pz.k==='Cash'?'Plays automatically on the prize page':'Plays automatically - upload your own image to replace it')+'</span></div>');
-   }
+ const needsAmount=pz.k==='Cash'||pz.k==='Cup + cash'||pz.k==='Medal'||pz.k==='Gear';
+ r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
+  +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
+  +'<div><label class="fl">'+(needsAmount?'Amount (₹)':'Cup image (optional)')+'</label>'
+  +(needsAmount?'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">':'<div class="upzcell"></div>')+'</div>'
+  +'<button class="x" aria-label="Remove prize">✕</button>';
+ const ss=r.querySelectorAll('select'),amt=r.querySelector('input[type=number]');
+ ss[0].onchange=()=>pz.f=ss[0].value;
+ ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizeStep(); };
+ if(amt)amt.onchange=()=>pz.amt=amt.value;
+ const tile=()=>makeUploadTile(f=>{pz.cup=f||null;renderPrizeStep();},pz.cup);
+ if(UPLOAD_KINDS.includes(pz.k))r.querySelector('.upzcell').appendChild(tile());
+ const clip=PRIZE_CLIPS[pz.k];
+ if(clip){
+  const media=document.createElement('div');media.className='pzmedia';
+  const prev=document.createElement('div');prev.className='pzprev';
+  if(pz.cup){
+   const img=document.createElement('img');img.className='pzvid';img.alt='Your cup image';img.src=URL.createObjectURL(pz.cup);
+   prev.appendChild(img);
+   prev.insertAdjacentHTML('beforeend','<div class="pzcap"><b>Your cup image</b><span>Replaces the default celebration</span></div>');
+  }else{
+   prev.insertAdjacentHTML('beforeend','<video class="pzvid" autoplay muted loop playsinline disableRemotePlayback disablepictureinpicture preload="auto" poster="prize-'+clip+'.jpg"><source src="prize-'+clip+'.webm" type="video/webm"><source src="prize-'+clip+'.mp4" type="video/mp4"></video>'
+    +'<div class="pzcap"><b>Default celebration</b><span>'+(pz.k==='Cash'?'Plays automatically on the prize page':'Plays automatically - upload your own image to replace it')+'</span></div>');
    const vv=prev.querySelector('video');if(vv){vv.disableRemotePlayback=true;vv.disablePictureInPicture=true;const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{});}
-   media.appendChild(prev);
-   if(pz.k==='Cup + cash')media.appendChild(tile());
-   r.appendChild(media);
   }
-  r.querySelector('.x').onclick=()=>{ state.prizes.splice(j,1); renderPrizes(); };
-  prizeRows.appendChild(r);
- });
+  media.appendChild(prev);
+  if(pz.k==='Cup + cash')media.appendChild(tile());
+  r.appendChild(media);
+ }
+ r.querySelector('.x').onclick=remove;
+ return r;
 }
-document.getElementById('addPrize').onclick=()=>{ state.prizes.push({f:'Winner',k:'Cash',amt:''}); renderPrizes(); };
+function renderPrizeStep(){
+ prizeSections.innerHTML='';
+ const sec=(title,list,sub)=>{
+  const h=document.createElement('div');h.className='pzsec';
+  h.innerHTML='<div class="pzsec-head"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';
+  const rows=document.createElement('div');rows.className='pzsec-rows';
+  list.forEach((pz,j)=>rows.appendChild(prizeRow(pz,()=>{ list.splice(j,1); renderPrizeStep(); })));
+  h.appendChild(rows);
+  const add=document.createElement('div');add.className='addrow';
+  const ab=document.createElement('button');ab.className='btn sec sm';ab.textContent='+ Add prize';
+  ab.onclick=()=>{ list.push({f:'Winner',k:'Cash',amt:''}); renderPrizeStep(); };
+  add.appendChild(ab);h.appendChild(add);
+  prizeSections.appendChild(h);
+ };
+ sec('Event-wide prizes',state.prizes,'optional - apply to the whole event');
+ state.cats.forEach(c=>sec(c.n,c.prizes,ETYPES[c.et].label));
+}
 
 /* tables */
 document.getElementById('cMinus').onclick=()=>{ state.courts=Math.max(1,state.courts-1); syncCourts(); };
@@ -810,7 +814,7 @@ overlay.addEventListener('mousedown',e=>{ if(e.target===overlay)overlay.hidden=t
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true; });
 
 /* init */
-renderEtypes(); renderCatMenu(); renderCatCards(); renderPrizes();
+renderEtypes(); renderCatMenu(); renderCatCards(); renderPrizeStep();
 document.getElementById('cCount').textContent=state.courts;
 document.getElementById('cHint').textContent='4 tables in parallel - matches finish in good time.';
 document.getElementById('back').style.visibility='hidden';
