@@ -35,7 +35,7 @@ try{
  await page.waitForTimeout(700);
  await page.screenshot({path:'artifacts/matchday/panel-1440.png',fullPage:true});
  // open the SF2 result dock so the editing pattern is visible
- const sfCard=page.locator('.draw-match',{hasText:'Player 2'}).last();
+ const sfCard=page.locator('.wttx-node',{hasText:'Player 2'}).last();
  await sfCard.getByRole('button',{name:'Result ↗',exact:true}).click();
  await page.locator('.draw-dock').waitFor();await page.waitForTimeout(300);
  await page.screenshot({path:'artifacts/matchday/panel-dock-1440.png',fullPage:true});

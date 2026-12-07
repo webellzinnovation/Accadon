@@ -1,12 +1,14 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {KitSelect} from './KitPickers';
+import {WttBracket,wttInitials} from './components/WttBracket';
 type GameSet={a:number;b:number};
 type Match={id:string;round:number;position:number;player_a:string|null;player_b:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;score_a:number|null;score_b:number|null;sets:GameSet[]|null;result_type:string;status:string;scheduled_at:string|null;court:string};
 type Draw={id:string;format:string;status:string;created_at:string};
 type Entry={id:string;tournament_id:string;player_id:string;status:string;seed:number|null;participant_name:string;player_name:string};
 type Results={format:string;complete:boolean;champion?:string|null;standings?:{player_id:string;name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number}[];rounds?:{round:number;matches:{position:number;player_a_name:string|null;player_b_name:string|null;score_a:number|null;score_b:number|null;sets:GameSet[]|null;result_type:string;status:string;winner_name:string|null}[]}[]};
 const fmt=(f:string)=>f.replaceAll('_',' ');
+const schedChip=(m:Match)=>m.status==='bye'?'Bye':null;
 const resultChip=(m:Match)=>m.status!=='completed'?null:m.result_type==='walkover'?`Walkover · ${m.winner_name} advances`:m.result_type==='retired'?`Retired · ${m.winner_name} advances`:`Completed${m.winner_name?` · ${m.winner_name}`:''}`;
 function SetLine({sets}:{sets:GameSet[]|null}){if(!sets||!sets.length)return null;return <div className="draw-sets">{sets.map((g,i)=><span key={i}>{g.a}–{g.b}</span>)}</div>}
 const fmtWhen=(iso:string)=>new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -42,6 +44,24 @@ function ScoreEditor({m,busy,run}:{m:Match;busy:boolean;run:(fn:()=>Promise<unkn
   <div><button className="live-secondary" disabled={busy} onClick={save}>{busy?'Saving…':'Save result'}</button></div>
  </div>;
 }
+/* Bracket tree card for the console: same look as the public bracket, plus
+   Result / Fixture actions for managers on scheduled matches. */
+function AdminBracketCard({m,label,canManage,dock,setDock}:{m:Match;label:string;canManage:boolean;dock:{id:string;mode:'result'|'fixture'}|null;setDock:(d:{id:string;mode:'result'|'fixture'}|null)=>void}){
+ const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
+ const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
+ const status=m.status==='bye'?'Bye':m.status==='completed'?(m.result_type==='walkover'?'Walkover':m.result_type==='retired'?'Retired':'Completed'):'Scheduled';
+ return <>
+  <article className="competition-match wttx-match brk">
+   <div className="wttx-rows">
+    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><AdminGames sets={m.sets} side={0}/></div>
+    <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><AdminGames sets={m.sets} side={1}/></div>
+   </div>
+  </article>
+  <div className="wttx-sched"><span>{label} · {status}{scheduleLine(m)?` · ${scheduleLine(m)}`:''}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
+  {canManage&&m.status==='scheduled'&&<div className="draw-match-actions">{m.player_a&&m.player_b&&<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='result'?null:{id:m.id,mode:'result'})}>Result ↗</button>}<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='fixture'?null:{id:m.id,mode:'fixture'})}>Fixture ↗</button></div>}
+ </>;
+}
+function AdminGames({sets,side}:{sets:GameSet[]|null;side:0|1}){if(!sets||!sets.length)return null;return <span className="gs">{sets.map((g,i)=><b key={i} className={(side===0?g.a:g.b)>(side===0?g.b:g.a)?'gwin':undefined}>{side===0?g.a:g.b}</b>)}</span>}
 export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tournamentId:string;tournamentName:string;format:string;canManage:boolean}){
  const [draw,setDraw]=useState<Draw|null>(null),[matches,setMatches]=useState<Match[]>([]),[results,setResults]=useState<Results|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]);
@@ -49,6 +69,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tourna
  const [seeds,setSeeds]=useState<Record<string,string>>({});
  const [swapX,setSwapX]=useState(''),[swapY,setSwapY]=useState('');
  const [dock,setDock]=useState<{id:string;mode:'result'|'fixture'}|null>(null);
+ const [view,setView]=useState<'bracket'|'list'>('bracket');
  const load=async()=>{setLoading(true);setError('');try{
   const d=await api(`/tournaments/${tournamentId}/draw`);setDraw(d.draw);setMatches(d.matches);
   setResults(await api(`/tournaments/${tournamentId}/results`));
@@ -70,14 +91,16 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tourna
  {!draw?<div className="live-empty"><span>♜</span><h3>No draw yet</h3><p>{canManage?'Generate the draw once at least 2 entries are accepted. Round robin and single elimination brackets are built from the accepted entries.':'The organizer has not generated the draw yet.'}</p>{canManage&&<button className="button primary" disabled={busy} onClick={()=>void run(()=>api(`/tournaments/${tournamentId}/draw`,'POST',{}),'Draw generated.')}>{busy?'Working…':'Generate draw ↗'}</button>}</div>:<>
  {canManage&&<div className="live-record-actions"><button className="live-secondary" disabled={busy} onClick={()=>{if(window.confirm('Regenerate the draw from the current accepted entries? The existing draw and its scores are archived.'))void run(()=>api(`/tournaments/${tournamentId}/draw`,'POST',{}),'Draw regenerated. The previous draw is archived.')}}>Regenerate from accepted entries</button></div>}
  {canManage&&format==='single_elimination'&&swapPlayers.length>=2&&!locked&&<div className="draw-swap"><h3>Swap first-round slots</h3><p className="live-muted">Available until the first result is recorded. Players holding a bye cannot be swapped in this stage.</p><div className="draw-swap-row"><KitSelect label="Player 1" value={swapX} options={[{value:'',label:'Choose player'},...swapPlayers.map(([id,n])=>({value:id,label:n}))]} onChange={setSwapX}/><KitSelect label="Player 2" value={swapY} options={[{value:'',label:'Choose player'},...swapPlayers.map(([id,n])=>({value:id,label:n}))]} onChange={setSwapY}/><button className="live-secondary" disabled={busy||!swapX||!swapY||swapX===swapY} onClick={()=>void run(()=>api(`/tournaments/${tournamentId}/draw/swap`,'POST',{player_x:swapX,player_y:swapY}),'Slots swapped.')}>Swap</button></div></div>}
+ {draw.format==='single_elimination'&&<div className="draw-view-toggle" role="tablist"><button role="tab" aria-selected={view==='bracket'} className="live-secondary" onClick={()=>setView('bracket')}>Bracket</button><button role="tab" aria-selected={view==='list'} className="live-secondary" onClick={()=>setView('list')}>List</button></div>}
+ {draw.format==='single_elimination'&&view==='bracket'?<WttBracket rounds={rounds.map(r=>({name:r===Math.max(...rounds)?'Final':r===Math.max(...rounds)-1?'Semi-finals':r===Math.max(...rounds)-2?'Quarter-finals':`Round ${r}`,cards:matches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<AdminBracketCard m={m} label={`${r===Math.max(...rounds)?'F':r===Math.max(...rounds)-1?'SF':r===Math.max(...rounds)-2?'QF':'R'}${m.position}`} canManage={canManage} dock={dock} setDock={setDock}/>}))}))}/>:<>
  {rounds.map(r=><div className="draw-round" key={r}><h3>{draw.format==='single_elimination'?(r===Math.max(...rounds)?'Final':r===Math.max(...rounds)-1?'Semifinals':`Round ${r}`):`Round ${r}`}</h3><div className="draw-matches">{matches.filter(m=>m.round===r).map(m=><article className={'draw-match'+(m.status==='completed'?' done':'')} key={m.id}>
   <div className="draw-match-rows"><div className={m.winner_name&&m.winner_name===m.player_a_name?'winner':''}><span>{m.player_a_name||'To be decided'}</span><b>{m.score_a??''}</b></div><div className={m.winner_name&&m.winner_name===m.player_b_name?'winner':''}><span>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</span><b>{m.score_b??''}</b></div></div>
   <SetLine sets={m.sets}/>
   <div className="draw-match-foot">{m.status==='bye'?<small className="draw-chip">Bye</small>:resultChip(m)?<small className="draw-chip">{resultChip(m)}</small>:scheduleLine(m)?<small className="draw-chip">{scheduleLine(m)}</small>:<small className="draw-chip">Scheduled</small>}</div>
   {canManage&&m.status==='scheduled'&&<div className="draw-match-actions">{m.player_a&&m.player_b&&<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='result'?null:{id:m.id,mode:'result'})}>Result ↗</button>}<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='fixture'?null:{id:m.id,mode:'fixture'})}>Fixture ↗</button></div>}
  </article>)}</div>
- {dock&&matches.some(m=>m.id===dock.id&&m.round===r)&&(()=>{const m=matches.find(x=>x.id===dock.id)!;return <div className="draw-dock"><div className="draw-dock-head"><b>{m.player_a_name||'To be decided'} vs {m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b><span className="live-muted">{dock.mode==='result'?'Record the result':'Set the time and place'}</span><button type="button" className="live-secondary" onClick={()=>setDock(null)}>Close</button></div>{dock.mode==='result'?<ScoreEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>:<ScheduleEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>}</div>})()}
- </div>)}
+ </div>)}</>}
+ {dock&&(()=>{const m=matches.find(x=>x.id===dock.id);if(!m)return null;return <div className="draw-dock"><div className="draw-dock-head"><b>{m.player_a_name||'To be decided'} vs {m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b><span className="live-muted">{dock.mode==='result'?'Record the result':'Set the time and place'}</span><button type="button" className="live-secondary" onClick={()=>setDock(null)}>Close</button></div>{dock.mode==='result'?<ScoreEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>:<ScheduleEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>}</div>})()}
  {results&&draw.format==='round_robin'&&<div className="draw-standings"><h3>Standings</h3>{results.standings!.length?<table><thead><tr><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{results.standings!.map(s=><tr key={s.player_id}><td>{s.name}</td><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td><b>{s.points}</b></td></tr>)}</tbody></table>:<p className="live-muted">No results recorded yet.</p>}{results.complete&&<p className="live-success" role="status">All rounds complete.</p>}</div>}
  {results&&draw.format==='single_elimination'&&results.complete&&results.champion&&<p className="live-success" role="status">Champion: <b>{results.champion}</b></p>}
  </>}
