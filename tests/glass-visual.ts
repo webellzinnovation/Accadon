@@ -12,7 +12,19 @@ try{
   await page.waitForTimeout(1600);
   assert(await page.locator('main.live-shell.glass-theme').count(),'glass theme on by default');
   assert(await page.evaluate(()=>document.body.classList.contains('glass-on')),'body flag set');
+  // scope: glass lives on the sidebar only; content stays the approved white look
+  const sideBg=await page.locator('.live-sidebar').evaluate(el=>getComputedStyle(el).backgroundImage);
+  assert(sideBg.includes('radial-gradient'),`sidebar has brand gradient, got ${sideBg}`);
+  const cardBg=await page.locator('.live-metrics article').first().evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.equal(cardBg,'rgb(255, 255, 255)',`content cards stay white, got ${cardBg}`);
+  const shellBg=await page.locator('main.live-shell').evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.equal(shellBg,'rgb(248, 250, 252)',`workspace stays white, got ${shellBg}`);
   await page.screenshot({path:`artifacts/glass/workspace-glass-${width}.png`});
+  // mid-sweep capture: retrigger the kit sweep deterministically, shoot the sidebar mid-flight
+  await page.addStyleTag({content:'.live-shell.glass-theme .live-sidebar::after{animation:glassKitSweep 1.6s ease-in-out infinite!important}'});
+  await page.waitForTimeout(600);
+  await page.locator('.live-sidebar').screenshot({path:`artifacts/glass/sidebar-sweep-${width}.png`});
+  await page.addStyleTag({content:'.live-shell.glass-theme .live-sidebar::after{animation:glassKitIdle 6s ease-in-out infinite!important}'});
   // reveal on view change: capture mid-decode, then settled
   await page.getByRole('button',{name:'Batches',exact:true}).click();
   await page.waitForTimeout(260);
@@ -27,6 +39,8 @@ try{
   await page.getByRole('button',{name:/Glass: on/}).click();
   await page.waitForTimeout(300);
   assert.equal(await page.locator('main.live-shell.glass-theme').count(),0,'toggle removes glass');
+  const plainBg=await page.locator('.live-sidebar').evaluate(el=>getComputedStyle(el).backgroundImage);
+  assert(!plainBg.includes('radial-gradient'),'toggle restores plain sidebar');
   await page.screenshot({path:`artifacts/glass/batches-white-${width}.png`});
   await page.getByRole('button',{name:/Glass: off/}).click();
   await page.waitForTimeout(300);
