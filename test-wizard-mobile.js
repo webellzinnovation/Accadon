@@ -22,6 +22,10 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
         if (head.bottom > vh) out.push('dialog header below viewport');
         const prog = document.querySelector('.prog').getBoundingClientRect();
         if (prog.top < head.bottom - 6 || prog.top > vh) out.push('step bar not pinned under header: top ' + prog.top.toFixed(1));
+        document.querySelectorAll('.prog .dot').forEach((d, i) => {
+          const r = d.getBoundingClientRect();
+          if (r.left < -0.5 || r.right > vw + 0.5) out.push('step dot ' + (i + 1) + ' clipped: [' + r.left.toFixed(1) + ',' + r.right.toFixed(1) + '] vw ' + vw);
+        });
         const next = document.getElementById('next').getBoundingClientRect();
         if (next.bottom > vh + 1 || next.top < 0) out.push('primary action not visible: [' + next.top.toFixed(0) + ',' + next.bottom.toFixed(0) + '] vh ' + vh);
         const back = document.getElementById('back').getBoundingClientRect();
