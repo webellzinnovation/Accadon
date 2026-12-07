@@ -2,10 +2,10 @@ import type pg from 'pg';import {roundRobinStandings} from './draws.js';
 // Per-profile tournament history: saved entries with draw outcomes and match rows.
 // Shared by the parent workspace and the player/family activity view.
 export async function profileTournamentHistory(pool:pg.Pool,profileId:string){
- const entries=(await pool.query("SELECT e.id,e.player_id,e.status,e.created_at,t.id AS tournament_id,t.name,t.sport,t.format,t.status AS tournament_status,t.starts_on,t.venue,COALESCE(ac.name,ou.display_name) AS academy_name FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE e.profile_id=$1 ORDER BY e.created_at DESC LIMIT 100",[profileId])).rows;
+ const entries=(await pool.query("SELECT e.id,e.player_id,e.category_id,e.status,e.created_at,t.id AS tournament_id,t.name,t.sport,t.format,t.status AS tournament_status,t.starts_on,t.venue,COALESCE(ac.name,ou.display_name) AS academy_name FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE e.profile_id=$1 ORDER BY e.created_at DESC LIMIT 100",[profileId])).rows;
  const history=[];
  for(const e of entries){
-  const draw=(await pool.query("SELECT id,format FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at DESC LIMIT 1",[e.tournament_id])).rows[0];
+  const draw=(await pool.query("SELECT id,format FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND (category_id=$2 OR category_id IS NULL) ORDER BY (category_id IS NULL), created_at DESC LIMIT 1",[e.tournament_id,e.category_id??null])).rows[0];
   let matches:Record<string,unknown>[]=[];let outcome:Record<string,unknown>|null=null;
   if(draw){
    const all=(await pool.query('SELECT round,position,player_a,player_b,score_a,score_b,status,winner_id FROM tournament_matches WHERE draw_id=$1 ORDER BY round,position',[draw.id])).rows;

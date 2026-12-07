@@ -117,21 +117,25 @@ export function liveRouter(pool?:pg.Pool){
  const pubPrizes=(await pool!.query('SELECT category_id,position,kind,amount_paise,image_data AS image,note FROM tournament_prizes WHERE tournament_id=$1 ORDER BY sort',[id])).rows;
  for(const cat of pubCats)(cat as {prizes?:unknown[]}).prizes=pubPrizes.filter(p=>p.category_id===cat.id);
   if(!t||!['published','completed'].includes(t.status))throw new HttpError(404,'This tournament page is not available.');
-  const draw=(await pool!.query("SELECT id,format FROM tournament_draws WHERE tournament_id=$1 AND status='active'",[id])).rows[0];
-  const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
-  let standings:null|{name:string;played:number;won:number;drawn:number;lost:number;points:number}[]=null;
-  if(draw&&draw.format==='round_robin'){
-   const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
-   standings=roundRobinStandings(matches).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points,score_for:r.score_for,score_against:r.score_against,points_for:r.points_for,points_against:r.points_against}));
-  }
-  let groupTables:null|{group:string;rows:unknown[]}[]=null;
-  if(draw&&draw.format==='groups_elimination'){
-   const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
-   groupTables=([...new Set(matches.filter(m=>m.group_label).map(m=>m.group_label))] as string[]).sort().map(gl=>({group:gl,rows:roundRobinStandings(matches.filter(m=>m.group_label===gl)).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points,score_for:r.score_for,score_against:r.score_against,points_for:r.points_for,points_against:r.points_against}))}));
-  }
-  const finalRound=matches.length?Math.max(...matches.map(m=>m.round)):0;
-  const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
-  res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city},categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name})),standings,champion});
+  const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
+  const draw=activeDraws.find(d=>!d.category_id);
+  const buildView=async(draw:{id:string;format:string}|undefined)=>{
+    const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
+    let standings:null|{name:string;played:number;won:number;drawn:number;lost:number;points:number}[]=null;
+    if(draw&&draw.format==='round_robin'){
+     const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
+     standings=roundRobinStandings(matches).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points,score_for:r.score_for,score_against:r.score_against,points_for:r.points_for,points_against:r.points_against}));
+    }
+    let groupTables:null|{group:string;rows:unknown[]}[]=null;
+    if(draw&&draw.format==='groups_elimination'){
+     const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
+     groupTables=([...new Set(matches.filter(m=>m.group_label).map(m=>m.group_label))] as string[]).sort().map(gl=>({group:gl,rows:roundRobinStandings(matches.filter(m=>m.group_label===gl)).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points,score_for:r.score_for,score_against:r.score_against,points_for:r.points_for,points_against:r.points_against}))}));
+    }
+    const finalRound=matches.length?Math.max(...matches.map(m=>m.round)):0;
+    const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
+   return {groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name})),standings,champion}};
+  const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id))categoryDraws.push({category_id:d.category_id,format:d.format,...await buildView(d)});
+  res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city},categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
  }catch(e){next(e)}});
  router.use(async(req,res,next)=>{try{
   const cookie=req.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('accadon_session='))?.split('=')[1];
@@ -237,30 +241,36 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
  router.post('/tournaments/:id/draw',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
   let result:{drawId:string;matches:number;entries:number}|null=null;let drawNotice:null|{players:string[];tname:string;academy:string|null}=null;
   await transaction(pool!,async c=>{const t=await loadTournament(c,id,a);
-   if(!supportedDrawFormats.includes(t.format))throw new HttpError(422,`Draw generation for ${t.format.replaceAll('_',' ')} is not available yet. Round robin, single elimination and groups + elimination are supported.`);
-   const customFormat=(await c.query('SELECT label FROM tournament_categories WHERE tournament_id=$1 AND format IS NOT NULL LIMIT 1',[id])).rows[0];
-   if(customFormat)throw new HttpError(422,`Category "${customFormat.label}" has its own format. Per-category draws arrive with the format-config slice; clear the category format to draw the whole event at once.`);
-   const groupCount=z.number().int().min(2).max(8).optional().parse((req.body as {groups?:number}|undefined)?.groups);
-   const entries=(await c.query("SELECT e.player_id,u.display_name FROM tournament_entries e JOIN app_users u ON u.id=e.player_id WHERE e.tournament_id=$1 AND e.status='accepted' ORDER BY e.seed IS NULL, e.seed, e.created_at",[id])).rows;
-   if(entries.length<2)throw new HttpError(422,'A draw needs at least 2 accepted entries. Review entries first.');
+   const {groups:bodyGroups,category_id:bodyCat}=z.object({groups:z.number().int().min(2).max(8).optional(),category_id:z.uuid().optional()}).parse(req.body??{});
+   let cat:null|{id:string;label:string;format:string|null}=null;
+   if(bodyCat){cat=(await c.query('SELECT id,label,format FROM tournament_categories WHERE id=$1 AND tournament_id=$2',[bodyCat,id])).rows[0]||null;if(!cat)throw new HttpError(422,'That category does not belong to this tournament.')}
+   else{const customFormat=(await c.query('SELECT label FROM tournament_categories WHERE tournament_id=$1 AND format IS NOT NULL AND format<>$2 LIMIT 1',[id,t.format])).rows[0];
+    if(customFormat)throw new HttpError(422,`Category "${customFormat.label}" has its own format. Draw each category on its own: choose a category to draw.`)}
+   const drawFormat:string=cat?.format||t.format;
+   if(!supportedDrawFormats.includes(drawFormat as never))throw new HttpError(422,`Draw generation for ${drawFormat.replaceAll('_',' ')} is not available yet. Round robin, single elimination and groups + elimination are supported.`);
+   const groupCount=bodyGroups;
+   const entries=(await c.query(`SELECT e.player_id,u.display_name FROM tournament_entries e JOIN app_users u ON u.id=e.player_id WHERE e.tournament_id=$1 AND e.status='accepted'${cat?' AND e.category_id=$2':''} ORDER BY e.seed IS NULL, e.seed, e.created_at`,cat?[id,cat.id]:[id])).rows;
+   if(entries.length<2)throw new HttpError(422,cat?`${cat.label} needs at least 2 accepted entries before it can be drawn. Review entries first.`:'A draw needs at least 2 accepted entries. Review entries first.');
    const ids=entries.map((e:{player_id:string})=>e.player_id);
-   const specs=t.format==='round_robin'?roundRobin(ids):t.format==='groups_elimination'?groupsElimination(ids,groupCount):singleElimination(ids);
-   await c.query("UPDATE tournament_draws SET status='archived' WHERE tournament_id=$1 AND status='active'",[id]);
+   const specs=drawFormat==='round_robin'?roundRobin(ids):drawFormat==='groups_elimination'?groupsElimination(ids,groupCount):singleElimination(ids);
+   // A category draw replaces only that category's draw (and any whole-event draw); a whole-event draw replaces everything active.
+   if(cat)await c.query("UPDATE tournament_draws SET status='archived' WHERE tournament_id=$1 AND status='active' AND (category_id=$2 OR category_id IS NULL)",[id,cat.id]);
+   else await c.query("UPDATE tournament_draws SET status='archived' WHERE tournament_id=$1 AND status='active'",[id]);
    const drawId=randomUUID();
-   await c.query('INSERT INTO tournament_draws(id,tournament_id,format,created_by,group_count) VALUES($1,$2,$3,$4,$5)',[drawId,id,t.format,a.id,t.format==='groups_elimination'?Math.max(2,Math.min(groupCount??2,Math.floor(entries.length/2))):null]);
+   await c.query('INSERT INTO tournament_draws(id,tournament_id,format,created_by,group_count,category_id) VALUES($1,$2,$3,$4,$5,$6)',[drawId,id,drawFormat,a.id,drawFormat==='groups_elimination'?Math.max(2,Math.min(groupCount??2,Math.floor(entries.length/2))):null,cat?.id??null]);
    for(const m of specs)await c.query('INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,status,winner_id,group_label) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[randomUUID(),drawId,m.round,m.position,m.player_a,m.player_b,m.status,m.winner_id,m.group_label??null]);
    // advance bye winners into round 2 immediately
-   if(t.format==='single_elimination')for(const m of specs.filter(m=>m.status==='bye'&&m.round===1&&specs.some(x=>x.round===2))){
+   if(drawFormat==='single_elimination')for(const m of specs.filter(m=>m.status==='bye'&&m.round===1&&specs.some(x=>x.round===2))){
     const np=Math.ceil(m.position/2);
     await c.query(`UPDATE tournament_matches SET ${m.position%2?'player_a':'player_b'}=$3 WHERE draw_id=$1 AND round=2 AND position=$2`,[drawId,np,m.winner_id]);}
    await audit(c,a,'draw_generated',drawId,t.academy_id);result={drawId,matches:specs.length,entries:entries.length};drawNotice={players:entries.map((e:{player_id:string})=>e.player_id),tname:t.name,academy:t.academy_id}});
   if(drawNotice)for(const p of (drawNotice as {players:string[]}).players)await notify(pool!,p,{kind:'draw_generated',title:'Draw published',body:`The draw for ${(drawNotice as {tname:string}).tname} is out. Check your matches.`,link:'#/app/draws',academyId:(drawNotice as {academy:string|null}).academy}).catch(()=>{});
   res.status(201).json(result)}catch(e){next(e)}});
  router.post('/tournaments/:id/draw/swap',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
-  const {player_x,player_y}=z.object({player_x:z.uuid(),player_y:z.uuid()}).parse(req.body);
+  const {player_x,player_y,category_id:swapCat}=z.object({player_x:z.uuid(),player_y:z.uuid(),category_id:z.uuid().optional()}).parse(req.body);
   if(player_x===player_y)throw new HttpError(422,'Choose two different players to swap.');
   await transaction(pool!,async c=>{const t=await loadTournament(c,id,a);
-   const draw=(await c.query("SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active' FOR UPDATE",[id])).rows[0];
+   const draw=(await c.query(`SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND category_id IS NOT DISTINCT FROM $2 FOR UPDATE`,[id,swapCat??null])).rows[0];
    if(!draw)throw new HttpError(404,'No draw has been generated for this tournament yet.');
    const scored=(await c.query("SELECT 1 FROM tournament_matches WHERE draw_id=$1 AND status='completed' LIMIT 1",[draw.id])).rowCount;
    if(scored)throw new HttpError(409,'Results are already recorded. The draw is locked; regenerate it to change placements.');
@@ -277,15 +287,17 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const t=(await pool!.query('SELECT * FROM tournaments WHERE id=$1',[id])).rows[0];
   const entered=(await pool!.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2',[id,a.id])).rowCount;
   if(!t||(a.role!=='superadmin'&&t.academy_id!==a.academy_id&&!entered))throw new HttpError(404,'Tournament not found in your permitted workspace.');
-  const draw=(await pool!.query("SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active'",[id])).rows[0];
-  if(!draw)throw new HttpError(404,'No draw has been generated for this tournament yet.');
+  const wantCat=z.uuid().optional().parse(req.query.category_id);
+  const activeDraws=(await pool!.query("SELECT d.*,c.label AS category_label FROM tournament_draws d LEFT JOIN tournament_categories c ON c.id=d.category_id WHERE d.tournament_id=$1 AND d.status='active' ORDER BY d.created_at",[id])).rows;
+  const draw=wantCat?activeDraws.find(d=>d.category_id===wantCat):(activeDraws.find(d=>!d.category_id)||activeDraws[0]);
+  if(!draw)throw new HttpError(404,wantCat?'No draw has been generated for this category yet.':'No draw has been generated for this tournament yet.');
   const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
-  res.json({draw,matches})}catch(e){next(e)}});
+  res.json({draw,matches,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
  router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
   let notice:null|{players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}=null;
   await transaction(pool!,async c=>{
-   const m=(await c.query('SELECT m.*,t.academy_id,t.owner_id,t.format,t.id AS tournament_id,t.name AS tournament_name FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1 FOR UPDATE',[id])).rows[0];
+   const m=(await c.query('SELECT m.*,t.academy_id,t.owner_id,d.format AS format,t.id AS tournament_id,t.name AS tournament_name FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1 FOR UPDATE',[id])).rows[0];
    if(!m||(a.role!=='superadmin'&&m.academy_id!==a.academy_id)||(a.role==='organizer'&&m.owner_id!==a.id))throw new HttpError(404,'Match not found in your permitted workspace.');
    if(m.status==='bye')throw new HttpError(422,'A bye has no score to record.');
    if(!m.player_a||!m.player_b)throw new HttpError(422,'Both players must be known before a score is recorded.');
