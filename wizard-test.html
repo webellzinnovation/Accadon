@@ -147,6 +147,8 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
  .arena-float{animation:none}
 }
+/* the arena drawing always fits: courts, nets and flags stay inside the viewBox
+   (enforced by tests/wizard-arena-fit in the app repo once wired in) */
 </style>
 </head>
 <body>
@@ -319,16 +321,21 @@ function drawArena(){
  svg.innerHTML='';
  const S=SPORTS[state.sport], n=state.courts;
  const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
- // world units: court 10 x 6 (table 6 x 4.4), gap 3
+ // world units: court 10 x 6 (table 7 x 5), gap 3.2, floor padding 6
  const CW=S.table?7:10, CD=S.table?5:6, GAP=3.2;
  const W=cols*CW+(cols-1)*GAP, D=rows*CD+(rows-1)*GAP;
- const s=Math.min(300/W*1.9, 180/D*1.9, 15);
- const cx=320, cy=150-(rows-1)*8;
+ const fx=-6, fy=-6, fw=W+12, fd=D+12;
+ // measure the full projected footprint at scale 1, then fit it inside the viewBox
+ const FLAG_H=4.6, VW=640, VH=430, MX=26, MY=18;
+ const corners=[[fx,fy,0],[fx+fw,fy,0],[fx+fw,fy+fd,0],[fx,fy+fd,0],[fx,fy,FLAG_H],[fx+fw,fy,0]];
+ let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+ corners.forEach(c=>{const px=(c[0]-c[1])*COS, py=(c[0]+c[1])*SIN-c[2];mnx=Math.min(mnx,px);mxx=Math.max(mxx,px);mny=Math.min(mny,py);mxy=Math.max(mxy,py)});
+ const s=Math.min((VW-2*MX)/(mxx-mnx),(VH-2*MY)/(mxy-mny));
+ const cx=VW/2-(mnx+mxx)/2*s, cy=MY+(VH-2*MY-(mxy-mny)*s)/2-mny*s;
  const P=iso(cx,cy,s);
 
  const g=el('g',{class:'arena-float'});
  // hall floor: padded iso rhombus
- const fx=-6, fy=-6, fw=W+12, fd=D+12;
  el('polygon',{points:poly([P(fx,fy),P(fx+fw,fy),P(fx+fw,fy+fd),P(fx,fy+fd)]),fill:'#31194f',stroke:'rgba(255,255,255,.14)','stroke-width':1.5},g);
  // floor sheen stripes
  for(let i=0;i<5;i++){const t0=fx+ (fw+fd)*i/5 - fd, t1=t0+3;
@@ -367,9 +374,8 @@ function drawArena(){
    }
   }
  }
- // caption
+ // caption lives in the card header, never inside the drawing
  const cap=S.label+' - '+n+' '+(S.table?(n===1?'table':'tables'):(n===1?'court':'courts'))+(state.cats.length?' - '+state.cats.length+' '+(state.cats.length===1?'category':'categories'):'');
- el('text',{x:320,y:415,'text-anchor':'middle',fill:'#b7a6d4','font-size':13,'font-family':'Archivo,Arial,sans-serif'},g).textContent=cap;
  document.getElementById('arenaSub').textContent=cap;
  document.getElementById('arenaLegend').innerHTML='<span><i style="background:'+S.court+'"></i>'+(S.table?'Table':'Court')+'</span><span><i style="background:#fb6400"></i>Category flags</span>';
 }
@@ -385,6 +391,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true
 renderCats(); syncCourts();
 showStep(0);
 document.getElementById('back').style.visibility='hidden';
+/* measured-test hook: jump straight to a sport/count without clicking */
+window.__arenaSet=(sport,n)=>{ state.sport=sport; state.courts=n; drawArena(); };
 </script>
 </body>
 </html>
