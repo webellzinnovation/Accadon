@@ -14,6 +14,7 @@ import './brand-fonts.css';
 import './styles.css';
 import './app-theme.css';
 import './glass-theme.css';
+import './dark-theme.css';
 import { LiveWorkspace } from './LiveWorkspace';
 import { PartnerRegister } from './PartnerRegister';
 import { PartnerOnboarding } from './PartnerOnboarding';

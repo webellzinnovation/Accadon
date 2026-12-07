@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap');
+/* Dark purple glass + neon orange (user approved, Lumelle structure). Applies when body.glass-on.
+   Funnel Display (headings, numbers) + Funnel Sans (body), OFL. Neither has the rupee sign, so Noto Sans is the fallback. */
+@font-face{font-family:'Funnel Display';src:url('/fonts/FunnelDisplay.ttf') format('truetype');font-weight:300 800;font-display:swap}
+@font-face{font-family:'Funnel Sans';src:url('/fonts/FunnelSans.ttf') format('truetype');font-weight:300 800;font-display:swap}
+body.glass-on{--dg-bg:#130c1f;--dg-glass:rgba(255,255,255,.06);--dg-edge:rgba(255,255,255,.12);--dg-ink:#f4eefc;--dg-mute:rgba(244,238,252,.62);--dg-neon:#ff7a1a;--dg-ease:cubic-bezier(.22,1,.36,1);
+ --font-head:'Funnel Display','Noto Sans',sans-serif;--font-body:'Funnel Sans','Noto Sans',sans-serif;
+ background:radial-gradient(ellipse at 12% -10%,rgba(123,70,248,.45),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(107,48,216,.35),transparent 55%),var(--dg-bg);color:var(--dg-ink);font-family:var(--font-body)}
+body.glass-on h1,body.glass-on h2,body.glass-on h3,body.glass-on .live-metrics strong{font-family:var(--font-head)}
+/* shell */
+body.glass-on .live-shell.glass-theme{background:transparent;border-top:0;gap:16px;padding:16px;color:var(--dg-ink)}
+body.glass-on .live-shell.glass-theme .live-sidebar{border-radius:26px;border:1px solid var(--dg-edge);background:linear-gradient(160deg,rgba(123,70,248,.38),rgba(41,21,77,.55));backdrop-filter:blur(20px) saturate(200%);-webkit-backdrop-filter:blur(20px) saturate(200%)}
+body.glass-on .live-shell.glass-theme .live-main{padding:0 8px 30px}
+body.glass-on .live-shell.glass-theme .live-topbar{border:1px solid var(--dg-edge);border-radius:20px;background:var(--dg-glass);backdrop-filter:blur(20px) saturate(200%);padding:14px 20px;color:var(--dg-mute);margin-top:0}
+body.glass-on .live-shell.glass-theme .live-page-heading h1{color:var(--dg-ink)}
+body.glass-on .live-shell.glass-theme .live-page-heading p,body.glass-on .live-shell.glass-theme .eyebrow{color:var(--dg-mute)}
+body.glass-on .live-shell.glass-theme .eyebrow{color:var(--dg-neon)}
+/* cards */
+body.glass-on .live-shell.glass-theme :is(.live-metrics article,.live-record,.live-form-card,.live-empty,.live-stage-note,.live-wide-form){background:var(--dg-glass);border:1px solid var(--dg-edge);border-radius:20px;color:var(--dg-ink);backdrop-filter:blur(20px) saturate(200%);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease),transform .3s var(--dg-ease)}
+body.glass-on .live-shell.glass-theme .live-metrics article{border-top:1px solid var(--dg-edge)}
+body.glass-on .live-shell.glass-theme .live-record:hover{border-color:rgba(255,122,26,.55);box-shadow:0 0 0 1px rgba(255,122,26,.25),0 12px 40px rgba(255,122,26,.12);transform:translateY(-2px)}
+body.glass-on .live-shell.glass-theme :is(.live-metrics small,.live-metrics span,.live-record dt,.live-record>p,.live-record>small,.live-muted,.live-record-top small,.live-empty p){color:var(--dg-mute)}
+body.glass-on .live-shell.glass-theme .live-record dd,body.glass-on .live-shell.glass-theme .live-record dl>div{color:var(--dg-ink);border-color:var(--dg-edge)}
+/* controls */
+body.glass-on .live-shell.glass-theme :is(.live-secondary,.live-danger){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease)}
+body.glass-on .live-shell.glass-theme :is(.live-secondary,.live-danger):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(255,122,26,.3)}
+body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary){background:var(--dg-neon);color:#1b0d00;border-color:var(--dg-neon)}
+body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(255,122,26,.5)}
+body.glass-on .live-shell.glass-theme :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink);color-scheme:dark}
+body.glass-on .live-shell.glass-theme .live-sidebar nav button[aria-current=page] span{color:var(--dg-neon)}
+body.glass-on .live-shell.glass-theme .ui-chip{background:rgba(255,255,255,.08);border-color:var(--dg-edge);color:var(--dg-ink)}
+body.glass-on .live-shell.glass-theme .ui-chip.green{color:#7dffb0}
+@media(max-width:650px){body.glass-on .live-shell.glass-theme{padding:12px;gap:12px}}
+@media (prefers-reduced-transparency:reduce){body.glass-on .live-shell.glass-theme :is(.live-sidebar,.live-topbar,.live-record,.live-metrics article){backdrop-filter:none;background:#24143f}}
+@media (prefers-reduced-motion:reduce){body.glass-on .live-shell.glass-theme *{transition:none!important}body.glass-on .live-shell.glass-theme .live-record:hover{transform:none}}
+body.glass-on .live-shell.glass-theme :is(h1,h2,h3,h4,strong,b,label,dd){color:var(--dg-ink)}
+body.glass-on .header .accadon-brand,body.glass-on .header .accadon-brand *{color:#fff}
+body.glass-on .live-shell.glass-theme .live-topbar{align-items:center;padding:10px 20px}
+@media(max-width:650px){body.glass-on .live-shell.glass-theme .live-sidebar{margin-bottom:12px}body.glass-on .live-shell.glass-theme .live-topbar .live-secondary{white-space:nowrap}}
