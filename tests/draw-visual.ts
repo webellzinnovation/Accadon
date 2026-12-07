@@ -14,7 +14,7 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  assert.equal(await page.getByRole('heading',{name:/Round \d/}).count(),3);
  const first=page.locator('.draw-match').first();
  await first.getByRole('button',{name:'Result ↗',exact:true}).click();
- const dock=page.locator('.draw-dock');
+ const dock=page.getByRole('dialog');
  await dock.getByRole('spinbutton').first().fill('3');await dock.getByRole('spinbutton').nth(1).fill('1');
  await dock.getByRole('button',{name:'Save result',exact:true}).click();
  await page.getByText('Result saved.').waitFor();

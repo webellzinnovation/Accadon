@@ -37,9 +37,9 @@ try{
  // open the SF2 result dock so the editing pattern is visible
  const sfCard=page.locator('.wttx-node',{hasText:'Player 2'}).last();
  await sfCard.getByRole('button',{name:'Result ↗',exact:true}).click();
- await page.locator('.draw-dock').waitFor();await page.waitForTimeout(300);
+ await page.getByRole('dialog').waitFor();await page.waitForTimeout(300);
  await page.screenshot({path:'artifacts/matchday/panel-dock-1440.png',fullPage:true});
- await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.getByRole('button',{name:'Close detail',exact:true}).click();
  await page.setViewportSize({width:390,height:1000});await page.waitForTimeout(400);await page.screenshot({path:'artifacts/matchday/panel-390.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1000});
  // public page: draw tab with game scores, walkover, retired

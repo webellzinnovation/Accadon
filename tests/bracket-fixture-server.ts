@@ -13,5 +13,8 @@ for(const [name,count] of [['Bracket 8',8],['Bracket 16',16],['Bracket 32',32],[
  await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,$4,'badminton','single_elimination','published','Hall B','2026-12-12')",[t,acad,adm,name]);
  for(let i=0;i<count;i++)await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),t,players[i]]);
 }
+{const t=randomUUID();
+ await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,'Groups Cup 8','table_tennis','groups_elimination','published','Hall A','2026-12-14')",[t,acad,adm]);
+ for(let i=0;i<8;i++)await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),t,players[i]]);}
 const server=createApp(undefined,pool).listen(3001,'127.0.0.1',()=>console.log('TEST FIXTURE READY'));
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{server.close(()=>{void db.close().then(()=>process.exit(0))})});

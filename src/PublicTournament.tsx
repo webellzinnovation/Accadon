@@ -2,9 +2,10 @@ import {useEffect,useState} from 'react';
 import {KitIcon} from './KitIcon';
 import {WttBracket,wttInitials} from './components/WttBracket';
 
-type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
+type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
-type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;entry_scope:'open'|'club';organizer_name:string;city:string|null};drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;champion:string|null};
+type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;entry_scope:'open'|'club';organizer_name:string;city:string|null};drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
 const fmt=(f:string)=>f.replaceAll('_',' ');
@@ -56,14 +57,17 @@ export function PublicTournament({id}:{id:string}){
  useEffect(()=>{let off=false;(async()=>{try{
   const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
   if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
-  const d=await r.json();if(!off){setData(d);setTab(d.format==='round_robin'?'matches':'draw')}
+  const d=await r.json();if(!off){setData(d);setTab(d.format==='single_elimination'?'draw':'matches')}
  }catch(e){if(!off)setError((e as Error).message)}finally{if(!off)setLoading(false)}})();return()=>{off=true}},[id]);
  if(loading)return <main className="simple-page pub-t"><p role="status">Loading tournament…</p></main>;
  if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon ↗</a></main>;
  const t=data.tournament;
  const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
  const maxRound=rounds.length?rounds[rounds.length-1]:0;
- const roundName=(r:number)=>data.format==='single_elimination'?(r===maxRound?'Final':r===maxRound-1?'Semi-finals':r===maxRound-2?'Quarter-finals':`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
+ const kMatches=data.format==='groups_elimination'?data.matches.filter(m=>!m.group_label):data.matches;
+ const kRounds=[...new Set(kMatches.map(m=>m.round))].sort((a,b)=>a-b);
+ const kMax=kRounds.length?kRounds[kRounds.length-1]:0;
+ const roundName=(r:number)=>data.format!=='round_robin'?(r===(data.format==='groups_elimination'?kMax:maxRound)?'Final':r===(data.format==='groups_elimination'?kMax:maxRound)-1?'Semi-finals':r===(data.format==='groups_elimination'?kMax:maxRound)-2?'Quarter-finals':data.format==='groups_elimination'?`Knockout round ${r}`:`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
  return <main className="simple-page pub-t">
   <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>
   <header className="pub-t-head">
@@ -80,10 +84,12 @@ export function PublicTournament({id}:{id:string}){
     {data.format!=='round_robin'&&<button role="tab" aria-selected={tab==='draw'} onClick={()=>setTab('draw')}>Draw</button>}
     <button role="tab" aria-selected={tab==='matches'} onClick={()=>setTab('matches')}>{data.format==='round_robin'?'Matches & standings':'Matches'}</button>
    </div>
-   {tab==='draw'&&data.format!=='round_robin'&&<WttBracket rounds={rounds.map(r=>({name:roundName(r),cards:data.matches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format,maxRound,m)}${m.position}`}/>}))}))}/>}
+   {tab==='draw'&&data.format!=='round_robin'&&<WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/>}
    {tab==='matches'&&<>
+    {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p><div className="wttx-list">{[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">Round {r}</h4>{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax}/>)}</div>)}</div></article>)}
+    {data.groups&&kMatches.length>0&&<article className="competition-group wttx-group pub-t-standings"><h4>Knockout</h4><div className="wttx-list">{kRounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{kMatches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={kMax}/>)}</div>)}</div></article>}
     {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
-    <div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div>)}</div>
+    {!data.groups&&<div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div>)}</div>}
    </>}
   </>}
   <p className="pub-t-foot">Public tournament page by Accadon. Entries and scoring are managed by the organizer; contact the academy for corrections.</p>
