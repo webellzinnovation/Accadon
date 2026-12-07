@@ -302,7 +302,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
 
  return <div className="wzw">
   <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onCancel();}}>
-   <div className="dlg wzw-dlg" role="dialog" aria-modal="true" aria-label="Create tournament">
+   <div className="dlg wzw-dlg" id="wzDlg" role="dialog" aria-modal="true" aria-label="Create tournament">
     <div className="dlg-head"><b>Create tournament</b><button type="button" className="dlg-close" aria-label="Close" onClick={onCancel}>✕</button></div>
     <div className="wiz">
      <div className="panel">

@@ -146,7 +146,9 @@ export class Arena3D{
    const cxi=i%cols, cyi=Math.floor(i/cols);
    const x=-W/2+CW/2+cxi*(CW+GAP)+(cyi===rows-1?lastOff:0), z=-D/2+CD/2+cyi*(CD+GAP);
    const t=this.makeTable(x,z,FH+PH+.14);
-   t.userData.pop={t:-(i*.07),from:.01};
+   /* all tables pop together: a per-table stagger leaves visibly different
+      table sizes mid-animation (user report 2026-12-07) */
+   t.userData.pop={t:0,from:.01};
    t.scale.setScalar(.01);
    tables.push(t);hall.add(t);
   }

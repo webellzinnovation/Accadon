@@ -202,6 +202,11 @@
 }
 
 
+/* app-theme.css forces every input/select/textarea in the app to a pale tint with
+   !important (unscoped tail selectors); win the wizard's dark glass fields back */
+#wzDlg input.fld,#wzDlg select.sel,#wzDlg textarea.fld{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important;color:#fff!important;border-radius:12px!important}
+#wzDlg input.fld:focus-visible,#wzDlg select.sel:focus-visible,#wzDlg textarea.fld:focus-visible{border-color:var(--orange)!important;box-shadow:0 0 0 3px rgba(251,100,0,.28)!important;outline:none}
+
 /* collision guards: the marketing site owns global .steps/.step */
 .wzw .steps{display:block}
 .wzw .step{position:static}
