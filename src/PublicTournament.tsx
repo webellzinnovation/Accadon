@@ -5,7 +5,8 @@ import {WttBracket,wttInitials} from './components/WttBracket';
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
-type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;entry_scope:'open'|'club';organizer_name:string;city:string|null};drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
+type PCat={id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null};categories:PCat[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
 const fmt=(f:string)=>f.replaceAll('_',' ');
@@ -16,6 +17,16 @@ function GameScores({sets,side,win}:{sets:{a:number;b:number}[]|null;side:0|1;wi
 const schedLine=(m:PMatch)=>{if(!m.scheduled_at&&!m.court)return'';const when=m.scheduled_at?new Date(m.scheduled_at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';return [when,m.court||''].filter(Boolean).join(' · ')};
 const advanceNote=(m:PMatch)=>{if(!m.winner_name)return'';if(m.result_type==='walkover')return`${m.winner_name} advances on a walkover`;if(m.result_type==='retired')return`${m.winner_name} advances - opponent retired`;return`${m.winner_name} advances`};
 
+const inr=(p:number)=>`₹${(p/100).toLocaleString('en-IN')}`;
+const regLine=(t:{registration_opens:string|null;registration_closes:string|null;starts_on:string|null})=>{
+ const today=new Date().toISOString().slice(0,10);
+ const day=(d:string)=>d.slice(0,10);
+ if(t.registration_opens&&today<day(t.registration_opens))return `Registration opens ${day(t.registration_opens)}${t.registration_closes?`, closes ${day(t.registration_closes)}`:''}`;
+ if(t.registration_closes&&today>day(t.registration_closes))return `Registration closed on ${day(t.registration_closes)}`;
+ if(t.registration_closes)return `Registration open - closes ${day(t.registration_closes)}`;
+ if(t.registration_opens)return 'Registration open';
+ return ''};
+const catMeta=(c:PCat)=>[c.event_type!=='singles'?c.event_type:null,c.gender,c.max_age!=null?`Under ${c.max_age+1}`:c.min_age!=null?`${c.min_age}+`:null,c.max_entries?`${c.max_entries} spots`:null].filter(Boolean).join(' · ');
 const matchPrefix=(format:string,maxRound:number,m:PMatch)=>format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
 
 function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
@@ -74,10 +85,13 @@ export function PublicTournament({id}:{id:string}){
    <div>
     <div className="eyebrow">{t.status==='completed'?'TOURNAMENT RESULTS':'LIVE TOURNAMENT'}</div>
     <h1>{t.name}</h1>
-    <p>{sportName(t.sport)} · {fmt(t.format)} · {t.organizer_name}{t.city?` · ${t.city}`:''}{t.venue?` · ${t.venue}`:''}{t.starts_on?` · Starts ${t.starts_on.slice(0,10)}`:''}</p>
+    <p>{sportName(t.sport)} · {fmt(t.format)} · {t.organizer_name}{t.city?` · ${t.city}`:''}{t.venue?` · ${t.venue}`:''}{t.starts_on?` · ${t.starts_on.slice(0,10)}${t.ends_on&&t.ends_on!==t.starts_on?` to ${t.ends_on.slice(0,10)}`:''}`:''}</p>
+   {t.description&&<p className="pub-t-desc">{t.description}</p>}
+   {regLine(t)&&<p className="pub-t-reg"><b>{regLine(t)}</b></p>}
    </div>
    <div className="pub-t-chips"><span className={`wttx-chip ${t.status==='completed'?'g':'a'}`}>{t.status==='completed'?'Completed':'Published'}</span>{t.entry_scope==='club'&&<span className="wttx-chip s">In-club event</span>}</div>
   </header>
+  {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span></article>)}</div>}
   {data.champion&&<p className="live-success" role="status">Champion: <b>{data.champion}</b></p>}
   {!data.drawn?<div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>:<>
    <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">

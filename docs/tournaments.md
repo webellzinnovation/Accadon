@@ -1,0 +1,82 @@
+# Tournaments
+
+How tournaments work in Accadon: the data model, creation flow, registration,
+draws and scoring. Updated per slice; this file is the source of truth for
+what exists and what is still planned.
+
+## Data model (migration 021_creation)
+
+- `tournament_series` — a named ranking series that groups tournaments
+  (academy_id nullable, owner_id, name, sport, ranking_standard text,
+  points jsonb ladder). Scoped per owner / academy; a tournament can attach
+  to one series.
+- `tournaments` — extended with `ends_on`, `registration_opens`,
+  `registration_closes`, `series_id`, `description`. Date sanity is enforced
+  server-side: end on/after start; registration window ordered and inside the
+  event window when both are set.
+- `tournament_categories` — per-tournament entry categories:
+  - `event_type`: singles | doubles | team (chosen FIRST in the creation
+    form; every category in one event shares it)
+  - `kind`: age | open | mens | womens | corporate | veterans | team
+  - `label`, `min_age`/`max_age` (age kind), `gender` (male/female/mixed),
+    `fee_paise` (0 = inherit the event fee), `max_entries` (null = uncapped)
+- `tournament_entries` — extended with `category_id`, `partner_player_id`,
+  `partner_name`, `team_name`. Doubles entries require a partner name; team
+  entries require a team name.
+
+## Creation flow (workspace)
+
+`src/TournamentForm.tsx`, used by LiveWorkspace for both create and edit:
+
+1. **Event type** — Singles / Doubles / Team chips, first section.
+2. **Event basics** — name, academy (non-organizers), sport, format, status,
+   start/end dates, venue, description (shown on the public page).
+3. **Registration** — opens/closes dates, event-level fee, entry scope
+   (open/in-club). Blank dates = registration open while published.
+4. **Categories** — up to 12 rows: label, kind, gender, ages (age kind),
+   fee override, entry cap. Empty = one open event for everyone.
+   Categories lock once a player has entered one (server rejects edits with
+   409) — the form still shows them on edit so they can be reviewed.
+5. **Series** — attach to an existing series or create a new one inline
+   (created first, then linked on save).
+
+Formats available: round robin, single elimination, groups + elimination.
+Listed but not yet generating draws: double elimination, swiss,
+league + playoffs (planned slices B–D).
+
+## Registration flow (player / family)
+
+- Tournament without categories: confirm dialog, POST /entries.
+- Tournament with categories: an AppDialog opens listing categories with fee
+  and cap; doubles asks for the partner's full name, team asks for a team
+  name. Category fee overrides the event fee for the test-mode payment order.
+- Server enforces: registration window (422 outside), category required when
+  the event has categories, entry cap per category, published status.
+- Family accounts pick the child profile first, then the same category dialog.
+
+## Public page (/t/:id)
+
+Shows the date range (start - end), description, a registration status line
+(open + closing date, or opens-on / closed), and category cards with event
+type, age band, spots and fee. No countdown, banner or prize fields —
+deliberately left out (offered as optional later).
+
+## API summary
+
+- `POST/PUT /api/live/tournaments[/:id]` — full tournament payload incl.
+  `categories[]`; PUT replaces categories unless locked by entries.
+- `GET /api/live/tournaments/:id/categories` — categories with entry counts.
+- `POST/GET /api/live/series` — create / list visible series.
+- `POST /api/live/entries` — `category_id`, `partner_name`, `team_name`.
+- `GET /api/live/public/tournaments/:id` — public payload incl. categories.
+
+## Decisions and limits (as of this slice)
+
+- Draws remain per-tournament, not per-category (categories are registration
+  and metadata; per-category draws are a later slice).
+- Group count for groups + elimination is set via API only (default 2).
+- Team rosters arrive with the team-format slice (Davis Cup style, slice C).
+- Doubles partner is captured as a name now; `partner_player_id` exists for
+  linking to a registered account later.
+- Tests: `tests/creation-api.test.ts` (5 API tests), `tests/creation-visual.ts`
+  (form + public page at 1440 and 390).
