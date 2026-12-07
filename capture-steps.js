@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
   await p.goto('http://127.0.0.1:8899/' + page, { waitUntil: 'domcontentloaded' });
   await p.click('#openWiz');
   await p.waitForTimeout(1400);
-  for (let s = 0; s < 5; s++) {
+  for (let s = 0; s < 8; s++) {
     if (s > 0) { await p.click('#next'); await p.waitForTimeout(700); }
     await p.screenshot({ path: `${dir}/${prefix}-step${s + 1}-390.png` });
   }

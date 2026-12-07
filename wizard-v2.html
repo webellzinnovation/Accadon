@@ -14,7 +14,7 @@
  --ink:#0f172a;--mut:#64748b;--faint:#94a3b8;
  --orange-vivid:#fb6400;--violet:#8b5cf6;--purple:#7c3aed;--deep:#231139;
  --lime-mid:#a3e635;--lime-ink:#4d7c0f;
- --field-bg:#fff;--field-line:#e2e8f0;--field-ink:#0f172a;--label:#74528d;
+ --label:#74528d;
  --r-btn:12px;--r-card:16px;
 }
 *{margin:0;box-sizing:border-box}
@@ -25,7 +25,7 @@ button{font-family:inherit;cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
 .pagehead{margin-bottom:8px}
 .pagehead h1{font-size:30px}
-.pagehead p{color:var(--mut);font-size:15px;max-width:600px}
+.pagehead p{color:var(--mut);font-size:15px;max-width:620px}
 .note{font-size:13px;color:var(--faint);margin:0 0 28px}
 
 /* mock app page behind the modal */
@@ -49,11 +49,11 @@ button{font-family:inherit;cursor:pointer}
 .panel{padding:4px 0 0}
 
 /* progress */
-.prog{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.prog .dot{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--faint);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
+.prog{display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.prog .dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--faint);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s}
 .prog .dot.on{background:var(--deep);border-color:var(--deep);color:#fff}
 .prog .dot.done{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff}
-.prog .bar{flex:1;height:3px;border-radius:99px;background:var(--rowline);overflow:hidden}
+.prog .bar{flex:1;height:3px;border-radius:99px;background:var(--rowline);overflow:hidden;min-width:8px}
 .prog .bar i{display:block;height:100%;background:var(--orange-vivid);width:0;transition:width .45s cubic-bezier(.22,.8,.3,1)}
 .stepline{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
 .stepline b{font-family:'Space Grotesk',Arial,sans-serif;font-size:21px}
@@ -62,28 +62,31 @@ button{font-family:inherit;cursor:pointer}
 /* step animation */
 .steps{position:relative;overflow:hidden}
 .step{transition:opacity .34s ease,transform .34s ease}
-.step.out-left{opacity:0;transform:translateX(-26px);pointer-events:none;position:absolute;inset:0}
-.step.out-right{opacity:0;transform:translateX(26px);pointer-events:none;position:absolute;inset:0}
 .step.in-right{animation:stepInR .34s ease}
 .step.in-left{animation:stepInL .34s ease}
 @keyframes stepInR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 @keyframes stepInL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 
-/* kit controls (docs/ui-rules.md) */
+/* kit controls (ui-kit.html: white fields, --line borders, lime focus ring) */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 28px;border-radius:var(--r-btn);font-size:17px;font-weight:600;line-height:1.3;border:1px solid var(--line);background:#fff;color:#475569;transition:filter .15s,transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--orange-vivid);border-color:var(--orange-vivid);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(251,100,0,.35)}
+.btn.sm{min-height:42px;padding:8px 20px;font-size:15px}
 .actions{display:flex;gap:12px;margin-top:24px}
 .actions .btn{flex:1}
 label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:0 0 6px}
-/* kit fields (ui-kit.html): white, --line border, 12px radius, lime focus ring */
-.fld{width:100%;background:var(--field-bg);border:1px solid var(--field-line);border-radius:12px;min-height:48px;padding:12px 14px;font-size:14px;color:var(--field-ink);font-family:inherit}
+.fld,.sel{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:48px;padding:12px 14px;font-size:14px;color:var(--ink);font-family:inherit}
 .fld::placeholder{color:var(--faint)}
-.fld:focus-visible{outline:3px solid var(--lime-mid);outline-offset:1px;border-color:var(--lime-mid)}
+.fld:focus-visible,.sel:focus-visible{outline:3px solid var(--lime-mid);outline-offset:1px;border-color:var(--lime-mid)}
+textarea.fld{min-height:74px;resize:vertical}
 .frow{margin-bottom:14px}
 .frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.stephint{font-size:13px;color:var(--mut)}
+.chkrow{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--mut);margin-top:6px}
+.chkrow input{width:18px;height:18px;accent-color:var(--lime-mid)}
 
-/* sport cards */
+/* sport + event type cards */
 .sports{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sport{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;background:#fff;text-align:left;transition:border-color .2s,transform .15s,box-shadow .2s;position:relative}
 .sport.on{border-color:var(--orange-vivid);box-shadow:0 8px 20px rgba(251,100,0,.18)}
@@ -92,33 +95,47 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
 .sport small{font-size:12px;color:var(--mut)}
 .sport.soon{opacity:.55;cursor:not-allowed}
 .sport .badge{position:absolute;top:-8px;right:10px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--deep);color:#d9c9f2;border:1px solid #3a2263}
-
-/* category chips */
-.catadd{display:flex;gap:10px}
-.catadd .fld{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;font-weight:600;color:var(--mut);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
-.chip button{border:0;background:var(--rowline);color:var(--mut);width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
-@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.seclabel{font-size:13px;font-weight:700;color:var(--ink);margin:18px 0 8px}
+.etypes{display:flex;gap:10px;flex-wrap:wrap}
+.etype{flex:1;min-width:110px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;text-align:left;transition:border-color .15s,box-shadow .15s}
+.etype b{display:block;font-size:15px;color:var(--ink)}
+.etype small{font-size:12px;color:var(--mut)}
+.etype.on{border-color:var(--orange-vivid);box-shadow:0 6px 16px rgba(251,100,0,.16)}
 
 /* predefined category chips */
-.pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pregroup{margin-bottom:14px}
+.pregroup>b{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
 .pchip{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--mut);transition:border-color .15s,color .15s,background .15s}
 .pchip.on{border-color:var(--orange-vivid);color:var(--orange-vivid);background:#fff4ec}
+.catadd{display:flex;gap:10px;margin-top:6px}
+.catadd .fld{flex:1}
+
+/* selected category cards */
+.catcard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#fff}
+.catcard .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.catcard .chead b{font-size:14.5px}
+.catcard .chead button{border:0;background:var(--rowline);color:var(--mut);width:26px;height:26px;border-radius:8px;font-size:13px}
+.catcard .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.catcard .cgrid .frow{margin-bottom:0}
+.prow{display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:8px;margin-top:8px;align-items:end}
+.prow .x{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:10px;height:48px;font-size:14px}
+.addrow{margin-top:10px}
+.addrow .btn{width:100%}
 
 /* tables stepper */
 .stepper{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
 .stepper button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700;color:var(--mut);transition:all .15s}
 .stepper button:active{transform:scale(.94)}
 .stepper b{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;min-width:70px;text-align:center}
-.stephint{font-size:13px;color:var(--mut)}
 
 /* review */
 .review{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.review .rr{display:flex;justify-content:space-between;gap:14px;padding:12px 16px;font-size:14.5px;background:#fff}
+.review .rr{display:flex;justify-content:space-between;gap:14px;padding:11px 16px;font-size:14px;background:#fff}
 .review .rr+.rr{border-top:1px solid var(--rowline)}
-.review .rr span{color:var(--mut)}
+.review .rr span{color:var(--mut);flex-shrink:0}
 .review .rr b{font-weight:600;text-align:right}
+.drawnote{font-size:12.5px;color:var(--mut);background:var(--rowline);border-radius:10px;padding:10px 14px;margin-top:12px}
 
 /* arena */
 .arena-card{position:sticky;top:20px;background:var(--deep);border-radius:var(--r-card);overflow:hidden;border:1px solid #3a2263}
@@ -132,6 +149,7 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
 .acourt{animation:courtIn .5s cubic-bezier(.2,1.3,.4,1) backwards;transform-box:fill-box;transform-origin:center}
 @keyframes courtIn{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none}}
 .aflag{animation:pop .4s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
 .arena-legend{display:flex;gap:14px;padding:12px 18px 16px;color:#b7a6d4;font-size:12px;flex-wrap:wrap}
 .arena-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
 
@@ -140,7 +158,6 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
  .btn.pri:hover{filter:brightness(1.05)}
  .btn.sec:hover{border-color:#a3e635;color:var(--lime-ink)}
  .dlg-close:hover{border-color:#fecdd3;color:#be123c}
- .chip button:hover{background:#fecdd3;color:#be123c}
  .stepper button:hover{border-color:var(--orange-vivid);color:var(--orange-vivid)}
  .sport:not(.soon):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(12,4,28,.08)}
 }
@@ -160,7 +177,9 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
  .actions{position:sticky;bottom:0;background:#fff;padding:12px 0 6px;margin-top:18px;z-index:5}
  .arena-card{position:static;margin-top:18px}
  .sports{grid-template-columns:1fr}
- .frow2{grid-template-columns:1fr}
+ .frow2,.frow3{grid-template-columns:1fr}
+ .catcard .cgrid{grid-template-columns:1fr}
+ .prow{grid-template-columns:1fr 1fr 1fr 34px}
 }
 @media (prefers-reduced-motion: reduce){
  *,*::before,*::after{animation-duration:.001s!important;animation-delay:.001s!important;transition-duration:.001s!important}
@@ -175,9 +194,9 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
 
  <div class="pagehead">
   <h1>Tournament creation wizard v2 - test page</h1>
-  <p>Step-by-step popup wizard with a cutaway isometric hall preview. Table tennis is live; the other sports are marked as coming soon. Click the orange button, then Next through the steps. Nothing here touches the app.</p>
+  <p>Step-by-step popup wizard with a cutaway isometric hall preview. Carries every field of the real creation form across 8 steps. Table tennis is live; other sports are coming soon. Click the orange button, then Continue through the steps. Nothing here touches the app.</p>
  </div>
- <p class="note">Pure hand-drawn SVG + CSS, no libraries, no paid or copied assets. Kit buttons and fields per docs/ui-rules.md. Honors prefers-reduced-motion.</p>
+ <p class="note">Pure hand-drawn SVG + CSS, no libraries, no paid or copied assets. Kit buttons and fields per ui-kit.html. Honors prefers-reduced-motion.</p>
 
  <div class="mockpage">
   <div class="mockbar"><h2>Tournaments</h2><button class="btn pri" id="openWiz">+ Create tournament</button></div>
@@ -191,31 +210,61 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
  <div class="wiz">
   <div class="panel">
    <div class="prog" id="prog"></div>
-   <div class="stepline"><b id="stepTitle">Sport</b><span id="stepCount">Step 1 of 5</span></div>
+   <div class="stepline"><b id="stepTitle">Sport &amp; event type</b><span id="stepCount">Step 1 of 8</span></div>
    <div class="steps" id="steps">
 
-    <section class="step" data-name="Sport">
+    <section class="step" data-name="Sport &amp; event type">
      <p class="stephint" style="margin-bottom:14px">Pick the sport. The hall repaints itself.</p>
      <div class="sports" id="sportList"></div>
+     <p class="seclabel">Event type - pick one or more</p>
+     <div class="etypes" id="etypeList"></div>
+     <p class="stephint" id="etypeHint" style="margin-top:8px"></p>
     </section>
 
     <section class="step" data-name="Basics" hidden>
      <div class="frow"><label class="fl" for="fName">Tournament name</label><input class="fld" id="fName" placeholder="Winter League" value="Winter League"></div>
-     <div class="frow"><label class="fl" for="fVenue">Venue</label><input class="fld" id="fVenue" placeholder="City Hall" value="City Hall"></div>
      <div class="frow2">
-      <div class="frow"><label class="fl" for="fStart">Starts</label><input class="fld" id="fStart" type="date" value="2027-01-09"></div>
-      <div class="frow"><label class="fl" for="fEnd">Ends</label><input class="fld" id="fEnd" type="date" value="2027-01-17"></div>
+      <div class="frow"><label class="fl" for="fAcademy">Academy</label><select class="sel" id="fAcademy"><option>Bracket Test Academy</option><option>Riverside Sports Club</option></select></div>
+      <div class="frow"><label class="fl" for="fSport">Sport</label><select class="sel" id="fSport"><option>Table tennis</option></select></div>
      </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fFormat">Format</label><select class="sel" id="fFormat"><option>Round robin</option><option>Knockout</option><option>Groups + knockout</option><option>Swiss</option></select></div>
+      <div class="frow"><label class="fl" for="fStatus">Status</label><select class="sel" id="fStatus"><option>draft</option><option>published</option></select></div>
+     </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fStart">Start date</label><input class="fld" id="fStart" type="date" value="2027-01-09"></div>
+      <div class="frow"><label class="fl" for="fEnd">End date</label><input class="fld" id="fEnd" type="date" value="2027-01-17"></div>
+     </div>
+     <div class="frow"><label class="fl" for="fVenue">Venue</label><input class="fld" id="fVenue" placeholder="City Hall" value="City Hall"></div>
+     <div class="frow"><label class="fl" for="fDesc">Description</label><textarea class="fld" id="fDesc" placeholder="What players should know...">Annual winter table tennis league with grouped categories.</textarea></div>
+    </section>
+
+    <section class="step" data-name="Registration" hidden>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fRegOpen">Registration opens</label><input class="fld" id="fRegOpen" type="date" value="2026-12-01"></div>
+      <div class="frow"><label class="fl" for="fRegClose">Registration closes</label><input class="fld" id="fRegClose" type="date" value="2026-12-18"></div>
+     </div>
+     <div class="frow2">
+      <div class="frow"><label class="fl" for="fFee">Entry fee (₹, 0 = free)</label><input class="fld" id="fFee" type="number" min="0" value="0"></div>
+      <div class="frow"><label class="fl" for="fScope">Who can enter</label><select class="sel" id="fScope"><option>Open tournament - anyone can enter, listed publicly</option><option>Club only - members of the academy</option></select></div>
+     </div>
+     <p class="stephint">Leave the dates blank to keep registration open while the event is published. A category fee overrides this event fee.</p>
     </section>
 
     <section class="step" data-name="Categories" hidden>
-     <p class="stephint" style="margin-bottom:12px">Tap to pick the categories. Each one raises a flag in the hall.</p>
-     <div class="pre" id="preChips"></div>
-     <div class="catadd"><input class="fld" id="fCat" placeholder="Add your own..."><button class="btn sec" id="addCat" style="min-height:48px">Add</button></div>
-     <div class="chips" id="catChips"></div>
+     <p class="stephint" style="margin-bottom:12px">Tap to pick categories, grouped by your event types. Each one raises a flag in the hall and carries its own type.</p>
+     <div id="preGroups"></div>
+     <div class="catadd"><input class="fld" id="fCat" placeholder="Add your own..."><button class="btn sec sm" id="addCat" style="min-height:48px">Add</button></div>
+     <div id="catCards"></div>
     </section>
 
-    <section class="step" data-name="Tables / courts" hidden>
+    <section class="step" data-name="Prizes" hidden>
+     <p class="stephint" style="margin-bottom:12px">Event-wide prizes (optional). Category prizes are set on each category card.</p>
+     <div id="prizeRows"></div>
+     <div class="addrow"><button class="btn sec sm" id="addPrize">+ Add prize</button></div>
+    </section>
+
+    <section class="step" data-name="Tables" hidden>
      <p class="stephint">How many tables run in parallel? The hall lays them out.</p>
      <div class="stepper">
       <button id="cMinus" aria-label="Fewer tables">-</button>
@@ -225,8 +274,15 @@ label.fl{display:block;font-size:13px;font-weight:600;color:var(--label);margin:
      <p class="stephint" id="cHint"></p>
     </section>
 
+    <section class="step" data-name="Series" hidden>
+     <div class="frow"><label class="fl" for="fSeries">Ranking series</label><select class="sel" id="fSeries"><option value="">No series</option><option>City TT Circuit 2027</option></select></div>
+     <label class="chkrow"><input type="checkbox" id="fSeriesNew"> Create a new series for this event</label>
+     <div class="frow" id="fSeriesNameRow" hidden style="margin-top:10px"><label class="fl" for="fSeriesName">New series name</label><input class="fld" id="fSeriesName" placeholder="City TT Circuit 2027"></div>
+    </section>
+
     <section class="step" data-name="Review" hidden>
      <div class="review" id="reviewBox"></div>
+     <p class="drawnote">Choosing a format does not generate a draw - the draw is generated from accepted entries later. Published events become visible to player and parent accounts.</p>
     </section>
 
    </div>
@@ -254,11 +310,38 @@ const SPORTS = {
  tennis:     {label:'Tennis',       sub:'23.8 x 11 m courts',   court:'#fb8c3c', soon:true},
  pickleball: {label:'Pickleball',   sub:'13.4 x 6.1 m courts',  court:'#0ea5e9', soon:true},
 };
+const ETYPES = {
+ singles:{label:'Singles', hint:'Players enter on their own.'},
+ doubles:{label:'Doubles', hint:'Players register with a named partner.'},
+ team:   {label:'Team',    hint:'Players register as a named team.'},
+};
+const CAT_TYPES=['Open','Under 11','Under 13','Under 15','Under 17','Under 19','Veterans'];
+const CAT_GENDERS=['Any','Boys / Men','Girls / Women','Mixed'];
+const CAT_FORMATS=['Same as event','Round robin','Knockout','Groups + knockout','Swiss'];
+const PRIZE_FOR=['Winner','Runner-up','Semi-finalists','Quarter-finalists'];
+const PRIZE_KIND=['Cash','Cup / trophy','Medal','Gear'];
+/* predefined categories per event type: [name, type, gender] */
+const CATPRE = {
+ singles:[['Open Singles','Open','Any'],["Men's Singles",'Open','Boys / Men'],["Women's Singles",'Open','Girls / Women'],
+  ['U-11 Boys','Under 11','Boys / Men'],['U-11 Girls','Under 11','Girls / Women'],['U-13 Boys','Under 13','Boys / Men'],['U-13 Girls','Under 13','Girls / Women'],
+  ['U-15 Boys','Under 15','Boys / Men'],['U-15 Girls','Under 15','Girls / Women'],['U-17 Boys','Under 17','Boys / Men'],['U-17 Girls','Under 17','Girls / Women'],
+  ['U-19 Boys','Under 19','Boys / Men'],['U-19 Girls','Under 19','Girls / Women'],['Veterans 40+','Veterans','Any'],['Veterans 50+','Veterans','Any'],['Veterans 60+','Veterans','Any']],
+ doubles:[['Open Doubles','Open','Any'],["Men's Doubles",'Open','Boys / Men'],["Women's Doubles",'Open','Girls / Women'],
+  ['U-15 Boys Doubles','Under 15','Boys / Men'],['U-15 Girls Doubles','Under 15','Girls / Women'],['U-17 Boys Doubles','Under 17','Boys / Men'],
+  ['U-19 Boys Doubles','Under 19','Boys / Men'],['U-19 Girls Doubles','Under 19','Girls / Women'],['Mixed Doubles','Open','Mixed']],
+ team:[['Open Team','Open','Any'],['U-15 Team','Under 15','Any'],['U-19 Team','Under 19','Any'],['Veterans Team','Veterans','Any'],['Mixed Team','Open','Mixed']],
+};
 const FLAGS = ['#fb6400','#8b5cf6','#0ea5e9','#d946ef','#22c55e','#eab308'];
-const state = { sport:'tabletennis', cats:['Open Singles','U-15 Boys'], courts:4, step:0 };
-const STEPS = ['Sport','Basics','Categories','Tables / courts','Review'];
+const state = {
+ sport:'tabletennis', etypes:['singles'],
+ cats:[{n:'Open Singles',et:'singles',t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false},
+       {n:'U-15 Boys',et:'singles',t:'Under 15',g:'Boys / Men',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false}],
+ prizes:[{f:'Winner',k:'Cup / trophy',amt:''}],
+ courts:4, step:0,
+};
+const STEPS = ['Sport & event type','Basics','Registration','Categories','Prizes','Tables','Series','Review'];
 
-/* ---------- wizard ---------- */
+/* ---------- wizard shell ---------- */
 const stepsEl = document.getElementById('steps');
 const stepEls = [...stepsEl.querySelectorAll('.step')];
 const prog = document.getElementById('prog');
@@ -277,12 +360,13 @@ function showStep(to){
  nxt.classList.add(from<to?'in-right':'in-left');
  state.step = to;
  document.getElementById('stepTitle').textContent = STEPS[to];
- document.getElementById('stepCount').textContent = 'Step '+(to+1)+' of 5';
+ document.getElementById('stepCount').textContent = 'Step '+(to+1)+' of '+STEPS.length;
  [...prog.querySelectorAll('.dot')].forEach((d,i)=>{ d.classList.toggle('on',i===to); d.classList.toggle('done',i<to); d.textContent = i<to?'✓':i+1; });
  [...prog.querySelectorAll('.bar i')].forEach((b,i)=>{ b.style.width = i<to?'100%':'0'; });
  document.getElementById('back').style.visibility = to===0?'hidden':'visible';
  document.getElementById('next').textContent = to===STEPS.length-1?'Create tournament':'Continue';
  if(to===STEPS.length-1)fillReview();
+ const wiz=document.querySelector('.wiz'); if(wiz.scrollTop)wiz.scrollTop=0;
 }
 document.getElementById('next').onclick = ()=>{ if(state.step<STEPS.length-1)showStep(state.step+1); };
 document.getElementById('back').onclick = ()=>{ if(state.step>0)showStep(state.step-1); };
@@ -301,35 +385,113 @@ Object.entries(SPORTS).forEach(([id,s])=>{
  sportList.appendChild(b);
 });
 
-/* categories: predefined toggles + custom additions */
-const PREDEF=['Open Singles',"Men's Singles","Women's Singles",'U-11 Boys','U-11 Girls','U-13 Boys','U-13 Girls','U-15 Boys','U-15 Girls','U-17 Boys','U-17 Girls','U-19 Boys','U-19 Girls','Veterans 40+','Veterans 50+','Veterans 60+','Doubles','Mixed Doubles','Team'];
-const preChips=document.getElementById('preChips');
-function renderPre(){
- preChips.innerHTML='';
- PREDEF.forEach(c=>{
-  const on=state.cats.includes(c);
-  const b=document.createElement('button');b.className='pchip'+(on?' on':'');b.textContent=c;
+/* event type multi-select */
+const etypeList=document.getElementById('etypeList');
+function renderEtypes(){
+ etypeList.innerHTML='';
+ Object.entries(ETYPES).forEach(([id,e])=>{
+  const on=state.etypes.includes(id);
+  const b=document.createElement('button');b.className='etype'+(on?' on':'');
   b.setAttribute('aria-pressed',on?'true':'false');
-  b.onclick=()=>{ const i=state.cats.indexOf(c); if(i>=0)state.cats.splice(i,1); else state.cats.push(c); renderPre(); drawArena(); };
-  preChips.appendChild(b);
+  b.innerHTML='<b>'+e.label+'</b><small>'+e.hint+'</small>';
+  b.onclick=()=>{
+   const i=state.etypes.indexOf(id);
+   if(i>=0){ if(state.etypes.length===1)return; state.etypes.splice(i,1); }
+   else state.etypes.push(id);
+   renderEtypes(); renderCatGroups();
+  };
+  etypeList.appendChild(b);
+ });
+ document.getElementById('etypeHint').textContent='Selected: '+state.etypes.map(e=>ETYPES[e].label).join(' + ')+'. Categories below are grouped by these.';
+}
+
+/* categories: predefined groups per chosen event type + editable cards */
+const preGroups=document.getElementById('preGroups');
+const catCards=document.getElementById('catCards');
+function renderCatGroups(){
+ preGroups.innerHTML='';
+ state.etypes.forEach(et=>{
+  const grp=document.createElement('div');grp.className='pregroup';
+  grp.innerHTML='<b>'+ETYPES[et].label+'</b>';
+  const row=document.createElement('div');row.className='pre';
+  CATPRE[et].forEach(p=>{
+   const on=state.cats.some(c=>c.n===p[0]);
+   const b=document.createElement('button');b.className='pchip'+(on?' on':'');b.textContent=p[0];
+   b.setAttribute('aria-pressed',on?'true':'false');
+   b.onclick=()=>{
+    const i=state.cats.findIndex(c=>c.n===p[0]);
+    if(i>=0)state.cats.splice(i,1);
+    else state.cats.push({n:p[0],et:et,t:p[1],g:p[2],fee:'',cap:'',fmt:'Same as event',prizes:[],custom:false});
+    renderCatGroups(); renderCatCards(); drawArena();
+   };
+   row.appendChild(b);
+  });
+  grp.appendChild(row); preGroups.appendChild(grp);
  });
 }
-const catChips=document.getElementById('catChips');
-function renderCats(){
- catChips.innerHTML='';
- state.cats.filter(c=>!PREDEF.includes(c)).forEach(c=>{
-  const i=state.cats.indexOf(c);
-  const el=document.createElement('span');el.className='chip';
-  el.innerHTML=c+' <button aria-label="Remove '+c+'">✕</button>';
-  el.querySelector('button').onclick=()=>{ state.cats.splice(i,1); renderCats(); drawArena(); };
-  catChips.appendChild(el);
+function renderCatCards(){
+ catCards.innerHTML='';
+ state.cats.forEach((c,i)=>{
+  const card=document.createElement('div');card.className='catcard';
+  const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
+  card.innerHTML=
+   '<div class="chead"><b>'+c.n+'</b><button aria-label="Remove '+c.n+'">✕</button></div>'
+   +'<div class="cgrid">'
+   +'<div class="frow"><label class="fl">Type</label><select class="sel" data-k="t">'+sel(c.t,CAT_TYPES)+'</select></div>'
+   +'<div class="frow"><label class="fl">Gender</label><select class="sel" data-k="g">'+sel(c.g,CAT_GENDERS)+'</select></div>'
+   +'<div class="frow"><label class="fl">Fee (₹, blank = event fee)</label><input class="fld" data-k="fee" type="number" min="0" placeholder="0" value="'+c.fee+'"></div>'
+   +'<div class="frow"><label class="fl">Entry cap</label><input class="fld" data-k="cap" type="number" min="2" placeholder="No cap" value="'+c.cap+'"></div>'
+   +'<div class="frow" style="grid-column:1/-1"><label class="fl">Format</label><select class="sel" data-k="fmt">'+sel(c.fmt,CAT_FORMATS)+'</select></div>'
+   +'</div>'
+   +'<div class="catprizes"></div>'
+   +'<div class="addrow"><button class="btn sec sm addcp">+ Add category prize</button></div>';
+  card.querySelector('.chead button').onclick=()=>{ state.cats.splice(i,1); renderCatGroups(); renderCatCards(); drawArena(); };
+  card.querySelectorAll('[data-k]').forEach(inp=>{
+   inp.onchange=()=>{ c[inp.dataset.k]=inp.value; };
+  });
+  const cp=card.querySelector('.catprizes');
+  c.prizes.forEach((pz,j)=>{
+   const r=document.createElement('div');r.className='prow';
+   r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
+    +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
+    +'<div><label class="fl">Amount (₹)</label><input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'"></div>'
+    +'<button class="x" aria-label="Remove prize">✕</button>';
+   const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
+   ss[0].onchange=()=>pz.f=ss[0].value; ss[1].onchange=()=>pz.k=ss[1].value; amt.onchange=()=>pz.amt=amt.value;
+   r.querySelector('.x').onclick=()=>{ c.prizes.splice(j,1); renderCatCards(); };
+   cp.appendChild(r);
+  });
+  card.querySelector('.addcp').onclick=()=>{ c.prizes.push({f:'Winner',k:'Cash',amt:''}); renderCatCards(); };
+  catCards.appendChild(card);
  });
 }
 document.getElementById('addCat').onclick=()=>{
  const inp=document.getElementById('fCat');const v=inp.value.trim();if(!v)return;
- if(!state.cats.includes(v))state.cats.push(v);
- inp.value='';renderPre();renderCats();drawArena();
+ if(!state.cats.some(c=>c.n===v))state.cats.push({n:v,et:state.etypes[0],t:'Open',g:'Any',fee:'',cap:'',fmt:'Same as event',prizes:[],custom:true});
+ inp.value='';renderCatGroups();renderCatCards();drawArena();
 };
+
+/* event-wide prizes */
+const prizeRows=document.getElementById('prizeRows');
+function renderPrizes(){
+ prizeRows.innerHTML='';
+ const sel=(cur,opts)=>opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');
+ state.prizes.forEach((pz,j)=>{
+  const r=document.createElement('div');r.className='prow';
+  r.innerHTML='<div><label class="fl">For</label><select class="sel">'+sel(pz.f,PRIZE_FOR)+'</select></div>'
+   +'<div><label class="fl">Prize type</label><select class="sel">'+sel(pz.k,PRIZE_KIND)+'</select></div>'
+   +'<div><label class="fl">'+(pz.k==='Cup / trophy'?'Cup image (optional)':'Amount (₹)')+'</label>'
+   +(pz.k==='Cup / trophy'?'<input class="fld" type="file" accept="image/*" style="padding:10px 12px">':'<input class="fld" type="number" min="0" placeholder="0" value="'+pz.amt+'">')+'</div>'
+   +'<button class="x" aria-label="Remove prize">✕</button>';
+  const ss=r.querySelectorAll('select'),amt=r.querySelector('input');
+  ss[0].onchange=()=>pz.f=ss[0].value;
+  ss[1].onchange=()=>{ pz.k=ss[1].value; renderPrizes(); };
+  if(amt&&amt.type==='number')amt.onchange=()=>pz.amt=amt.value;
+  r.querySelector('.x').onclick=()=>{ state.prizes.splice(j,1); renderPrizes(); };
+  prizeRows.appendChild(r);
+ });
+}
+document.getElementById('addPrize').onclick=()=>{ state.prizes.push({f:'Winner',k:'Cash',amt:''}); renderPrizes(); };
 
 /* tables */
 document.getElementById('cMinus').onclick=()=>{ state.courts=Math.max(1,state.courts-1); syncCourts(); };
@@ -338,10 +500,25 @@ function syncCourts(){ document.getElementById('cCount').textContent=state.court
  document.getElementById('cHint').textContent=state.courts+' '+(state.courts===1?'table':'tables')+' in parallel - matches finish '+(state.courts>=8?'fastest, needs a big hall':state.courts>=4?'in good time':'slowly, cosy hall')+'.';
  drawArena(); }
 
+/* series */
+document.getElementById('fSeriesNew').onchange=e=>{ document.getElementById('fSeriesNameRow').hidden=!e.target.checked; };
+
 /* review */
 function fillReview(){
  const g=id=>document.getElementById(id).value;
- const rows=[['Sport',SPORTS[state.sport].label],['Name',g('fName')],['Venue',g('fVenue')],['Dates',g('fStart')+' to '+g('fEnd')],['Categories',state.cats.join(', ')||'None yet'],['Tables',state.courts]];
+ const newS=document.getElementById('fSeriesNew').checked;
+ const rows=[
+  ['Sport',SPORTS[state.sport].label],
+  ['Event types',state.etypes.map(e=>ETYPES[e].label).join(' + ')],
+  ['Name',g('fName')],['Academy',g('fAcademy')],['Format',g('fFormat')],['Status',g('fStatus')],
+  ['Dates',g('fStart')+' to '+g('fEnd')],['Venue',g('fVenue')],['Description',g('fDesc')],
+  ['Registration',(g('fRegOpen')||'open')+' to '+(g('fRegClose')||'close at publish')],
+  ['Entry fee',g('fFee')==='0'||!g('fFee')?'Free':'₹'+g('fFee')],['Who can enter',g('fScope').split(' - ')[0]],
+  ['Categories',state.cats.length?state.cats.map(c=>c.n+' ('+ETYPES[c.et].label+')').join(', '):'None - one open event'],
+  ['Event prizes',state.prizes.length?state.prizes.map(p=>p.f+': '+p.k+(p.amt?' ₹'+p.amt:'')).join(', '):'None'],
+  ['Tables',state.courts],
+  ['Series',newS?('New: '+(g('fSeriesName')||'unnamed')):(g('fSeries')||'No series')],
+ ];
  document.getElementById('reviewBox').innerHTML=rows.map(r=>'<div class="rr"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('');
 }
 
@@ -358,20 +535,16 @@ function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const
 function drawArena(){
  svg.innerHTML='';
  const n=state.courts;
- /* balanced grid: full rows left to right, short last row centred; exactly n
-    tables, fixed gaps, never overlapping */
  const cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
- const CW=7, CD=5, GAP=3.2;                 // table footprint + gap
+ const CW=7, CD=5, GAP=3.2;
  const lastRow=cols-(cols*rows-n);
  const lastOff=(cols-lastRow)*(CW+GAP)/2;
  const W=cols*CW+(cols-1)*GAP, D=rows*CD+(rows-1)*GAP;
- /* raised platform under the tables, floor around it, dark base slab below */
  const PAD=2.6, FM=7.5, GB=3.4;
  const px=-PAD, py=-PAD, pw=W+2*PAD, pd=D+2*PAD;
  const fx=px-FM, fy=py-FM, fw=pw+2*FM, fd=pd+2*FM;
  const gx=fx-GB, gy=fy-GB, gw=fw+2*GB, gd=fd+2*GB;
- const PH=2.1, TH=2.4, WH=17;               // platform height, slab thickness, wall height
- /* measured fit: project the whole scene at scale 1, then scale/centre to the viewBox */
+ const PH=2.1, TH=2.4, WH=17;
  const VW=640, VH=470, MX=22, MY=18;
  const pts=[[gx,gy,-TH],[gx+gw,gy,-TH],[gx+gw,gy+gd,-TH],[gx,gy+gd,-TH],
             [gx,gy,0],[gx+gw,gy,0],[gx+gw,gy+gd,0],[gx,gy+gd,0],
@@ -382,7 +555,6 @@ function drawArena(){
  const cx=VW/2-(mnx+mxx)/2*s, cy=MY+(VH-2*MY-(mxy-mny)*s)/2-mny*s;
  const P=iso(cx,cy,s);
 
- /* gradient + glow defs */
  const defs=el('defs',{},svg);
  const grad=(id,stops,vert)=>{
   const g=el('linearGradient',{id:id,x1:0,y1:0,x2:vert?0:1,y2:vert?1:0},defs);
@@ -397,16 +569,13 @@ function drawArena(){
 
  const g=el('g',{class:'arena-float'});
 
- /* dark base slab: top + two visible side faces */
  el('polygon',{points:poly([P(gx,gy+gd,0),P(gx+gw,gy+gd,0),P(gx+gw,gy+gd,-TH),P(gx,gy+gd,-TH)]),fill:'#3b3547'},g);
  el('polygon',{points:poly([P(gx+gw,gy,0),P(gx+gw,gy+gd,0),P(gx+gw,gy+gd,-TH),P(gx+gw,gy,-TH)]),fill:'#2e2938'},g);
  el('polygon',{points:poly([P(gx,gy,0),P(gx+gw,gy,0),P(gx+gw,gy+gd,0),P(gx,gy+gd,0)]),fill:'#575066'},g);
 
- /* two cutaway walls on the far edges */
  el('polygon',{points:poly([P(fx,fy+fd,0),P(fx,fy,0),P(fx,fy,WH),P(fx,fy+fd,WH)]),fill:'url(#wallB)',stroke:'rgba(35,17,57,.18)','stroke-width':1},g);
  el('polygon',{points:poly([P(fx,fy,0),P(fx+fw,fy,0),P(fx+fw,fy,WH),P(fx,fy,WH)]),fill:'url(#wallA)',stroke:'rgba(35,17,57,.18)','stroke-width':1},g);
 
- /* wall props ---------------------------------------------------------- */
  /* wallA (upper-left): window grille + louvered vent */
  const wx0=fx+fw*.16, wx1=fx+fw*.40, wz0=8.2, wz1=13.4;
  el('polygon',{points:poly([P(wx0,fy,wz0),P(wx1,fy,wz0),P(wx1,fy,wz1),P(wx0,fy,wz1)]),fill:'#cfe0f6',stroke:'#6b6480','stroke-width':1},g);
@@ -433,7 +602,6 @@ function drawArena(){
  el('polygon',{points:poly([P(fx,fy,0),P(fx+fw,fy,0),P(fx+fw,fy+fd,0),P(fx,fy+fd,0)]),fill:'url(#floorG)',stroke:'rgba(35,17,57,.12)','stroke-width':1},g);
  for(let i=0;i<4;i++){const t0=fx+(fw+fd)*i/4-fd, t1=t0+3.4;
   el('polygon',{points:poly([P(Math.max(fx,t0),fy),P(Math.min(fx+fw,t0+fd),fy+Math.min(fd,t0+fd-fx)),P(Math.min(fx+fw,t1+fd),fy+Math.min(fd,t1+fd-fx)),P(Math.max(fx,t1),fy)]),fill:'rgba(255,255,255,.045)'},g);}
- /* lamp light pool on the floor */
  el('ellipse',{cx:P(fx+6,ly,0)[0],cy:P(fx+6,ly,0)[1],rx:7*s,ry:4*s,fill:'url(#lampGlow)'},g);
 
  /* category flags along the base of wallA */
@@ -471,23 +639,18 @@ function drawArena(){
   const cxi=i%cols, cyi=Math.floor(i/cols);
   const x=cxi*(CW+GAP)+(cyi===rows-1?lastOff:0), y=cyi*(CD+GAP);
   const cg=el('g',{class:'acourt'},g);cg.style.animationDelay=(i*70)+'ms';
-  /* soft shadow on the mat */
   el('polygon',{points:poly([P(x-.3,y+CD+.3,PH),P(x+CW+.6,y+CD+.3,PH),P(x+CW+.6,y+CD+1,PH),P(x-.3,y+CD+1,PH)]),fill:'rgba(0,0,0,.13)'},cg);
-  /* legs */
   [[.45,.45],[CW-.7,.45],[.45,CD-.7],[CW-.7,CD-.7]].forEach(l=>{
    el('polygon',{points:poly([P(x+l[0],y+l[1],PH),P(x+l[0]+.26,y+l[1],PH),P(x+l[0]+.26,y+l[1],PH+H),P(x+l[0],y+l[1],PH+H)]),fill:'#334155'},cg);
   });
-  /* table box */
   el('polygon',{points:poly([P(x,y+CD,PH+H-.32),P(x+CW,y+CD,PH+H-.32),P(x+CW,y+CD,PH+H),P(x,y+CD,PH+H)]),fill:'#1e40af'},cg);
   el('polygon',{points:poly([P(x+CW,y,PH+H-.32),P(x+CW,y+CD,PH+H-.32),P(x+CW,y+CD,PH+H),P(x+CW,y,PH+H)]),fill:'#172554'},cg);
   el('polygon',{points:poly([P(x,y,PH+H),P(x+CW,y,PH+H),P(x+CW,y+CD,PH+H),P(x,y+CD,PH+H)]),fill:'#2563eb',stroke:'rgba(255,255,255,.85)','stroke-width':.8},cg);
   el('line',{x1:P(x,y+CD/2,PH+H)[0],y1:P(x,y+CD/2,PH+H)[1],x2:P(x+CW,y+CD/2,PH+H)[0],y2:P(x+CW,y+CD/2,PH+H)[1],stroke:'rgba(255,255,255,.8)','stroke-width':.6},cg);
-  /* net: posts + mesh band + white top edge */
   el('polygon',{points:poly([P(x+CW/2,y,PH+H),P(x+CW/2,y+CD,PH+H),P(x+CW/2,y+CD,PH+H+NH),P(x+CW/2,y,PH+H+NH)]),fill:'rgba(255,255,255,.28)'},cg);
   el('line',{x1:P(x+CW/2,y,PH+H+NH)[0],y1:P(x+CW/2,y,PH+H+NH)[1],x2:P(x+CW/2,y+CD,PH+H+NH)[0],y2:P(x+CW/2,y+CD,PH+H+NH)[1],stroke:'rgba(255,255,255,.95)','stroke-width':1.1},cg);
   el('line',{x1:P(x+CW/2,y,PH+H)[0],y1:P(x+CW/2,y,PH+H)[1],x2:P(x+CW/2,y,PH+H+NH+.15)[0],y2:P(x+CW/2,y,PH+H+NH+.15)[1],stroke:'#172554','stroke-width':1.3},cg);
   el('line',{x1:P(x+CW/2,y+CD,PH+H)[0],y1:P(x+CW/2,y+CD,PH+H)[1],x2:P(x+CW/2,y+CD,PH+H+NH+.15)[0],y2:P(x+CW/2,y+CD,PH+H+NH+.15)[1],stroke:'#172554','stroke-width':1.3},cg);
-  /* paddles + ball */
   const pd1=P(x+1.4,y+3.9,PH+H), pd2=P(x+2.5,y+3.1,PH+H);
   el('ellipse',{cx:pd1[0],cy:pd1[1],rx:.52*s,ry:.3*s,fill:'#ef4444',transform:'rotate(-24 '+pd1[0]+' '+pd1[1]+')'},cg);
   el('ellipse',{cx:pd2[0],cy:pd2[1],rx:.52*s,ry:.3*s,fill:'#1f2937',transform:'rotate(-24 '+pd2[0]+' '+pd2[1]+')'},cg);
@@ -495,7 +658,6 @@ function drawArena(){
   el('circle',{cx:bl[0],cy:bl[1]-.25*s,r:Math.max(.8,.22*s),fill:'#fff'},cg);
  }
 
- /* caption lives in the card header, never inside the drawing */
  document.getElementById('arenaSub').textContent='Table tennis - '+n+' '+(n===1?'table':'tables')+(state.cats.length?' - '+state.cats.length+' '+(state.cats.length===1?'category':'categories'):'');
  document.getElementById('arenaLegend').innerHTML='<span><i style="background:#2563eb"></i>Table</span><span><i style="background:#f4536a"></i>Platform mat</span><span><i style="background:#fb6400"></i>Category flags</span>';
 }
@@ -508,7 +670,7 @@ overlay.addEventListener('mousedown',e=>{ if(e.target===overlay)overlay.hidden=t
 document.addEventListener('keydown',e=>{ if(e.key==='Escape')overlay.hidden=true; });
 
 /* init */
-renderPre(); renderCats(); syncCourts();
+renderEtypes(); renderCatGroups(); renderCatCards(); renderPrizes(); syncCourts();
 showStep(0);
 document.getElementById('back').style.visibility='hidden';
 /* measured-test hook: jump straight to a count without clicking;

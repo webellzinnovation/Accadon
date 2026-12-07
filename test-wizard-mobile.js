@@ -12,7 +12,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
     await page.goto('http://127.0.0.1:8899/wizard-v2.html', { waitUntil: 'domcontentloaded' });
     await page.click('#openWiz');
     await page.waitForTimeout(300);
-    for (let s = 0; s < 5; s++) {
+    for (let s = 0; s < 8; s++) {
       if (s > 0) { await page.click('#next'); await page.waitForTimeout(150); }
       const issues = await page.evaluate(() => {
         const out = [], vw = window.innerWidth, vh = window.innerHeight;
