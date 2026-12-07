@@ -71,6 +71,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-login-intro>a{color:#bdf522;text-decoration:none;border-bottom:1px solid #bdf52266;padding-bottom:2px}
 .live-login .live-stage-note{background:#3b205966;border-color:#644681;color:#d2c0e3}
 .live-login .live-stage-note b{color:#bdf522}
+:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:linear-gradient(120deg,#f4ecfc,#eaddf5)!important;border:1px solid #d6bee9!important;color:#61417d!important}
 :is(.live-login) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#1c102c!important;border-color:#583c70!important;color:#f2e9ff!important}
 :is(.live-login) :is(input,select,textarea)::placeholder{color:#8f6fae}
 :is(.live-login) select option{background:#2b1744;color:#eee2ff}
@@ -111,7 +112,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-shell .live-form-card h2{color:#0f172a}
 .live-shell .live-form-card label{color:#74528d;font-size:13px;font-weight:600}
 .live-shell .live-form-card label small{color:#94a3b8}
-:is(.live-shell,.live-login) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){background:linear-gradient(120deg,#f4ecfc,#eaddf5)!important;border:1px solid #d6bee9!important;border-radius:12px;color:#61417d!important;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
+:is(.live-shell,.live-login) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:12px;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
 :is(.live-shell) :is(input,select,textarea)::placeholder{color:#94a3b8}
 :is(.live-shell) select option{background:#fff;color:#0f172a}
 :is(.live-shell) input:focus-visible,:is(.live-shell) select:focus-visible,:is(.live-shell) textarea:focus-visible{outline-color:#65a30d}
@@ -483,3 +484,6 @@ body :is(.button.primary,.workspace-primary){font-weight:700!important}
 .header nav .login-link>.pill-label{font-size:inherit!important}
 .header nav .login-link>.pill-icon,.header nav .login-link>.pill-icon svg{width:16px!important;height:16px!important;flex:0 0 16px}
 @media(max-width:760px){.live-form-actions :is(.button,.live-secondary){min-height:52px!important}.software-stage-footer .button,.live-sidebar-foot button{max-width:none}}
+
+/* Login card stack: even vertical rhythm between form, Google button, note and switch button. */
+.live-login .live-form-card>form{margin-bottom:20px}.live-login .live-form-card>.live-muted{margin:20px 0 24px}.live-login .live-form-card>.google-signin,.live-login .live-form-card>div:has(.google-signin-or){margin-top:20px}

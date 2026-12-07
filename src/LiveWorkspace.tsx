@@ -10,7 +10,6 @@ import {WebsiteTab} from './WebsiteTab';
 import {SuperConsole,SubscriptionCard} from './SuperConsole';
 import {KitSelect,KitFormSelect} from './KitPickers';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {usePageReveal} from './text-reveal';
 type User={id:string;email:string;display_name:string;role:'superadmin'|'academy_admin'|'organizer'|'family'|'player'|'parent'|'coach'|'assistant_coach';academy_id:string|null;active?:boolean;role_pending?:boolean};
 type Entry={id:string;tournament_id:string;status:string;tournament_name:string;player_name:string;participant_name?:string;academy_name:string;starts_on:string|null;venue:string;tournament_status:string};
 type Academy={id:string;name:string;city:string;published?:boolean;onboarding_step?:number};
@@ -59,7 +58,6 @@ export function LiveWorkspace({portal}:{portal?:'superadmin'|'partner'}={}){
  const [impersonation,setImpersonation]=useState<{by:{email:string;display_name:string}}|null>(null),[subscription,setSubscription]=useState<{subscription:Parameters<typeof SubscriptionCard>[0]['sub'];used_tournaments:number}|null>(null);
  const [glassOn,setGlassOn]=useState(true);
  const mainRef=useRef<HTMLElement>(null);
- usePageReveal(mainRef,view+'|'+(loading?'1':'0'));
  useEffect(()=>{document.body.classList.toggle('glass-on',glassOn&&!!user);return()=>{document.body.classList.remove('glass-on')}},[glassOn,user]);
  async function load(){setLoading(true);try{const me=await api('/me');setUser(me.user);setAcademy(me.academy);
    if(me.user.role==='academy_admin'&&me.academy&&me.academy.published===false){window.location.hash='#/partner/onboarding';return}
