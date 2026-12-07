@@ -549,3 +549,17 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 }
 .pub-hero .pub-hero-cta .button.pub-share{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:700;opacity:1}
 .pub-hero .pub-hero-cta .button.pub-share:hover{border-color:#a3e635;color:#a3e635}
+/* registration form */
+.tf .reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf .reg-guardian{border:1px solid var(--app-line);border-radius:14px;padding:12px 14px 14px;margin:12px 0 0;background:var(--app-surface)}
+.tf .reg-guardian legend{padding:0 6px;font-weight:700;font-size:14px;color:var(--app-deep)}
+.tf label small{font-weight:400;color:#6f5a8e}
+@media(max-width:560px){.tf .reg-grid{grid-template-columns:1fr}}
+/* public page polish: opaque sticky bar, tight standings card */
+.pub-bar{background:var(--app-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pub-t2 .pub-t-standings{padding:14px 16px 12px}
+.pub-t2 .pub-t-standings h4{margin:0 0 8px;padding:0;line-height:1.2}
+.pub-t2 .pub-t-standings .wttx-table-scroll{margin:0}
+.pub-t2 .pub-t-standings p{margin:10px 0 0}
+.tf label{display:grid;gap:6px}
+.tf .reg-grid label,.tf .reg-guardian label{margin:0}
