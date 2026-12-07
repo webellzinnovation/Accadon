@@ -100,12 +100,12 @@ function UploadTile({value,error,onPick}:{value:string|null;error:string;onPick:
 function PrizeClip({kind,cup}:{kind:string;cup:string|null}){
  const vidRef=useRef<HTMLVideoElement|null>(null);
  const clip=PRIZE_CLIPS[kind];
- useEffect(()=>{const v=vidRef.current;if(v){v.disableRemotePlayback=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}},[clip,cup]);
+ useEffect(()=>{const v=vidRef.current;if(v){v.disableRemotePlayback=true;v.load();const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});}},[clip,cup]);
  if(!clip)return null;
- return <div className="pzprev">
+ return <div className="pzprev" data-kind={kind}>
   {cup
    ?<img className="pzvid" src={cup} alt="Your cup image"/>
-   :<video ref={vidRef} className="pzvid" autoPlay muted loop playsInline disableRemotePlayback preload="auto" poster={ASSET(`prizes/prize-${clip}.jpg`)}>
+   :<video key={clip} ref={vidRef} data-clip={clip} className="pzvid" autoPlay muted loop playsInline disableRemotePlayback preload="auto" poster={ASSET(`prizes/prize-${clip}.jpg`)}>
      <source src={ASSET(`prizes/prize-${clip}.webm`)} type="video/webm"/>
      <source src={ASSET(`prizes/prize-${clip}.mp4`)} type="video/mp4"/>
     </video>}
