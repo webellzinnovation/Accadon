@@ -292,7 +292,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 /* Kit select/date components used outside the .kit demo page (global rollout).
    Mirrors the approved kit: light field, 3px energy-orange menu top, purple selected option. */
 .kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0;font-size:13px;color:#74528d;font-weight:600}
-.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9;border-radius:12px;padding:12px 14px;color:#61417d;font-family:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,#f4ecfc,#eaddf5);border:1px solid #d6bee9!important;border-radius:12px;padding:12px 14px;color:#61417d;font-family:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
 .kit-select-trigger:hover:not(:disabled),.kit-date-trigger:hover{border-color:#b38bcf}
 .kit-select-trigger:disabled{opacity:.55;cursor:not-allowed}
 .kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid #a57bc8;outline-offset:3px;border-color:#9a6cbd}
@@ -444,7 +444,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .pub-prizes li{display:flex;align-items:center;gap:8px;font-size:13px}
 .pub-prizes li img{width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
 .pub-prizes li b{margin-right:6px}
-.tf-prize-upload{cursor:pointer;font-size:12px;padding:6px 10px;width:fit-content}
+.live-shell label.tf-prize-upload{cursor:pointer;width:fit-content;font-size:12px;padding:11px 13px;font-weight:400;color:#475569;display:inline-flex;align-items:center}
 
 :is(.tf,.live-form-card,.parent-shell) input[type=date]{color-scheme:light;color:#61417d}
 :is(.tf,.live-form-card,.parent-shell) input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
