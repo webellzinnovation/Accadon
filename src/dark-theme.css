@@ -59,3 +59,8 @@ body.pub-dark footer :is(.accadon-brand,.accadon-brand *),body.pub-dark footer :
 body.pub-dark footer :is(p,a,small,span){color:var(--dg-mute)}
 body.pub-dark .pub-panel :is(.pub-t-info,.pub-t-reg,.pub-card){background:none;border:0;border-radius:0;backdrop-filter:none}
 body.glass-on .header :is(.menu-toggle,button){color:#fff;border-color:var(--dg-edge)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid var(--app-line);border-radius:12px;background:var(--app-tint);color:var(--app-ink);cursor:pointer;transition:border-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1)}
+.theme-toggle:hover{border-color:#fe8616;box-shadow:0 0 14px rgba(254,134,22,.35)}
+body.glass-on .theme-toggle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff}
+.header nav .theme-toggle{margin-left:12px}
+html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}

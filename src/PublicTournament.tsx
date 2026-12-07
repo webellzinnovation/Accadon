@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
 import {WttBracket,wttInitials} from './components/WttBracket';
 
@@ -111,7 +112,7 @@ export function PublicTournament({id}:{id:string}){
  const [cat,setCat]=useState<string>('');
  const [tabSel,setTabSel]=useState<Tab|''>('');
  const [copied,setCopied]=useState(false);
- useEffect(()=>{document.body.classList.add('glass-on','pub-dark');return()=>{document.body.classList.remove('glass-on','pub-dark')}},[]);
+ useEffect(()=>{setPublicPage(true);return()=>setPublicPage(false)},[]);
  useEffect(()=>{let off=false;(async()=>{try{
   const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
   if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
