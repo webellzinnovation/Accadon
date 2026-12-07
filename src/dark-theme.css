@@ -89,3 +89,4 @@ body.glass-on .login-menu-panel a{color:var(--dg-ink)}
 body.glass-on .login-menu-panel a small{color:var(--dg-mute)}
 body.glass-on .login-menu-panel a:hover,body.glass-on .login-menu-panel a:focus-visible{background:rgba(255,255,255,.08)}
 @media(max-width:1000px){body.glass-on .header nav.open{background:#1c1030;border-color:var(--dg-edge)}body.glass-on .header nav.open a:not(.login-link){color:var(--dg-ink)}}
+@media(max-width:1000px){.header nav .theme-toggle{margin:12px 0 0}}
