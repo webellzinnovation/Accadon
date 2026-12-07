@@ -73,6 +73,49 @@ for(const width of [1440,390]){
   expectLabel('creation input label',await probe(page,'.tf label',LABEL_PROPS));
   await page.screenshot({path:`artifacts/uirules/creation-${width}.png`});
   await page.keyboard.press('Escape');
+  // 6. bracket geometry (docs/ui-rules.md): headers in one row, every later-round card
+  // centred between its feeders, one shared trunk x per column pair, elbows card-edge to card-edge
+  await page.locator('.live-record').filter({hasText:'Bracket 8'}).getByRole('button',{name:'Draw & scoring ↗'}).click();
+  await page.getByRole('button',{name:'Generate draw ↗'}).click();
+  await page.getByRole('heading',{name:'Final',exact:true}).waitFor();
+  await page.locator('.wttx-bracket').waitFor();await page.waitForTimeout(400);
+  const brkDevs=await page.evaluate(()=>{
+   const out=[];
+   const wrap=document.querySelector('.wttx-bracket-wrap');
+   if(!wrap){out.push('bracket wrap missing');return out}
+   const cols=[...wrap.querySelectorAll('.wttx-bcol')];
+   const heads=cols.map(c=>{const h=c.querySelector('h4');return h?h.getBoundingClientRect().top:0});
+   if(heads.length&&Math.max(...heads)-Math.min(...heads)>1)out.push('round headers not in one row: '+heads.map(x=>x.toFixed(1)).join(' vs '));
+   const centers=cols.map(col=>[...col.querySelectorAll('.wttx-node')].map(n=>{const b=n.querySelector('.wttx-match');const r=(b||n).getBoundingClientRect();return{cy:r.top+r.height/2,left:r.left,right:r.right}}));
+   for(let r=1;r<centers.length;r++){
+    const cur=centers[r-1].length,nxt=centers[r].length;if(!cur||!nxt)continue;
+    for(let j=0;j<nxt;j++){
+     const feeders=centers[r-1].map((x,i)=>i).filter(i=>Math.min(nxt-1,Math.floor(i*nxt/cur))===j);
+     const mid=feeders.reduce((a,i)=>a+centers[r-1][i].cy,0)/feeders.length;
+     const off=centers[r][j].cy-mid;
+     if(Math.abs(off)>1)out.push('round '+(r+1)+' card '+(j+1)+' off-centre by '+off.toFixed(1)+'px');
+    }
+   }
+   const paths=[...wrap.querySelectorAll('.wttx-links path')].map(p=>p.getAttribute('d')||'');
+   const wr=wrap.getBoundingClientRect();
+   for(let r=0;r<centers.length-1;r++){
+    const cur=centers[r].length,nxt=centers[r+1].length;if(!cur||!nxt)continue;
+    const trunks=new Set();
+    for(let i=0;i<cur;i++){
+     const t=Math.min(nxt-1,Math.floor(i*nxt/cur));
+     const start='M'+(centers[r][i].right-wr.left).toFixed(1)+','+(centers[r][i].cy-wr.top).toFixed(1);
+     const d=paths.find(p=>p.startsWith(start));
+     if(!d){out.push('round '+(r+1)+' card '+(i+1)+': no elbow link from its right-edge centre');continue}
+     const m=d.match(/H(-?[\d.]+)V/);if(m)trunks.add(m[1]);
+     const endX=parseFloat(d.substring(d.lastIndexOf('H')+1));
+     if(Math.abs(endX-(centers[r+1][t].left-wr.left))>1)out.push('link into round '+(r+2)+' card '+(t+1)+' ends at x '+endX+', card left edge is '+(centers[r+1][t].left-wr.left).toFixed(1));
+    }
+    if(trunks.size>1)out.push('column pair '+(r+1)+'/'+(r+2)+' uses '+trunks.size+' trunk x positions, must share exactly one');
+   }
+   return out;
+  });
+  for(const d of brkDevs)deviations.push('bracket: '+d);
+  await page.locator('.wttx-bracket-scroll').screenshot({path:`artifacts/uirules/bracket-${width}.png`});
   await page.close();
   // 5. register dialog via the A4 deep link (player path, fresh signed-out session)
   const ctx=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'});

@@ -37,6 +37,25 @@ instances and add the case to that test. Reference: ui-kit.html (gh-pages).
 - Compact 38px white editors exist ONLY inside the draw panel.
 - One shared rule owns this; per-component overrides are forbidden.
 
+## Brackets (every bracket: app WttBracket, kit, test pages)
+
+- Balanced tree only. Round headers sit in ONE row at the top of
+equal-width columns; every later-round card is vertically centred
+between the cards that feed it (centre of the card, not the node).
+- Connectors are SVG elbows drawn card-edge to card-edge: horizontal
+out of the source card's right-edge centre, ONE shared vertical trunk
+x per column pair, horizontal into the target card's left-edge centre.
+No stubs, no border-trick approximations, no hand-placed flex stacks.
+- Cards keep one consistent size per bracket; the winner row is bold
+with an orange score; a link turns orange ("hot") once its source
+match has a certified winner who advances, otherwise grey.
+- Small screens: fixed-width columns with horizontal scroll
+(app: 208px columns under 640px; scroll-snap on preview pages). The
+page itself never scrolls horizontally.
+- The app's WttBracket component is the reference implementation
+(centring pass + card-centre correction pass + shared trunk). Any new
+bracket port copies that algorithm, never re-invents the layout.
+
 ## Dialogs
 
 - AppDialog is the only modal host (native <dialog>, portal, Escape and
@@ -52,5 +71,8 @@ instances and add the case to that test. Reference: ui-kit.html (gh-pages).
 
 - tests/ui-rules-visual.ts: computed-style assertions at 1440 and 390 on
   login (both), public tournament page, tournaments list, creation form,
-  register dialog. Extend it to every new page and every reported error.
+  register dialog, plus bracket geometry (header row alignment,
+  feeder centring, shared trunk x, card-edge elbows) on a generated
+  draw. tests/bracket-balance-visual.ts covers 8/16/32-player draws and
+  odd byes. Extend both to every new page and every reported error.
 - Never claim done from code: measure, then look at the screenshots.
