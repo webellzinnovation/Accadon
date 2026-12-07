@@ -1,7 +1,7 @@
 import {useSyncExternalStore} from 'react';
 export type Theme='dark'|'light';
 const KEY='accadon:theme';const subs=new Set<()=>void>();
-function read():Theme{try{return localStorage.getItem(KEY)==='light'?'light':'dark'}catch{return 'dark'}}
+function read():Theme{try{return localStorage.getItem(KEY)==='dark'?'dark':'light'}catch{return 'light'}}
 let current:Theme=read();
 function apply(){const dark=current==='dark';document.documentElement.dataset.theme=current;document.body.classList.toggle('glass-on',dark);document.body.classList.toggle('pub-dark',dark&&document.body.dataset.pub==='1')}
 export function initTheme(){apply()}
