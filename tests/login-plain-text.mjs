@@ -13,8 +13,9 @@ try{
     const ins=[...document.querySelectorAll('.live-form-card input')].map(i=>{const cs=getComputedStyle(i);return{bg:cs.backgroundColor,img:cs.backgroundImage,color:cs.color}});
     const card=document.querySelector('.live-form-card');const b=card.querySelector('form>.button').getBoundingClientRect();const n=card.querySelector(':scope>.live-muted');const sec=card.querySelector(':scope>.live-secondary');
     const gaps={btnToNote:n?Math.round(n.getBoundingClientRect().top-(card.querySelector('.google-signin')||card.querySelector('form')).getBoundingClientRect().bottom):null,noteToSwitch:n&&sec?Math.round(sec.getBoundingClientRect().top-n.getBoundingClientRect().bottom):null};
-    return{ins,gaps,dark:ins.every(i=>i.img==='none'&&lum(i.bg)<60)}});
+    const sw=document.documentElement.scrollWidth,cw=document.documentElement.clientWidth;const sc=card.querySelector(':scope>.live-secondary');const over=sc?Math.round(sc.getBoundingClientRect().right-card.getBoundingClientRect().right):0;return{sw,cw,over,ins,gaps,dark:ins.every(i=>i.img==='none'&&lum(i.bg)<60)}});
    console.log(width,path,JSON.stringify(r));
+   if(r.sw>r.cw)bad(`${width}${path} horizontal overflow ${r.sw}>${r.cw}`);if(r.over>0)bad(`${width}${path} switch button overflows card by ${r.over}`);
    if(!r.dark)bad(`${width}${path} fields not dark`);
    if(r.gaps.btnToNote!==null&&r.gaps.btnToNote<16)bad(`${width}${path} form->note gap ${r.gaps.btnToNote}`);
    if(r.gaps.noteToSwitch!==null&&r.gaps.noteToSwitch<16)bad(`${width}${path} note->switch gap ${r.gaps.noteToSwitch}`);

@@ -478,7 +478,8 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
    Small (toolbar + utility: header logins, Glass toggle, Sign out, record rows, banners): 42px / 15px / padding 8 20.
    Radius 12px on both. !important only on the size properties, because older compact rules
    in styles.css and the home/board sections still target the same elements. */
-:is(.button,.live-secondary,.live-danger,.workspace-primary,.header nav .login-link,.live-sidebar-foot button,.impersonation-banner button){box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:52px!important;padding:12px 28px!important;font-size:17px!important;line-height:1.3!important;font-weight:600!important;border-radius:12px!important;letter-spacing:0!important;max-width:none!important;white-space:nowrap}
+:is(.button,.live-secondary,.live-danger,.workspace-primary,.header nav .login-link,.live-sidebar-foot button,.impersonation-banner button){box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:52px!important;padding:12px 28px!important;font-size:17px!important;line-height:1.3!important;font-weight:600!important;border-radius:12px!important;letter-spacing:0!important;max-width:100%!important;white-space:normal}
+.header nav .login-link,.live-sidebar-foot button,.impersonation-banner button{white-space:nowrap}
 body :is(.button.primary,.workspace-primary){font-weight:700!important}
 :is(.header nav .login-link,.live-sidebar-foot button,.live-topbar .live-secondary,.live-page-heading>.live-secondary,.impersonation-banner button,.live-record-actions :is(.button,.live-secondary,.live-danger),.draw-match-actions :is(.button,.live-secondary,.live-danger),.board-broadcast-bar .button,.app-calendar-actions button,.draw-seed-row button){min-height:42px!important;padding:8px 20px!important;font-size:15px!important;border-radius:12px!important}
 .header nav .login-link>.pill-label{font-size:inherit!important}
@@ -487,3 +488,6 @@ body :is(.button.primary,.workspace-primary){font-weight:700!important}
 
 /* Login card stack: even vertical rhythm between form, Google button, note and switch button. */
 .live-login .live-form-card>form{margin-bottom:20px}.live-login .live-form-card>.live-muted{margin:20px 0 24px}.live-login .live-form-card>.google-signin,.live-login .live-form-card>div:has(.google-signin-or){margin-top:20px}
+.live-login .live-form-card>.live-secondary{width:100%;max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}
+.live-login .live-stage-note p{color:#d2c0e3}
+:is(.live-shell,.live-login,.pub-t,.console-shell,.app-dialog) :is(.button,.live-secondary,.live-danger,.workspace-primary){max-width:100%;box-sizing:border-box;white-space:normal;text-align:center}
