@@ -444,3 +444,28 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .pub-prizes li img{width:36px;height:36px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
 .pub-prizes li b{margin-right:6px}
 .tf-prize-upload{cursor:pointer;font-size:12px;padding:6px 10px;width:fit-content}
+
+/* Form consistency pass: one label style, one field style for every input, select, date and textarea */
+:is(.tf,.live-form-card,.parent-shell) :is(label,.kit-select-field,.kit-date-field,.tf-prizes-label){font-size:13px;font-weight:600;color:#74528d;gap:6px}
+:is(.tf,.live-form-card,.parent-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.kit-select-trigger,.kit-date-trigger,.tf-label-preview b){
+ background:linear-gradient(120deg,#f4ecfc,#eaddf5);
+ border:1px solid #d6bee9;
+ border-radius:12px;
+ padding:12px 14px;
+ min-height:48px;
+ width:100%;
+ font-size:14px;
+ font-weight:500;
+ color:#61417d;
+ font-family:inherit;
+ box-sizing:border-box;
+}
+:is(.tf,.live-form-card,.parent-shell) .tf-label-preview b{display:flex;align-items:center;font-weight:600}
+:is(.tf,.live-form-card,.parent-shell) :is(input,textarea,select):focus{border-color:#9a6cbd;outline:2px solid #a57bc8;outline-offset:2px}
+:is(.tf,.live-form-card,.parent-shell) :is(input,textarea)::placeholder{color:#a58bbf;font-size:13px}
+:is(.tf,.live-form-card,.parent-shell) :is(input[type=checkbox],input[type=radio]){accent-color:#7c3aed}
+:is(.tf,.live-form-card,.parent-shell) textarea{min-height:96px}
+:is(.tf,.live-form-card,.parent-shell) label small{font-weight:400;color:#94a3b8}
+:is(.tf,.live-form-card,.parent-shell) input[type=date]{color-scheme:light;color:#61417d}
+:is(.tf,.live-form-card,.parent-shell) input[type=date]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}
+:is(.tf,.live-form-card,.parent-shell) :is(.kit-select-trigger,.kit-date-trigger)>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

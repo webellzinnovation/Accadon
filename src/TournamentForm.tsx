@@ -127,7 +127,7 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
     <label>Registration opens<input name="registration_opens" type="date" defaultValue={editing?.registration_opens?.slice(0,10)||''}/></label>
     <label>Registration closes<input name="registration_closes" type="date" defaultValue={editing?.registration_closes?.slice(0,10)||''}/></label>
     <label>Entry fee (₹, 0 = free)<input name="entry_fee" type="number" min="0" step="1" defaultValue={editing?.entry_fee_paise?editing.entry_fee_paise/100:0}/></label>
-    {user.role!=='organizer'&&<KitFormSelect label="Who can enter" name="entry_scope" defaultValue={editing?.entry_scope||'open'} options={[{value:'open',label:'Open tournament - anyone can enter, listed publicly'},{value:'club',label:"In-club tournament - only your academy's players"}]}/>}
+    {user.role!=='organizer'&&<KitFormSelect label="Who can enter" name="entry_scope" defaultValue={editing?.entry_scope||'open'} options={[{value:'open',label:'Open tournament - anyone can enter'},{value:'club',label:'In-club tournament - academy players only'}]}/>}
    </div>
    <p className="live-muted">Leave the dates blank to keep registration open while the event is published. A category fee overrides this event fee.</p>
   </fieldset>
