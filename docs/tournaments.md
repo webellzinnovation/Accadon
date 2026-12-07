@@ -61,6 +61,24 @@ Shows the date range (start - end), description, a registration status line
 type, age band, spots and fee. No countdown, banner or prize fields —
 deliberately left out (offered as optional later).
 
+## Registration link (A4)
+
+- The organizer record has "Public page ↗" and "Copy public link"; that URL
+  is the registration link to share.
+- While registration is open the public page shows a "Register now" button
+  that points to `#/app?register=<tournament id>`.
+- A signed-out visitor lands on the normal sign-in (Google or password),
+  picks Parent or Player on first use, and the register dialog opens on its
+  own with the category picker. No-category events use the confirm dialog.
+- Players register themselves; parents pick the child in the dialog (or use
+  the child context picker in the parent workspace). Choosing "Player" at
+  onboarding now creates the player profile automatically, so a brand-new
+  account can register immediately.
+- Parent accounts use the same `/api/live/entries` route as players and
+  families now (role added), so window, cap, category and scope checks are
+  identical on every path. The older `/api/live/parent/entries` route stays
+  for withdrawals and backward compatibility.
+
 ## API summary
 
 - `POST/PUT /api/live/tournaments[/:id]` — full tournament payload incl.

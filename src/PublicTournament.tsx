@@ -27,6 +27,11 @@ const regLine=(t:{registration_opens:string|null;registration_closes:string|null
  if(t.registration_closes)return `Registration open - closes ${day(t.registration_closes)}`;
  if(t.registration_opens)return 'Registration open';
  return ''};
+const regOpen=(t:{registration_opens:string|null;registration_closes:string|null})=>{
+ const today=new Date().toISOString().slice(0,10);
+ if(t.registration_opens&&today<t.registration_opens.slice(0,10))return false;
+ if(t.registration_closes&&today>t.registration_closes.slice(0,10))return false;
+ return true};
 const FORMAT_NAMES:Record<string,string>={round_robin:'Round robin',single_elimination:'Single elimination',groups_elimination:'Groups + elimination',double_elimination:'Double elimination',swiss:'Swiss',league_playoffs:'League + playoffs'};
 const POSITION_NAMES:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 const prizeText=(p:PPrize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
@@ -93,6 +98,7 @@ export function PublicTournament({id}:{id:string}){
     <p>{sportName(t.sport)} · {fmt(t.format)} · {t.organizer_name}{t.city?` · ${t.city}`:''}{t.venue?` · ${t.venue}`:''}{t.starts_on?` · ${t.starts_on.slice(0,10)}${t.ends_on&&t.ends_on!==t.starts_on?` to ${t.ends_on.slice(0,10)}`:''}`:''}</p>
    {t.description&&<p className="pub-t-desc">{t.description}</p>}
    {regLine(t)&&<p className="pub-t-reg"><b>{regLine(t)}</b></p>}
+   {t.status==='published'&&regOpen(t)&&<p className="pub-t-cta"><a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a><span className="pub-t-cta-note">Free account - sign in with Google, pick a category, done. Your entry goes straight to the organizer.</span></p>}
    </div>
    <div className="pub-t-chips"><span className={`wttx-chip ${t.status==='completed'?'g':'a'}`}>{t.status==='completed'?'Completed':'Published'}</span>{t.entry_scope==='club'&&<span className="wttx-chip s">In-club event</span>}</div>
   </header>
