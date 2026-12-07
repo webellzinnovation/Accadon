@@ -46,8 +46,8 @@ function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
  return <article className="competition-match wttx-match">
   <div className="wttx-meta"><span><b>{label}</b></span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
   <div className="wttx-rows">
-   <div className={`wttx-row${aWin?' win':''}`}><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
-   <div className={`wttx-row${bWin?' win':''}`}><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
+   <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
+   <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
   </div>
   {schedLine(m)&&<div className="wttx-meta"><span>{schedLine(m)}</span></div>}
   <div className="wttx-foot"><span className={`wttx-chip ${stateChip(m.status)}`}>{resultLabel(m)}</span><span>{format==='single_elimination'?advanceNote(m):''}</span></div>
@@ -71,36 +71,46 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
 }
 
 type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'>;
-function PubDraw({data}:{data:PDrawData}){
- const [tab,setTab]=useState<'matches'|'draw'>(data.format==='single_elimination'?'draw':'matches');
+type Tab='draw'|'matches'|'standings'|'info';
+const drawGeo=(data:PDrawData)=>{
  const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
  const maxRound=rounds.length?rounds[rounds.length-1]:0;
  const kMatches=data.format==='groups_elimination'?data.matches.filter(m=>!m.group_label):data.matches;
  const kRounds=[...new Set(kMatches.map(m=>m.round))].sort((a,b)=>a-b);
  const kMax=kRounds.length?kRounds[kRounds.length-1]:0;
- const roundName=(r:number)=>data.format!=='round_robin'?(r===(data.format==='groups_elimination'?kMax:maxRound)?'Final':r===(data.format==='groups_elimination'?kMax:maxRound)-1?'Semi-finals':r===(data.format==='groups_elimination'?kMax:maxRound)-2?'Quarter-finals':data.format==='groups_elimination'?`Knockout round ${r}`:`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
- return <>
-  {data.champion&&<p className="live-success" role="status">Champion: <b>{data.champion}</b></p>}
-  {!data.drawn?<div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>:<>
-   <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">
-    {data.format!=='round_robin'&&<button role="tab" aria-selected={tab==='draw'} onClick={()=>setTab('draw')}>Draw</button>}
-    <button role="tab" aria-selected={tab==='matches'} onClick={()=>setTab('matches')}>{data.format==='round_robin'?'Matches & standings':'Matches'}</button>
-   </div>
-   {tab==='draw'&&data.format!=='round_robin'&&<WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/>}
-   {tab==='matches'&&<>
-    {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p><div className="wttx-list">{[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">Round {r}</h4>{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax}/>)}</div>)}</div></article>)}
-    {data.groups&&kMatches.length>0&&<article className="competition-group wttx-group pub-t-standings"><h4>Knockout</h4><div className="wttx-list">{kRounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{kMatches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={kMax}/>)}</div>)}</div></article>}
-    {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
-    {!data.groups&&<div className="wttx-list">{rounds.map(r=><div className="wttx-stage" key={r}><h4 className="wttx-round">{roundName(r)}</h4>{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div>)}</div>}
-   </>}
-  </>}
- </>;
+ const top=data.format==='groups_elimination'?kMax:maxRound;
+ const roundName=(r:number)=>data.format!=='round_robin'?(r===top?'Final':r===top-1?'Semi-finals':r===top-2?'Quarter-finals':data.format==='groups_elimination'?`Knockout round ${r}`:`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
+ return {rounds,maxRound,kMatches,kRounds,kMax,roundName};
+};
+const availableTabs=(data:PDrawData):Tab[]=>{
+ const t:Tab[]=[];
+ if(data.drawn&&data.format!=='round_robin')t.push('draw');
+ if(data.drawn)t.push('matches');
+ if(data.drawn&&(data.standings||data.groups))t.push('standings');
+ t.push('info');return t};
+const TAB_LABEL:Record<Tab,string>={draw:'Draw',matches:'Matches',standings:'Standings',info:'Info'};
+function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
+ const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
+ if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
+ if(tab==='draw')return <WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/>;
+ if(tab==='standings')return <div className="pub-t-grid2">
+  {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p></article>)}
+  {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
+ </div>;
+ if(tab==='matches')return <div className="pub-t-matches">
+  {data.groups&&data.groups.map(g=>[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><section className="pub-t-round" key={g.group+r}><h4 className="wttx-round">Group {g.group} · Round {r}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax}/>)}</div></section>))}
+  {data.groups?kRounds.map(r=><section className="pub-t-round" key={'k'+r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{kMatches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={kMax}/>)}</div></section>):rounds.map(r=><section className="pub-t-round" key={r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div></section>)}
+ </div>;
+ return null;
 }
 
 export function PublicTournament({id}:{id:string}){
  const [data,setData]=useState<PData|null>(null);
  const [error,setError]=useState('');
  const [loading,setLoading]=useState(true);
+ const [cat,setCat]=useState<string>('');
+ const [tabSel,setTabSel]=useState<Tab|''>('');
+ const [copied,setCopied]=useState(false);
  useEffect(()=>{let off=false;(async()=>{try{
   const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
   if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
@@ -109,22 +119,52 @@ export function PublicTournament({id}:{id:string}){
  if(loading)return <main className="simple-page pub-t"><p role="status">Loading tournament…</p></main>;
  if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon ↗</a></main>;
  const t=data.tournament;
- return <main className="simple-page pub-t">
+ const cds=data.category_draws||[];
+ const activeCat=cds.length?(cds.find(c=>c.category_id===cat)?cat:(data.drawn?'':cds[0].category_id)):'';
+ const cd=cds.find(c=>c.category_id===activeCat);
+ const view:PDrawData=cd?{...cd,drawn:true}:data;
+ const tabs=availableTabs(view);
+ const defaultTab:Tab=tabs.includes('draw')?'draw':tabs.includes('matches')?'matches':'info';
+ const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:defaultTab;
+ const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
+ const live=false;
+ const chipCls=t.status==='completed'?'g':live?'live':'a';
+ const chipText=t.status==='completed'?'Completed':live?'Live now':regOpen(t)?'Open for entries':'Published';
+ const dateText=t.starts_on?`${t.starts_on.slice(0,10)}${t.ends_on&&t.ends_on!==t.starts_on?` to ${t.ends_on.slice(0,10)}`:''}`:'';
+ const catLabel=(id:string)=>data.categories.find(c=>c.id===id)?.label||'Category';
+ return <main className="simple-page pub-t pub-t2">
   <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>
-  <header className="pub-t-head">
-   <div>
-    <div className="eyebrow">{t.status==='completed'?'TOURNAMENT RESULTS':'LIVE TOURNAMENT'}</div>
+  <header className="pub-hero">
+   <div className="pub-hero-main">
+    <div className="pub-hero-top"><span className={`pub-status ${chipCls}`}>{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</div>
     <h1>{t.name}</h1>
-    <p>{sportName(t.sport)} · {fmt(t.format)} · {t.organizer_name}{t.city?` · ${t.city}`:''}{t.venue?` · ${t.venue}`:''}{t.starts_on?` · ${t.starts_on.slice(0,10)}${t.ends_on&&t.ends_on!==t.starts_on?` to ${t.ends_on.slice(0,10)}`:''}`:''}</p>
-   {t.description&&<p className="pub-t-desc">{t.description}</p>}
-   {regLine(t)&&<p className="pub-t-reg"><b>{regLine(t)}</b></p>}
-   {t.status==='published'&&regOpen(t)&&<p className="pub-t-cta"><a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a><span className="pub-t-cta-note">Free account - sign in with Google, pick a category, done. Your entry goes straight to the organizer.</span></p>}
+    <ul className="pub-facts">
+     <li><KitIcon name="target"/>{sportName(t.sport)}</li>
+     <li>{FORMAT_NAMES[t.format]||fmt(t.format)}</li>
+     {dateText&&<li><KitIcon name="calendar"/>{dateText}</li>}
+     {t.venue&&<li><KitIcon name="pin"/>{t.venue}</li>}
+     {t.city&&!t.venue&&<li><KitIcon name="pin"/>{t.city}</li>}
+     <li>By {t.organizer_name}</li>
+    </ul>
+    {regLine(t)&&<p className="pub-hero-reg">{regLine(t)}</p>}
    </div>
-   <div className="pub-t-chips"><span className={`wttx-chip ${t.status==='completed'?'g':'a'}`}>{t.status==='completed'?'Completed':'Published'}</span>{t.entry_scope==='club'&&<span className="wttx-chip s">In-club event</span>}</div>
+   <div className="pub-hero-cta">
+    {t.status==='published'&&regOpen(t)&&<a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a>}
+    <button type="button" className="button pub-share" onClick={share}>{copied?'Link copied':'Share'}</button>
+   </div>
   </header>
-  {(data.tournament_prizes&&data.tournament_prizes.length>0)&&<section className="pub-t-prizes"><h3>Prizes</h3><PrizeList prizes={data.tournament_prizes}/></section>}
-  {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>}
-  {data.category_draws&&data.category_draws.length>0?<>{data.drawn&&<PubDraw data={data}/>}{data.category_draws.map(cd=><section className="pub-t-catdraw" key={cd.category_id}><h3>{data.categories.find(c=>c.id===cd.category_id)?.label||'Category'}</h3><PubDraw data={{...cd,drawn:true}}/></section>)}</>:<PubDraw data={data}/>}
+  <div className="pub-bar">
+   {cds.length>0&&<div className="pub-cats" role="tablist" aria-label="Categories">{data.drawn&&<button role="tab" aria-selected={activeCat===''} onClick={()=>setCat('')}>All</button>}{cds.map(c=><button key={c.category_id} role="tab" aria-selected={activeCat===c.category_id} onClick={()=>setCat(c.category_id)}>{catLabel(c.category_id)}</button>)}</div>}
+   <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{TAB_LABEL[x]}</button>)}</div>
+  </div>
+  <section className="pub-panel" aria-live="polite">
+   {view.champion&&tab!=='info'&&<p className="live-success" role="status">{cd?`${catLabel(activeCat)} champion`:'Champion'}: <b>{view.champion}</b></p>}
+   {tab==='info'?<div className="pub-t-info">
+    <article className="pub-card"><h3>About</h3>{t.description?<p className="pub-t-desc">{t.description}</p>:<p className="pub-t-desc">No description added by the organizer.</p>}{regLine(t)&&<p className="pub-t-reg"><b>{regLine(t)}</b></p>}{t.status==='published'&&regOpen(t)&&<p className="pub-t-cta-note">Free account - sign in with Google, pick a category, done. Your entry goes straight to the organizer.</p>}</article>
+    {(data.tournament_prizes&&data.tournament_prizes.length>0)&&<article className="pub-card"><h3>Prizes</h3><PrizeList prizes={data.tournament_prizes}/></article>}
+    {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>}
+   </div>:<PubPanel data={view} tab={tab}/>}
+  </section>
   <p className="pub-t-foot">Public tournament page by Accadon. Entries and scoring are managed by the organizer; contact the academy for corrections.</p>
   <a className="button primary" href={import.meta.env.BASE_URL}>Run your own tournament <KitIcon name="arrow"/></a>
  </main>;

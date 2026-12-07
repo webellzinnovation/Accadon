@@ -502,3 +502,50 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 /* slice C: per-category draw sections on the public tournament page (kit card-title 24/800) */
 .pub-t-catdraw{margin-top:40px}
 .pub-t-catdraw>h3{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.2;margin:0 0 14px}
+
+/* Public tournament page v2: hero, sticky category + view tabs, one panel at a time.
+   Kit tokens only (deep purple, base purple, neon lime accent, orange primary). */
+.pub-t.pub-t2{max-width:1120px;padding:32px 24px 90px}
+.pub-t2>.secondary-link{display:inline-block;margin-bottom:18px}
+.pub-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-radius:20px;padding:34px 36px;color:#fff;background:radial-gradient(circle at 92% 0%,rgba(163,230,53,.22),transparent 42%),linear-gradient(135deg,#29154d,#4a2399 62%,#6b30d8);box-shadow:0 18px 40px rgba(41,21,77,.28)}
+.pub-hero h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.025em;margin:14px 0 18px;color:#fff;overflow-wrap:anywhere}
+.pub-hero-top{display:flex;gap:8px;flex-wrap:wrap}
+.pub-status{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid transparent}
+.pub-status.a{background:#fe8616;color:#29154d}
+.pub-status.g{background:#bbf7d0;color:#14532d}
+.pub-status.s{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#eee2ff}
+.pub-status.live{background:#a3e635;color:#1a2e05;box-shadow:0 0 18px rgba(163,230,53,.6)}
+.pub-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pub-facts li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:600;color:#eee2ff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pub-facts .kit-icon-art{width:16px;height:16px;flex:none;color:#a3e635}
+.pub-hero-reg{margin:16px 0 0;font-size:15px;color:#d2c0e3}
+.pub-hero-cta{display:flex;flex-direction:column;gap:12px;min-width:210px}
+.pub-hero-cta .button{width:100%}
+.pub-hero-cta .pub-share{background:transparent;border:1px solid #644681;color:#d2c0e3}
+.pub-hero-cta .pub-share:hover{border-color:#a3e635;color:#a3e635}
+.pub-bar{position:sticky;top:0;z-index:20;margin:18px 0;padding:10px 0 0;background:rgba(247,242,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--app-line)}
+.pub-cats{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:thin;scrollbar-color:#c9b5df transparent}
+.pub-cats button{flex:none;min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--app-line);background:#fff;color:var(--app-purple);font-size:15px;font-weight:700}
+.pub-cats button[aria-selected=true]{background:var(--app-purple);border-color:var(--app-purple);color:#fff;box-shadow:0 6px 16px rgba(107,48,216,.3)}
+.pub-bar .tour-detail-tabs{display:flex;grid-template-columns:none;padding:0;gap:6px;border:0}
+.pub-bar .tour-detail-tabs button{flex:1;min-height:48px;padding:12px 8px;font-size:16px;font-weight:700;text-align:center;color:var(--app-muted)}
+.pub-bar .tour-detail-tabs button[aria-selected=true]{color:var(--app-purple);border-bottom:3px solid var(--app-action)}
+.pub-panel{min-height:240px}
+.pub-t-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 6px}
+.pub-t-round{margin:0 0 24px}
+.pub-t-round>h4{margin:0 0 10px}
+.pub-t2 .pub-t-standings{max-width:none;margin:0}
+.pub-t-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pub-t-info .pub-t-cats{grid-column:1/-1;margin:0}
+.pub-card{background:#fff;border:1px solid var(--app-line);border-radius:14px;padding:20px 22px}
+.pub-card h3{margin:0 0 10px;font-size:24px;font-weight:800}
+.pub-t2 .wttx-match{box-shadow:0 2px 10px rgba(107,48,216,.07)}
+@media(max-width:760px){
+ .pub-t.pub-t2{padding:18px 14px 70px}
+ .pub-hero{grid-template-columns:1fr;padding:24px 20px;gap:18px}
+ .pub-hero-cta{min-width:0}
+ .pub-t-grid2,.pub-t-info{grid-template-columns:1fr}
+ .pub-bar .tour-detail-tabs button{font-size:15px;padding:12px 2px}
+}
+.pub-hero .pub-hero-cta .button.pub-share{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.4);color:#fff;font-weight:700;opacity:1}
+.pub-hero .pub-hero-cta .button.pub-share:hover{border-color:#a3e635;color:#a3e635}
