@@ -7,7 +7,7 @@ type Draw={id:string;format:string;status:string;created_at:string};
 type Entry={id:string;tournament_id:string;player_id:string;status:string;seed:number|null;participant_name:string;player_name:string};
 type Results={format:string;complete:boolean;champion?:string|null;standings?:{player_id:string;name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number}[];rounds?:{round:number;matches:{position:number;player_a_name:string|null;player_b_name:string|null;score_a:number|null;score_b:number|null;sets:GameSet[]|null;result_type:string;status:string;winner_name:string|null}[]}[]};
 const fmt=(f:string)=>f.replaceAll('_',' ');
-const resultChip=(m:Match)=>m.status!=='completed'?null:m.result_type==='walkover'?`Walkover · ${m.winner_name} advances`:m.result_type==='retired'?`Retired · ${m.winner_name} advances`:`Final${m.winner_name?` · ${m.winner_name}`:''}`;
+const resultChip=(m:Match)=>m.status!=='completed'?null:m.result_type==='walkover'?`Walkover · ${m.winner_name} advances`:m.result_type==='retired'?`Retired · ${m.winner_name} advances`:`Completed${m.winner_name?` · ${m.winner_name}`:''}`;
 function SetLine({sets}:{sets:GameSet[]|null}){if(!sets||!sets.length)return null;return <div className="draw-sets">{sets.map((g,i)=><span key={i}>{g.a}–{g.b}</span>)}</div>}
 const fmtWhen=(iso:string)=>new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const scheduleLine=(m:Match)=>{if(!m.scheduled_at&&!m.court)return'';return [m.scheduled_at?fmtWhen(m.scheduled_at):'',m.court||''].filter(Boolean).join(' · ')};
@@ -48,6 +48,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tourna
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  const [seeds,setSeeds]=useState<Record<string,string>>({});
  const [swapX,setSwapX]=useState(''),[swapY,setSwapY]=useState('');
+ const [dock,setDock]=useState<{id:string;mode:'result'|'fixture'}|null>(null);
  const load=async()=>{setLoading(true);setError('');try{
   const d=await api(`/tournaments/${tournamentId}/draw`);setDraw(d.draw);setMatches(d.matches);
   setResults(await api(`/tournaments/${tournamentId}/results`));
@@ -72,11 +73,11 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tourna
  {rounds.map(r=><div className="draw-round" key={r}><h3>{draw.format==='single_elimination'?(r===Math.max(...rounds)?'Final':r===Math.max(...rounds)-1?'Semifinals':`Round ${r}`):`Round ${r}`}</h3><div className="draw-matches">{matches.filter(m=>m.round===r).map(m=><article className={'draw-match'+(m.status==='completed'?' done':'')} key={m.id}>
   <div className="draw-match-rows"><div className={m.winner_name&&m.winner_name===m.player_a_name?'winner':''}><span>{m.player_a_name||'To be decided'}</span><b>{m.score_a??''}</b></div><div className={m.winner_name&&m.winner_name===m.player_b_name?'winner':''}><span>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</span><b>{m.score_b??''}</b></div></div>
   <SetLine sets={m.sets}/>
-  {scheduleLine(m)&&<small className="draw-chip">{scheduleLine(m)}</small>}
-  {m.status==='bye'?<small className="draw-chip">Bye</small>:resultChip(m)?<small className="draw-chip">{resultChip(m)}</small>:null}
-  {canManage&&m.status==='scheduled'&&m.player_a&&m.player_b&&<ScoreEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>}
-  {canManage&&m.status==='scheduled'&&<ScheduleEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>}
- </article>)}</div></div>)}
+  <div className="draw-match-foot">{m.status==='bye'?<small className="draw-chip">Bye</small>:resultChip(m)?<small className="draw-chip">{resultChip(m)}</small>:scheduleLine(m)?<small className="draw-chip">{scheduleLine(m)}</small>:<small className="draw-chip">Scheduled</small>}</div>
+  {canManage&&m.status==='scheduled'&&<div className="draw-match-actions">{m.player_a&&m.player_b&&<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='result'?null:{id:m.id,mode:'result'})}>Result ↗</button>}<button type="button" className="live-secondary" onClick={()=>setDock(dock&&dock.id===m.id&&dock.mode==='fixture'?null:{id:m.id,mode:'fixture'})}>Fixture ↗</button></div>}
+ </article>)}</div>
+ {dock&&matches.some(m=>m.id===dock.id&&m.round===r)&&(()=>{const m=matches.find(x=>x.id===dock.id)!;return <div className="draw-dock"><div className="draw-dock-head"><b>{m.player_a_name||'To be decided'} vs {m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b><span className="live-muted">{dock.mode==='result'?'Record the result':'Set the time and place'}</span><button type="button" className="live-secondary" onClick={()=>setDock(null)}>Close</button></div>{dock.mode==='result'?<ScoreEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>:<ScheduleEditor m={m} busy={busy} run={(fn,ok)=>void run(fn,ok)}/>}</div>})()}
+ </div>)}
  {results&&draw.format==='round_robin'&&<div className="draw-standings"><h3>Standings</h3>{results.standings!.length?<table><thead><tr><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{results.standings!.map(s=><tr key={s.player_id}><td>{s.name}</td><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td><b>{s.points}</b></td></tr>)}</tbody></table>:<p className="live-muted">No results recorded yet.</p>}{results.complete&&<p className="live-success" role="status">All rounds complete.</p>}</div>}
  {results&&draw.format==='single_elimination'&&results.complete&&results.champion&&<p className="live-success" role="status">Champion: <b>{results.champion}</b></p>}
  </>}

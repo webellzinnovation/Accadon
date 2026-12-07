@@ -13,8 +13,10 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  assert.equal(await page.locator('.draw-match').count(),6,'4 players round robin = 6 matches');
  assert.equal(await page.getByRole('heading',{name:/Round \d/}).count(),3);
  const first=page.locator('.draw-match').first();
- await first.getByRole('spinbutton').first().fill('3');await first.getByRole('spinbutton').nth(1).fill('1');
- await first.getByRole('button',{name:'Save result',exact:true}).click();
+ await first.getByRole('button',{name:'Result ↗',exact:true}).click();
+ const dock=page.locator('.draw-dock');
+ await dock.getByRole('spinbutton').first().fill('3');await dock.getByRole('spinbutton').nth(1).fill('1');
+ await dock.getByRole('button',{name:'Save result',exact:true}).click();
  await page.getByText('Result saved.').waitFor();
  await page.getByRole('heading',{name:'Standings'}).waitFor();
  assert(await page.locator('.draw-standings td').first().isVisible());
