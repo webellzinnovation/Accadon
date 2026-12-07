@@ -560,7 +560,7 @@ function prizeRow(pz,remove){
    prev.insertAdjacentHTML('beforeend','<div class="pzcap"><b>Your cup image</b><span>Replaces the default celebration</span></div>');
   }else{
    prev.insertAdjacentHTML('beforeend','<video class="pzvid" autoplay muted loop playsinline disableRemotePlayback disablepictureinpicture preload="auto" poster="prize-'+clip+'.jpg"><source src="prize-'+clip+'.webm" type="video/webm"><source src="prize-'+clip+'.mp4" type="video/mp4"></video>'
-    +'<div class="pzcap"><b>Default celebration</b><span>'+(pz.k==='Cash'?'Plays automatically on the prize page':'Plays automatically - upload your own image to replace it')+'</span></div>');
+    +'<div class="pzcap"><b>Default celebration</b><span>'+((UPLOAD_KINDS.includes(pz.k)||pz.k==='Cup + cash')?'Plays automatically - upload your own image to replace it':'Plays automatically on the prize page')+'</span></div>');
    const vv=prev.querySelector('video');if(vv){vv.disableRemotePlayback=true;vv.disablePictureInPicture=true;const pr=vv.play();if(pr&&pr.catch)pr.catch(()=>{});}
   }
   media.appendChild(prev);
