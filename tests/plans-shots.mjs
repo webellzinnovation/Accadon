@@ -9,7 +9,7 @@ for(const th of ['light','dark'])for(const w of [1440,390]){
  for(const [n,f] of [['Academies','academies'],['Plans','plans']]){await nav.getByRole('button',{name:new RegExp(n)}).click({force:true});await p.waitForTimeout(700);await p.screenshot({path:`artifacts/glass/ap-${f}-${th}-${w}.png`,fullPage:true})}}catch(e){console.log('super',th,w,String(e).slice(0,120))}
  await p.close();
  p=await b.newPage({viewport:{width:w,height:900},reducedMotion:'reduce'});p.setDefaultTimeout(8000);
- try{await login(p,th,'draws-admin@example.test','partner');await p.getByRole('button',{name:/Student requests/}).click({force:true});await p.waitForTimeout(900);await p.screenshot({path:`artifacts/glass/sr-${th}-${w}.png`,fullPage:true});
+ try{await login(p,th,'draws-admin@example.test','partner');await p.getByRole('button',{name:/Subscription/}).first().click({force:true});await p.waitForTimeout(800);await p.screenshot({path:`artifacts/glass/sub-${th}-${w}.png`,fullPage:true});await p.getByRole('button',{name:/Student requests/}).click({force:true});await p.waitForTimeout(900);await p.screenshot({path:`artifacts/glass/sr-${th}-${w}.png`,fullPage:true});
  if(th==='light'&&w===1440){await p.getByRole('button',{name:'Accept'}).first().click();await p.waitForTimeout(900);await p.screenshot({path:`artifacts/glass/sr-accepted-${w}.png`,fullPage:true})}}catch(e){console.log('req',th,w,String(e).slice(0,120))}
  await p.close()}
 await b.close();v.kill();s.kill();
