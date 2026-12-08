@@ -31,3 +31,12 @@ test('approval: pending academy admin is refused, approved by superadmin API the
  await db.query("UPDATE academies SET approval_status='pending' WHERE id=$1",[a]);
  const r=await request(app).post('/api/live/login').set('Origin',origin).send({email:'admin@example.test',password:pw,portal:'partner'});assert.equal(r.status,403);assert.match(JSON.stringify(r.body),/waiting for approval/);
  await db.query("UPDATE academies SET approval_status='approved' WHERE id=$1",[a]);await login('admin@example.test','partner')});
+
+test('student requests: admin lists, declines and accepts; other academies are not visible',async(t)=>{const{app,p1,p2,login,db}=await setup();t.after(()=>db.close());
+ await db.query("UPDATE academy_memberships SET status='requested'");
+ const ac=await login('admin@example.test','partner');
+ const list=await request(app).get('/api/live/memberships/requests').set('Cookie',ac);assert.equal(list.status,200);assert.equal(list.body.requests.length,3);
+ assert.equal((await request(app).post(`/api/live/memberships/${p1.m}/decline`).set('Origin',origin).set('Cookie',ac).send({})).status,200);
+ assert.equal((await request(app).post(`/api/live/memberships/${p2.m}/accept`).set('Origin',origin).set('Cookie',ac).send({})).status,200);
+ const after=await request(app).get('/api/live/memberships/requests').set('Cookie',ac);assert.equal(after.body.requests.length,1);
+ const coach=await login('coach@example.test');assert.equal((await request(app).get('/api/live/memberships/requests').set('Cookie',coach)).status,403)});

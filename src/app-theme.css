@@ -599,3 +599,13 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .login-menu-panel a:hover,.login-menu-panel a:focus-visible{background:var(--app-surface);outline:none}
 @media(max-width:1000px){.login-menu{display:grid}.login-menu-panel{position:static;margin-top:8px;min-width:0;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.login-menu-panel{animation:none}.login-menu-caret svg{transition:none}}
+/* kit spacing alignment (audit): record cards use the 4/12/16 rhythm */
+.console-shell .live-record{gap:4px}
+.console-shell .live-metrics article{gap:4px}
+.console-shell .live-record dl{margin:12px 0 0}
+.live-shell:not(.console-shell) .live-record>p+.live-record-actions{margin-top:12px}
+.console-shell .console-user-list .live-record{gap:4px 16px}
+.console-shell .live-metrics strong{margin:8px 0}
+.console-shell .console-user-list .live-record{row-gap:4px}
+.live-shell:not(.console-shell) .live-record>p+p:not(.live-muted){margin-top:0}
+@media(max-width:650px){.console-shell .console-user-list .live-record>.live-record-actions{flex-basis:100%;margin:6px 0 0}}
