@@ -1,0 +1,10 @@
+import {chromium} from 'playwright';import {spawn} from 'node:child_process';
+const v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
+const s=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:'ignore',env:{...process.env,FIXTURE_PAYMENTS:'1',FIXTURE_DRAWS:'1'}});await new Promise(r=>setTimeout(r,7000));
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader']});
+for(const w of [1440,390]){const p=await b.newPage({viewport:{width:w,height:900},reducedMotion:'reduce'});p.setDefaultTimeout(8000);
+ await p.addInitScript(()=>localStorage.setItem('accadon:theme','light'));await p.goto('http://127.0.0.1:5173/partner');await p.getByLabel('Email',{exact:true}).fill('free-admin@example.test');await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();await p.getByRole('button',{name:'Sign out'}).waitFor();
+ await p.getByRole('button',{name:/Subscription/}).first().click({force:true});await p.waitForTimeout(800);await p.screenshot({path:`artifacts/glass/free-sub-${w}.png`,fullPage:true});
+ await p.getByRole('button',{name:/Website/}).first().click({force:true});await p.waitForTimeout(800);await p.screenshot({path:`artifacts/glass/free-web-${w}.png`,fullPage:true});await p.close()}
+{const p=await b.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});await p.goto('http://127.0.0.1:5173/superadmin');await p.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();await p.getByRole('button',{name:'Sign out'}).waitFor();await p.getByRole('navigation',{name:'Superadmin console'}).getByRole('button',{name:/Plans/}).click();await p.waitForTimeout(800);await p.screenshot({path:'artifacts/glass/plans-final-1440.png',fullPage:true})}
+await b.close();v.kill();s.kill();

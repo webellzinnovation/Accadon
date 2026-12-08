@@ -97,7 +97,7 @@ export async function seedDemo(q:Queryable,passwords:SeedPasswords):Promise<{acc
   smashcrafters:await academyId(q,'SmashCrafters','Bengaluru'),
  };
  for(const key of['creaseline','smashcrafters']){
-  const plan=key==='creaseline'?'pro':'pro';
+  const plan='professional';
   await q.query("INSERT INTO academy_subscriptions(id,academy_id,plan_id,status) SELECT $1,$2,$3,'active' WHERE NOT EXISTS (SELECT 1 FROM academy_subscriptions WHERE academy_id=$2)",[randomUUID(),academyIds[key as keyof typeof academyIds],plan]);
  }
  const ids:Record<string,string>={};

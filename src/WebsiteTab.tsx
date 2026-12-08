@@ -11,7 +11,7 @@ export function WebsiteTab(){
  useEffect(()=>{void load()},[]);
  if(loading)return <p role="status">Loading website settings…</p>;
  if(!data)return <div className="live-error" role="alert">{error||'Website settings unavailable.'}</div>;
- if(!data.website_included)return <section className="live-form-card"><h2>Website builder</h2><p>Give your academy its own public page - hero, about, sports, tournaments, team and contact, in a template you choose. Your current plan does not include the website builder. Ask the platform admin to move your academy to a plan that includes it.</p></section>;
+ if(!data.website_included)return <section className="live-form-card"><h2>Website builder</h2><p>Give your academy its own public page - hero, about, sports, tournaments, team and contact, in a template you choose. The website builder is included only on the Professional plan. Your current plan does not include it. Ask the platform admin to move your academy to the Professional plan.</p></section>;
  const setField=(s:SiteSection,k:string,v:unknown)=>setSections(prev=>({...prev,[s]:{...(prev[s]||{}),[k]:v}}));
  const save=async()=>{setBusy(true);setError('');setNotice('');try{await api('/partner/website','PUT',{template_id:templateId,slug,sections});await load();setNotice('Website settings saved.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const publish=async(published:boolean)=>{setBusy(true);setError('');setNotice('');try{await api('/partner/website/publish','POST',{published});await load();setNotice(published?'Your website is now live.':'Website unpublished.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
