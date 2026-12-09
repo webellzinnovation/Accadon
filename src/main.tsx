@@ -9,12 +9,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TournamentHome } from './TournamentHome';
 import { TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
+import { OverviewConcept } from './OverviewConcept';
 import { InquiryForm } from './InquiryForm';
 import './brand-fonts.css';
 import './styles.css';
 import './app-theme.css';
 import './glass-theme.css';
 import './dark-theme.css';
+import './overview-concept.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
 import {initTheme} from './theme';
@@ -75,6 +77,7 @@ function App() {
   let content;
   if (route === '/') content = <main id="main"><Landing/></main>;
   else if (route === '/design-system') content = <DesignSystem/>;
+  else if (route === '/overview-concept') content = <OverviewConcept/>;
   else if (route === '/tournaments') content = <TournamentsPage/>;
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
   else if (route === '/privacy') content = <SimplePage><div className="eyebrow">DRAFT NOTICE / OWNER REVIEW REQUIRED</div><h1>Your inquiry<br/><em>details.</em></h1><p>This notice describes the phase-one inquiry form. It needs owner review before accepting real inquiries.</p><h2>What the form collects</h2><p>Your name, mobile number, academy or club name, sport or sports, city, role, software interest, consent and any optional email or message.</p><h2>Why it is collected</h2><p>To save your inquiry for Accadon to review and contact you about the academy software. An inquiry does not create an academy account, enroll a player or process payment. Do not include medical details, identity documents or payment information.</p><h2>Where it goes</h2><p>Inquiry details and a record of contact consent are stored in the configured Postgres database. This form does not send automatic email or WhatsApp messages. The website host handles network requests as part of serving this website.</p><h2>Before public launch</h2><p>The owner must approve this notice, configure a contact for privacy requests and decide retention and deletion practices. Those details are not yet configured. The site must not accept real personal information until that review is complete.</p></SimplePage>;
@@ -88,7 +91,7 @@ function App() {
   else if (route.startsWith('/sites/')) content = <SitePage slug={route.slice('/sites/'.length)}/>;
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
   else content = <SimplePage><h1>Page not found.</h1><p>Use the link above to return to Accadon.</p></SimplePage>;
-  if (route.startsWith('/sites/')) return content;
+  if (route.startsWith('/sites/') || route === '/overview-concept') return content;
   return <><a href="#main" className="skip-link">Skip to content</a><Header kit={route==='/design-system'}/>{route === '/' ? content : <div>{content}</div>}<Footer/></>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
