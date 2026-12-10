@@ -7,10 +7,13 @@ for(const th of ['light','dark'])for(const w of [1440,390]){
  try{
   await p.addInitScript(t=>localStorage.setItem('accadon:theme',t),th);
   await p.goto('http://127.0.0.1:5173/overview-concept',{waitUntil:'networkidle'});
-  await p.waitForTimeout(1500);
+  await p.waitForTimeout(1200);
   await p.screenshot({path:`artifacts/glass/ov-${th}-${w}.png`,fullPage:true});
+  await p.getByRole('button',{name:'Expand sidebar'}).click();
+  await p.waitForTimeout(700);
+  await p.screenshot({path:`artifacts/glass/ov-${th}-${w}-open.png`,fullPage:true});
   console.log('ok',th,w);
- }catch(e){console.log('fail',th,w,String(e).slice(0,160))}
+ }catch(e){console.log('fail',th,w,String(e).slice(0,180))}
  await p.close();
 }
 await b.close();v.kill();

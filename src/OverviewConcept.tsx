@@ -4,7 +4,7 @@
    build reads live endpoints and shows honest empty states. */
 import {useEffect, useState} from 'react';
 import {KitIcon} from './KitIcon';
-import {BrandMark} from './Brand';
+import {Brand} from './Brand';
 import './overview-concept.css';
 
 const motionOk = () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,21 +75,31 @@ const DAYS: [string, number, boolean, boolean][] = [
 ];
 
 export function OverviewConcept() {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem('accadon:sidebar') === 'open'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('accadon:sidebar', open ? 'open' : 'closed'); } catch {} }, [open]);
   const students = 18;
   const cap = 30;
   const used = Math.round((students / cap) * 100);
   return <main id="main" className="ov-page">
     <div className="ov-shell">
-      <aside className="ov-rail">
-        <span className="ov-rail-brand"><BrandMark/></span>
+      <aside className={`ov-rail${open ? ' is-open' : ''}`} id="ov-rail">
+        <span className="ov-rail-brand"><Brand/></span>
         <nav aria-label="Workspace">
-          {NAV.map(([id, label, icon]) => <button type="button" key={id} data-tip={label} aria-label={label} aria-current={id === 'overview' ? 'page' : undefined}><KitIcon name={icon}/></button>)}
+          {NAV.map(([id, label, icon]) => <button type="button" key={id} data-tip={label} aria-label={label} aria-current={id === 'overview' ? 'page' : undefined}>
+            <KitIcon name={icon}/><span className="ov-nav-label">{label}</span>
+          </button>)}
         </nav>
-        <div className="ov-rail-foot"><span className="ov-avatar">ND</span></div>
+        <div className="ov-rail-foot">
+          <span className="ov-avatar">ND</span>
+          <span className="ov-rail-user"><b>Nishchithh D</b><small>Academy admin</small></span>
+        </div>
       </aside>
 
       <div className="ov-main">
         <header className="ov-topbar">
+          <button type="button" className="ov-rail-toggle" aria-expanded={open} aria-controls="ov-rail" aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'} onClick={() => setOpen(v => !v)}>
+            <KitIcon name={open ? 'left' : 'right'}/>
+          </button>
           <span className="ov-crumb">Workspace <b>/</b> Overview</span>
           <span className="ov-search"><KitIcon name="command"/><span>Search students, batches, tournaments</span><kbd>⌘K</kbd></span>
           <span className="ov-top-actions">
