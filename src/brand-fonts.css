@@ -1,11 +1,22 @@
 /* SINGLE FONT SWAP POINT.
-   Brand fonts for the whole app. When the licensed DX Neuegrid (headings) and
-   Trap (sub-headings/body) files arrive, replace the @import below with
-   @font-face rules pointing at the self-hosted files and update ONLY the two
-   variable values. Everything in the app reads these two variables. */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Archivo:wght@400;500;600;700;800&display=swap');
+   Brand fonts for the whole app, self-hosted from public/fonts.
+   They used to arrive through a Google Fonts @import. The production CSP allows
+   style-src 'self' 'unsafe-inline' only, so that stylesheet never loaded on any
+   live page and every heading and body line silently fell back to system faces
+   (Liberation/Arial). Self-hosting removes the third-party request and makes the
+   intended faces render.
+   Noto Sans is the rupee face: neither Funnel face nor these two stand-ins would
+   be enough on their own for U+20B9, so it sits second in both stacks and is only
+   fetched when a glyph is missing from the first family.
+   All three are OFL; the licence files sit beside them in public/fonts.
+   When the licensed DX Neuegrid (headings) and Trap (sub-headings/body) files
+   arrive, replace the sources below and update ONLY the two variable values.
+   Everything in the app reads these two variables. */
+@font-face{font-family:'Space Grotesk';src:url('/fonts/SpaceGrotesk.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Archivo';src:url('/fonts/Archivo.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Noto Sans';src:url('/fonts/NotoSans.ttf') format('truetype');font-weight:100 900;font-display:swap}
 
 :root {
-  --font-head: 'Space Grotesk', 'Trebuchet MS', Arial, sans-serif; /* DX Neuegrid stand-in */
-  --font-body: 'Archivo', Arial, Helvetica, sans-serif; /* Trap stand-in */
+  --font-head: 'Space Grotesk', 'Noto Sans', 'Trebuchet MS', Arial, sans-serif; /* DX Neuegrid stand-in */
+  --font-body: 'Archivo', 'Noto Sans', Arial, Helvetica, sans-serif; /* Trap stand-in */
 }

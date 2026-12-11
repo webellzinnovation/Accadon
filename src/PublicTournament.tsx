@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {dateLabel as dLabel,dateRangeLabel} from './format-date';
 import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
 import {WttBracket,wttInitials} from './components/WttBracket';
@@ -22,10 +23,10 @@ const advanceNote=(m:PMatch)=>{if(!m.winner_name)return'';if(m.result_type==='wa
 const inr=(p:number)=>`₹${(p/100).toLocaleString('en-IN')}`;
 const regLine=(t:{registration_opens:string|null;registration_closes:string|null;starts_on:string|null})=>{
  const today=new Date().toISOString().slice(0,10);
- const day=(d:string)=>d.slice(0,10);
- if(t.registration_opens&&today<day(t.registration_opens))return `Registration opens ${day(t.registration_opens)}${t.registration_closes?`, closes ${day(t.registration_closes)}`:''}`;
- if(t.registration_closes&&today>day(t.registration_closes))return `Registration closed on ${day(t.registration_closes)}`;
- if(t.registration_closes)return `Registration open - closes ${day(t.registration_closes)}`;
+ const iso10=(d:string)=>d.slice(0,10);
+ if(t.registration_opens&&today<iso10(t.registration_opens))return `Registration opens ${dLabel(t.registration_opens)}${t.registration_closes?`, closes ${dLabel(t.registration_closes)}`:''}`;
+ if(t.registration_closes&&today>iso10(t.registration_closes))return `Registration closed on ${dLabel(t.registration_closes)}`;
+ if(t.registration_closes)return `Registration open - closes ${dLabel(t.registration_closes)}`;
  if(t.registration_opens)return 'Registration open';
  return ''};
 const regOpen=(t:{registration_opens:string|null;registration_closes:string|null})=>{
@@ -132,7 +133,7 @@ export function PublicTournament({id}:{id:string}){
  const live=false;
  const chipCls=t.status==='completed'?'g':live?'live':'a';
  const chipText=t.status==='completed'?'Completed':live?'Live now':regOpen(t)?'Open for entries':'Published';
- const dateText=t.starts_on?`${t.starts_on.slice(0,10)}${t.ends_on&&t.ends_on!==t.starts_on?` to ${t.ends_on.slice(0,10)}`:''}`:'';
+ const dateText=dateRangeLabel(t.starts_on,t.ends_on);
  const catLabel=(id:string)=>data.categories.find(c=>c.id===id)?.label||'Category';
  return <main className="simple-page pub-t pub-t2">
   <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>

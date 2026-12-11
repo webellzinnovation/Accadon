@@ -1,6 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap');
 /* Dark purple glass + neon orange (user approved, Lumelle structure). Applies when body.glass-on.
-   Funnel Display (headings, numbers) + Funnel Sans (body), OFL. Neither has the rupee sign, so Noto Sans is the fallback. */
+   Funnel Display (headings, numbers) + Funnel Sans (body), OFL, self-hosted here.
+   Neither Funnel face has the rupee sign (U+20B9), so Noto Sans, self-hosted in
+   brand-fonts.css, is the fallback in both glass stacks. The Google Fonts @import
+   that used to sit here was blocked by the production CSP and never loaded. */
 @font-face{font-family:'Funnel Display';src:url('/fonts/FunnelDisplay.ttf') format('truetype');font-weight:300 800;font-display:swap}
 @font-face{font-family:'Funnel Sans';src:url('/fonts/FunnelSans.ttf') format('truetype');font-weight:300 800;font-display:swap}
 body.glass-on{--dg-bg:#130c1f;--dg-glass:rgba(255,255,255,.06);--dg-edge:rgba(255,255,255,.12);--dg-ink:#f4eefc;--dg-mute:rgba(244,238,252,.62);--dg-neon:#ff7a1a;--dg-ease:cubic-bezier(.22,1,.36,1);
