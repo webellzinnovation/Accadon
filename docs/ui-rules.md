@@ -60,6 +60,19 @@ page itself never scrolls horizontally.
 (centring pass + card-centre correction pass + shared trunk). Any new
 bracket port copies that algorithm, never re-invents the layout.
 
+## Text reveal
+
+- Every page load and every workspace view change decodes its headings and
+  eyebrow labels: text settles from scrambled glyphs, left to right, in about
+  600ms. One implementation, `src/text-reveal.tsx`, called from App (routes)
+  and LiveWorkspace (views). No per-page copies.
+- Per text node, same-case glyphs, so <em>, <br> and nested spans keep their
+  styling and line breaks do not reflow. Headings only: never inputs, buttons,
+  links, table cells or dialog content.
+- Skipped entirely under prefers-reduced-motion (final text renders as-is).
+- Each text animates once; re-renders and repeat scans skip it. Never blocks
+  pointer events or focus.
+
 ## Dialogs
 
 - AppDialog is the only modal host (native <dialog>, portal, Escape and

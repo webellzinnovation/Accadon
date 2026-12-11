@@ -24,9 +24,10 @@ try{
   if(width===1440){
    await page.goto('http://127.0.0.1:5173/superadmin');await page.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
    await page.locator('.live-role').waitFor();
-   const seen=await page.evaluate(()=>new Promise(res=>{const s=new Set();const t0=performance.now();const tick=()=>{document.querySelectorAll('.live-page-heading h1,.live-list-heading h2,h1,h2').forEach(e=>s.add(e.textContent));performance.now()-t0<2000?requestAnimationFrame(tick):res([...s])};tick()}));
-   console.log('heading texts seen over 2s:',JSON.stringify(seen));
-   if(seen.some(t=>/[#\/]|\d.*[A-Za-z]{2,}.*\d/.test(t)&&!/[a-z]{3}/.test(t)))bad('scrambled text seen');
+   await page.waitForTimeout(1800);
+   const rev=await page.evaluate(()=>{const els=[...document.querySelectorAll('[data-reveal-final]')];return{n:els.length,stuck:els.filter(e=>e.textContent!==e.dataset.revealFinal).map(e=>e.textContent)}});
+   console.log('reveal after settle: marked',rev.n,'stuck',JSON.stringify(rev.stuck));
+   if(rev.stuck.length)bad('heading left scrambled after settle: '+JSON.stringify(rev.stuck.slice(0,3)));
    await page.screenshot({path:`artifacts/wizard/heading-${SHOT}-1440.png`});
   }
   await page.close();

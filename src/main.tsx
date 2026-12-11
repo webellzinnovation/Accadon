@@ -10,6 +10,7 @@ import { TournamentHome } from './TournamentHome';
 import { TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
 import { OverviewConcept } from './OverviewConcept';
+import { useRouteReveal } from './text-reveal';
 import { InquiryForm } from './InquiryForm';
 import './brand-fonts.css';
 import './styles.css';
@@ -72,6 +73,7 @@ function App() {
   const prefix = appBase.replace(/\/$/,'');
   const path = location.hash.startsWith('#/') ? location.hash.slice(1).split('?')[0] : location.pathname;
   const route = (prefix && path.startsWith(prefix+'/') ? path.slice(prefix.length) : path === prefix ? '/' : path).replace(/\/$/,'') || '/';
+  useRouteReveal(route);
   const interest = new URLSearchParams(location.hash.startsWith('#/') ? location.hash.split('?')[1] || '' : location.search).get('interest');
   const validInterest = ['tournaments','coaching','both'].includes(interest || '') ? interest! : 'tournaments';
   let content;
