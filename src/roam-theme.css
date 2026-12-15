@@ -177,10 +177,31 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 
 /* ---------- spacing system: one scale, 4/8/12/16/24/32/48 ---------- */
 :root{--rm-s1:4px;--rm-s2:8px;--rm-s3:12px;--rm-s4:16px;--rm-s5:24px;--rm-s6:32px;--rm-s7:48px;--rm-pad-x:24px}
+/* The radius scale, in one place, so a corner is chosen from the scale and never
+   typed as a number: chips 12, icon squares 16, inputs 18, short cards 24, tall
+   cards 32, sheets 36. A button is a pill, which is half its height rather than a
+   scale value, and a nested element takes its container's radius minus the gap,
+   never below 6. */
+:root{
+ --r-chip:12px;--r-icon:16px;--r-input:18px;--r-card:24px;--r-card-tall:32px;--r-sheet:36px;--r-nested-min:6px;
+ --r-scale:12px 16px 18px 24px 32px 36px;
+}
 @media (min-width:768px){:root{--rm-pad-x:32px}}
 .app-content{padding:var(--rm-s5) var(--rm-pad-x) var(--rm-s7)}
 .tb-bar{margin:var(--rm-s5) var(--rm-pad-x) 0}
 @media (min-width:768px){.tb-bar{margin-top:var(--rm-s6)}}
+/* The bar sticks, so it needs an opaque band under and around it: without one the
+   page scrolls through the gap above it and past its rounded corners, which reads
+   as content leaking over the header. The band carries the same grid paper as the
+   page, so there is no seam, and it sits above content but under the bar. */
+.tb-band{
+ position:sticky;top:0;z-index:40;padding:var(--rm-s5) var(--rm-pad-x) 0;
+ background-color:var(--rm-page);
+ background-image:linear-gradient(var(--rm-grid) 1px,transparent 1px),linear-gradient(90deg,var(--rm-grid) 1px,transparent 1px);
+ background-size:26px 26px;
+}
+@media (min-width:768px){.tb-band{padding-top:var(--rm-s6)}}
+.tb-band .tb-bar{position:static;top:auto;margin:0;z-index:auto}
 .dx{gap:var(--rm-s6)}
 .dx-welcome{margin:0}
 .dx-welcome h1{margin:0 0 var(--rm-s3)}
@@ -1483,3 +1504,13 @@ html{background:var(--ur-ivory)!important}
 .kit-select-field>span,.kit-date-field>span,.draw-swap-row span,.draw-swap-row label{color:#111111}
 /* a dark tile keeps its own ink */
 .ap-tile.is-dark,.ap-tile.is-dark :is(b,span,small),.ap-tile--ink,.ap-tile--ink :is(b,span,small){color:var(--ur-white)}
+
+/* Radius scale, applied at the source to what the audit named off-scale.
+   Chips 12, short cards 24, tall bars 32; an avatar is a circle, which is the
+   pill rule rather than a scale value. */
+.tb-bar{border-radius:var(--r-card)}
+.rm-dock{border-radius:var(--r-card-tall)}
+:is(.live-shell,.live-login) .ui-chip{border-radius:var(--r-chip)}
+.wttx-ava{border-radius:50%}
+.draw-seed-row{border-radius:var(--r-chip)}
+.live-stage-note{border-radius:var(--r-card)}

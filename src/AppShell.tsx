@@ -40,6 +40,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  const inline=items.slice(0,6),overflow=items.slice(6);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell">
+  <div className="tb-band">
   <header className="tb-bar">
    <div className="tb-brand"><span className="tb-mark" role="img" aria-label={brand}><Brand/></span></div>
    <nav className="tb-nav" aria-label={role+' navigation'}>
@@ -59,6 +60,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
     <button type="button" className="tb-menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}>{drawer?'Close':'Menu'}</button>
    </div>
   </header>
+  </div>
   <nav className="rm-dock" aria-label={role+' shortcuts'}>
    {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
    <button type="button" className="rm-dock-centre" aria-label={create?'Create':'Open menu'} aria-expanded={create?createOpen:drawer} aria-controls={create?undefined:'tb-drawer'} aria-haspopup={create?'dialog':undefined} title={create?(direct?direct.label:'Create'):'Open menu'} onClick={openCreate}><KitIcon name="plus"/></button>

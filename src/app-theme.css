@@ -732,3 +732,14 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 .notif-item span{font-size:12px;color:var(--palette-475569);line-height:1.4}
 .notif-item small{font-size:12px;color:#111111}
 @media(max-width:650px){.notif-panel{position:fixed;left:12px;right:12px;top:auto;bottom:16px;width:auto;max-height:60vh}}
+
+/* The actions on a scheduled match are row controls that live inside their own
+   card, under its rows and above its caption. They were inheriting the page's
+   primary-button height, so at 41px against a 44px row they read as the next
+   card's main actions rather than this card's small secondary ones. */
+.draw-match-actions{display:flex;gap:8px;margin:0}
+:is(.live-shell,.console-shell) .draw-match-actions :is(.button,.live-secondary,.live-danger){
+ min-height:30px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;
+ border-radius:12px!important;line-height:1;flex:1;white-space:nowrap;
+}
+.draw-match-actions :is(.button,.live-secondary,.live-danger){min-height:30px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;border-radius:12px!important}

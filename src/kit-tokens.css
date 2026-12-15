@@ -24,7 +24,7 @@
  /* Space — the kit's even scale. */
  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:44px;
  /* Radius — one family. Inner radius = outer - gap. */
- --radius-control:8px;--radius-input:12px;--radius-card:16px;--radius-chip:10px;--radius-popup:20px;
+ --radius-control:8px;--radius-input:12px;--radius-card:16px;--radius-chip:12px;--radius-popup:20px;
  /* Controls */
  --control-lg:52px;--control-md:48px;--control-sm:42px;--control-min:44px;
  /* Motion — 150–300ms, one easing curve. */
