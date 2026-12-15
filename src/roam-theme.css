@@ -719,3 +719,17 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;
  background:transparent!important;padding:0 0 0 var(--ur-sm)!important;height:40px!important;
 }
+
+/* secondary is an outlined pill; the attention state is yellow, not an invented outline */
+.ap .ap-actions .live-secondary,.ap .ap-export-head,.ap .live-secondary,
+.ap .ap-row-actions .live-secondary,.app-dialog .button:not(.primary){
+ background:var(--ur-white)!important;color:var(--ur-black)!important;
+ border:1px solid var(--ur-black)!important;box-shadow:none!important;
+}
+.ap .ap-renewal>span.ap-neutral,.ap .ap-renewal>span.ap-unpaid{
+ background:var(--ur-yellow)!important;color:var(--ur-black)!important;border:0!important;
+}
+/* the sheet's one action owns the width on a phone */
+@media (max-width:430px){
+ .app-dialog .ap-sheet>button,.app-dialog .ap-sheet .ap-sheet-actions button{width:100%!important}
+}
