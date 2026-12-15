@@ -11,7 +11,7 @@ import {Avatar} from './ProfileAvatar';
 type Row={id:string;name:string;photo_url:string|null;package_name:string|null;sessions_left:number|null;renewal_date:string|null;days_to_renewal:number|null;paid:boolean;assessed:boolean};
 type Batch={id:string;name:string;sport:string;schedule_label:string;venue:string;coach_name:string|null;members:number;present_today:number};
 type Need={name:string;reason:string;renewal_date:string|null};
-type Data={totals:{players:number;expiring:number;overdue:number;unpaid:number;unassessed:number;present_today:number;marked_today:number};
+type Data={totals:{players:number;joined_this_month?:number;expiring:number;overdue:number;unpaid:number;unassessed:number;present_today:number;marked_today:number};
  money:{months:string[];paise:number[];unpaid_paise:number;unpaid_count:number};batches:Batch[];players:Row[];needs:Need[]};
 
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
@@ -20,6 +20,20 @@ const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
 const rupeesShort=(paise:number)=>{const r=paise/100;return r>=10000000?'₹'+(r/10000000).toFixed(1)+'Cr':r>=100000?'₹'+(r/100000).toFixed(1)+'L':r>=1000?'₹'+(r/1000).toFixed(1)+'k':'₹'+Math.round(r)};
 const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'A';
 const monthName=(m:string)=>{const [y,mm]=m.split('-');return new Date(Number(y),Number(mm)-1,1).toLocaleDateString(undefined,{month:'short'})};
+/* The days a batch actually runs, read from its own schedule label ("Mon/Wed 5-6 PM").
+   Runs of three or more consecutive days collapse to a range so the line stays short. */
+const WEEK=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const daysRunning=(labels:string[])=>{
+ const seen=new Set<number>();
+ for(const l of labels){for(const m of l.matchAll(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/gi)){const i=WEEK.indexOf(m[1].slice(0,1).toUpperCase()+m[1].slice(1,3).toLowerCase());if(i>=0)seen.add(i)}}
+ const idx=[...seen].sort((a,b)=>a-b);
+ if(!idx.length)return '';
+ const out:string[]=[];let i=0;
+ while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1]===idx[j]+1)j++;
+  if(j-i>=2)out.push(WEEK[idx[i]]+'–'+WEEK[idx[j]]);else for(let k=i;k<=j;k++)out.push(WEEK[idx[k]]);
+  i=j+1}
+ return out.join(', ');
+};
 const pctOf=(n:number,total:number)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
 const plural=(n:number,one:string,many:string)=>n+' '+(n===1?one:many);
 function Meter({label,pct}:{label:string;pct:number}){
@@ -67,9 +81,12 @@ export function AcademyDashboard(){
   </section>
 
   <section className="dx-stats">
-   <article><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small></div></article>
+   <article><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small>
+    <em className="dx-stat-note" title={(t.joined_this_month||0)+' joined in '+new Date().toLocaleDateString(undefined,{month:'long'})}>{t.joined_this_month?t.joined_this_month+' joined in '+new Date().toLocaleDateString(undefined,{month:'short'}):'No new joins'}</em></div></article>
+   <article><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small>
+    <em className="dx-stat-note" title={d.batches.map(b=>b.name+' · '+(b.schedule_label||'no schedule')).join(' / ')}>{daysRunning(d.batches.map(b=>b.schedule_label||''))||'No schedule set'}</em></div></article>
+   <article><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small>
+    <em className="dx-stat-note" title={d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' outstanding':'Nothing outstanding'}>{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise)+' owed':'Nothing owed'}</em></div></article>
   </section>
 
   <div className="dx-grid">

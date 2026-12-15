@@ -950,7 +950,8 @@ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.a
     (SELECT count(*)::int FROM batch_members bm WHERE bm.batch_id=b.id) AS members,
     (SELECT count(*)::int FROM attendance_records r WHERE r.batch_id=b.id AND r.session_date=$2::date AND r.status='present') AS present_today
    FROM batches b LEFT JOIN app_users u ON u.id=b.coach_id WHERE (${scope.replace('academy_id','b.academy_id')}) ORDER BY b.created_at DESC LIMIT 12`,[acad,today]);
-  const totals={players:rows.length,
+  const joined=await one(`SELECT count(*)::int AS n FROM academy_memberships m WHERE m.status='active' AND date_trunc('month',m.accepted_at)=date_trunc('month',CURRENT_DATE) AND (${scope.replace('academy_id','m.academy_id')})`,[acad]);
+  const totals={players:rows.length,joined_this_month:joined[0]?.n||0,
    expiring:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal>=0&&r.days_to_renewal<=7).length,
    overdue:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal<0).length,
    unpaid:rows.filter((r:{paid:boolean})=>!r.paid).length,
