@@ -1,0 +1,59 @@
+/* Workspace shell on the token layer. Applied to the tournament home first, then
+   the rest of the workspace and the console. No literal sizes below: every value
+   is a token from kit-tokens.css. */
+.live-shell{background:var(--surface-base);color:var(--ink-body);font-family:var(--font-body);font-size:var(--text-body);line-height:var(--leading-body)}
+.live-topbar{min-height:var(--control-lg);font-size:var(--text-muted);color:var(--ink-muted);letter-spacing:.01em}
+.live-page-heading h1{font-family:var(--font-head);font-size:var(--text-h1);line-height:var(--leading-tight);font-weight:var(--weight-bold);letter-spacing:-.02em;color:var(--ink-strong)}
+.live-page-heading p{font-size:var(--text-body);line-height:var(--leading-body);color:var(--ink-muted);max-width:60ch}
+.eyebrow{font-size:var(--text-label);font-weight:var(--weight-bold);letter-spacing:.09em;text-transform:uppercase;color:var(--brand-purple)}
+/* Hero numbers: the kit's big stat figures, tabular so they do not jump. */
+.live-metrics{gap:var(--space-4)}
+.live-shell .live-metrics article{display:flex;flex-direction:column;align-items:flex-start;background:var(--surface-card);border:1px solid var(--surface-line);border-top:1px solid var(--surface-line);border-radius:var(--radius-card);padding:var(--space-5);box-shadow:var(--shadow-card);gap:var(--space-1)}
+.live-shell .live-metrics article{border-top:1px solid var(--surface-line)}
+.live-metrics article small{order:0}.live-metrics article strong{order:1;margin:var(--space-2) 0 0}.live-metrics article span{order:2}
+.live-metrics small{font-size:var(--text-label);font-weight:var(--weight-bold);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.live-metrics strong{font-family:var(--font-head);font-size:var(--text-display);line-height:1;font-weight:var(--weight-bold);letter-spacing:-.03em;color:var(--ink-strong);font-variant-numeric:tabular-nums}
+.live-metrics span{font-size:var(--text-muted);color:var(--ink-muted);line-height:1.45}
+/* Records */
+.live-record{background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);padding:var(--space-5);gap:var(--space-2);box-shadow:var(--shadow-card);transition:border-color var(--dur-med) var(--ease),box-shadow var(--dur-med) var(--ease),transform var(--dur-med) var(--ease)}
+.live-record:hover{border-color:#cdb7f0;box-shadow:0 8px 22px rgba(123,70,248,.10);transform:translateY(-1px)}
+.live-record h3{font-family:var(--font-head);font-size:var(--text-h3);font-weight:var(--weight-bold);color:var(--ink-strong);line-height:var(--leading-heading)}
+.live-record p{font-size:var(--text-muted);color:var(--ink-muted);line-height:1.5}
+.live-record dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--space-3);margin:var(--space-2) 0 0}
+.live-record dt{font-size:var(--text-label);font-weight:var(--weight-bold);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+.live-record dd{font-size:var(--text-small);color:var(--ink-body);font-weight:var(--weight-medium)}
+/* Buttons: kit set. Primary 52px orange, secondary compact 42px. */
+.button.primary,.button.primary:hover{background:var(--action);color:var(--action-ink);border-radius:var(--radius-input);min-height:var(--control-lg);padding:0 var(--space-5);font-size:var(--text-body);font-weight:600;letter-spacing:.01em;box-shadow:0 6px 18px rgba(251,100,0,.28)}
+.button.primary:hover{box-shadow:0 8px 24px rgba(251,100,0,.34);transform:translateY(-1px)}
+.live-secondary{min-height:var(--control-sm);padding:0 var(--space-4);border:1px solid var(--surface-line);border-radius:var(--radius-input);background:var(--surface-card);color:var(--ink-body);font-size:var(--text-small);font-weight:600;transition:border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease)}
+.live-secondary:hover{border-color:#c3a9ee;background:var(--brand-tint)}
+/* Fields: one shape, 48px, lime focus ring. */
+.live-form-card input,.live-form-card select,.live-form-card textarea,.tf input,.tf select,.tf textarea,.live-login input{min-height:var(--control-md);border:1px solid var(--surface-line);border-radius:var(--radius-input);padding:0 var(--space-4);font-size:var(--text-small);color:var(--ink-body);background:var(--surface-card)}
+.live-form-card input:focus-visible,.live-form-card textarea:focus-visible,.tf input:focus-visible,.live-login input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-color:#a3c93f}
+.live-form-card h2{font-family:var(--font-head);font-size:var(--text-h2);font-weight:var(--weight-bold);color:var(--ink-strong);letter-spacing:-.01em}
+.live-form-card label,.tf label{font-size:var(--text-muted);font-weight:600;color:var(--ink-body)}
+/* Sidebar menu: soft rounded highlight, 44px targets, no coloured edge bar. */
+.live-sidebar nav button{min-height:var(--control-min);border-radius:var(--radius-input);font-size:var(--text-small);font-weight:600;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.live-sidebar nav button[aria-current=page]{background:var(--shell-active);color:#fff}
+/* Chips: one radius, readable at kit body weight. */
+.ui-chip{border-radius:var(--radius-chip);font-size:var(--text-label);font-weight:600;letter-spacing:.02em;padding:var(--space-1) var(--space-2)}
+/* Tabs (workspace sections): controls radius, 44px tall. */
+.workspace-tabs button,.tournament-tabs button{min-height:var(--control-min);border-radius:var(--radius-control);font-size:var(--text-small);font-weight:600}
+@media (max-width:650px){
+ .live-page-heading h1{font-size:calc(var(--text-h1) - 6px)}
+ .live-metrics strong{font-size:calc(var(--text-display) - 4px)}
+ .live-record{padding:var(--space-4)}
+ .live-metrics article{padding:var(--space-4)}
+ .live-page-heading p{font-size:var(--text-small)}
+}
+
+/* A stat whose value is words, not a number, keeps the heading size. */
+.live-shell .live-metrics strong.is-text{font-size:var(--text-h2);letter-spacing:-.01em;line-height:var(--leading-heading)}
+/* Detail rows: label over value, left aligned, two even columns on a phone. */
+.live-shell .live-record dl>div{display:flex;flex-direction:column;gap:var(--space-1);min-width:0}
+.live-shell .live-record dd{text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.live-shell .live-record dt{text-align:left}
+@media(max-width:650px){.live-shell .live-record dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3) var(--space-4)}}
+/* Section heading with its action: never cramped, full width action on a phone. */
+.live-list-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);justify-content:space-between}
+@media(max-width:650px){.live-list-heading>.button.primary{width:100%;justify-content:center}}

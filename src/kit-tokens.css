@@ -1,0 +1,44 @@
+/* THE TOKEN LAYER. Values come from the approved UI kit
+   (webellzinnovation.github.io/Accadon/ui-kit.html, 2026-12-05) and from
+   /memory/knowledge/preferences/design/accadon-design.md. Every page reads these;
+   a page never writes its own size, gap, radius or colour. If a value is missing
+   here, this file is wrong, not the page. */
+:root{
+ /* Colour — shell */
+ --shell-header:#ebdfff;--shell-sidebar:#231139;--shell-footer:#30194a;--shell-active:#3b2059;
+ /* Colour — content */
+ --surface-base:#f8fafc;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
+ --ink-strong:#0f172a;--ink-body:#334155;--ink-muted:#64748b;--ink-faint:#94a3b8;
+ /* Colour — action and accent */
+ --action:#fb6400;--action-ink:#ffffff;--brand-orange:#fe8616;--lime:#bdf522;--lime-ink:#4d7c0f;
+ --brand-purple:#7b46f8;--brand-deep:#3d1f63;--brand-tint:#f2e9ff;
+ /* Colour — semantic */
+ --ok-bg:#ecfdf5;--ok-ink:#047857;--pending-bg:#fffbeb;--pending-ink:#b45309;--danger-bg:#fff1f2;--danger-ink:#be123c;
+ /* Type — kit scale. Body 17/1.6, muted 14, eyebrow 12 caps. */
+ --font-head:'Space Grotesk','Noto Sans',system-ui,sans-serif;
+ --font-body:'Archivo','Noto Sans',system-ui,sans-serif;
+ --text-display:44px;--text-h1:34px;--text-h2:24px;--text-h3:20px;--text-body:17px;--text-small:15px;--text-muted:14px;--text-label:12px;
+ --leading-tight:1.12;--leading-heading:1.22;--leading-body:1.6;
+ --weight-regular:400;--weight-medium:500;--weight-bold:700;
+ /* Space — the kit's even scale. */
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:44px;
+ /* Radius — one family. Inner radius = outer - gap. */
+ --radius-control:8px;--radius-input:12px;--radius-card:16px;--radius-chip:10px;--radius-popup:20px;
+ /* Controls */
+ --control-lg:52px;--control-md:48px;--control-sm:42px;--control-min:44px;
+ /* Motion — 150–300ms, one easing curve. */
+ --dur-fast:150ms;--dur-med:220ms;--dur-slow:300ms;--ease:cubic-bezier(.22,1,.36,1);
+ /* Elevation and focus */
+ --shadow-card:0 1px 2px rgba(15,23,42,.05);--shadow-pop:0 18px 44px rgba(30,41,59,.16);
+ --focus-ring:#65a30d;
+}
+/* Themed scrollbars, app-wide. */
+*{scrollbar-width:thin;scrollbar-color:#c7b6dd transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:#c7b6dd;border-radius:var(--radius-chip);border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:#a98bd0;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion: reduce){
+ :root{--dur-fast:0ms;--dur-med:0ms;--dur-slow:0ms}
+ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}

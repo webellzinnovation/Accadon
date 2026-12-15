@@ -15,6 +15,8 @@ import { InquiryForm } from './InquiryForm';
 import './brand-fonts.css';
 import './styles.css';
 import './app-theme.css';
+import './kit-tokens.css';
+import './kit-workspace.css';
 import './glass-theme.css';
 import './dark-theme.css';
 import './overview-concept.css';
@@ -97,7 +99,7 @@ function App() {
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
   else content = <SimplePage><h1>Page not found.</h1><p>Use the link above to return to Accadon.</p></SimplePage>;
   if (route.startsWith('/sites/') || route === '/overview-concept') return content;
-  const appShell = ['/app','/app/login','/superadmin','/partner','/partner/register','/partner/onboarding','/live-preview'].includes(route) || route.startsWith('/app/tournaments/');
+  const appShell = ['/app','/app/login','/superadmin','/partner','/partner/register','/partner/onboarding','/live-preview','/signin-as'].includes(route) || route.startsWith('/app/tournaments/');
   return <><a href="#main" className="skip-link">Skip to content</a>{!appShell&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div>{content}</div>}{!appShell&&<Footer/>}</>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
