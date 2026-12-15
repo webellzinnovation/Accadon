@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {plural} from './plural';
 import {api} from './LiveWorkspace';
 import {AppDialog} from './AppDialog';
 import {KitIcon} from './KitIcon';
@@ -103,7 +104,7 @@ export function PlayersPage(){
     <button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button>
    </>}/>
   <div className="ap-sync">
-   <div><b>Live database</b><small>Last read {readAt||'just now'} · {d.counts.players} players · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
+   <div><b>Live database</b><small>Last read {readAt||'just now'} · {plural(d.counts.players,'player')} · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
    <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button></div>
   </div>
   {flash&&<Flash message={flash} onDone={()=>setFlash('')}/>}
@@ -202,7 +203,7 @@ export function PlayersPage(){
     </>}
    </div>
   </AppDialog>}
-  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button></footer>
+  <footer className="ap-foot"><span>{plural(d.counts.players,'player')} · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button></footer>
  </div>;
 }
 
@@ -241,7 +242,7 @@ export function AssessmentsPage(){
      <button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>
     </li>)}</ul>
    </div>}
-  <footer className="ap-foot"><span>{d.totals.logs} logs · {d.totals.assessed} of {d.rows.length} players assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
+  <footer className="ap-foot"><span>{plural(d.totals.logs,'log')} · {d.totals.assessed} of {plural(d.rows.length,'player')} assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
   {assessFor&&<AppDialog title={'Assess '+assessFor.name} onClose={()=>setAssessFor(null)}>
    <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const before=assessFor,rating=Number(f.get('rating'));void (async()=>{try{await api('/assessments','POST',{profile_id:before.id,rating,assessed_on:new Date().toISOString().slice(0,10),strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load();if(before.logs===0)celebrate('first_assessment');else if(before.rating!==null&&before.rating<3&&rating>=3)celebrate('level_up')}catch(err){setError((err as Error).message)}})()}}>
     <label>Rating (1-5)<select name="rating" defaultValue={String(assessFor.rating||3)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} · {n>=4?'Advanced':n>=3?'Intermediate':'Beginner'}</option>)}</select></label>

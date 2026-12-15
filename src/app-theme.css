@@ -748,3 +748,11 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
    actions, so a page carries one secondary button style rather than three.
    Specificity has to beat the 42px primary-height rule above. */
 .live-shell .tour-ws-fixture .live-secondary{min-height:30px!important;height:30px;padding:0 12px!important;font-size:12px!important;border-radius:var(--r-chip)!important}
+
+/* A seed row names whose seed it is on its own line, so the row is not a dash and
+   a button with no subject. The label was being squeezed to nothing by the input. */
+.draw-seed-row{flex-wrap:wrap}
+.draw-seed-row>span{flex:1 1 100%;min-width:0;font-size:13px;color:#111111;overflow-wrap:anywhere}
+.draw-seed-row>span b{font-weight:800;margin-right:6px}
+.draw-seed-row input{flex:1 1 120px;min-width:0}
+.draw-seed-row button{flex:0 0 auto}
