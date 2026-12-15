@@ -189,7 +189,7 @@ export function liveRouter(pool?:pg.Pool){
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
   const buildView=async(draw:{id:string;format:string}|undefined)=>{
-    const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
+    const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
     let standings:null|{name:string;played:number;won:number;drawn:number;lost:number;points:number}[]=null;
     if(draw&&draw.format==='round_robin'){
      const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
@@ -224,7 +224,12 @@ export function liveRouter(pool?:pg.Pool){
  router.post('/partner/onboarding/complete',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['academy_admin']);await transaction(pool!,async c=>{const ac=(await c.query('SELECT onboarding_data FROM academies WHERE id=$1 FOR UPDATE',[a.academy_id])).rows[0];if(!ac)throw new HttpError(404,'Academy not found.');const d=ac.onboarding_data||{};if(!d.basics||!d.sports)throw new HttpError(422,'Finish the academy basics and sports steps first.');await c.query('UPDATE academies SET published=true,onboarding_step=5 WHERE id=$1',[a.academy_id]);await audit(c,a,'onboarding_completed',a.academy_id!,a.academy_id)});res.json({published:true})}catch(e){next(e)}});
  router.post('/logout',async(_req,res,next)=>{try{await pool!.query('DELETE FROM app_sessions WHERE token_hash=$1',[res.locals.tokenHash]);const secure=process.env.NODE_ENV==='production'?'; Secure':'';res.setHeader('Set-Cookie',[`accadon_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`,`accadon_impersonator=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`]);res.json({signedOut:true})}catch(e){next(e)}});
  router.post('/password',async(req,res,next)=>{try{const actor=res.locals.actor as Actor;const input=z.object({current_password:z.string().min(1).max(128),new_password:password}).parse(req.body);const user=(await pool!.query('SELECT password_hash FROM app_users WHERE id=$1',[actor.id])).rows[0];if(!await verifyPassword(input.current_password,user.password_hash))throw new HttpError(401,'Current password is incorrect.');const hash=await hashPassword(input.new_password);await transaction(pool!,async c=>{await c.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[hash,actor.id]);await c.query('DELETE FROM app_sessions WHERE user_id=$1',[actor.id]);await audit(c,actor,'password_changed',actor.id,actor.academy_id)});res.json({saved:true,signInAgain:true})}catch(e){next(e)}});
- async function assertStudentRoom(c:{query:(q:string,v?:unknown[])=>Promise<{rows:any[]}>},academyId:string,profileId:string){const sub=(await c.query('SELECT p.limits,p.name FROM academy_subscriptions s JOIN plans p ON p.id=s.plan_id WHERE s.academy_id=$1',[academyId])).rows[0];const cap=sub?.limits?.students;if(cap==null)return;const already=(await c.query("SELECT 1 FROM academy_memberships WHERE academy_id=$1 AND profile_id=$2 AND status='active' LIMIT 1",[academyId,profileId])).rows.length>0;if(already)return;const n=(await c.query("SELECT count(DISTINCT profile_id)::int AS n FROM academy_memberships WHERE academy_id=$1 AND status='active'",[academyId])).rows[0].n;if(n>=Number(cap))throw new HttpError(409,`Your ${sub.name} plan includes up to ${cap} students. Upgrade your plan to add more.`)}
+ /* A match carries player profiles; a notice goes to the account behind the profile. */
+async function accountsOf(profileIds:string[]):Promise<string[]>{
+ const ids=profileIds.filter(Boolean);if(!ids.length)return [];
+ const rows=(await pool!.query('SELECT DISTINCT account_id FROM player_profiles WHERE id=ANY($1::uuid[]) AND account_id IS NOT NULL',[ids])).rows as {account_id:string}[];
+ return rows.map(r=>r.account_id)}
+async function assertStudentRoom(c:{query:(q:string,v?:unknown[])=>Promise<{rows:any[]}>},academyId:string,profileId:string){const sub=(await c.query('SELECT p.limits,p.name FROM academy_subscriptions s JOIN plans p ON p.id=s.plan_id WHERE s.academy_id=$1',[academyId])).rows[0];const cap=sub?.limits?.students;if(cap==null)return;const already=(await c.query("SELECT 1 FROM academy_memberships WHERE academy_id=$1 AND profile_id=$2 AND status='active' LIMIT 1",[academyId,profileId])).rows.length>0;if(already)return;const n=(await c.query("SELECT count(DISTINCT profile_id)::int AS n FROM academy_memberships WHERE academy_id=$1 AND status='active'",[academyId])).rows[0].n;if(n>=Number(cap))throw new HttpError(409,`Your ${sub.name} plan includes up to ${cap} students. Upgrade your plan to add more.`)}
 router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);res.json({academies:(await pool!.query(`SELECT a.id,a.name,a.city,a.published,a.onboarding_step,a.approval_status,a.tournaments_enabled,a.created_at,
     s.plan_id,s.status AS plan_status,p.name AS plan_name,
     (SELECT count(*)::int FROM academy_memberships m WHERE m.academy_id=a.id AND m.status='active') AS students
@@ -344,7 +349,8 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    const drawFormat:string=cat?.format||t.format;
    if(!supportedDrawFormats.includes(drawFormat as never))throw new HttpError(422,`Draw generation for ${drawFormat.replaceAll('_',' ')} is not available yet. Round robin, single elimination and groups + elimination are supported.`);
    const groupCount=bodyGroups;
-   const entries=(await c.query(`SELECT e.player_id,u.display_name FROM tournament_entries e JOIN app_users u ON u.id=e.player_id WHERE e.tournament_id=$1 AND e.status='accepted'${cat?' AND e.category_id=$2':''} ORDER BY e.seed IS NULL, e.seed, e.created_at`,cat?[id,cat.id]:[id])).rows;
+   // the entrant is the player profile: a family entry is paid by the guardian but played by the child
+   const entries=(await c.query(`SELECT COALESCE(e.profile_id,e.player_id) AS player_id,e.player_id AS account_id,COALESCE(pp.display_name,u.display_name) AS display_name FROM tournament_entries e JOIN app_users u ON u.id=e.player_id LEFT JOIN player_profiles pp ON pp.id=e.profile_id WHERE e.tournament_id=$1 AND e.status='accepted'${cat?' AND e.category_id=$2':''} ORDER BY e.seed IS NULL, e.seed, e.created_at`,cat?[id,cat.id]:[id])).rows;
    if(entries.length<2)throw new HttpError(422,cat?`${cat.label} needs at least 2 accepted entries before it can be drawn. Review entries first.`:'A draw needs at least 2 accepted entries. Review entries first.');
    const ids=entries.map((e:{player_id:string})=>e.player_id);
    const specs=drawFormat==='round_robin'?roundRobin(ids):drawFormat==='groups_elimination'?groupsElimination(ids,groupCount):singleElimination(ids);
@@ -358,7 +364,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    if(drawFormat==='single_elimination')for(const m of specs.filter(m=>m.status==='bye'&&m.round===1&&specs.some(x=>x.round===2))){
     const np=Math.ceil(m.position/2);
     await c.query(`UPDATE tournament_matches SET ${m.position%2?'player_a':'player_b'}=$3 WHERE draw_id=$1 AND round=2 AND position=$2`,[drawId,np,m.winner_id]);}
-   await audit(c,a,'draw_generated',drawId,t.academy_id);result={drawId,matches:specs.length,entries:entries.length};drawNotice={players:entries.map((e:{player_id:string})=>e.player_id),tname:t.name,academy:t.academy_id}});
+   await audit(c,a,'draw_generated',drawId,t.academy_id);result={drawId,matches:specs.length,entries:entries.length};drawNotice={players:entries.map((e:{account_id:string})=>e.account_id),tname:t.name,academy:t.academy_id}});
   if(drawNotice)for(const p of (drawNotice as {players:string[]}).players)await notify(pool!,p,{kind:'draw_generated',title:'Draw published',body:`The draw for ${(drawNotice as {tname:string}).tname} is out. Check your matches.`,link:'#/app/draws',academyId:(drawNotice as {academy:string|null}).academy}).catch(()=>{});
   res.status(201).json(result)}catch(e){next(e)}});
  router.post('/tournaments/:id/draw/swap',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
@@ -389,9 +395,13 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const activeDraws=(await pool!.query("SELECT d.*,c.label AS category_label FROM tournament_draws d LEFT JOIN tournament_categories c ON c.id=d.category_id WHERE d.tournament_id=$1 AND d.status='active' ORDER BY d.created_at",[id])).rows;
   const draw=wantCat?activeDraws.find(d=>d.category_id===wantCat):(activeDraws.find(d=>!d.category_id)||activeDraws[0]);
   if(!draw)throw new HttpError(404,wantCat?'No draw has been generated for this category yet.':'No draw has been generated for this tournament yet.');
-  const all=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  const all=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
   // an entrant reads their own path only: the matches they play in, nothing from another player's side of the bracket
-  const matches=ownOnly?all.filter(m=>m.player_a===a.id||m.player_b===a.id):all;
+  let matches=all;
+  if(ownOnly){
+   const mine=(await pool!.query("SELECT id FROM player_profiles WHERE account_id=$1 UNION SELECT child_profile_id FROM guardian_profile_links WHERE guardian_account_id=$1 AND status='verified'",[a.id])).rows as {id:string}[];
+   const vis=new Set(mine.map(r=>r.id));
+   matches=all.filter(m=>vis.has(m.player_a)||vis.has(m.player_b))}
   res.json({draw,matches,own_only:ownOnly,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
  router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
@@ -461,7 +471,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    if(champion){const entrants=(await c.query("SELECT player_id FROM tournament_entries WHERE tournament_id=$1 AND status='accepted'",[m.tournament_id])).rows.map((r:{player_id:string})=>r.player_id);(notice as {champion?:{players:string[];body:string}}).champion={players:entrants,body:`Champion decided in ${m.tournament_name}: ${nm[champion]} takes the title.`}}
   });
   const n=notice as {players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}|null;
-  if(n){for(const pl of n.players)await notify(pool!,pl,{kind:'match_result',title:'Match result recorded',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy}).catch(()=>{});
+  if(n){for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_result',title:'Match result recorded',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy}).catch(()=>{});
    if(n.champion)for(const pl of n.champion.players)await notify(pool!,pl,{kind:'champion_decided',title:'Champion decided',body:n.champion.body,link:'#/app/draws',academyId:n.academy}).catch(()=>{})}
   res.json({saved:true})}catch(e){next(e)}});
  router.patch('/matches/:id/schedule',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
@@ -484,7 +494,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    }
   });
   const n=notice as {players:string[];body:string;academy:string|null}|null;
-  if(n)for(const pl of n.players)await notify(pool!,pl,{kind:'match_scheduled',title:'Fixture scheduled',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy}).catch(()=>{});
+  if(n)for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_scheduled',title:'Fixture scheduled',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy}).catch(()=>{});
   // A fixture that has both players and a table is ready for that table's umpire.
   try{const row=(await pool!.query(`SELECT m.court,m.player_a,m.player_b,t.id AS tournament_id,t.name,t.academy_id FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1`,[id])).rows[0];
    if(row&&row.court&&row.player_a&&row.player_b){
@@ -510,7 +520,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    const rows=(await pool!.query(`SELECT m.id,m.round,m.position,m.court,m.scheduled_at,m.status,d.format,
      pa.display_name AS player_a_name,pb.display_name AS player_b_name
     FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id
-    LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b
+    LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b
     WHERE d.tournament_id=$1 AND d.status='active' AND m.status='scheduled' AND m.player_a IS NOT NULL AND m.player_b IS NOT NULL
     ORDER BY m.round,m.position`,[s.tournament_id])).rows;
    const mine=s.role==='umpire'&&s.court_name?rows.filter(m=>m.court===s.court_name):rows;
@@ -739,7 +749,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const resCat=z.uuid().optional().parse(req.query.category_id);
   const draw=(await pool!.query("SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND category_id IS NOT DISTINCT FROM $2",[id,resCat??null])).rows[0];
   if(!draw)throw new HttpError(404,'No results yet - a draw has not been generated for this tournament.');
-  const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
   if(draw.format==='round_robin'){
    const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
    res.json({format:draw.format,standings:roundRobinStandings(matches).map(r=>({...r,name:names[r.player_id]||'Unknown player'})),complete:matches.every(m=>m.status!=='scheduled')});return}
