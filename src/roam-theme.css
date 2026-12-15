@@ -826,7 +826,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 }
 .app-dialog .ap-sheet-facts>div{position:relative;padding:var(--ur-lg) 0!important;margin:0!important}
 .app-dialog .ap-sheet-facts>div::after{
- content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10);
+ content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(17,17,17,.20);
 }
 .app-dialog .ap-sheet-facts>div:last-child::after{display:none}
 .app-dialog .ap-sheet-facts dt{
@@ -923,15 +923,17 @@ dialog.app-dialog[data-scroll-end="more"]{
   column-gap:var(--ur-xl)!important;row-gap:0!important;
  }
  .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div{padding:var(--ur-lg) 0!important}
- /* the rule under the top row runs to the middle of the gutter so the two cells make one line */
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(1)::after{right:calc(-1 * var(--ur-xl) / 2)!important}
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::after{left:calc(-1 * var(--ur-xl) / 2)!important}
- /* no trailing rule after the bottom row */
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(3)::after{display:none!important}
- /* the rule between the two columns sits in the gutter, clear of the card's top and bottom edges */
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(even)::before{
-  content:'';position:absolute;left:calc(-1 * var(--ur-xl) / 2);width:1px;background:rgba(17,17,17,.10);
+ /* one continuous rule under the top row: a single line spanning both columns and the gutter,
+   so there is no seam and no overlap where the cells meet */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(1)::after{
+  left:0!important;right:auto!important;width:calc(200% + var(--ur-xl))!important;
  }
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::before{top:var(--ur-lg);bottom:0}
- .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(4)::before{top:0;bottom:var(--ur-lg)}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(n+2)::after{display:none!important}
+ /* one continuous rule between the columns, in the centre of the gutter, stopping 1px clear of the
+   horizontal rule so the crossing is a clean plus and not a darker patch */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(even)::before{
+  content:'';position:absolute;left:calc(-1 * var(--ur-xl) / 2);width:1px;background:rgba(17,17,17,.20);
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::before{top:var(--ur-lg);bottom:1px}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(4)::before{top:1px;bottom:var(--ur-lg)}
 }
