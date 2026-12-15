@@ -432,3 +432,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
  .app-dialog .ap-sheet-facts{grid-template-columns:1fr!important;gap:var(--rm-s3)!important}
  .app-dialog .ap-sheet-facts dd{font-size:14px}
 }
+/* sheet: use the height that is actually available and keep the last line clear */
+.app-dialog{max-height:92dvh!important}
+.app-dialog .ap-sheet{gap:var(--rm-s3)!important}
+.app-dialog .ap-sheet-facts{gap:var(--rm-s2) var(--rm-s4)!important}
