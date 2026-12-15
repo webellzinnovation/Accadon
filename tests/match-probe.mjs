@@ -13,7 +13,7 @@ try{
  await p.evaluate(()=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'draws-admin@example.test'})}));
  await p.goto('http://127.0.0.1:5173/academy/players');await p.waitForTimeout(2200);
  const out=await p.evaluate(()=>{
-  const el=document.querySelector('.ap-search input');
+  const el=document.querySelector('.ap-filters');
   const chain=[];let n=el;while(n&&chain.length<5){const b=n.getBoundingClientRect();chain.push({tag:n.tagName,cls:String(n.className).slice(0,60),x:Math.round(b.x),right:Math.round(b.right)});n=n.parentElement}
   const hits=[];
   for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules}catch{continue}
