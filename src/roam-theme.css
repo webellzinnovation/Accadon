@@ -369,7 +369,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 /* ---------- root fix 3: beat the !important gradient in app-theme.css:74 ---------- */
 :is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
  background:var(--rm-card)!important;background-image:none!important;
- border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--ur-rs-input)!important;
  color:var(--rm-ink)!important;box-shadow:none!important;
 }
 :is(.live-shell) :is(input,select,textarea):focus{
@@ -1309,3 +1309,65 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 .cr-sheet li b{display:block;font-family:var(--ur-sans);font-size:15px;font-weight:700;color:var(--ur-black)}
 .cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;color:var(--ur-grey);margin-top:2px}
 .cr-sheet li svg{flex:0 0 auto;width:18px;height:18px;color:var(--ur-black)}
+
+/* ============================================================
+   CONCENTRIC CORNERS
+   A rounded surface sitting inside another rounded surface takes the outer
+   radius minus the gap between them, so the two curves run parallel. Clamped
+   at 6px so a small element never goes square.
+   Circles stay circles and pills stay pills: the rule is for nested surfaces,
+   not for round controls. Inputs and buttons keep the control radius.
+   ============================================================ */
+:root{
+ --ur-r-nested:max(6px,calc(var(--ur-r-card) - var(--ur-sm)));   /* 8px gap  */
+ --ur-r-nested-lg:max(6px,calc(var(--ur-r-card) - var(--ur-lg))); /* 16px gap */
+ --ur-r-nested-md:max(6px,calc(var(--ur-r-card) - var(--ur-md))); /* 12px gap */
+}
+/* figure tiles: the icon square sits 8px inside the card */
+.dx .dx-stats .dx-stat-icon{border-radius:var(--ur-r-nested)!important}
+/* accordion rows sit 16px inside their card */
+.dx .dx-accordion .dx-acc-row{border-radius:var(--ur-r-nested-lg)!important}
+/* week events sit 16px inside the week card */
+.dx .dx-week .dx-event{border-radius:var(--ur-r-nested-lg)!important}
+/* the player tile's own inner surface */
+.ap .ap-tile .ap-tile-open{border-radius:var(--ur-r-nested-md)!important}
+/* the search field sits 16px inside the filter panel */
+.ap .ap-panel .ap-search{border-radius:var(--ur-r-nested-lg)!important}
+
+/* ============================================================
+   RADIUS SCALE, KEYED TO THE ELEMENT'S OWN SIZE
+   The curve carries the same optical weight whatever the box is: a short box
+   gets a short curve, a tall card a wider one. Nothing inherits a neighbour's
+   number. Inside another rounded surface the value is the parent's radius minus
+   the gap, clamped so it never drops below the scale value for its own class.
+      chips in rows          12
+      icon squares           16
+      inputs and search      18
+      short cards (to 180)   24
+      tall cards (over 180)  32
+      sheet and dialogs      36
+      buttons                pill
+   ============================================================ */
+:root{
+ --ur-rs-chip:12px;--ur-rs-icon:16px;--ur-rs-input:18px;--ur-rs-card-short:24px;--ur-rs-card-tall:32px;--ur-rs-sheet:36px;--ur-rs-pill:999px;
+ --app-input-radius:var(--ur-rs-input);
+}
+/* chips and small pills sitting in rows */
+.ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
+.dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}
+/* icon squares inside cards, and the outlined header controls */
+.dx .dx-stats .dx-stat-icon{border-radius:max(var(--ur-rs-icon),calc(var(--ur-rs-card-short) - var(--ur-sm)))!important}
+.tb-bar .tb-icon,.tb-bar .tb-menu,.tb-bar .notif-button{border-radius:var(--ur-rs-icon)!important}
+/* inputs and the search field */
+.tb-shell .ap .ap-acct-form input,.tb-shell .ap .ap-search input,.tb-shell .ap .ap-search,.ap .ap-search,.ap .ap-search input,.ap .ap-acct-card .ap-acct-form input,.ap .ap-acct-form input,.ap .ap-filters select,.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:var(--ur-rs-input)!important}
+/* short cards: the figure tiles, the meters card, the week strip */
+.dx .dx-stats article,.dx .dx-card,.dx .dx-week,.dx .dx-accordion,.ap .ap-tile,.ap .ap-panel,.ap .ap-sync,.ap .ap-list>ul{border-radius:var(--ur-rs-card-short)!important}
+/* tall cards: a card that carries a chart, a list of rows or a whole account */
+.dx .dx-card:has(.dx-bars),.dx .dx-card:has(.dx-ring),.dx .dx-card:has(.dx-list),.ap .ap-acct-card,.ap .ap-sheet,.app-dialog:not(.cr-sheet){border-radius:var(--ur-rs-card-tall)!important}
+/* nested surfaces take the parent's radius minus the gap */
+.dx .dx-accordion .dx-acc-row{border-radius:max(6px,calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+.dx .dx-week .dx-event{border-radius:max(var(--ur-rs-chip),calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+.ap .ap-tile .ap-tile-open{border-radius:max(var(--ur-rs-chip),calc(var(--ur-rs-card-short) - var(--ur-md)))!important}
+.ap .ap-panel .ap-search{border-radius:max(var(--ur-rs-input),calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+/* the create sheet */
+.cr-sheet{border-radius:var(--ur-rs-sheet)!important}

@@ -22,8 +22,9 @@ try{
  const target=players.find(p=>p.package_name)||players[0];
 
  // edit a player
- const editPlayer=await call(admin,'/academy/players/'+target.id,'PATCH',{name:target.name+' Edited'});
- rows.push({workflow:'edit a player',call:'PATCH /academy/players/:id',status:editPlayer.status,ok:editPlayer.status<300});
+ const editPlayer=await call(admin,'/academy/players/'+target.id,'PATCH',{name:target.name+' Edited',phone:'+919000000001'});
+ const editedAfter=(await call(admin,'/academy/players')).body.players.find(p=>p.id===target.id);
+ rows.push({workflow:'edit a player',call:'PATCH /academy/players/:id',status:editPlayer.status,ok:editPlayer.status<300&&editedAfter?.name===target.name+' Edited'&&editedAfter?.phone==='+919000000001',proof:editedAfter?.name+' / '+editedAfter?.phone});
 
  // edit a plan
  const pack=subs.packages[0];
@@ -42,12 +43,19 @@ try{
  const renewAfter=(await call(admin,'/academy/subscriptions')).body.rows.find(r=>r.id===memb.profile_id);
  rows.push({workflow:'renew a subscription',call:'POST /memberships/:id/package (second cycle)',status:renew.status,ok:renew.status<300&&renewAfter?.renewal_date?.startsWith('2027-02'),proof:renewAfter?.renewal_date});
 
+ // record a payment against the package row
+ const subRow=(await call(admin,'/academy/subscriptions')).body.rows.find(r=>r.package_row_id);
+ const pay=subRow?await call(admin,'/member-packages/'+subRow.package_row_id,'PATCH',{payment_status:'paid',payment_mode:'cash',payment_note:'Paid at the desk'}):{status:'no package row'};
+ const payAfter=subRow?(await call(admin,'/academy/subscriptions')).body.rows.find(r=>r.package_row_id===subRow.package_row_id):null;
+ rows.push({workflow:'record a payment',call:'PATCH /member-packages/:id',status:pay.status,ok:pay.status<300&&payAfter?.paid===true,proof:pay.body?.error||('paid reads '+payAfter?.paid)});
+
  // edit an assessment
  const aRows=(await call(admin,'/academy/assessments')).body.rows;
- const assessList=(await call(admin,'/assessments?profile_id='+aRows[0].id)).body.assessments;
+ const withLogs=aRows.find(r=>r.logs>0)||aRows[0];
+ const assessList=(await call(admin,'/assessments?profile_id='+withLogs.id)).body.assessments;
  const aId=assessList[0]?.id;
  const editAssess=aId?await call(admin,'/assessments/'+aId,'PATCH',{rating:5,focus:'Edited focus'}):{status:'no assessment row'};
- const assessAfter=aId?(await call(admin,'/assessments?profile_id='+aRows[0].id)).body.assessments.find(x=>x.id===aId):null;
+ const assessAfter=aId?(await call(admin,'/assessments?profile_id='+withLogs.id)).body.assessments.find(x=>x.id===aId):null;
  rows.push({workflow:'edit an assessment',call:'PATCH /assessments/:id',status:editAssess.status,ok:editAssess.status<300&&assessAfter?.rating===5,proof:assessAfter?.rating});
 
  // mark attendance
@@ -63,9 +71,27 @@ try{
  rows.push({workflow:'create a tournament',call:'POST /tournaments',status:tourn.status,ok:tourn.status<300&&!!tourns,proof:tourns?.id?'row present':tourn.body?.error});
 
  // enter a player on the academy's behalf
- const entry=tourns?await call(admin,'/entries','POST',{tournament_id:tourns.id,player_id:players[0].id}):{status:'no tournament'};
- const entryAfter=tourns?(await call(admin,'/entries?tournament_id='+tourns.id)).body.entries?.find(e=>e.tournament_id===tourns.id):null;
- rows.push({workflow:'academy enters a player on their behalf',call:'POST /entries',status:entry.status,ok:entry.status<300,proof:entry.body?.error||String(JSON.stringify(entry.body||{})).slice(0,60),sourceRecorded:entryAfter?('source' in entryAfter?entryAfter.source:'no source field in payload'):'no entry row'})
+ const entry=tourns?await call(admin,'/entries','POST',{tournament_id:tourns.id,profile_id:players[0].id}):{status:'no tournament'};
+ const entryAfter=tourns?(await call(admin,'/entries')).body.entries?.find(e=>e.tournament_id===tourns.id):null;
+ rows.push({workflow:'academy enters a player on their behalf',call:'POST /entries',status:entry.status,ok:entry.status<300,proof:entry.body?.error||String(JSON.stringify(entry.body||{})).slice(0,60),sourceRecorded:entryAfter?entryAfter.entry_source:'no entry row'})
+
+ // a self entry records source self
+ const selfP=await open('draws-p1@example.test');
+ const selfEntry=tourns?await call(selfP,'/entries','POST',{tournament_id:tourns.id}):{status:'no tournament'};
+ const selfAfter=tourns?(await call(admin,'/entries')).body.entries?.filter(e=>e.tournament_id===tourns.id).pop():null;
+ rows.push({workflow:'player enters themselves',call:'POST /entries as a player',status:selfEntry.status,ok:selfEntry.status<300&&selfAfter?.entry_source==='self',proof:selfEntry.body?.error||('source reads '+selfAfter?.entry_source)});
+
+ // draw, then a score, on the academy-created tournament
+ let drawRes={status:'no tournament'},scoreRes={status:'no match'};
+ if(tourns){
+  drawRes=await call(admin,'/tournaments/'+tourns.id+'/draw','POST',{});
+  const matches=(await call(admin,'/tournaments/'+tourns.id+'/draw')).body;
+  const first=matches?.matches?.[0]||matches?.draw?.matches?.[0];
+  if(first)scoreRes=await call(admin,'/matches/'+first.id+'/score','POST',{score_a:11,score_b:7,sets:[{a:11,b:7}]});
+  const after=(await call(admin,'/tournaments/'+tourns.id+'/draw')).body;
+  const m2=after?.matches?.[0]||after?.draw?.matches?.[0];
+  rows.push({workflow:'run a tournament: draw and score',call:'POST /tournaments/:id/draw then /matches/:id/score',status:drawRes.status+'/'+scoreRes.status,ok:(drawRes.status<300&&scoreRes.status<300&&!!m2),proof:m2?('match reads '+m2.score_a+'-'+m2.score_b):('draw '+drawRes.status+': '+String(JSON.stringify(drawRes.body||{})).slice(0,140)+' / score '+scoreRes.status+': '+String(JSON.stringify(scoreRes.body||{})).slice(0,80))});
+ }
 
  // my account
  const me=await call(admin,'/me','PATCH',{display_name:'Draws Admin'});
