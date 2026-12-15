@@ -1,6 +1,7 @@
 import {useState,type ReactNode} from 'react';
 import {Brand} from './Brand';
 import {KitIcon} from './KitIcon';
+import {CelebrationHost} from './KitFeedback';
 
 /* ONE shell for every signed-in role. Same geometry, row height, icon size, type,
    spacing, active state, collapsed behaviour and header in every role; the only
@@ -27,5 +28,6 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
    <header className="app-topbar"><span className="app-topbar-title">{items.find(i=>i.id===active)?.label||''}</span><span className="app-topbar-actions"><span className="ui-chip green">LIVE DATA</span>{notifications}</span></header>
    <div className={"app-content"+(flush?" app-content-flush":"")}>{children}</div>
   </section>
+  <CelebrationHost/>
  </main>;
 }

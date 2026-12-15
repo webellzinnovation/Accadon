@@ -3,6 +3,7 @@ import {api} from './LiveWorkspace';
 import {AppDialog} from './AppDialog';
 import {KitIcon} from './KitIcon';
 import {KitSelect} from './KitPickers';
+import {Flash,celebrate} from './KitFeedback';
 
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
    in Accadon's kit: Players (list), Assessments (skills), Subscriptions. */
@@ -72,11 +73,11 @@ export function PlayersPage(){
  const [d,setD]=useState<Data|null>(null);
  const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
  const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
- const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false);
+ const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState('');
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
- if(!d)return <p className="live-muted" role="status">Reading the players…</p>;
+ if(!d)return <div className="ap" aria-busy="true"><p className="live-muted" role="status">Reading the players…</p><div className="ap-tiles">{[0,1,2].map(i=><div key={i} className="ap-skeleton" aria-hidden="true"/>)}</div></div>;
  const canSwitch=d.viewer?.can_switch!==false;
  const needle=q.trim().toLowerCase();
  const rows=d.players.filter(p=>{
@@ -87,7 +88,7 @@ export function PlayersPage(){
   if(!needle)return true;
   return [p.name,p.code,p.category,p.level,p.phone,p.email,p.parent_name||'',dateOf(p.dob)||'',p.package_name||''].join(' ').toLowerCase().includes(needle);
  });
- const toggle=async(p:Player)=>{setBusy(p.id);setError('');try{await api('/academy/players/'+p.id+(p.paused?'/resume':'/pause'),'POST',{});await load()}catch(e){setError((e as Error).message)}finally{setBusy('')}};
+ const toggle=async(p:Player)=>{setBusy(p.id);setError('');try{await api('/academy/players/'+p.id+(p.paused?'/resume':'/pause'),'POST',{});await load();setFlash(p.name+(p.paused?' resumed':' paused'))}catch(e){setError((e as Error).message)}finally{setBusy('')}};
  const unpaid=d.players.filter(p=>!p.paid).length,never=d.players.filter(p=>!p.last_assessed).length,paused=d.players.filter(p=>p.paused).length;
  return <div className="ap">
   <PageHead title="Players" sub={new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
@@ -105,6 +106,7 @@ export function PlayersPage(){
    <div><b>Live database</b><small>Last read {readAt||'just now'} · {d.counts.players} players · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
    <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button><button type="button" className="ap-mini">Options</button></div>
   </div>
+  {flash&&<Flash message={flash} onDone={()=>setFlash('')}/>}
   <div className="ap-search"><span className="ap-search-icon"><KitIcon name="search"/></span>
    <input type="search" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search players" placeholder="Search player name, parent, phone, date of birth or category…"/>
    {q&&<button type="button" className="ap-search-clear" aria-label="Clear search" onClick={()=>setQ('')}><KitIcon name="close"/></button>}
@@ -171,7 +173,7 @@ export function AssessmentsPage(){
    </li>)}</ul>}
   <footer className="ap-foot"><span>{d.totals.logs} logs · {d.totals.assessed} of {d.rows.length} players assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
   {assessFor&&<AppDialog title={'Assess '+assessFor.name} onClose={()=>setAssessFor(null)}>
-   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void (async()=>{try{await api('/assessments','POST',{profile_id:assessFor.id,rating:Number(f.get('rating')),strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load()}catch(err){setError((err as Error).message)}})()}}>
+   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const before=assessFor,rating=Number(f.get('rating'));void (async()=>{try{await api('/assessments','POST',{profile_id:before.id,rating,strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load();if(before.logs===0)celebrate('first_assessment');else if(before.rating!==null&&before.rating<3&&rating>=3)celebrate('level_up')}catch(err){setError((err as Error).message)}})()}}>
     <label>Rating (1-5)<select name="rating" defaultValue={String(assessFor.rating||3)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} · {n>=4?'Advanced':n>=3?'Intermediate':'Beginner'}</option>)}</select></label>
     <label>Strengths<textarea name="strengths" rows={2} maxLength={400}/></label>
     <label>Next focus<textarea name="focus" rows={2} maxLength={400}/></label>

@@ -1,0 +1,46 @@
+/* Motion, in two tiers.
+   Tier one is feedback: press states, a saved confirmation that lands, panels
+   that arrive and dismiss, rows that settle, chips that answer, loading that is
+   a shape rather than a spinner, an error that draws the eye once. All of it
+   stays inside the kit's 300ms ceiling and uses the kit easing.
+   Tier two is celebration, and only at a real milestone. It is not a UI
+   transition, so it is allowed to run longer, and it never blocks input. */
+@media (prefers-reduced-motion: no-preference){
+ .button,.live-secondary,.kit-button,.ap-mini,.ap-link,.ap-cta,.ap-days button,.ap-toggle button,.ap-tabs button,.ap-search-clear{transition:transform var(--dur-fast) var(--ease),background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+ .button:active,.live-secondary:active,.kit-button:active,.ap-mini:active,.ap-cta:active,.ap-days button:active,.ap-toggle button:active,.ap-tabs button:active{transform:translateY(1px)}
+ .ap-tile,.ap-list-row{animation:settle var(--dur-med) var(--ease) both}
+ .ap-tile:nth-child(2),.ap-list-row:nth-child(2){animation-delay:16ms}
+ .ap-tile:nth-child(3),.ap-list-row:nth-child(3){animation-delay:32ms}
+ .ap-tile:nth-child(4),.ap-list-row:nth-child(4){animation-delay:48ms}
+ .ap-progress span{transition:width var(--dur-slow) var(--ease)}
+ .app-dialog{animation:panel-in var(--dur-med) var(--ease) both}
+ .app-dialog::backdrop{animation:veil-in var(--dur-med) var(--ease) both}
+ .live-error{animation:nudge var(--dur-slow) var(--ease) 1}
+ .ap-flash{animation:flash-in var(--dur-med) var(--ease) both}
+ .ap-skeleton{animation:fade-in var(--dur-slow) var(--ease) both}
+ .celebration-card{animation:celebrate-card .4s var(--ease) both}
+ .celebration-paper span{animation:paper 1.6s var(--ease) forwards;animation-delay:var(--d,0ms)}
+}
+@keyframes settle{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes panel-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes flash-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes celebrate-card{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes paper{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x,0),-170px) rotate(var(--r,180deg))}}
+/* The saved confirmation: a chip that lands, then leaves. */
+.ap-flash{display:inline-flex;align-items:center;gap:var(--space-2);margin:0;padding:var(--space-2) var(--space-3);border-radius:var(--radius-control);background:var(--ok-bg);color:var(--ok-ink);font-size:var(--text-label);font-weight:700}
+.ap-flash span{font-weight:700}
+/* Loading is a silhouette of what is coming, not a spinner. */
+.ap-skeleton{height:196px;border-radius:var(--radius-card);background:var(--surface-card);border:1px solid var(--surface-line)}
+/* Celebration: a card and paper, drawn once, never on a loop, never in the way. */
+.celebration{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.celebration-paper{position:absolute;inset:0;overflow:hidden}
+.celebration-paper span{position:absolute;left:50%;top:40%;width:8px;height:12px;border-radius:2px;background:var(--brand-purple);opacity:0}
+.celebration-paper span:nth-child(3n){background:var(--brand-orange)}
+.celebration-paper span:nth-child(3n+1){background:var(--lime)}
+.celebration-card{position:relative;background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-popup);box-shadow:var(--shadow-pop);padding:var(--space-4) var(--space-5);text-align:center;max-width:min(360px,84vw)}
+.celebration-card b{display:block;font-family:var(--font-head);font-size:var(--text-h3);color:var(--ink-strong)}
+.celebration-card small{display:block;margin-top:var(--space-1);font-size:var(--text-muted);color:var(--ink-muted)}
+@media (prefers-reduced-motion:reduce){.celebration-paper{display:none}.celebration-card{animation:none}}
