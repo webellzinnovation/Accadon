@@ -772,3 +772,43 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
    the word, which reads as a title rather than a wrap, so there is no narrow-width
    step down. Normal wrapping only: no hyphens and no break-word. */
 .tour-page-hero h1,.pub-t h1{font-size:34px;overflow-wrap:normal;word-break:normal;hyphens:manual}
+
+/* ---------- one card language: status is one pill, the facts are a ruled table,
+   and the card has one figure worth looking at ---------- */
+.tour-page-hero{align-items:start}
+.tph-status{margin:0 0 var(--ur-md)}
+.tph-status .ui-chip{font-family:var(--ur-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.tph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 var(--ur-lg);font-size:14px;color:#111111}
+.tph-meta i{font-style:normal;color:rgba(17,17,17,.45)}
+.tph-facts{display:grid;grid-template-columns:1fr 1fr;margin:0;border-top:1px solid rgba(17,17,17,.18)}
+.tph-facts>div{padding:var(--ur-sm) var(--ur-md) var(--ur-sm) 0;border-bottom:1px solid rgba(17,17,17,.18);min-width:0}
+.tph-facts>div:nth-child(even){padding-left:var(--ur-md);border-left:1px solid rgba(17,17,17,.18)}
+.tph-facts dt{font-family:var(--ur-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#111111;font-weight:700}
+.tph-facts dd{margin:4px 0 0;font-size:17px;line-height:1.25;color:var(--ur-black);overflow-wrap:anywhere}
+.tph-figure{display:grid;gap:var(--ur-md);align-content:start;border-left:1px solid rgba(17,17,17,.18);padding-left:var(--ur-lg)}
+.tph-hero{margin:0;display:grid;gap:2px}
+.tph-hero strong{font-family:var(--ur-display);font-size:44px;line-height:.9;letter-spacing:-.02em;color:var(--ur-black);font-variant-numeric:tabular-nums}
+.tph-hero small{font-family:var(--ur-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#111111;font-weight:700}
+.tph-split{display:grid;grid-template-columns:1fr 1fr;gap:var(--ur-md);margin:0;border-top:1px solid rgba(17,17,17,.18);padding-top:var(--ur-sm)}
+.tph-split dt{font-family:var(--ur-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#111111;font-weight:700}
+.tph-split dd{margin:2px 0 0;font-size:17px;font-weight:700;color:var(--ur-black);font-variant-numeric:tabular-nums}
+.tph-reg{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--ur-black)}
+.tph-reg i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--ur-lime);border:1px solid var(--ur-black)}
+.tph-reg-note{margin:0;font-size:14px;color:#111111}
+@media(max-width:767px){
+ .tour-page-hero{grid-template-columns:1fr;gap:var(--ur-lg)}
+ .tph-figure{border-left:0;padding-left:0;border-top:1px solid rgba(17,17,17,.18);padding-top:var(--ur-md)}
+}
+
+/* the match card uses the same grammar: hairline between the two players, the
+   score set as the figure, the caption in the label step */
+.wttx-match .wttx-rows{gap:0}
+.wttx-match .wttx-row{padding:8px 0;border-bottom:1px solid rgba(17,17,17,.14)}
+.wttx-match .wttx-row:first-child{border-top:1px solid rgba(17,17,17,.14)}
+.wttx-match .wttx-row .gw{font-family:var(--ur-display);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ur-black)}
+.wttx-match .wttx-sched{font-family:var(--ur-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#111111;margin-top:8px}
+
+/* The separator belongs to the item that follows it, so a line never ends on a
+   bare middot. */
+.tph-meta>span{white-space:nowrap}
+.tph-meta>span+span::before{content:'·';margin:0 8px;color:rgba(17,17,17,.45)}

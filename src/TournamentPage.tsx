@@ -34,19 +34,25 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;
   <nav className="tour-page-crumbs" aria-label="Breadcrumb"><button type="button" onClick={onBack}>← All tournaments</button><span>/</span><b>{t.name}</b></nav>
   <header className="tour-page-hero">
    <div className="tour-page-hero-main">
-    <div className="tour-page-chips"><span className={statusChip(t.status)}>{t.status}</span><span className="ui-chip">{t.entry_scope==='club'?'Club event':'Open event'}</span><span className="ui-chip">{t.sport.replaceAll('_',' ')}</span><span className="ui-chip">{fmt(t.format)}</span></div>
+    <p className="tph-status"><span className={statusChip(t.status)}>{t.status}</span></p>
     <h1>{t.name}</h1>
     <p className="tour-page-org">Organised by {t.academy_name}</p>
-    <dl className="tour-page-facts">
+    <p className="tph-meta"><span>{t.sport.replaceAll('_',' ')}</span><span>{t.entry_scope==='club'?'Club event':'Open event'}</span><span>{fmt(t.format)}</span></p>
+    <dl className="tph-facts">
      <div><dt>Dates</dt><dd>{t.starts_on?dateLabel(t.starts_on):'Start date not set'}{t.ends_on?` – ${dateLabel(t.ends_on)}`:''}</dd></div>
      <div><dt>Venue</dt><dd>{t.venue||'Venue not set'}</dd></div>
      <div><dt>Entry fee</dt><dd>{entryFee}</dd></div>
      <div><dt>Categories</dt><dd>{cats.length}</dd></div>
     </dl>
    </div>
-   <div className="tour-page-hero-stats">
-    <div><small>Entries</small><strong>{entries.length}</strong><span>{accepted.length} accepted · {pending.length} waiting</span></div>
-    <div><small>Registration</small><strong>{t.status==='published'?'Open':'Closed'}</strong><span>{t.registration_closes?`Closes ${dateLabel(t.registration_closes)}`:'No closing date set'}</span></div>
+   <div className="tph-figure">
+    <p className="tph-hero"><strong>{accepted.length}</strong><small>{accepted.length===1?'entry accepted':'entries accepted'}</small></p>
+    <dl className="tph-split">
+     <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
+     <div><dt>Waiting</dt><dd>{pending.length}</dd></div>
+    </dl>
+    <p className="tph-reg"><i aria-hidden="true"/><span>{t.status==='published'?'Registration open':'Registration closed'}</span></p>
+    <p className="tph-reg-note">{t.registration_closes?`Closes ${dateLabel(t.registration_closes)}`:'No closing date set'}</p>
    </div>
   </header>
   {canManage&&<div className="tour-page-actions">
