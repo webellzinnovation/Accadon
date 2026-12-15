@@ -670,5 +670,6 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .signin-as-card b{font-size:15px;color:#1e293b}
 .signin-as-card small{font-size:12px;color:#64748b;overflow-wrap:anywhere}
 .signin-as-staff{color:#b44500!important;font-weight:600}
+.signin-as-can{color:#3d1f63!important;background:#f2e9ff;border-radius:8px;padding:3px 8px;margin-top:2px;font-weight:600}
 .signin-as-card span{margin-top:6px;font-size:13px;font-weight:700;color:#7b46f8}
 @media(max-width:650px){.signin-as{padding:24px 14px 60px}.signin-as-group ul{grid-template-columns:1fr}}

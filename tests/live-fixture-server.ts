@@ -27,6 +27,35 @@ for(let i=0;i<5;i++){const p=randomUUID();await query(`INSERT INTO app_users(id,
 await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,'Two Category Cup','table_tennis','single_elimination','published','Hall C','2026-12-20')",[ccT,dAcad,dAdm]);
 await query("INSERT INTO tournament_categories(id,tournament_id,event_type,kind,label,format) VALUES($1,$2,'singles','open','Open A','round_robin'),($3,$2,'singles','open','Open B','single_elimination')",[cA,ccT,cB]);
 for(let i=0;i<7;i++){const p=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')",[p,`cat-p${i+1}@example.test`,`Cat Player ${i+1}`,await hashPassword('Browser-test-only-password')]);await query("INSERT INTO tournament_entries(id,tournament_id,player_id,category_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),ccT,p,i<3?cA:cB])}}
+// Roles the picker must cover: parents, an independent organiser, a co-organiser and a table umpire.
+{const h=await hashPassword('Browser-test-only-password');
+const rrV=randomUUID();await query("INSERT INTO tournament_venues(id,tournament_id,name,address) VALUES($1,$2,'Hall A','Balewadi Sports Complex, Pune')",[rrV,rrT]);
+const t1=randomUUID(),t2=randomUUID();await query("INSERT INTO venue_courts(id,venue_id,name,kind,position) VALUES($1,$2,'Table 1','table',1),($3,$2,'Table 2','table',2)",[t1,rrV,t2]);
+const child=async(n:string)=>{const pr=randomUUID();await query("INSERT INTO player_profiles(id,display_name) VALUES($1,$2)",[pr,n]);return pr};
+const p1=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'parent-one@example.test','Nikhil Menon',$2,'parent')",[p1,h]);
+await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Nikhil Menon','Pune')",[p1]);
+const c1=await child('Ishaan Menon');
+await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[p1,c1]);
+await query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),rrT,p1,c1]);
+await query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),seT,p1,c1]);
+const p2=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'parent-two@example.test','Anita Rao',$2,'parent')",[p2,h]);
+await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Anita Rao','Pune')",[p2]);
+const c2=await child('Kavya Rao'),c3=await child('Arjun Rao');
+await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now()),($1,$3,'parent','verified',now())",[p2,c2,c3]);
+await query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),rrT,p2,c2]);
+await query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,status) VALUES($1,$2,$3,$4,'accepted')",[randomUUID(),seT,p2,c3]);
+const og=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'organiser@example.test','Pune Series Desk',$2,'organizer')",[og,h]);
+const orgT=randomUUID();await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on,entry_scope) VALUES($1,NULL,$2,'Pune Open Series','table_tennis','single_elimination','published','Balewadi Hall','2026-12-18','open')",[orgT,og]);
+for(let i=0;i<3;i++){const u=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')",[u,`series-p${i+1}@example.test`,`Series Player ${i+1}`,h]);await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),orgT,u])}
+const co=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'co-organiser@example.test','Sana Co-Organiser',$2,'organizer')",[co,h]);
+await query("INSERT INTO tournament_staff(tournament_id,user_id,role) VALUES($1,$2,'co_organiser')",[rrT,co]);
+const um=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'umpire@example.test','Vikram Umpire',$2,'parent')",[um,h]);
+await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Vikram Umpire','Pune')",[um]);
+await query("INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) VALUES($1,$2,'umpire',$3)",[rrT,um,t1]);
+const co2=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'coach@example.test','Kavya Coach',$2,'coach',$3)",[co2,h,dAcad]);
+const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Hall A')",[bt,dAcad,co2]);
+await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT gen_random_uuid(),$1,id,$2 FROM academy_memberships WHERE academy_id=$3 AND sport='table_tennis'",[bt,dAdm,dAcad]);
+}
 }
 if(process.env.FIXTURE_COACH==='1'){
 const cAcad=randomUUID(),cAdm=randomUUID(),cCoach=randomUUID();
@@ -35,7 +64,7 @@ await query("INSERT INTO app_users(id,email,display_name,password_hash,role,acad
 await query("INSERT INTO academy_subscriptions(id,academy_id,plan_id,status) VALUES($1,$2,'professional','active')",[randomUUID(),cAcad]);
 const profs:string[]=[];
 for(let i=0;i<3;i++){const u=randomUUID(),pr=randomUUID();profs.push(pr);await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[u,`coachp${i+1}@example.test`,`Trainee Player ${i+1}`,await hashPassword('Browser-test-only-password')]);await query("INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)",[pr,u,`Trainee Player ${i+1}`]);await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,'badminton','active',$4,now())",[randomUUID(),cAcad,pr,cAdm])}
-const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Badminton','badminton',$3,'Mon/Wed 5-6 PM','Court 2')",[bt,cAcad,cCoach]);
+const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Court 2')",[bt,cAcad,cCoach]);
 for(const pr of profs.slice(0,2))await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT $1,$2,id,$3 FROM academy_memberships WHERE profile_id=$4",[randomUUID(),bt,cAdm,pr]);
 }
 if(process.env.FIXTURE_HISTORY==='1'){
@@ -59,7 +88,7 @@ const[p1,p2,p3]=opp;
 const ms:[number,number,string,string,number,number,string][]=[[1,1,hPar,p3,21,10,hPar],[1,2,p1,p2,19,21,p2],[2,1,hPar,p2,15,21,p2],[2,2,p3,p1,12,21,p1],[3,1,hPar,p1,21,18,hPar],[3,2,p2,p3,21,8,p2]];
 for(const[r,pos,ma,mb,sa,sb,w]of ms)await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,score_a,score_b,status,winner_id,played_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'completed',$9,now())",[randomUUID(),hDraw,r,pos,ma,mb,sa,sb,w]);
 await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,'badminton','active',$4,now())",[hMem,hAcad,hKid,hAdm]);
-await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Badminton','badminton',$3,'Mon/Wed 5-6 PM','Court 2')",[hBatch,hAcad,hCoach]);
+await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Court 2')",[hBatch,hAcad,hCoach]);
 await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) VALUES($1,$2,$3,$4)",[randomUUID(),hBatch,hMem,hAdm]);
 await query("INSERT INTO assessments(id,academy_id,profile_id,batch_id,coach_id,assessed_on,rating,strengths,focus) VALUES($1,$2,$3,$4,$5,'2026-10-10',4,'Fast footwork and steady clears','Net shots under pressure')",[randomUUID(),hAcad,hKid,hBatch,hCoach]);
 await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'history-family@example.test','History Family',$2,'family',$3)",[hFam,hHash,hAcad]);

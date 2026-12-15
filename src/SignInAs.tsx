@@ -6,12 +6,24 @@ import {api} from './LiveWorkspace';
    what one account creates the next one sees. The route behind it exists only
    when the server runs with ACCADON_TEST_SIGNIN=1 and is not production. */
 
-type Account={id:string;display_name:string;email:string;role:string;academy_name:string|null;staff:{staff_role:string;court_name:string|null;tournament_name:string}[]};
+type Account={id:string;display_name:string;email:string;role:string;academy_name:string|null;approval_status?:string|null;plan?:string|null;staff:{staff_role:string;court_name:string|null;tournament_name:string}[]};
 type Group={role:string;accounts:Account[]};
 
 const LABEL:Record<string,string>={
  academy_admin:'Academy admin',organizer:'Tournament organiser',coach:'Coach',assistant_coach:'Assistant coach',
  player:'Player',parent:'Parent',family:'Family',superadmin:'Platform admin'};
+/* One line per role: what this account can reach once signed in, so the person
+   checking knows what they are about to see before they tap. */
+const CAN:Record<string,string>={
+ academy_admin:'Academy events, entries, staff, money, website',
+ organizer:'Events they own, their entries and draws',
+ coach:'Their training batches and the players in them',
+ assistant_coach:'The batches they help coach',
+ player:'Their entries, draws, results and umpiring desk',
+ parent:'Their children, entries and academy requests',
+ family:'Their academy\'s events as a family account',
+ superadmin:'Every academy and the platform console'};
+const PLAN:Record<string,string>={free:'Free plan',starter:'Starter plan',developing:'Developing plan',professional:'Professional plan'};
 const HOME:Record<string,string>={
  academy_admin:'partner',organizer:'partner',superadmin:'superadmin',coach:'live-preview',assistant_coach:'live-preview',
  player:'live-preview',parent:'live-preview',family:'live-preview'};
@@ -49,6 +61,7 @@ export function SignInAs(){
      <small>{a.email}</small>
      {a.academy_name?<small>{a.academy_name}</small>:null}
      {a.staff.length?<small className="signin-as-staff">{a.staff.map(s=>`${s.staff_role==='umpire'?'Umpire':'Co-organiser'} · ${s.court_name||s.tournament_name}`).join(' · ')}</small>:null}
+     <small className="signin-as-can">{a.approval_status==='pending'?'Waiting for platform approval':[CAN[a.role]||'',a.plan?PLAN[a.plan]||a.plan:''].filter(Boolean).join(' · ')}</small>
      <span>{busy===a.email?'Signing in…':'Sign in →'}</span>
     </button>
    </li>)}</ul>
