@@ -413,3 +413,17 @@ dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
 dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 .app-dialog .app-circle-button{background:var(--rm-fill)!important;border:0!important;color:var(--rm-ink)!important;border-radius:50%!important;box-shadow:none!important}
 .app-dialog-heading{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--rm-ink)}
+
+/* ---------- labels: the kit select label was old purple ---------- */
+.kit-select-field>span{color:var(--rm-ink-soft)!important}
+.kit-select-field{display:flex;flex-direction:column;gap:var(--rm-s2)}
+/* ---------- sheet: one surface, no card inside the card ---------- */
+.app-dialog .ap-sheet{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
+.app-dialog .ap-sheet-block h3,.app-dialog .ap-sheet-block h3 span{
+ font-family:var(--rm-display)!important;font-weight:900!important;text-transform:uppercase!important;
+ letter-spacing:-.01em!important;color:var(--rm-ink)!important;
+}
+.app-dialog .ap-sheet-block h3{flex-wrap:wrap!important;gap:var(--rm-s2)!important}
+.app-dialog .ap-sheet-block h3 span{white-space:nowrap!important;font-size:11px!important;letter-spacing:.1em!important;color:var(--rm-ink-soft)!important}
+/* the search row had an outline and a rule under it: one line, not two */
+.ap .ap-panel>.ap-search{border-bottom:0!important;padding-bottom:0!important;margin-bottom:var(--rm-s4)!important}
