@@ -1265,7 +1265,8 @@ dialog.app-dialog[data-scroll-end="more"]{
 .cr-backdrop{position:fixed;inset:0;z-index:120;background:rgba(17,17,17,.28);display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg)}
 @media (min-width:900px){.cr-backdrop{align-items:center}}
 .cr-sheet{
- background:var(--ur-white);border-radius:var(--ur-r-card);box-shadow:var(--ur-shadow);
+ background:var(--ur-white)!important;border:2.5px solid var(--ur-black)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow);color:var(--ur-black)!important;
  width:min(440px,100%);max-height:80vh;overflow:auto;padding:20px;
 }
 .cr-sheet header{display:flex;align-items:center;justify-content:space-between;gap:var(--ur-md);margin:0 0 var(--ur-sm)}
