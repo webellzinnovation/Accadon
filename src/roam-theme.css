@@ -978,3 +978,120 @@ dialog.app-dialog[data-scroll-end="more"]{
 @media (max-width:650px){
  .dx-stats .dx-stat-note{font-size:10px;line-height:1.25;margin-top:2px}
 }
+
+/* ---------- dashboard: the serif italic emphasis role, and one accent per card ---------- */
+/* the emphasised word keeps the head's own size and colour, only the face changes */
+.dx h1 em.dx-em,.dx h2 em.dx-em,.dx-welcome h1 em.dx-em{
+ font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;
+ text-transform:none!important;letter-spacing:-.01em!important;color:inherit!important;font-size:1em!important;
+}
+/* meters carry their own state colour */
+.dx .dx-chip.is-cobalt .dx-meter span{background:var(--ur-cobalt)!important}
+.dx .dx-chip.is-mint .dx-meter span{background:var(--ur-mint)!important}
+.dx .dx-chip.is-yellow .dx-meter span{background:var(--ur-yellow)!important}
+/* figure tiles: one accent each */
+.dx .dx-stats article.is-mint .dx-stat-icon{background:var(--ur-mint)!important;color:var(--ur-black)!important}
+.dx .dx-stats article.is-cyan .dx-stat-icon{background:var(--ur-cyan)!important;color:var(--ur-black)!important}
+.dx .dx-stats article.is-yellow .dx-stat-icon{background:var(--ur-yellow)!important;color:var(--ur-black)!important}
+/* roster readiness: the paid bar is the card's one accent; overdue keeps its untouched error colour */
+.dx .dx-seg-track.is-paid i{background:var(--ur-mint)!important}
+.dx .dx-seg-track.is-renew i{background:var(--ur-grey)!important}
+/* needs attention: the count carries the accent, the row dots keep their own state colours */
+.dx .dx-navy header b{background:var(--ur-yellow)!important;color:var(--ur-black)!important}
+/* this week: the session count chip carries the accent */
+.dx .dx-event-count{background:var(--ur-cyan)!important;color:var(--ur-black)!important}
+
+/* ---------- dashboard density: the lower half of the 4/8/12/16/24 scale ---------- */
+.dx{gap:var(--ur-xl)!important}
+.dx-grid,.dx-col{gap:var(--ur-xl)!important}
+.dx-welcome{padding:var(--ur-lg) var(--ur-xl) var(--ur-xl)!important}
+.dx-welcome h1{font-size:38px!important;line-height:1.02!important;margin:0!important}
+.dx-welcome p{margin:var(--ur-sm) 0 0!important;font-size:13px!important;line-height:1.3!important}
+.dx-card{padding:var(--ur-lg)!important}
+.dx-card:has(.dx-bars),.dx-card:has(.dx-ring){padding:20px!important}
+.dx-chips{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}
+.dx-chip{gap:var(--ur-xs)!important}
+.dx-meter{height:6px!important}
+.dx-stats{gap:var(--ur-lg)!important}
+.dx-stats article{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ gap:var(--ur-lg)!important;padding:var(--ur-md) var(--ur-lg)!important;min-height:76px!important;
+}
+.dx-profile-photo{height:140px!important}
+.dx-week{padding:var(--ur-lg)!important}
+/* the right side of a figure card carries real data, not white space */
+.dx-stat-main{display:flex;align-items:center;gap:var(--ur-md);min-width:0}
+.dx-stat-viz{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--ur-xs)}
+.dx-spark svg{display:block}
+.dx-spark-ends{display:flex;justify-content:space-between;width:88px}
+.dx-spark-ends small{font-family:var(--ur-mono);font-size:11px;color:var(--ur-grey)}
+.dx-weekstrip{display:flex;gap:4px;align-items:center}
+.dx-weekstrip i{
+ width:16px;height:22px;border-radius:6px;background:var(--ur-ivory);color:var(--ur-grey);
+ font-style:normal;font-family:var(--ur-mono);font-size:11px;display:flex;align-items:center;justify-content:center;
+}
+.dx-weekstrip i.is-on{background:var(--ur-cyan);color:var(--ur-black)}
+.dx-weekstrip i.is-today{box-shadow:inset 0 0 0 2px var(--ur-black)}
+.dx-split{width:120px}
+.dx-split>span{display:flex;height:10px;border-radius:var(--ur-r-btn);overflow:hidden;background:var(--ur-ivory)}
+.dx-split i{display:block;height:100%}
+.dx-split i.is-paid{background:var(--ur-mint)}
+.dx-split i.is-due{background:var(--ur-yellow)}
+.dx-split-legend{font-family:var(--ur-mono);font-size:11px;color:var(--ur-grey)}
+@media (max-width:899px){.dx-stat-viz{display:none!important}}
+
+/* ---------- figure tiles: design weight, one accent shape each, icon in a bordered tile ---------- */
+.dx-stats article{
+ position:relative!important;overflow:hidden!important;align-items:stretch!important;
+ min-height:84px!important;padding:var(--ur-md) var(--ur-lg)!important;
+}
+.dx-stat-main{align-items:flex-start!important}
+.dx-stat-viz{margin-top:auto!important;justify-content:flex-end!important}
+/* the accent shape enters the top-right corner, clipped by the card so it reads as part of the tile */
+.dx-stats article::after{content:'';position:absolute;right:-22px;top:-22px;width:72px;height:72px;border-radius:50%;pointer-events:none}
+.dx-stats article.is-mint::after{background:var(--ur-mint)}
+.dx-stats article.is-cyan::after{background:var(--ur-cyan)}
+.dx-stats article.is-yellow::after{background:var(--ur-yellow)}
+/* the icon sits in a solid accent tile with the emphasised 2px black border */
+.dx .dx-stats .dx-stat-icon{
+ width:44px!important;height:44px!important;flex:0 0 44px!important;border:2px solid var(--ur-black)!important;
+ border-radius:14px!important;
+}
+.dx .dx-stats .dx-stat-icon .kit-icon-art{width:20px!important;height:20px!important}
+/* the numeral is the graphic of the card */
+.dx .dx-stats b{
+ font-family:var(--ur-display)!important;font-weight:800!important;font-size:34px!important;line-height:1!important;
+ letter-spacing:-.02em!important;
+}
+
+/* figure tiles: the strip is a row, the card keeps its height, the accent shape clears the data */
+.dx-stats article{align-items:center!important;min-height:84px!important}
+.dx-stat-main{align-items:center!important}
+.dx-stat-viz{margin-top:0!important;justify-content:center!important}
+.dx-weekstrip{flex-direction:row!important;align-items:center!important}
+.dx-weekstrip i{flex:0 0 auto!important}
+.dx-stats article::after{width:48px!important;height:48px!important;right:-14px!important;top:-14px!important}
+.dx-stats article>.dx-stat-viz{margin-right:var(--ur-sm)!important}
+
+/* the paid-against-pending bar needs its own width, and the tiles lose a little more air */
+.dx-split>span{width:100%!important;height:10px!important;display:flex!important}
+.dx-stats article{padding:10px var(--ur-lg)!important;min-height:80px!important}
+.dx-stats .dx-stat-note{margin-top:2px!important}
+.dx .dx-stats b{font-size:32px!important}
+
+/* figure tiles on a phone: the accent tile, the numeral and the note stack in the narrow card */
+@media (max-width:650px){
+ .dx-stats article{
+  flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+  gap:var(--ur-xs)!important;padding:var(--ur-sm)!important;min-height:0!important;
+ }
+ .dx .dx-stats .dx-stat-icon{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important}
+ .dx .dx-stats .dx-stat-icon .kit-icon-art{width:15px!important;height:15px!important}
+ .dx .dx-stats b{font-size:24px!important}
+ .dx-stat-main{gap:var(--ur-sm)!important;align-items:flex-start!important}
+ .dx-stats article::after{width:36px!important;height:36px!important;right:-12px!important;top:-12px!important}
+ .dx-stats .dx-stat-note{font-size:10px!important}
+}
+@media (max-width:650px){
+ .dx .dx-stats small{letter-spacing:.06em!important;font-size:10px!important;line-height:1.2!important}
+}

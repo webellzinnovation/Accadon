@@ -951,6 +951,13 @@ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.a
     (SELECT count(*)::int FROM attendance_records r WHERE r.batch_id=b.id AND r.session_date=$2::date AND r.status='present') AS present_today
    FROM batches b LEFT JOIN app_users u ON u.id=b.coach_id WHERE (${scope.replace('academy_id','b.academy_id')}) ORDER BY b.created_at DESC LIMIT 12`,[acad,today]);
   const joined=await one(`SELECT count(*)::int AS n FROM academy_memberships m WHERE m.status='active' AND date_trunc('month',m.accepted_at)=date_trunc('month',CURRENT_DATE) AND (${scope.replace('academy_id','m.academy_id')})`,[acad]);
+  /* six months ending this month, with the empty months kept as zeros so the sparkline has a real shape */
+  const joins=await one(`SELECT to_char(g.month,'YYYY-MM') AS month,COALESCE(c.n,0)::int AS n
+   FROM (SELECT generate_series(date_trunc('month',CURRENT_DATE)-interval '5 months',date_trunc('month',CURRENT_DATE),interval '1 month') AS month) g
+   LEFT JOIN (SELECT date_trunc('month',m.accepted_at) AS month,count(*)::int AS n FROM academy_memberships m
+     WHERE m.status='active' AND (${scope.replace('academy_id','m.academy_id')}) GROUP BY 1) c ON c.month=g.month
+   ORDER BY 1`,[acad]);
+  const paidTotal=await one(`SELECT COALESCE(sum(amount_paise),0)::int AS paise FROM payments WHERE status='paid' AND (${scope})`,[acad]);
   const totals={players:rows.length,joined_this_month:joined[0]?.n||0,
    expiring:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal>=0&&r.days_to_renewal<=7).length,
    overdue:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal<0).length,
@@ -961,7 +968,7 @@ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.a
   const needs=(rows as PlayerRow[]).filter(r=>!r.paid||(r.days_to_renewal!==null&&r.days_to_renewal<=7)||!r.assessed)
    .map(r=>({name:r.name,reason:!r.paid?'Payment unpaid':(r.days_to_renewal!==null&&r.days_to_renewal<0)?'Renewal overdue':(r.days_to_renewal!==null&&r.days_to_renewal<=7)?'Renews in '+r.days_to_renewal+' days':'Never assessed',renewal_date:r.renewal_date}))
    .slice(0,8);
-  res.json({totals,money:{months:money.map((m:{month:string})=>m.month),paise:money.map((m:{paise:number})=>m.paise||0),unpaid_paise:unpaid[0]?.paise||0,unpaid_count:unpaid[0]?.n||0},batches,players:rows,needs});
+  res.json({totals,joins:{months:joins.map((j:{month:string})=>j.month),counts:joins.map((j:{n:number})=>j.n||0)},money:{months:money.map((m:{month:string})=>m.month),paise:money.map((m:{paise:number})=>m.paise||0),unpaid_paise:unpaid[0]?.paise||0,unpaid_count:unpaid[0]?.n||0,paid_paise:paidTotal[0]?.paise||0},batches,players:rows,needs});
  }catch(e){next(e)}});
  router.get('/packages',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);res.json({packages:(await pool!.query('SELECT p.*,(SELECT count(*)::int FROM player_packages pp WHERE pp.package_id=p.id AND pp.status=$2) AS subscribers FROM academy_packages p WHERE ($1::uuid IS NULL OR p.academy_id=$1) ORDER BY p.created_at DESC LIMIT 200',[a.role==='superadmin'?null:a.academy_id,'active'])).rows})}catch(e){next(e)}});
  router.post('/packages',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const i=packageInput.parse(req.body);const academyId=a.role==='superadmin'?i.academy_id:a.academy_id;if(!academyId)throw new HttpError(422,'Select an academy.');const id=randomUUID();await transaction(pool!,async c=>{await c.query('INSERT INTO academy_packages(id,academy_id,name,day_type,weekly_sessions,monthly_sessions,preferred_slot,price_paise,description) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,academyId,i.name,i.day_type,i.weekly_sessions,i.monthly_sessions,i.preferred_slot,i.price_paise??null,i.description]);await audit(c,a,'package_created',id,academyId)});res.status(201).json({id})}catch(e){next(e)}});

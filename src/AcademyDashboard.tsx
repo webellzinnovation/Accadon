@@ -12,7 +12,7 @@ type Row={id:string;name:string;photo_url:string|null;package_name:string|null;s
 type Batch={id:string;name:string;sport:string;schedule_label:string;venue:string;coach_name:string|null;members:number;present_today:number};
 type Need={name:string;reason:string;renewal_date:string|null};
 type Data={totals:{players:number;joined_this_month?:number;expiring:number;overdue:number;unpaid:number;unassessed:number;present_today:number;marked_today:number};
- money:{months:string[];paise:number[];unpaid_paise:number;unpaid_count:number};batches:Batch[];players:Row[];needs:Need[]};
+ joins?:{months:string[];counts:number[]};money:{months:string[];paise:number[];unpaid_paise:number;unpaid_count:number;paid_paise?:number};batches:Batch[];players:Row[];needs:Need[]};
 
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
 /* Amounts are stored in paise. Convert once, then abbreviate the rupees, so the
@@ -34,10 +34,17 @@ const daysRunning=(labels:string[])=>{
   i=j+1}
  return out.join(', ');
 };
+/* Which weekdays actually run, from the same labels the day line reads. */
+const weekStrip=(labels:string[])=>{
+ const on=new Set<number>();
+ for(const l of labels){for(const m of l.matchAll(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/gi)){const i=WEEK.indexOf(m[1].slice(0,1).toUpperCase()+m[1].slice(1,3).toLowerCase());if(i>=0)on.add(i)}}
+ const dow=(new Date().getDay()+6)%7;
+ return WEEK.map((d,i)=><i key={d} className={(on.has(i)?'is-on ':'')+(i===dow?'is-today':'')} title={d+(on.has(i)?' · batch runs':' · no batch')}>{d[0]}</i>);
+};
 const pctOf=(n:number,total:number)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
 const plural=(n:number,one:string,many:string)=>n+' '+(n===1?one:many);
-function Meter({label,pct}:{label:string;pct:number}){
- return <div className="dx-chip">
+function Meter({label,pct,tone}:{label:string;pct:number;tone:'cobalt'|'mint'|'yellow'}){
+ return <div className={'dx-chip is-'+tone}>
   <small>{label}</small>
   <div className="dx-meter" role="img" aria-label={label+' '+pct+'%'}><span style={{width:Math.max(pct,0)+'%'}}/></div>
   <b>{pct}%</b>
@@ -66,27 +73,42 @@ export function AcademyDashboard(){
   {id:'unassessed',label:'Never assessed',value:t.unassessed,note:'Starting point not recorded'},
   {id:'today',label:'Sessions today',value:t.present_today,note:plural(t.marked_today,'player','players')+' marked'}
  ];
+ /* six months of joins, straight from the dashboard's joins series */
+ const joinMonths=d.joins?.months||[],joinCounts=d.joins?.counts||[];
+ const joinMax=Math.max(1,...joinCounts);
+ const joinPoints=joinCounts.map((c:number,i:number)=>`${Math.round((i/Math.max(1,joinCounts.length-1))*88)},${26-Math.round((c/joinMax)*20)-3}`).join(' ');
  const severity=(reason:string)=>reason.startsWith('Payment')||reason.includes('overdue')?'is-danger':reason.startsWith('Never')?'is-pending':'is-ok';
  return <div className="dx">
   <header className="dx-welcome">
-   <h1>Welcome back <span className="rm-script">{academy}</span></h1>
+   <h1>Welcome <em className="dx-em">back</em></h1>
    <p>{academy} · {new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · {plural(t.players,'player','players')} on the roster</p>
   </header>
 
   <section className="dx-chips" aria-label="At a glance">
-   <Meter label="Attendance today" pct={attendance}/>
-   <Meter label="Fees collected" pct={readiness}/>
-   <Meter label="Assessed" pct={assessed}/>
-   <Meter label="Renewals due" pct={pctOf(renewals,t.players)}/>
+   <Meter label="Attendance today" pct={attendance} tone="cobalt"/>
+   <Meter label="Fees collected" pct={readiness} tone="mint"/>
+   <Meter label="Assessed" pct={assessed} tone="cobalt"/>
+   <Meter label="Renewals due" pct={pctOf(renewals,t.players)} tone="yellow"/>
   </section>
 
   <section className="dx-stats">
-   <article><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small>
-    <em className="dx-stat-note" title={(t.joined_this_month||0)+' joined in '+new Date().toLocaleDateString(undefined,{month:'long'})}>{t.joined_this_month?t.joined_this_month+' joined in '+new Date().toLocaleDateString(undefined,{month:'short'}):'No new joins'}</em></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small>
-    <em className="dx-stat-note" title={d.batches.map(b=>b.name+' · '+(b.schedule_label||'no schedule')).join(' / ')}>{daysRunning(d.batches.map(b=>b.schedule_label||''))||'No schedule set'}</em></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small>
-    <em className="dx-stat-note" title={d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' outstanding':'Nothing outstanding'}>{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise)+' owed':'Nothing owed'}</em></div></article>
+   <article className="is-mint"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small>
+    <em className="dx-stat-note" title={(t.joined_this_month||0)+' joined in '+new Date().toLocaleDateString(undefined,{month:'long'})}>{t.joined_this_month?t.joined_this_month+' joined in '+new Date().toLocaleDateString(undefined,{month:'short'}):'No new joins'}</em></div></div>
+    {joinCounts.length>1&&<div className="dx-stat-viz dx-spark">
+     <svg viewBox="0 0 88 26" width="88" height="26" aria-hidden="true">
+      <polyline points={joinPoints} fill="none" stroke="var(--ur-mint)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+     </svg>
+     <span className="dx-spark-ends"><small>{monthName(joinMonths[0])}</small><small>{monthName(joinMonths[joinMonths.length-1])}</small></span>
+    </div>}</article>
+   <article className="is-cyan"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small>
+    <em className="dx-stat-note" title={d.batches.map(b=>b.name+' · '+(b.schedule_label||'no schedule')).join(' / ')}>{daysRunning(d.batches.map(b=>b.schedule_label||''))||'No schedule set'}</em></div></div>
+    <div className="dx-stat-viz dx-weekstrip" aria-label="Days the batches run">{weekStrip(d.batches.map(b=>b.schedule_label||''))}</div></article>
+   <article className="is-yellow"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small>
+    <em className="dx-stat-note" title={d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' outstanding':'Nothing outstanding'}>{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise)+' owed':'Nothing owed'}</em></div></div>
+    {(d.money.paid_paise||0)+(d.money.unpaid_paise||0)>0&&<div className="dx-stat-viz dx-split" title={rupees(d.money.paid_paise||0)+' paid · '+rupees(d.money.unpaid_paise||0)+' pending'}>
+     <span><i className="is-paid" style={{width:Math.round(((d.money.paid_paise||0)/((d.money.paid_paise||0)+(d.money.unpaid_paise||1)))*100)+'%'}}/><i className="is-due" style={{width:Math.max(2,100-Math.round(((d.money.paid_paise||0)/((d.money.paid_paise||0)+(d.money.unpaid_paise||1)))*100))+'%'}}/></span>
+     <small className="dx-split-legend">paid · pending</small>
+    </div>}</article>
   </section>
 
   <div className="dx-grid">
@@ -105,27 +127,27 @@ export function AcademyDashboard(){
 
    <div className="dx-col">
     <article className="dx-card">
-     <header><h2>Fees collected</h2><span className="dx-open"><KitIcon name="arrow"/></span></header>
+     <header><h2>Fees <em className="dx-em">collected</em></h2><span className="dx-open"><KitIcon name="arrow"/></span></header>
      <div className="dx-big"><b>{rupees(lastBars.slice(-1)[0]||0)}</b><span className="dx-delta">This month</span></div>
      <div className="dx-bars">{lastBars.map((v,i)=><span key={i} title={labels[i]+': '+rupees(v)}><em>{rupeesShort(v)}</em><i style={{height:Math.max(8,Math.round(v/peak*100))+'%'}}/></span>)}</div>
      <div className="dx-bar-labels">{labels.map((m,i)=><small key={i}>{monthName(m)}</small>)}</div>
     </article>
     <article className="dx-card dx-ring-card">
-     <header><h2>Attendance today</h2><span className="dx-open"><KitIcon name="arrow"/></span></header>
+     <header><h2>Attendance <em className="dx-em">today</em></h2><span className="dx-open"><KitIcon name="arrow"/></span></header>
      <div className="dx-ring" style={{['--pct' as string]:attendance+'%'} as React.CSSProperties}><div><b>{attendance}%</b><small>{t.present_today} of {t.marked_today} marked</small></div></div>
     </article>
    </div>
 
    <div className="dx-col">
     <article className="dx-card">
-     <header><h2>Roster readiness</h2><b className="dx-pct">{readiness}%</b></header>
+     <header><h2>Roster <em className="dx-em">readiness</em></h2><b className="dx-pct">{readiness}%</b></header>
      <div className="dx-segments">
       {[{label:'Paid',n:t.players-t.unpaid,cls:'is-paid'},{label:'Renewing soon',n:t.expiring,cls:'is-renew'},{label:'Overdue',n:t.overdue,cls:'is-over'}].map(r=>
        <div key={r.label}><div className="dx-seg-head"><small>{r.label}</small><b>{r.n}</b></div><div className={'dx-seg-track '+r.cls}><i style={{width:pctOf(r.n,t.players)+'%'}}/></div></div>)}
      </div>
     </article>
     <article className="dx-navy">
-     <header><h2>Needs attention</h2><b>{d.needs.length}</b></header>
+     <header><h2>Needs <em className="dx-em">attention</em></h2><b>{d.needs.length}</b></header>
      <ul>{d.needs.map((n,i)=><li key={i}><span className={'dx-navy-dot '+severity(n.reason)}><KitIcon name={severity(n.reason)==='is-danger'?'alert':'clock'}/></span><div><b>{n.name}</b><small>{n.reason}</small></div></li>)}
       {!d.needs.length&&<li><span className="dx-navy-dot is-ok"><KitIcon name="check"/></span><div><b>Nothing needs attention</b><small>Every player is paid, renewed and assessed</small></div></li>}</ul>
     </article>
@@ -133,7 +155,7 @@ export function AcademyDashboard(){
   </div>
 
   <section className="dx-week">
-   <header><h2>This week</h2><small>{plural(d.batches.length,'batch','batches')} on the timetable</small></header>
+   <header><h2>This <em className="dx-em">week</em></h2><small>{plural(d.batches.length,'batch','batches')} on the timetable</small></header>
    <div className="dx-week-grid">
     {d.batches.slice(0,6).map(b=><article key={b.id} className="dx-event">
      <div><b>{b.name}</b><small>{b.schedule_label||'No time set'} · {b.venue||'No venue'} · {b.coach_name||'No coach'}</small></div>
