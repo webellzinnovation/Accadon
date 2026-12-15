@@ -159,6 +159,10 @@
 .ap-sheet-facts dt{font-size:var(--text-label);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);font-weight:700}
 .ap-sheet-facts dd{margin:2px 0 0;font-size:var(--text-small);color:var(--ink-strong);overflow-wrap:anywhere}
 .ap-sheet-note{margin:0;font-size:var(--text-label);color:var(--ink-muted)}
+.ap-tile-open{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:inherit}
+.ap-tile-open:focus-visible{outline:2px solid var(--brand-purple);outline-offset:2px}
+.ap-drawer-actions{display:none}
+.ap-export-head{display:inline-flex}
 .ap-filters-toggle{display:none}
 .ap-search{position:relative;display:flex;align-items:center;gap:var(--space-2);background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);padding:0 var(--space-3)}
 .ap-search:focus-within{border-color:var(--brand-purple);box-shadow:var(--focus-ring)}
@@ -252,9 +256,14 @@
  .ap-filters-toggle{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;min-height:var(--control-md);padding:0 var(--space-3);border:0;border-top:1px solid var(--surface-row);background:none;color:var(--ink-strong);font-family:inherit;font-size:var(--text-small);font-weight:600;cursor:pointer}
  .ap-filters-caret{width:8px;height:8px;border-right:2px solid var(--ink-muted);border-bottom:2px solid var(--ink-muted);transform:rotate(45deg);transition:transform var(--dur-fast) var(--ease);margin-top:-4px}
  .ap-panel.is-filters-open .ap-filters-caret{transform:rotate(-135deg);margin-top:2px}
- .ap-panel:not(.is-filters-open) .ap-filters,.ap-panel:not(.is-filters-open) .ap-days{display:none}
- .ap-sync{gap:var(--space-2)}
- .ap-sync small{font-size:var(--text-label)}
+ .ap-panel:not(.is-filters-open) .ap-filters,.ap-panel:not(.is-filters-open) .ap-days,.ap-panel:not(.is-filters-open) .ap-drawer-actions{display:none}
+ .ap-drawer-actions{display:flex;gap:var(--space-2);padding:var(--space-2) var(--space-3) var(--space-3);border-top:1px solid var(--surface-row)}
+ .ap-drawer-actions>*{flex:1 1 0;justify-content:center}
+ .ap button.ap-export-head{display:none}
+ .ap-sync{gap:var(--space-2);flex-wrap:nowrap}
+ .ap-sync>div:first-child{min-width:0}
+ .ap-sync small{font-size:var(--text-label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ap-sync-actions{flex:0 0 auto}
  .ap-tile-foot{flex-wrap:wrap}
  .ap-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);width:100%}
  .ap-actions>*{justify-content:center}

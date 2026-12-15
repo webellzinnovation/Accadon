@@ -879,7 +879,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
   res.json({paused:false})}catch(e){next(e)}});
 router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const players=await q(`SELECT pp.id,pp.display_name,
+  const players=await q(`SELECT pp.id,pp.display_name,pp.gender,
     (SELECT max(a2.rating) FROM assessments a2 WHERE a2.profile_id=pp.id) AS level_rating,
     (SELECT count(*)::int FROM assessments a2 WHERE a2.profile_id=pp.id) AS logs,
     (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed,
@@ -892,13 +892,13 @@ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.a
    FROM assessments WHERE ($1::uuid IS NULL OR academy_id=$1)`,[acad]);
   const rows=players.map((r:Record<string,unknown>)=>{const rating=r.level_rating?Number(r.level_rating):null;
    const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
-   return {id:r.id,name:r.display_name,rating,level,logs:Number(r.logs||0),last_assessed:dstr(r.last_assessed),
+   return {id:r.id,name:r.display_name,gender:r.gender||null,rating,level,logs:Number(r.logs||0),last_assessed:dstr(r.last_assessed),
     next_focus:r.next_focus||'',last_coach:r.last_coach||null,unlocked:rating!==null&&rating>=3}});
   res.json({rows,totals:{logs:totals[0]?.logs||0,assessed:totals[0]?.assessed||0,never:rows.length-(totals[0]?.assessed||0),this_week:totals[0]?.this_week||0}});
  }catch(e){next(e)}});
  router.get('/academy/subscriptions',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const rows=await q(`SELECT pp.id,pp.display_name,pk.name AS package_name,pk.monthly_sessions,pk.price_paise,ppp.start_date,ppp.renewal_date,ppp.fee_amount_paise,COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.status AS package_status,
+  const rows=await q(`SELECT pp.id,pp.display_name,pp.gender,pk.name AS package_name,pk.monthly_sessions,pk.price_paise,ppp.start_date,ppp.renewal_date,ppp.fee_amount_paise,COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.status AS package_status,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present' AND r.session_date>=COALESCE(ppp.start_date,CURRENT_DATE-30)) AS used
    FROM player_profiles pp JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1)
    LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
@@ -908,7 +908,7 @@ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.a
   const list=rows.map((r:Record<string,unknown>)=>{const monthly=Number(r.monthly_sessions||0),used=Number(r.used||0);
    const renewal=dstr(r.renewal_date);
    const days=renewal?Math.round((new Date(renewal+'T00:00:00').getTime()-new Date(today+'T00:00:00').getTime())/86400000):null;
-   return {id:r.id,name:r.display_name,package_name:r.package_name||null,monthly_sessions:monthly||null,sessions_left:monthly?Math.max(0,monthly-used):null,
+   return {id:r.id,name:r.display_name,gender:r.gender||null,package_name:r.package_name||null,monthly_sessions:monthly||null,sessions_left:monthly?Math.max(0,monthly-used):null,
     start_date:dstr(r.start_date),renewal_date:renewal,days_to_renewal:days,
     fee_paise:r.fee_amount_paise===null||r.fee_amount_paise===undefined?null:Number(r.fee_amount_paise),paid:r.payment_status==='paid'}});
   const packs=await q(`SELECT p.id,p.name,p.day_type,p.weekly_sessions,p.monthly_sessions,p.price_paise,

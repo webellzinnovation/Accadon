@@ -21,7 +21,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell">
   <header className="tb-bar">
-   <div className="tb-brand"><span className="tb-mark"><Brand/></span><span className="tb-brand-text"><b>{brand}</b><small>{role}</small></span></div>
+   <div className="tb-brand"><span className="tb-mark" role="img" aria-label={brand}><Brand/></span></div>
    <nav className="tb-nav" aria-label={role+' navigation'}>
     {inline.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
     {overflow.length>0&&<div className="tb-more">
@@ -30,12 +30,11 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
     </div>}
    </nav>
    <div className="tb-right">
-    <span className="tb-live"><span className="ui-chip green">LIVE DATA</span></span>
     {notifications}
     <button type="button" className="tb-icon" aria-label="Settings" title="Settings" onClick={()=>pick('settings')}><KitIcon name="gear"/></button>
     <div className="tb-account">
-     <button type="button" className="tb-account-btn" aria-expanded={account} aria-haspopup="menu" onClick={()=>setAccount(v=>!v)}><span className="tb-avatar" aria-hidden="true">{initials(user.name)}</span><span className="tb-account-name">{user.name}</span></button>
-     {account&&<div className="tb-more-menu tb-account-menu" role="menu"><small>{user.email}</small><button type="button" role="menuitem" onClick={()=>pick('account')}>My account</button><button type="button" role="menuitem" onClick={onSignOut}>Sign out</button></div>}
+     <button type="button" className="tb-account-btn" aria-expanded={account} aria-haspopup="menu" onClick={()=>setAccount(v=>!v)}><span className="tb-avatar" aria-hidden="true">{initials(user.name)}</span><span className="tb-account-id"><b>{user.name}</b><small>{brand}</small></span></button>
+     {account&&<div className="tb-more-menu tb-account-menu" role="menu"><small className="tb-account-who">{user.name} · {role}</small><small>{brand}</small><small>{user.email}</small><button type="button" role="menuitem" onClick={()=>pick('account')}>My account</button><button type="button" role="menuitem" onClick={onSignOut}>Sign out</button></div>}
     </div>
     <button type="button" className="tb-menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}>{drawer?'Close':'Menu'}</button>
    </div>

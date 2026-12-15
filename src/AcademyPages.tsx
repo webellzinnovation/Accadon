@@ -10,7 +10,10 @@ import {Flash,celebrate} from './KitFeedback';
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
    in Accadon's kit: Players (list), Assessments (skills), Subscriptions. */
 
-type Player={id:string;name:string;code:string;phone:string;email:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;monthly_sessions:number|null;weekly_sessions:number|null;sessions_used:number;sessions_left:number|null;renewal_date:string|null;paid:boolean;paused:boolean;joined:string|null;days:string[];timing:string|null;parent_name:string|null;assess_logs:number;guardians:number;entries:number;last_assessed:string|null};
+const SPORT_LABEL:Record<string,string>={table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'};
+const sportLabel=(id:string|null|undefined)=>id?(SPORT_LABEL[id]||id.replace(/_/g,' ')):'Not set';
+
+type Player={id:string;name:string;code:string;gender:string|null;phone:string;email:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;monthly_sessions:number|null;weekly_sessions:number|null;sessions_used:number;sessions_left:number|null;renewal_date:string|null;paid:boolean;paused:boolean;joined:string|null;days:string[];timing:string|null;parent_name:string|null;assess_logs:number;guardians:number;entries:number;last_assessed:string|null};
 /* A date that cannot be computed never prints as Invalid Date: it returns null and
    the caller states plainly that the date is not set. */
 const dateOf=(d:string|null|undefined):string|null=>{
@@ -41,13 +44,13 @@ const DAY_CHIPS=['Any',...WEEKDAYS];
 function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
  const pct=total?Math.min(100,Math.round((used/total)*100)):0;
- const meta=[p.code,p.category,p.level,'Joined '+dateOr(p.joined,'not recorded')].join(' · ');
+ const meta=[p.code,p.category,p.level,p.assess_logs?(p.assess_logs===1?'1 assessment log':p.assess_logs+' assessment logs'):'No assessments yet'].join(' · ');
  const rhythm=[p.days.length?p.days.join(', '):'No training days set',p.timing].filter(Boolean).join(' · ');
  return <li className={'ap-tile'+(p.paused?' is-paused':'')}>
+  <button type="button" className="ap-tile-open" aria-label={'Open '+p.name} onClick={()=>onOpen(p)}>
   <div className="ap-tile-top">
-   <Avatar name={p.name} size={34}/>
+   <Avatar name={p.name} gender={p.gender} size={34}/>
    <b className="ap-tile-name" title={p.name}>{p.name}</b>
-   <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title={'View info & history ('+p.assess_logs+')'} onClick={()=>onOpen(p)}><KitIcon name="clock"/><span className="ap-icon-count">{p.assess_logs}</span></button>
   </div>
   <div className="ap-tile-body">
   <p className="ap-tile-meta" title={meta}>{meta}</p>
@@ -58,6 +61,7 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
   <div className={'ap-progress'+(total?'':' is-empty')} role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance set'}><span style={{width:total?pct+'%':'100%'}}/></div>
   <p className="ap-tile-line" title={rhythm}><KitIcon name="calendar"/><span>{rhythm}</span></p>
   </div>
+  </button>
  </li>;
 }
 
@@ -102,7 +106,7 @@ export function PlayersPage(){
      <button type="button" aria-pressed={view==='tiles'} onClick={()=>setView('tiles')}><KitIcon name="grid"/>Tiles</button>
      <button type="button" aria-pressed={view==='list'} onClick={()=>setView('list')}><KitIcon name="list"/>List</button>
     </div>}
-    <button type="button" className="live-secondary" onClick={exportCsv}>Export CSV</button>
+    <button type="button" className="live-secondary ap-export-head" onClick={exportCsv}>Export CSV</button>
     <button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button>
    </>}/>
   <div className="ap-sync">
@@ -124,6 +128,7 @@ export function PlayersPage(){
    <KitSelect label="Package type" value={pkg} options={[{value:'',label:'All packages'},...d.packages.map(p=>({value:p,label:p}))]} onChange={setPkg}/>
    <span className="ap-count">{rows.length} of {d.players.length} shown</span>
   </div>
+  <div className="ap-drawer-actions"><button type="button" className="live-secondary" onClick={exportCsv}>Export CSV</button><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear filters</button></div>
   <div className="ap-days" role="group" aria-label="Coming day">
    <span className="ap-days-label">Coming day</span>
    {DAY_CHIPS.map(c=><button key={c} type="button" aria-pressed={day===c} onClick={()=>setDay(c)}>{c}</button>)}
@@ -136,7 +141,7 @@ export function PlayersPage(){
    <div className="ap-list">
     <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
     <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
-     <div className="ap-cell ap-cell-player"><Avatar name={p.name} size={28}/><div><b>{p.name}</b><small>{p.code}</small></div></div>
+     <div className="ap-cell ap-cell-player"><Avatar name={p.name} gender={p.gender} size={28}/><div><b>{p.name}</b><small>{p.code}</small></div></div>
      <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
      <div className="ap-cell ap-cell-level"><small>Level</small><b title={p.level}>{p.level}</b></div>
      <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
@@ -146,7 +151,7 @@ export function PlayersPage(){
      <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
      <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
      <div className="ap-row-phone">
-      <div className="ap-row-phone-top"><Avatar name={p.name} size={26}/><b>{p.name}</b><small>{p.code}</small>
+      <div className="ap-row-phone-top"><Avatar name={p.name} gender={p.gender} size={26}/><b>{p.name}</b><small>{p.code}</small>
        <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
       </div>
       <p className="ap-row-phone-line">{p.package_name?p.package_name+(p.monthly_sessions?' · '+p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):''):'No package yet · sessions not tracked'}</p>
@@ -172,7 +177,7 @@ export function PlayersPage(){
   {sheet&&<AppDialog title={sheet.name} onClose={()=>setSheet(null)}>
    <div className="ap-sheet">
     <div className="ap-sheet-head">
-     <Avatar name={sheet.name} size={64}/>
+     <Avatar name={sheet.name} gender={sheet.gender} size={64}/>
      <div>
       <b>{sheet.name}</b>
       <small>{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</small>
@@ -186,7 +191,7 @@ export function PlayersPage(){
       <div><dt>Joined</dt><dd>{dateOr(detail.player.joined,'Not recorded')}</dd></div>
       <div><dt>Phone</dt><dd>{detail.player.phone||'Not on record'}</dd></div>
       <div><dt>Email</dt><dd>{detail.player.email||'Not on record'}</dd></div>
-      <div><dt>Sport</dt><dd>{detail.player.sport||'Not set'}</dd></div>
+      <div><dt>Sport</dt><dd>{sportLabel(detail.player.sport)}</dd></div>
       <div><dt>Package</dt><dd>{detail.player.package_name||'No package'}</dd></div>
       <div><dt>Cycle</dt><dd>{dateOr(detail.player.start_date,'Not set')} to {dateOr(detail.player.renewal_date,'not set')}</dd></div>
       <div><dt>Payment</dt><dd>{detail.player.paid?'Paid':'Unpaid'}{detail.player.fee_paise!==null?' · '+rupees(detail.player.fee_paise):''}</dd></div>
@@ -198,7 +203,6 @@ export function PlayersPage(){
       {detail.assessments.length?<ul className="ap-sheet-logs">{detail.assessments.map((l,i)=><li key={i}><b>{l.rating!==null?l.rating+'/5':'—'}</b><small>{dateOr(l.date,'Date not set')}{l.coach?' · '+l.coach:''}</small><span>{l.focus||l.strengths||'No focus recorded'}</span></li>)}</ul>
        :<p className="ap-sheet-note">No assessment yet. The first one sets the starting point.</p>}
      </div>
-     <p className="ap-sheet-note">Add child, edit parent, view as player and delete belong here too. They are not built yet, so they are not on the card either.</p>
     </>}
    </div>
   </AppDialog>}
@@ -208,7 +212,7 @@ export function PlayersPage(){
 
 /* ---------------- Assessments ---------------- */
 export function AssessmentsPage(){
- type Row={id:string;name:string;rating:number|null;level:string;logs:number;last_assessed:string|null;next_focus:string;last_coach:string|null;unlocked:boolean};
+ type Row={id:string;name:string;gender:string|null;rating:number|null;level:string;logs:number;last_assessed:string|null;next_focus:string;last_coach:string|null;unlocked:boolean};
  const [d,setD]=useState<{rows:Row[];totals:{logs:number;assessed:number;never:number;this_week:number}}|null>(null);
  const [error,setError]=useState(''),[only,setOnly]=useState<'all'|'week'|'never'>('all'),[levels,setLevels]=useState(false),[assessFor,setAssessFor]=useState<Row|null>(null);
  const load=async()=>{try{setD(await api('/academy/assessments') as typeof d)}catch(e){setError((e as Error).message)}};
@@ -227,7 +231,7 @@ export function AssessmentsPage(){
   </section>
   {!rows.length?<div className="ap-empty"><h3>No assessment recorded yet</h3><p>Use Daily assess to record a rating, strengths and the next focus for a player.</p></div>:
    <ul className="ap-rows">{rows.map(r=><li key={r.id}>
-    <Avatar name={r.name} size={28}/>
+    <Avatar name={r.name} gender={r.gender} size={28}/>
     <div className="ap-identity"><b>{r.name}</b><small>{r.level}{r.rating?' · '+r.rating+'/5':''}</small></div>
     <div className="ap-contact"><small>{r.last_assessed?'Last assessed '+dateOr(r.last_assessed,''):'No assessment recorded yet'}</small><small className="ap-muted">{r.last_coach?'Coach '+r.last_coach:''}</small></div>
     <div className="ap-package"><small>{r.logs} log{r.logs===1?'':'s'}</small><small className="ap-muted">{r.next_focus||'No focus recorded'}</small></div>
