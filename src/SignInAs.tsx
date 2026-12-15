@@ -24,6 +24,13 @@ const CAN:Record<string,string>={
  family:'Their academy\'s events as a family account',
  superadmin:'Every academy and the platform console'};
 const PLAN:Record<string,string>={free:'Free plan',starter:'Starter plan',developing:'Developing plan',professional:'Professional plan'};
+/* The reach line comes from what the account actually holds, not from its role
+   group: a staff row on an event is a real right, so it is named first. */
+const staffReach=(s:{staff_role:string;court_name:string|null;tournament_name:string})=>s.staff_role==='umpire'
+ ?`${s.court_name||'Their table'} fixtures and score entry`
+ :`Co-organises ${s.tournament_name}: entries, draw, schedule, scores`;
+const reach=(a:Account)=>a.staff.length?a.staff.map(staffReach).join(' · '):CAN[a.role]||'';
+const note=(a:Account)=>[a.staff.length?CAN[a.role]||'':'',a.approval_status==='pending'?'Waiting for platform approval':a.plan?PLAN[a.plan]||a.plan:''].filter(Boolean).join(' · ');
 const HOME:Record<string,string>={
  academy_admin:'partner',organizer:'partner',superadmin:'superadmin',coach:'live-preview',assistant_coach:'live-preview',
  player:'live-preview',parent:'live-preview',family:'live-preview'};
@@ -61,7 +68,8 @@ export function SignInAs(){
      <small>{a.email}</small>
      {a.academy_name?<small>{a.academy_name}</small>:null}
      {a.staff.length?<small className="signin-as-staff">{a.staff.map(s=>`${s.staff_role==='umpire'?'Umpire':'Co-organiser'} · ${s.court_name||s.tournament_name}`).join(' · ')}</small>:null}
-     <small className="signin-as-can">{a.approval_status==='pending'?'Waiting for platform approval':[CAN[a.role]||'',a.plan?PLAN[a.plan]||a.plan:''].filter(Boolean).join(' · ')}</small>
+     <small className="signin-as-can">{reach(a)}</small>
+     {note(a)?<small className="signin-as-note">{note(a)}</small>:null}
      <span>{busy===a.email?'Signing in…':'Sign in →'}</span>
     </button>
    </li>)}</ul>

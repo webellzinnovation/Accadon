@@ -36,6 +36,8 @@ try{
  const by=re=>all.filter(c=>re.test(c.name));
  assert(by(/Nikhil Menon/).length===1&&by(/Anita Rao/).length===1,'both parents listed');
  assert(by(/Vikram Umpire/)[0].staff.includes('Table 1'),'umpire card names its table');
+ assert(/fixtures and score entry/.test(by(/Vikram Umpire/)[0].can)&&!/children/.test(by(/Vikram Umpire/)[0].can),'umpire card reach line comes from the staff right, not the parent role');
+ assert(/fixtures and score entry/.test(by(/Kavya Coach/)[0].can),'coach-umpire card names the table right too');
  assert(by(/Sana Co-Organiser/)[0].staff.includes('Co-organiser'),'co-organiser card names the event');
  assert(by(/Kavya Coach/).length===1,'coach listed');
  assert(by(/Pune Series Desk/).length===1,'independent organiser listed');
@@ -54,7 +56,7 @@ try{
  console.log('draw:',draw.status,JSON.stringify(draw.body).slice(0,120));
  const matches=(await call(`/tournaments/${rr.id}/draw`)).body.matches||[];
  console.log('matches:',matches.length);
- for(const m of matches.slice(0,2))console.log('schedule',m.id.slice(0,8),(await call(`/matches/${m.id}/schedule`,'PATCH',{court:'Table 1'})).status);
+ for(const [i,m] of matches.slice(0,3).entries())console.log('schedule',m.id.slice(0,8),(await call(`/matches/${m.id}/schedule`,'PATCH',{court:i<2?'Table 1':'Table 2'})).status);
  await p.evaluate(()=>fetch('/api/live/logout',{method:'POST'}));
 
  const check=async(email,fn)=>{await signIn(email);const out=await fn();lines.push(`${email}: ${out}`);return out};
@@ -82,12 +84,25 @@ try{
  await p390.screenshot({path:'artifacts/ws/parent-child-390.png'});
  await p390.close();
 
- await signIn('umpire@example.test');
- await p.goto('http://127.0.0.1:5173/live-preview');
- await p.waitForTimeout(1500);
- const umpText=await p.locator('body').innerText();
- console.log('umpire page has Umpiring:',/Umpiring/.test(umpText),'| event named:',/Winter Round Robin/.test(umpText));
- assert(/Umpiring/.test(umpText)&&/Winter Round Robin/.test(umpText),'umpire desk shows the event');
+ // umpire page for a parent-umpire and for a coach-umpire, not only a player
+ for(const [who,label] of [['umpire@example.test','parent-umpire'],['coach@example.test','coach-umpire']]){
+  await signIn(who);
+  await p.goto('http://127.0.0.1:5173/live-preview');
+  await p.waitForTimeout(2000);
+  const nav=await p.locator('.live-sidebar nav button').allInnerTexts();
+  const body=await p.locator('body').innerText();
+  console.log(`${label}: nav ${nav.join('|')} | event named ${/Winter Round Robin/.test(body)}`);
+  assert(nav.some(n=>/Umpiring/.test(n)),`${label} has an Umpiring tab`);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('.live-sidebar nav button')].find(x=>/Umpiring/.test(x.textContent||''));(b||{}).click&&b.click()});
+  await p.waitForTimeout(900);
+  const desk=await p.locator('body').innerText();
+  assert(/Winter Round Robin/.test(desk),`${label} desk names the event`);
+  if(label==='coach-umpire')assert(/U-13 Table Tennis/.test(body),'coach still has their batch');
+  const shot=await ctx.newPage();await shot.setViewportSize({width:390,height:844});
+  await shot.goto('http://127.0.0.1:5173/live-preview');await shot.waitForTimeout(1800);
+  await shot.evaluate(()=>{const b=[...document.querySelectorAll('.live-sidebar nav button')].find(x=>/Umpiring/.test(x.textContent||''));(b||{}).click&&b.click()});await shot.waitForTimeout(700);
+  await shot.screenshot({path:`artifacts/ws/umpire-page-390-${label}.png`});await shot.close();
+ }
  console.log(lines.join('\n'));
 }finally{
  await browser?.close();vite?.kill();server.kill();
