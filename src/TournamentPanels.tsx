@@ -39,7 +39,10 @@ export function GalleryPanel({tournamentId,canManage,courts,onCount}:{tournament
    <input aria-label="Photo caption" placeholder="Caption" maxLength={200} value={caption} onChange={e=>setCaption(e.target.value)}/>
    <input aria-label="Photo link" placeholder="Link to a photo (optional)" maxLength={500} value={url} onChange={e=>setUrl(e.target.value)}/>
    <input aria-label="Photo file" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void readFile(f).then(setImage).catch(err=>setError(err.message))}}/>
-   <button type="button" className="button primary" disabled={busy||(!image&&!url.trim())} onClick={()=>void run(async()=>{await api('/tournaments/'+tournamentId+'/media','POST',{caption:caption.trim(),url:url.trim(),image});setCaption('');setUrl('');setImage(null)},'Photo added.')}>Add photo</button>
+   <button type="button" className="button primary" disabled={busy||(!image&&!url.trim())} onClick={()=>void run(async()=>{
+    const pasted=/^data:image\//i.test(url.trim());
+    await api('/tournaments/'+tournamentId+'/media','POST',{caption:caption.trim(),url:pasted?'':url.trim(),image:image||(pasted?url.trim():null)});
+    setCaption('');setUrl('');setImage(null)},'Photo added.')}>Add photo</button>
   </div>:null}
  </section>;
 }

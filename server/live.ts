@@ -480,7 +480,13 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
  router.post('/tournaments/:id/media',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=mediaInput.parse(req.body);
   await manageTournament(a,id);
   if(!i.image&&!i.url)throw new HttpError(422,'Add a photo or a link.');
-  const row=(await pool!.query('INSERT INTO tournament_media(tournament_id,url,image,caption,venue_court_id,published,position) VALUES($1,$2,$3,$4,$5,$6,COALESCE((SELECT max(position)+1 FROM tournament_media WHERE tournament_id=$1),1)) RETURNING *',[id,i.url,i.image??null,i.caption,i.venue_court_id??null,i.published??true])).rows[0];
+  /* A pasted image (data URI) is stored as the picture, not as a link, and any
+     other link has to be a real web address. */
+  let image=i.image??null,url=i.url;
+  if(!image&&/^data:image\//i.test(url)){image=url;url=''}
+  if(image&&!/^data:image\/(png|jpe?g|webp|gif|svg\+xml)/i.test(image))throw new HttpError(422,'That picture format is not supported. Use PNG, JPEG, WebP or SVG.');
+  if(!image&&url&&!/^https?:\/\//i.test(url))throw new HttpError(422,'Use a photo from this device, a link starting with http, or a pasted image.');
+  const row=(await pool!.query('INSERT INTO tournament_media(tournament_id,url,image,caption,venue_court_id,published,position) VALUES($1,$2,$3,$4,$5,$6,COALESCE((SELECT max(position)+1 FROM tournament_media WHERE tournament_id=$1),1)) RETURNING *',[id,url,image,i.caption,i.venue_court_id??null,i.published??true])).rows[0];
   res.status(201).json({media:row});
  }catch(e){next(e)}});
  router.patch('/media/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=mediaInput.partial().parse(req.body);
