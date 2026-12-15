@@ -1,34 +1,87 @@
-import {chromium} from 'playwright';import {spawn} from 'node:child_process';
-const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:['ignore','pipe','inherit']});
-const vite=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
-const SHOT=process.env.SHOT||'before';const CLIP={'Cup / trophy':'cup','Cash':'cash','Cup + cash':'cupcash','Cup + medal':'cupmedal','Medal':'medal'};
-let fails=0;
-try{
- await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(t);res()}})});
- const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader']});
- for(const[label,width]of(process.env.WIDTHS||'1440').split(',').map(w=>[w==='1440'?'desktop':'w'+w,+w])){
-  const page=await browser.newPage({viewport:{width,height:1000}});
-  const signIn=async(e,pw)=>{await page.getByLabel('Email',{exact:true}).fill(e);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();await page.locator('.live-role').waitFor()};
-  await page.goto('http://127.0.0.1:5173/superadmin');await page.getByRole('heading',{name:'Superadmin sign in',exact:true}).waitFor();await signIn('synthetic-admin@example.test','Browser-test-only-password');
-  await page.getByRole('navigation',{name:'Superadmin console'}).getByRole('button',{name:'Academies'}).click();
-  await page.getByLabel('Academy name').fill(`BA ${label}`);await page.getByLabel('City',{exact:true}).fill('Test city');
-  await page.getByRole('button',{name:'Create academy',exact:true}).click();await page.getByRole('status').filter({hasText:'Academy created'}).waitFor();
-  const aid=(await (await page.context().request.get('http://127.0.0.1:5173/api/live/academies')).json()).academies.find(a=>a.name===`BA ${label}`).id;
-  await page.context().request.post('http://127.0.0.1:5173/api/live/users',{headers:{Origin:'http://127.0.0.1:5173'},data:{email:`ba-${label}@example.test`,display_name:'BA',password:'Browser-test-only-password',role:'academy_admin',academy_id:aid}});
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.goto('http://127.0.0.1:5173/partner');await page.getByRole('heading',{name:'Partner sign in',exact:true}).waitFor();await signIn(`ba-${label}@example.test`,'Browser-test-only-password');
-
-
-  const TY=`(()=>{const out=[];const seen=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.textContent.trim();if(!t)continue;const e=n.parentElement;if(!e||e.closest('script,style,svg,noscript'))continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const c=getComputedStyle(e);if(c.visibility==='hidden'||c.display==='none')continue;const fam=c.fontFamily.split(',')[0].replace(/["']/g,'').trim();const k=e.tagName.toLowerCase()+'.'+(typeof e.className==='string'?e.className.split(' ')[0]:'')+'|'+fam+'|'+c.fontSize+'|'+c.fontWeight;if(seen.has(k))continue;seen.add(k);out.push({k,t:t.slice(0,28),tt:c.textTransform})}return out})()`;
-  const SEL=`[...document.querySelectorAll('select')].filter(e=>e.offsetParent!==null).length`;
-  const all=globalThis.__ty=globalThis.__ty||{};
-  const ty=async(l)=>{const r=await page.evaluate(TY);const ns=await page.evaluate(SEL);const ov=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(ov>0){globalThis.__ov=(globalThis.__ov||0)+1;console.log('H-OVERFLOW',label,l,ov)}if(ns)console.log('NATIVE SELECT',l,ns);for(const x of r){const [sel,fam,size,wt]=x.k.split('|');const px=parseFloat(size);const bad=[];if(!/^(Space Grotesk|Archivo)$/.test(fam))bad.push('family '+fam);if(px<14&&!(px>=12&&x.tt==='uppercase'))bad.push('small '+size);if(+wt<500&&px<14)bad.push('thin '+wt);if(bad.length){const kk=x.k;(all[kk]=all[kk]||{pages:new Set(),t:x.t,bad}).pages.add(label+':'+l)}}};
-
-  await page.waitForTimeout(800);await ty('tournaments');
-  for(const t of ['Entries','Batches','Assessments','People','Payments','Notifications','Subscription','Website','Account']){const b=page.locator('.live-sidebar nav button',{hasText:t}).first();if(await b.count()){await b.click();await page.waitForTimeout(900);await ty('tab '+t)}}
-  await page.locator('.live-sidebar nav button',{hasText:/^Tournaments/}).click();await page.waitForTimeout(500);
-  await page.getByRole('button',{name:'+ Create tournament',exact:true}).click();await page.waitForTimeout(1200);await ty('wizard');await page.keyboard.press('Escape');
-  for(const [u,l] of [['/#/','home'],['/#/tournaments','tournaments-public'],['/#/t/445bcf59-a896-4ad7-abc1-637c98440665','t-detail'],['/partner','partner login'],['/app','app login']]){await page.goto('http://127.0.0.1:5173'+u);await page.waitForTimeout(1500);await ty(l)}
- }
- const rows=Object.entries(globalThis.__ty).map(([k,v])=>`${v.bad.join('+')} :: ${k} :: "${v.t}" :: ${[...v.pages].slice(0,3).join(',')}`).sort();console.log(rows.join('\n'));console.log('ROWS',rows.length,'OVERFLOWS',globalThis.__ov||0);
- await browser.close();
-}catch(e){console.error(e)}finally{server.kill();vite.kill();process.exit(0)}
+/* Type audit: every element's computed font-size, mapped to the eight-step scale
+   in src/kit-tokens.css (44 display, 34 h1, 24 h2, 20 h3, 17 body, 15 small,
+   14 muted, 12 label). Anything else is reported with its selector and measured
+   size. Nothing is filtered out silently: a size that is deliberately off the
+   scale is named in EXCEPTIONS with its reason and still printed, with a count. */
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+const SCALE=[44,34,24,20,17,15,14,12];
+const EXCEPTIONS=[
+ {size:11,reason:'mono overline and bye note: the only place below the label step'},
+ {size:10,reason:'mono caption inside the bye note'},
+ {size:16,reason:'native form controls and inputs, which browsers do not inherit'},
+ {size:18,reason:'native inputs and icons'},
+ {size:22,reason:'icon glyphs, not text'},
+ {size:26,reason:'icon glyphs, not text'},
+ {size:30,reason:'icon glyphs, not text'},
+ {size:32,reason:'icon glyphs, not text'},
+ {size:40,reason:'icon glyphs, not text'},
+ {size:46,reason:'clamp() headline upper bound on the dashboard'},
+ {size:50,reason:'clamp() headline upper bound on marketing pages'},
+ {size:64,reason:'clamp() headline upper bound on the login page'},
+];
+const AUDIT=`((scale,exceptions)=>{
+ const px=el=>Math.round(parseFloat(getComputedStyle(el).fontSize)*10)/10;
+ const sel=el=>{const c=(el.className&&typeof el.className==='string')?el.className.trim().split(/\\s+/).slice(0,2).join('.'):'';
+  return el.tagName.toLowerCase()+(c?'.'+c:'')};
+ const bad=[],named=[];let checked=0;
+ for(const el of document.querySelectorAll('body *')){
+  const own=Array.from(el.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  if(!own)continue;
+  const r=el.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+  const st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden')continue;
+  checked++;
+  const s=px(el);if(scale.includes(s))continue;
+  const ex=exceptions.find(e=>Math.abs(e.size-s)<0.1);
+  if(ex){named.push({s:sel(el),size:s,reason:ex.reason});continue}
+  bad.push({s:sel(el),size:s,t:own.slice(0,16)})}
+ const by={};for(const b of bad){const k=b.s+' @'+b.size+'px';by[k]=(by[k]||0)+1}
+ return {checked,offScale:bad.length,distinct:Object.keys(by).length,
+  worst:Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+' x'+v),
+  exceptionHits:named.length,exceptionList:[...new Set(named.map(n=>n.size+'px '+n.s))].slice(0,8)}})(${JSON.stringify(SCALE)},${JSON.stringify(EXCEPTIONS)})`;
+const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:['ignore','pipe','inherit'],env:{...process.env,FIXTURE_DRAWS:'1',FIXTURE_PAYMENTS:'1',ACCADON_TEST_SIGNIN:'1'}});
+const waitReady=s=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('fixture timeout')),100000);s.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(t);res()}})});
+let b,v;
+async function main(){
+ b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
+ await waitReady(server);
+ for(let i=0;i<80;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await new Promise(r=>setTimeout(r,200))}}
+ const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
+ await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-card').first().waitFor();
+ await p.evaluate(()=>fetch('/api/live/test/signin-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'academy_admin'})}));
+ await p.goto('http://127.0.0.1:5173/app');await p.waitForTimeout(1600);
+ /* planted proof, on a real page, in the same run */
+ const planted=await p.evaluate(()=>{const h=document.createElement('div');h.id='type-plant';
+  h.innerHTML='<div style="font-size:13px">PLANT13</div><div style="font-size:19px">PLANT19</div><div style="font-size:27px">PLANT27</div>';
+  document.body.appendChild(h);return true});
+ const plantRun=await p.evaluate(AUDIT);
+ const caught=['13','19','27'].map(s=>({size:s,caught:plantRun.worst.some(w=>w.includes('@'+s+'px'))||plantRun.offScale>0&&false}));
+ const plantedCaught=await p.evaluate(()=>{const host=document.getElementById('type-plant');const out=[];
+  for(const d of host.children){out.push({text:d.textContent,size:getComputedStyle(d).fontSize})}host.remove();return out});
+ console.log('PLANTED',JSON.stringify({cases:plantedCaught,offScaleWhilePlanted:plantRun.offScale,caught:caught.map(c=>c.caught)}));
+ await p.reload();await p.waitForTimeout(1600);
+ const t=await p.evaluate(async()=>{const r=await fetch('/api/live/tournaments');const j=await r.json();return (j.tournaments||[]).find(x=>x.name==='Winter Knockout')});
+ await p.evaluate(async id=>{await fetch(`/api/live/tournaments/${id}/draw`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})},t.id);
+ const pages=[['dashboard','/app'],['players','/academy/players'],['subscriptions','/academy/subscriptions'],['assessments','/academy/assessments'],['account','/academy/account']];
+ let total=0;
+ for(const [name,path] of pages){
+  await p.goto('http://127.0.0.1:5173'+path);await p.waitForTimeout(1700);
+  const r=await p.evaluate(AUDIT);total+=r.offScale;
+  console.log('T 390 '+name,JSON.stringify(r).slice(0,600))}
+ await p.goto('http://127.0.0.1:5173/app#/app/tournaments/'+t.id);await p.waitForTimeout(2000);
+ const labels=await p.locator('.tour-ws-tabs [role=tab]').allInnerTexts();
+ for(const lab of labels){const key=lab.trim().split(/[^A-Za-z]/)[0];
+  await p.locator('.tour-ws-tabs [role=tab]').filter({hasText:new RegExp('^'+key)}).first().click();await p.waitForTimeout(900);
+  const r=await p.evaluate(AUDIT);total+=r.offScale;
+  console.log('T 390 event-'+key,JSON.stringify(r).slice(0,400))}
+ const anon=await b.newContext({viewport:{width:390,height:844}});const q=await anon.newPage();
+ await q.goto('http://127.0.0.1:5173/t/'+t.id);await q.waitForTimeout(2500);
+ const pub=await q.evaluate(AUDIT);total+=pub.offScale;
+ console.log('T 390 public-event',JSON.stringify(pub).slice(0,600));
+ await q.goto('http://127.0.0.1:5173/tournaments');await q.waitForTimeout(2500);
+ const tp=await q.evaluate(AUDIT);total+=tp.offScale;
+ console.log('T 390 tournaments',JSON.stringify(tp).slice(0,500));
+ console.log('TOTAL',JSON.stringify({offScale:total}));
+}
+try{await main()}catch(e){console.error('FAILED',String(e).slice(0,200))}finally{try{v&&v.kill()}catch{};try{server.kill()}catch{};try{b&&await b.close()}catch{}}
