@@ -789,3 +789,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 /* the filter card's own rows carry no extra margins */
 .ap .ap-days,.ap .ap-filters,.ap .ap-search{margin-top:0!important;margin-bottom:0!important}
 .ap .ap-count{align-self:center!important}
+
+/* the filter row stays collapsed until its toggle opens it */
+.ap .ap-panel:not(.is-filters-open) .ap-filters{display:none!important}
+.ap .ap-panel.is-filters-open .ap-filters{display:flex!important}
