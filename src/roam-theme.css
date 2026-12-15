@@ -1352,6 +1352,20 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
  --ur-rs-chip:12px;--ur-rs-icon:16px;--ur-rs-input:18px;--ur-rs-card-short:24px;--ur-rs-card-tall:32px;--ur-rs-sheet:36px;--ur-rs-pill:999px;
  --app-input-radius:var(--ur-rs-input);
 }
+/* the figure card's label and note take the card's full content width.
+   They used to sit in the narrow column beside the icon, so at 390 the third card's
+   "FEE PENDING" ran past the card's content box and was clipped mid-word. */
+.dx-stat-main{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon num" "label label" "note note";column-gap:var(--ur-md);row-gap:2px;align-items:center;min-width:0}
+.dx-stat-main>.dx-stat-icon{grid-area:icon}
+.dx-stat-main>div{display:contents}
+.dx-stat-main b{grid-area:num;min-width:0}
+.dx-stat-main small{grid-area:label;min-width:0}
+.dx-stat-main .dx-stat-note{grid-area:note;min-width:0}
+@media (max-width:650px){
+ .dx-stat-main{column-gap:var(--ur-sm)}
+ .dx .dx-stats small{font-size:9px!important;letter-spacing:.04em!important}
+ .dx-stats .dx-stat-note{font-size:9.5px!important}
+}
 /* chips and small pills sitting in rows */
 .ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
 .dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}

@@ -14,7 +14,16 @@ try{
   await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-group').first().waitFor();
   await p.evaluate(()=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'draws-admin@example.test'})}));
   await p.goto('http://127.0.0.1:5173/academy/dashboard');await p.waitForTimeout(1800);
-  console.log(width,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.dx-stats article')].map(a=>{const s=a.querySelector('small'),n=a.querySelector('.dx-stat-note');const r=s?s.getBoundingClientRect():null;return {label:s?s.textContent.trim():null,labelWrapped:s?s.getBoundingClientRect().height>18:null,labelClipped:s?s.scrollWidth>s.clientWidth+1:null,note:n?n.textContent.trim():null,noteClipped:n?n.scrollWidth>n.clientWidth+1:null,labelBox:r?[Math.round(r.width),Math.round(r.height)]:null}}))));
+  console.log(width,JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.dx-stats article')].map(a=>{
+  const card=a.getBoundingClientRect(),cs=getComputedStyle(a);
+  const contentRight=card.right-parseFloat(cs.paddingRight),contentLeft=card.left+parseFloat(cs.paddingLeft);
+  const check=(el)=>{if(!el)return null;
+   // measure the text itself, not the block box: a block always fills its container
+   const rg=document.createRange();rg.selectNodeContents(el);const r=rg.getBoundingClientRect();
+   // a text box that ends within 4px of the container's content edge is a clip waiting to show
+   return {text:el.textContent.trim(),right:Math.round(r.right*10)/10,contentRight:Math.round(contentRight*10)/10,slack:Math.round((contentRight-r.right)*10)/10,flag:(contentRight-r.right)<4||r.right>contentRight,inside:r.left>=contentLeft-0.5,wrapped:r.height>parseFloat(getComputedStyle(el).fontSize)*1.6};};
+  return {cardW:Math.round(card.width),label:check(a.querySelector('small')),note:check(a.querySelector('.dx-stat-note'))};
+ }))));
   await p.screenshot({path:`artifacts/ws/r-labels-${width}.png`});
   await p.close();
  }
