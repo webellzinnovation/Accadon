@@ -36,34 +36,31 @@ const DAY_CHIPS=['Any',...WEEKDAYS];
 function PlayerTile({p,busy,onToggle}:{p:Player;busy:boolean;onToggle:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
  const pct=total?Math.min(100,Math.round((used/total)*100)):0;
+ const meta=[p.code,p.category,p.level,'Joined '+dateOr(p.joined,'not recorded')].join(' · ');
+ const rhythm=[p.days.length?p.days.join(', '):'No training days set',p.timing].filter(Boolean).join(' · ');
  return <li className={'ap-tile'+(p.paused?' is-paused':'')}>
   <div className="ap-tile-top">
    <span className="ap-tile-avatar">{initials(p.name)}</span>
-   <div className="ap-tile-who">
-    <b title={p.name}>{p.name}</b>
-   </div>
-   <div className="ap-tile-sub">
-    <small className="ap-tile-meta">{p.code} · {p.category} · {p.level}</small>
-    <small className="ap-tile-joined">Joined: {dateOr(p.joined,'not recorded')}</small>
-   </div>
+   <b className="ap-tile-name" title={p.name}>{p.name}</b>
    <div className="ap-tile-tools">
-    {p.guardians>0&&<button type="button" className="ap-mini">+ Child</button>}
-    <button type="button" className={'ap-mini'+(p.paused?' is-ok':'')} disabled={busy} onClick={()=>onToggle(p)}>{busy?'Working…':p.paused?'Resume':'Pause'}</button>
-    <button type="button" className="ap-mini">Edit</button>
+    {p.guardians>0&&<button type="button" className="ap-icon-btn" aria-label={'Add a child under '+p.name+' parent'} title="Add child"><KitIcon name="user-plus"/></button>}
+    <button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={busy?'Working…':p.paused?'Resume':'Pause'} onClick={()=>onToggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button>
+    <button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button>
    </div>
   </div>
+  <div className="ap-tile-body">
+  <p className="ap-tile-meta" title={meta}>{meta}</p>
   <div className="ap-tile-pack">
    <b title={p.package_name||''}>{p.package_name?p.package_name+(total?' ('+total+' sessions)':''):'No package yet'}</b>
-   <span>{total?used+' / '+total+(p.sessions_left!==null?' ('+p.sessions_left+' left)':''):'Sessions not tracked'}</span>
+   <span>{p.sessions_left!==null?p.sessions_left+' left':'Not tracked'}</span>
   </div>
   <div className="ap-progress" role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance'}><span style={{width:pct+'%'}}/></div>
-  <p className="ap-tile-line"><KitIcon name="calendar"/><span className="ap-tile-days">{p.days.length?p.days.join(', '):'No training days set'}</span></p>
-  <p className="ap-tile-line"><KitIcon name="clock"/><span>{p.timing||'Timing not set'}</span></p>
-  <p className="ap-tile-line"><KitIcon name="people"/><span className="ap-tile-parent">{p.parent_name?'Parent: '+p.parent_name:'Parent: not linked yet'}</span><button type="button" className="ap-link">{p.parent_name?'Edit parent':'+ Set parent'}</button></p>
+  <p className="ap-tile-line" title={rhythm}><KitIcon name="calendar"/><span>{rhythm}</span></p>
+  </div>
   <div className="ap-tile-foot">
-   <button type="button" className="ap-link"><KitIcon name="clock"/><span>View info &amp; history ({p.assess_logs})</span></button>
-   <button type="button" className="ap-cta">View as player</button>
-   <button type="button" className="ap-link is-danger"><KitIcon name="trash"/><span>Delete</span></button>
+   <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title={'View info & history ('+p.assess_logs+')'}><KitIcon name="clock"/><span className="ap-icon-count">{p.assess_logs}</span></button>
+   <button type="button" className="ap-icon-btn" aria-label={'View '+p.name+' as a player'} title="View as player"><KitIcon name="eye"/></button>
+   <button type="button" className="ap-icon-btn is-danger" aria-label={'Delete '+p.name} title="Delete"><KitIcon name="trash"/></button>
   </div>
  </li>;
 }
@@ -136,7 +133,14 @@ export function PlayersPage(){
      <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):'Sessions not tracked'}</small></div>
      <div className="ap-cell"><small>Renewal</small><b title={dateOr(p.renewal_date,'Not set')}>{dateOr(p.renewal_date,'Not set')}</b></div>
      <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
-     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-mini">Info</button><button type="button" className="ap-mini">Edit</button><button type="button" className={'ap-mini'+(p.paused?' is-ok':'')} disabled={busy===p.id} onClick={()=>void toggle(p)}>{p.paused?'Resume':'Pause'}</button></div>
+     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history"><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button><button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy===p.id} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={p.paused?'Resume':'Pause'} onClick={()=>void toggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button></div>
+     <div className="ap-row-phone">
+      <div className="ap-row-phone-top"><span className="ap-avatar">{initials(p.name)}</span><b>{p.name}</b><small>{p.code}</small>
+       <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history"><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button><button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy===p.id} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={p.paused?'Resume':'Pause'} onClick={()=>void toggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button></div>
+      </div>
+      <p className="ap-row-phone-line">{p.package_name?p.package_name+(p.monthly_sessions?' · '+p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):''):'No package yet · sessions not tracked'}</p>
+      <p className="ap-row-phone-line">{p.days.length?p.days.join(', '):'No training days set'}{p.timing?' · '+p.timing:''}</p>
+     </div>
     </li>)}</ul>
    </div>}
   <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>

@@ -75,8 +75,8 @@ await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELEC
    if(i%11===2)await query("UPDATE academy_memberships SET paused_at=now()-(($2||' days')::interval) WHERE id=$1",[mem,String(3+(i%5))]);
    const pk=packs[i%packs.length];
    const offset=i%7===0?-3:i%5===0?4:20+(i%10);
-   await query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE-24,CURRENT_DATE+$5::int,$6,$7,$8)",[randomUUID(),dAcad,mem,pk.id,offset,350000+(i%3)*100000,i%4===0?'pending':'paid',dAdm]);
-   const used=Math.min(pk.monthly,(i*3)%(pk.monthly+1));
+   if(i%13!==5)await query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE-24,CURRENT_DATE+$5::int,$6,$7,$8)",[randomUUID(),dAcad,mem,pk.id,offset,350000+(i%3)*100000,i%4===0?'pending':'paid',dAdm]);
+   const used=i%13===5?0:Math.min(pk.monthly,(i*3)%(pk.monthly+1));
    for(let k=0;k<used;k++)await query("INSERT INTO attendance_records(id,academy_id,batch_id,session_date,slot,profile_id,status,marked_by) VALUES(gen_random_uuid(),$1,$2,CURRENT_DATE-$3::int,$4,$5,'present',$6)",[dAcad,bt,1+((k*2)%40),k%2?'evening':'morning',pr,dAdm]);
    if(i%5!==0){const n=1+(i%3);for(let k=0;k<n;k++)await query("INSERT INTO assessments(id,academy_id,profile_id,coach_id,assessed_on,rating,strengths,focus) VALUES(gen_random_uuid(),$1,$2,$3,CURRENT_DATE-$4::int,$5,$6,$7)",[dAcad,pr,dAdm,3+k*14,1+((i+k)%5),'Forehand loop and footwork','Serve variation under pressure'])}
   }
