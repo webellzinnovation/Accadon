@@ -654,3 +654,21 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 
 /* A tournament page carries its own title, so the workspace heading steps aside. */
 .live-main-tournament .live-page-heading{display:none}
+
+/* Test-only sign-in picker. */
+.signin-as{max-width:1100px;margin:0 auto;padding:40px 20px 70px}
+.signin-as h1{font-size:clamp(34px,5vw,58px);line-height:1.05;margin:12px 0 16px;color:#1e293b}
+.signin-as h1 em{font-style:normal;color:#7b46f8}
+.signin-as-intro{max-width:640px;font-size:15px;line-height:1.6;color:#475569;margin:0 0 16px}
+.signin-as-actions{margin:0 0 22px}
+.signin-as-group{margin:0 0 22px}
+.signin-as-group h2{display:flex;align-items:baseline;gap:10px;font-size:16px;color:#1e293b;margin:0 0 10px}
+.signin-as-group h2 span{font-size:12px;font-weight:700;color:#7b46f8;background:#f2e9ff;border-radius:10px;padding:2px 8px}
+.signin-as-group ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.signin-as-card{display:flex;flex-direction:column;gap:3px;align-items:flex-start;width:100%;text-align:left;border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:14px 16px;cursor:pointer;min-height:52px}
+.signin-as-card:hover{border-color:#7b46f8;box-shadow:0 4px 14px rgba(123,70,248,.12)}
+.signin-as-card b{font-size:15px;color:#1e293b}
+.signin-as-card small{font-size:12px;color:#64748b;overflow-wrap:anywhere}
+.signin-as-staff{color:#b44500!important;font-weight:600}
+.signin-as-card span{margin-top:6px;font-size:13px;font-weight:700;color:#7b46f8}
+@media(max-width:650px){.signin-as{padding:24px 14px 60px}.signin-as-group ul{grid-template-columns:1fr}}

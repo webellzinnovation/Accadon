@@ -1,0 +1,57 @@
+import {useEffect,useState} from 'react';
+import {api} from './LiveWorkspace';
+
+/* Test-only picker: every account on this database, one click to sign in as that
+   person for real. Not a view-as: the session is theirs, with their rights, so
+   what one account creates the next one sees. The route behind it exists only
+   when the server runs with ACCADON_TEST_SIGNIN=1 and is not production. */
+
+type Account={id:string;display_name:string;email:string;role:string;academy_name:string|null;staff:{staff_role:string;court_name:string|null;tournament_name:string}[]};
+type Group={role:string;accounts:Account[]};
+
+const LABEL:Record<string,string>={
+ academy_admin:'Academy admin',organizer:'Tournament organiser',coach:'Coach',assistant_coach:'Assistant coach',
+ player:'Player',parent:'Parent',family:'Family',superadmin:'Platform admin'};
+const HOME:Record<string,string>={
+ academy_admin:'partner',organizer:'partner',superadmin:'superadmin',coach:'live-preview',assistant_coach:'live-preview',
+ player:'live-preview',parent:'live-preview',family:'live-preview'};
+
+export function SignInAs(){
+ const [groups,setGroups]=useState<Group[]|null>(null);
+ const [error,setError]=useState(''),[busy,setBusy]=useState('');
+
+ async function signIn(a:Account){
+  setBusy(a.email);setError('');
+  try{
+   await api('/test/signin','POST',{email:a.email});
+   window.location.assign(import.meta.env.BASE_URL+HOME[a.role]);
+  }catch(e){setError((e as Error).message);setBusy('')}
+ }
+ async function signOut(){await api('/logout','POST',{}).catch(()=>undefined);window.location.reload()}
+
+ useEffect(()=>{void (async()=>{try{setGroups((await api('/test/accounts') as {roles:Group[]}).roles)}catch(e){setError((e as Error).message)}})()},[]);
+
+ if(error&&!groups)return <main className="simple-page"><div className="eyebrow">TEST ONLY</div><h1>Sign in as<br/><em>is not available here.</em></h1>
+  <p>This page exists only on a test server started with <code>ACCADON_TEST_SIGNIN=1</code>. On any production build the route behind it does not exist.</p></main>;
+ if(!groups)return <main className="simple-page"><p role="status">Reading the accounts…</p></main>;
+
+ return <main className="simple-page signin-as">
+  <div className="eyebrow">TEST ONLY · SAME DATABASE</div>
+  <h1>Sign in as<br/><em>anyone.</em></h1>
+  <p className="signin-as-intro">Every account on this database, grouped by role. A click signs you in as that person for real, with their rights and their pages, so whatever you create as one account the next one sees. Sign out to come back here.</p>
+  <div className="signin-as-actions"><button type="button" className="live-secondary" onClick={()=>void signOut()}>Sign out of this account</button></div>
+  {error?<p className="live-error" role="alert">{error}</p>:null}
+  {groups.map(g=><section key={g.role} className="signin-as-group">
+   <h2>{LABEL[g.role]||g.role}<span>{g.accounts.length}</span></h2>
+   <ul>{g.accounts.map(a=><li key={a.id}>
+    <button type="button" className="signin-as-card" disabled={busy===a.email} onClick={()=>void signIn(a)}>
+     <b>{a.display_name}</b>
+     <small>{a.email}</small>
+     {a.academy_name?<small>{a.academy_name}</small>:null}
+     {a.staff.length?<small className="signin-as-staff">{a.staff.map(s=>`${s.staff_role==='umpire'?'Umpire':'Co-organiser'} · ${s.court_name||s.tournament_name}`).join(' · ')}</small>:null}
+     <span>{busy===a.email?'Signing in…':'Sign in →'}</span>
+    </button>
+   </li>)}</ul>
+  </section>)}
+ </main>;
+}

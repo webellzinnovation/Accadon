@@ -23,6 +23,7 @@ import {LoginMenu} from './LoginMenu';
 import {initTheme} from './theme';
 initTheme();
 import { LiveWorkspace } from './LiveWorkspace';
+import {SignInAs} from './SignInAs';
 import { PartnerRegister } from './PartnerRegister';
 import { PartnerOnboarding } from './PartnerOnboarding';
 gsap.registerPlugin(ScrollTrigger);
@@ -90,6 +91,7 @@ function App() {
   else if (route==='/partner/register') content = <PartnerRegister/>;
   else if (route==='/partner/onboarding') content = <PartnerOnboarding/>;
   else if (route==='/live-preview') content = <LiveWorkspace/>;
+  else if (route==='/signin-as') content = <SignInAs/>;
   else if (route.startsWith('/t/')) content = <PublicTournament id={route.slice(3)}/>;
   else if (route.startsWith('/sites/')) content = <SitePage slug={route.slice('/sites/'.length)}/>;
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
