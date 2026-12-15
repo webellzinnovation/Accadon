@@ -1519,3 +1519,11 @@ html{background:var(--ur-ivory)!important}
 /* A field label is text on the page, so it takes the page ink: the picker's own
    span was still carrying the old grey at 2.84:1. */
 :is(.live-shell,.tb-shell) :is(.kit-select-field,.kit-date-field)>span{color:#111111!important}
+
+/* The dock's labels take the label step at every width. They are one word each now,
+   so the type does not have to shrink to 9 or 8 to fit, and they never wrap or break. */
+.rm-dock>button{font-size:12px!important;letter-spacing:.02em!important}
+.rm-dock>button>span,.rm-dock>button>small{
+ font-size:12px!important;line-height:1.15;white-space:nowrap!important;overflow-wrap:normal!important;
+ word-break:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;
+}

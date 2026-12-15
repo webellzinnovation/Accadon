@@ -15,8 +15,12 @@ export type ShellUser={name:string;email:string};
 const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'A';
 /* Short dock labels: four items plus the raised centre button have to read at
    390 without truncating, so the dock never shows an ellipsis. */
-const DOCK_LABEL:Record<string,string>={dashboard:'home',players:'players',assessments:'assess',subscriptions:'plans',staff:'staff',settings:'settings',batches:'batches',tournaments:'events',account:'account','my account':'account'};
-const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||label;
+const DOCK_LABEL:Record<string,string>={dashboard:'Home',players:'Players',assessments:'Tests',subscriptions:'Plans',staff:'Staff',settings:'Settings',batches:'Batches',tournaments:'Events',account:'Account','my account':'Account'};
+/* The dock's four labels are the user's own words, given 20:31: Players, Tests,
+   Plans, Academy. Single words, because four two-word labels plus the raised
+   centre button do not fit a phone at the label step. */
+const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','academy plan':'Academy',academy:'Academy'};
+const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||DOCK_WORD[label.trim().toLowerCase()]||label;
 
 export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
