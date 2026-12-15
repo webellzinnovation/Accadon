@@ -5,8 +5,17 @@ import {AppDialog} from './AppDialog';
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
    in Accadon's kit: Players (list), Assessments (skills), Subscriptions. */
 
-type Player={id:string;name:string;code:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;sessions_left:number|null;renewal_date:string|null;paid:boolean;guardians:number;entries:number;last_assessed:string|null};
-const dateOf=(d:string|null)=>d?new Date(d+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Not set';
+type Player={id:string;name:string;code:string;phone:string;email:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;sessions_left:number|null;renewal_date:string|null;paid:boolean;guardians:number;entries:number;last_assessed:string|null};
+/* A date that cannot be computed never prints as Invalid Date: it returns null and
+   the caller states plainly that the date is not set. */
+const dateOf=(d:string|null|undefined):string|null=>{
+ if(!d)return null;
+ const iso=String(d).slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return null;
+ const dt=new Date(iso+'T00:00:00');
+ return Number.isNaN(dt.getTime())?null:dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+};
+const dateOr=(d:string|null|undefined,fallback:string)=>dateOf(d)||fallback;
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
 const initials=(n:string)=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 
@@ -44,13 +53,20 @@ export function PlayersPage(){
   </div>
   {!rows.length?<div className="ap-empty"><h3>No players match these filters</h3><p>Clear a filter, or add a player to start their sessions, package and assessments.</p></div>:
    <ul className="ap-rows">{rows.map(p=><li key={p.id}>
-    <span className="ap-avatar">{initials(p.name)}</span>
-    <div className="ap-identity"><b>{p.name}</b><small>{p.code} · {p.category} · {p.level}</small></div>
-    <div className="ap-contact"><small>{p.dob?'DOB '+dateOf(p.dob):'DOB not set'}{p.age!==null?' · age '+p.age:''}</small><small className="ap-muted">No phone or email on record yet</small></div>
-    <div className="ap-package"><small>{p.package_name||'No package'}</small><small className="ap-muted">{p.sessions_left===null?'Sessions not tracked':p.sessions_left+' sessions left'}</small></div>
-    <div className="ap-renewal"><small>{p.renewal_date?'Renews '+dateOf(p.renewal_date):'No renewal date'}</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
+    <div className="ap-row-main"><span className="ap-avatar">{initials(p.name)}</span><div className="ap-identity"><b>{p.name}</b><small>{p.code}</small></div></div>
+    <div className="ap-row-facts">
+     <div className="ap-cell"><small className="ap-label">Category</small><b>{p.category}</b></div>
+     <div className="ap-cell"><small className="ap-label">Level</small><b>{p.level}</b></div>
+     <div className="ap-cell"><small className="ap-label">Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
+     <div className="ap-cell"><small className="ap-label">Phone</small><b>{p.phone||'Not on record'}</b></div>
+     <div className="ap-cell"><small className="ap-label">Email</small><b>{p.email||'Not on record'}</b></div>
+     <div className="ap-cell"><small className="ap-label">Package</small><b>{p.package_name||'No package'}</b><small className="ap-muted">{p.sessions_left===null?'Sessions not tracked':p.sessions_left+' sessions left'}</small></div>
+     <div className="ap-cell"><small className="ap-label">Renewal</small><b>{dateOr(p.renewal_date,'No renewal date set')}</b></div>
+     <div className="ap-cell"><small className="ap-label">Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
+    </div>
     <div className="ap-row-actions"><button type="button" className="live-secondary">View info</button><button type="button" className="live-secondary">History</button><button type="button" className="live-secondary">View as parent</button><button type="button" className="live-secondary">Edit</button></div>
    </li>)}</ul>}
+  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked</span><span>{d.players.filter(p=>!p.paid).length} unpaid · {d.players.filter(p=>!p.last_assessed).length} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>
   {view==='parents'&&<p className="ap-status">Parent view: {d.counts.parents} guardians are linked to these players. Each parent only ever sees their own children.</p>}
  </div>;
 }
@@ -78,11 +94,12 @@ export function AssessmentsPage(){
    <ul className="ap-rows">{rows.map(r=><li key={r.id}>
     <span className="ap-avatar">{initials(r.name)}</span>
     <div className="ap-identity"><b>{r.name}</b><small>{r.level}{r.rating?' · '+r.rating+'/5':''}</small></div>
-    <div className="ap-contact"><small>{r.last_assessed?'Last assessed '+dateOf(r.last_assessed):'Never assessed'}</small><small className="ap-muted">{r.last_coach?'Coach '+r.last_coach:''}</small></div>
+    <div className="ap-contact"><small>{r.last_assessed?'Last assessed '+dateOr(r.last_assessed,''):'No assessment recorded yet'}</small><small className="ap-muted">{r.last_coach?'Coach '+r.last_coach:''}</small></div>
     <div className="ap-package"><small>{r.logs} log{r.logs===1?'':'s'}</small><small className="ap-muted">{r.next_focus||'No focus recorded'}</small></div>
-    <div className="ap-renewal"><span className={r.unlocked?'ap-paid':'ap-unpaid'}>{r.unlocked?'Unlocked for reviews':'Locked until Intermediate'}</span></div>
+    <div className="ap-renewal"><span className={r.unlocked?'ap-paid':'ap-neutral'}>{r.unlocked?'Open for weekly reviews':'Reviews open at Intermediate'}</span></div>
     <div className="ap-row-actions"><button type="button" className="live-secondary" onClick={()=>setAssessFor(r)}>Assess</button><button type="button" className="live-secondary">History</button></div>
    </li>)}</ul>}
+  <footer className="ap-foot"><span>{d.totals.logs} logs · {d.totals.assessed} of {d.rows.length} players assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
   {assessFor&&<AppDialog title={'Assess '+assessFor.name} onClose={()=>setAssessFor(null)}>
    <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void (async()=>{try{await api('/assessments','POST',{profile_id:assessFor.id,rating:Number(f.get('rating')),strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load()}catch(err){setError((err as Error).message)}})()}}>
     <label>Rating (1-5)<select name="rating" defaultValue={String(assessFor.rating||3)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} · {n>=4?'Advanced':n>=3?'Intermediate':'Beginner'}</option>)}</select></label>
@@ -125,10 +142,10 @@ export function SubscriptionsPage(){
    </div>
    {!rows.length?<div className="ap-empty"><h3>Nothing in this filter</h3><p>Choose All to see every subscription, or set a package on a player from Players.</p></div>:
     <div className="ap-table"><table><thead><tr><th>Player</th><th>Package</th><th>Cycle</th><th>Sessions left</th><th>Value</th><th>Paid</th></tr></thead>
-     <tbody>{rows.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.package_name||'No package'}</td><td>{r.start_date?dateOf(r.start_date):'—'} → {r.renewal_date?dateOf(r.renewal_date):'—'}</td><td>{r.sessions_left===null?'—':r.sessions_left+' of '+r.monthly_sessions}</td><td>{r.fee_paise===null?'—':rupees(r.fee_paise)}</td><td><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></td></tr>)}</tbody></table></div>}
+     <tbody>{rows.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.package_name||'No package'}</td><td>{dateOr(r.start_date,'Cycle start not set')} → {dateOr(r.renewal_date,'renewal not set')}</td><td>{r.sessions_left===null?'—':r.sessions_left+' of '+r.monthly_sessions}</td><td>{r.fee_paise===null?'—':rupees(r.fee_paise)}</td><td><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></td></tr>)}</tbody></table></div>}
   </>:<>
    {!d.packages.length?<div className="ap-empty"><h3>No packages yet</h3><p>Create a package in Settings → Venues and packages, then assign it to a player.</p></div>:
     <ul className="ap-packs">{d.packages.map(p=><li key={p.id}><b>{p.name}</b><small>{p.day_type} · {p.weekly_sessions} a week · {p.monthly_sessions} a month</small><strong>{p.price_paise===null?'Price not set':rupees(p.price_paise)}</strong><span className="ap-count">{p.subscribers} subscribed</span></li>)}</ul>}
   </>}
- </div>;
+ <footer className="ap-foot"><span>{d.totals.active} on a package · {d.totals.none_left} with no sessions left</span><span>{d.totals.unpaid} unpaid · cycle value {rupees(d.totals.cycle_value)}</span></footer> </div>;
 }

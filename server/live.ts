@@ -10,6 +10,7 @@ import {randomBytes,randomUUID,scrypt as scryptCb,timingSafeEqual,createHash} fr
 import {promisify} from 'node:util';
 import {z} from 'zod';
 import type pg from 'pg';
+const dstr=(v:unknown):string|null=>{if(!v)return null;if(v instanceof Date)return v.toISOString().slice(0,10);const t=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(t)?t:null};
 const scrypt=promisify(scryptCb);
 async function requireApprovedAcademy(pool:pg.Pool|undefined,user:{role:string;academy_id?:string|null}){
  if(user.role!=='academy_admin'||!user.academy_id)return;
@@ -770,7 +771,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
  router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,m.status AS membership_status,m.sport,
+  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,
     COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.renewal_date,ppp.start_date,
     pk.name AS package_name,pk.monthly_sessions,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present') AS sessions_used,
@@ -785,14 +786,14 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    ORDER BY pp.display_name LIMIT 300`,[acad]);
   const today=new Date();
   const players=rows.map((r:Record<string,unknown>)=>{
-   const dob=r.date_of_birth?String(r.date_of_birth).slice(0,10):null;
+   const dob=dstr(r.date_of_birth);
    let age:number|null=null;if(dob){const d=new Date(dob+'T00:00:00');age=today.getFullYear()-d.getFullYear();const m2=today.getMonth()-d.getMonth();if(m2<0||(m2===0&&today.getDate()<d.getDate()))age--}
    const cat=age===null?'—':age<9?'U9':age<11?'U11':age<13?'U13':age<15?'U15':age<17?'U17':age<19?'U19':'Open';
    const rating=r.level_rating?Number(r.level_rating):null;
    const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
    const monthly=Number(r.monthly_sessions||0),used=Number(r.sessions_used||0);
-   const renewal=r.renewal_date?String(r.renewal_date).slice(0,10):null;
-   return {id:r.id,name:r.display_name,code:'AC-'+String(r.id).slice(0,6).toUpperCase(),dob,age,category:cat,level,rating,
+   const renewal=dstr(r.renewal_date);
+   return {id:r.id,name:r.display_name,code:r.player_code?String(r.player_code):'No code yet',phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
     sport:r.sport,package_name:r.package_name||null,sessions_left:monthly?Math.max(0,monthly-used):null,
     renewal_date:renewal,paid:r.payment_status==='paid',guardians:Number(r.guardians||0),entries:Number(r.entries||0),
     last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null};
@@ -815,7 +816,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    FROM assessments WHERE ($1::uuid IS NULL OR academy_id=$1)`,[acad]);
   const rows=players.map((r:Record<string,unknown>)=>{const rating=r.level_rating?Number(r.level_rating):null;
    const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
-   return {id:r.id,name:r.display_name,rating,level,logs:Number(r.logs||0),last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null,
+   return {id:r.id,name:r.display_name,rating,level,logs:Number(r.logs||0),last_assessed:dstr(r.last_assessed),
     next_focus:r.next_focus||'',last_coach:r.last_coach||null,unlocked:rating!==null&&rating>=3}});
   res.json({rows,totals:{logs:totals[0]?.logs||0,assessed:totals[0]?.assessed||0,never:rows.length-(totals[0]?.assessed||0),this_week:totals[0]?.this_week||0}});
  }catch(e){next(e)}});
@@ -829,10 +830,10 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    ORDER BY pp.display_name LIMIT 300`,[acad]);
   const today=new Date().toISOString().slice(0,10);
   const list=rows.map((r:Record<string,unknown>)=>{const monthly=Number(r.monthly_sessions||0),used=Number(r.used||0);
-   const renewal=r.renewal_date?String(r.renewal_date).slice(0,10):null;
+   const renewal=dstr(r.renewal_date);
    const days=renewal?Math.round((new Date(renewal+'T00:00:00').getTime()-new Date(today+'T00:00:00').getTime())/86400000):null;
    return {id:r.id,name:r.display_name,package_name:r.package_name||null,monthly_sessions:monthly||null,sessions_left:monthly?Math.max(0,monthly-used):null,
-    start_date:r.start_date?String(r.start_date).slice(0,10):null,renewal_date:renewal,days_to_renewal:days,
+    start_date:dstr(r.start_date),renewal_date:renewal,days_to_renewal:days,
     fee_paise:r.fee_amount_paise===null||r.fee_amount_paise===undefined?null:Number(r.fee_amount_paise),paid:r.payment_status==='paid'}});
   const packs=await q(`SELECT p.id,p.name,p.day_type,p.weekly_sessions,p.monthly_sessions,p.price_paise,
     (SELECT count(*)::int FROM player_packages pp WHERE pp.package_id=p.id AND pp.status='active') AS subscribers
