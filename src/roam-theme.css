@@ -6,7 +6,7 @@
 @font-face{font-family:'Caveat';src:url('/fonts/Caveat.ttf') format('truetype');font-weight:400 700;font-display:swap}
 :root{
  --rm-page:#f7f5ef;
- --rm-grid:#e9e6db;
+ --rm-grid:rgba(153,152,166,.18);
  --rm-ink:#111111;
  --rm-ink-soft:#6b675e;
  --rm-blue:#2f5bff;
@@ -91,7 +91,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-welcome h1{font-size:clamp(30px,4.4vw,46px);display:flex;flex-wrap:wrap;align-items:baseline;gap:.28em}
 .dx-welcome h1 .rm-script{flex:0 0 auto}
 .dx-welcome p{color:var(--rm-ink-soft);font-size:var(--text-small)}
-.dx-profile-photo{background:linear-gradient(135deg,#b9c9ff 0%,#d9f7a8 55%,#ffe0c9 100%)}
+.dx-profile-photo{background:linear-gradient(135deg,#8EE5F0 0%,#B6F5B9 55%,#F9E99C 100%)}
 .dx-profile-photo .dx-avatar{border:0}
 .dx-profile-foot b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:15px;color:var(--rm-ink)}
 
@@ -106,7 +106,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-chip small{font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .dx-meter,.ap-progress{background:var(--rm-fill);border:0;border-radius:var(--rm-pill);height:8px;box-shadow:none;overflow:hidden}
 .dx-meter span,.ap-progress span{background:var(--rm-lime);border-radius:var(--rm-pill);height:100%}
-.ap-progress.is-empty span{background:repeating-linear-gradient(135deg,#e9e6db 0 4px,#f4f2ea 4px 8px)}
+.ap-progress.is-empty span{background:repeating-linear-gradient(135deg,rgba(153,152,166,.18) 0 4px,#F7F5F0 4px 8px)}
 .dx-chip b{font-family:var(--rm-display);font-size:12px;color:var(--rm-ink)}
 
 /* chips and status pills: pale fills, no outline */
@@ -116,8 +116,8 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 }
 .ui-chip.green{background:var(--rm-lime-pale);color:var(--rm-ink)}
 .ui-chip.amber{background:var(--rm-peach);color:var(--rm-ink)}
-.ui-chip.red{background:#ffe0e0;color:var(--rm-ink)}
-.ap-unpaid{background:#ffe0e0}
+.ui-chip.red{background:rgba(217,45,32,.10);color:var(--rm-ink)}
+.ap-unpaid{background:rgba(217,45,32,.10)}
 .ap-paid{background:var(--rm-lime-pale)}
 .ap-count{background:var(--rm-fill)}
 .dx-delta{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;color:var(--rm-ink)}
@@ -136,16 +136,16 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 
 /* dashboard internals */
 .dx-big b{font-family:var(--rm-display);font-weight:900;font-size:34px;letter-spacing:-.02em;color:var(--rm-ink)}
-.dx-bars{border-bottom:1px dashed #cfcabb;padding-bottom:2px}
+.dx-bars{border-bottom:1px dashed #9998A6;padding-bottom:2px}
 .dx-bars i{background:var(--rm-lime);border:0;border-radius:var(--rm-r-inner) var(--rm-r-inner) 0 0;width:64%}
 .dx-bars em{font-family:var(--rm-display);font-size:10px;font-weight:700;color:var(--rm-ink-soft)}
-.dx-ring{background:conic-gradient(var(--rm-blue) var(--pct,0%),#eceadf 0);box-shadow:none}
+.dx-ring{background:conic-gradient(var(--rm-blue) var(--pct,0%),#F7F5F0 0);box-shadow:none}
 .dx-ring>div{background:var(--rm-card)}
 .dx-ring b{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
 .dx-seg-track{background:var(--rm-fill);border:0;border-radius:var(--rm-pill);height:10px}
 .dx-seg-track i{background:var(--rm-lime);border-radius:var(--rm-pill)}
 .dx-seg-track.is-renew i{background:var(--rm-blue)}
-.dx-seg-track.is-over i{background:#ff6b6b}
+.dx-seg-track.is-over i{background:#D92D20}
 .dx-seg-head small{font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .dx-seg-head b,.dx-pct{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
 .dx-navy{background:var(--rm-card);color:var(--rm-ink)}
@@ -154,7 +154,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-navy li{color:var(--rm-ink)}
 .dx-navy li b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:12px}
 .dx-navy-dot{width:30px;height:30px;flex:0 0 30px;border-radius:var(--rm-r-inner);border:0;display:inline-flex;align-items:center;justify-content:center;background:var(--rm-lime-pale);color:var(--rm-ink)}
-.dx-navy-dot.is-danger{background:#ffe0e0}
+.dx-navy-dot.is-danger{background:rgba(217,45,32,.10)}
 .dx-navy-dot.is-pending{background:var(--rm-peach)}
 .dx-navy-dot.is-ok{background:var(--rm-lime-pale)}
 .dx-navy-dot .kit-icon-art{width:15px;height:15px}
@@ -364,7 +364,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 }
 .ap .ap-count,.ap [class*=count]{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
 .ap .ui-chip{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
-.ap .ap-progress.is-empty span{background-image:repeating-linear-gradient(135deg,#e9e6db 0 4px,#f4f2ea 4px 8px)!important}
+.ap .ap-progress.is-empty span{background-image:repeating-linear-gradient(135deg,rgba(153,152,166,.18) 0 4px,#F7F5F0 4px 8px)!important}
 
 /* ---------- root fix 3: beat the !important gradient in app-theme.css:74 ---------- */
 :is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
@@ -604,3 +604,111 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
  box-shadow:inset 0 0 0 2px var(--rm-ink)!important;background:var(--rm-card)!important;
 }
 @media (max-width:430px){.ap .ap-panel{padding:16px!important;gap:16px!important}}
+
+/* the search input itself never draws a second ring inside the row */
+.ap .ap-search>input,.ap .ap-panel>.ap-search>input,.ap .ap-search input[type=search]{
+ border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;
+ border-radius:var(--rm-r-chip)!important;padding:0!important;height:100%!important;width:100%!important;
+}
+
+/* ============================================================
+   UR design system v1.2 - the token layer
+   Ten colours, spacing 4/8/12/16/24/32/40/48/64, radius by class,
+   four type roles. This section supersedes every earlier radius note.
+   ============================================================ */
+@font-face{font-family:'FunnelDisplay';src:url('/fonts/FunnelDisplay.ttf') format('truetype');font-weight:300 900;font-display:swap}
+@font-face{font-family:'FunnelSans';src:url('/fonts/FunnelSans.ttf') format('truetype');font-weight:300 900;font-display:swap}
+:root{
+ --ur-cobalt:#4169F5;--ur-lime:#D7FF35;--ur-black:#111111;--ur-white:#FFFFFF;
+ --ur-ivory:#F7F5F0;--ur-grey:#9998A6;--ur-pink:#EA87ED;--ur-cyan:#8EE5F0;
+ --ur-mint:#B6F5B9;--ur-yellow:#F9E99C;
+ --ur-xs:4px;--ur-sm:8px;--ur-md:12px;--ur-lg:16px;--ur-xl:24px;--ur-2xl:32px;--ur-3xl:40px;--ur-4xl:48px;--ur-5xl:64px;
+ --ur-r-card:28px;--ur-r-input:26px;--ur-r-btn:999px;
+ --ur-shadow:0 8px 24px rgba(17,17,17,.08);
+ --ur-shadow-soft:0 8px 16px rgba(17,17,17,.06);
+ --ur-display:'FunnelDisplay','Archivo',system-ui,sans-serif;
+ --ur-serif:Georgia,'Times New Roman',serif;
+ --ur-sans:'FunnelSans','Noto Sans',system-ui,sans-serif;
+ --ur-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+/* the working tokens now resolve to system values */
+:root{
+ --rm-page:var(--ur-ivory);--rm-grid:rgba(153,152,166,.18);
+ --rm-ink:var(--ur-black);--rm-ink-soft:var(--ur-grey);
+ --rm-blue:var(--ur-cobalt);--rm-lime:var(--ur-lime);
+ --rm-lime-pale:var(--ur-ivory);--rm-lav-pale:var(--ur-ivory);--rm-peach:var(--ur-ivory);
+ --rm-fill:var(--ur-ivory);--rm-line:rgba(153,152,166,.35);--rm-card:var(--ur-white);
+ --rm-r:var(--ur-r-card);--rm-radius:var(--ur-r-card);--rm-r-mid:var(--ur-r-card);--rm-r-inner:var(--ur-r-card);
+ --rm-r-ctl:var(--ur-r-btn);--rm-r-chip:var(--ur-r-btn);--rm-pill:var(--ur-r-btn);
+ --rm-display:var(--ur-display);--rm-script:var(--ur-serif);
+ --rm-shadow:var(--ur-shadow);--rm-shadow-soft:var(--ur-shadow-soft);
+ --rm-s1:var(--ur-xs);--rm-s2:var(--ur-sm);--rm-s3:var(--ur-md);--rm-s4:var(--ur-lg);--rm-s5:var(--ur-xl);--rm-s6:var(--ur-2xl);
+ --surface-page:var(--ur-ivory);--surface-base:var(--ur-ivory);--surface-row:var(--ur-ivory);
+ --surface-line:rgba(153,152,166,.35);
+}
+/* type roles: condensed titles, serif italic emphasis, sans body, mono meta */
+body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
+.ap h1,.ap h2,.ap h3,.page-head h1,.page-head h2,.ap-sheet-block h3,.ap-sheet-block h3 span,
+.app-dialog-heading,.ap-tile b,.ap-list-row b,.ap .ap-identity b{
+ font-family:var(--ur-display)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;
+}
+.rm-script{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:var(--ur-cobalt)!important}
+.rm-eyebrow,.ap-sync b,.ap-days-label,.ap-list-head span,.ap-sheet-facts dt,.ap-count,
+.ap .ap-renewal>span,.dx-chip small,.ap .ap-identity small,.ap-filters-toggle span{
+ font-family:var(--ur-mono)!important;text-transform:uppercase!important;letter-spacing:.06em!important;font-size:11px!important;
+}
+/* radius by class */
+.button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
+.ap-row-actions>*,.workspace-primary,.ap-sheet button,.app-dialog button,
+.ap .ap-icon-btn,.ap .ap-actions>*,.ap .ap-row-actions>*,.ap .ap-mini.is-fresh{
+ border-radius:var(--ur-r-btn)!important;
+}
+.ap-tile,.ap-panel,.ap-sync,.ap-figures article,.ap-list-row,.ap-sheet,.dx-card,.dx-profile,
+.dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.app-dialog{
+ border-radius:var(--ur-r-card)!important;
+}
+.ap .ap-search,.ap .ap-panel>.ap-search,.ap .ap-search>input,
+.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea),
+.ap :is(input[type=search],select),.kit-select-field select{
+ border-radius:var(--ur-r-input)!important;
+}
+/* a pill needs horizontal room to read as a pill, never as a circle */
+.ap .ap-days button,.ap .ap-toggle button{min-width:64px!important;padding:0 var(--ur-xl)!important;min-height:40px!important}
+.ap .ap-days button[aria-pressed=true],.ap .ap-toggle button[aria-pressed=true]{
+ background:var(--ur-black)!important;color:var(--ur-white)!important;border:0!important;
+}
+.ap .ap-days button[aria-pressed=false],.ap .ap-toggle button[aria-pressed=false]{
+ background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:0!important;
+}
+/* spacing: only the scale */
+.ap{gap:var(--ur-lg)!important}
+.ap .ap-panel{padding:var(--ur-xl)!important;gap:var(--ur-lg)!important}
+.ap .ap-sync{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}
+.ap .ap-actions{gap:var(--ur-md)!important}
+.ap .ap-filters{gap:var(--ur-lg)!important}
+.app-dialog .ap-sheet-facts{row-gap:var(--ur-xl)!important;column-gap:var(--ur-xl)!important}
+.app-dialog .ap-sheet-facts dd{margin:var(--ur-xs) 0 0!important}
+.ap .ap-renewal>span{padding:var(--ur-xs) var(--ur-md)!important}
+@media (max-width:430px){.ap .ap-panel{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}}
+/* buttons carry a trailing arrow, as the sheet draws them */
+.ap .button.primary::after,.ap .ap-actions .button.primary::after,
+.ap .ap-actions .live-secondary::after,.ap .ap-export-head::after{
+ content:'\2192';display:inline-block;width:auto;height:auto;border-radius:0;background:none;
+ color:inherit;font-family:var(--ur-sans);font-size:1em;line-height:1;margin-left:var(--ur-sm);vertical-align:middle;
+}
+/* states: focused is a cobalt ring, disabled is dimmed */
+.ap :is(input,select,textarea):focus-visible,.app-dialog :is(input,select,textarea):focus,
+.ap .ap-search:focus-within{
+ outline:2px solid var(--ur-cobalt)!important;outline-offset:2px!important;border-color:var(--ur-cobalt)!important;
+ box-shadow:none!important;
+}
+.ap button:disabled,.app-dialog button:disabled{opacity:.45!important;cursor:not-allowed!important}
+
+/* the search input draws no second shape inside the row */
+.ap .ap-panel>.ap-search>input,.ap .ap-search>input,.ap .ap-search input[type=search]{
+ border:0!important;border-width:0!important;box-shadow:none!important;outline:0!important;
+ background:transparent!important;border-radius:0!important;padding:0!important;height:40px!important;
+ -webkit-appearance:none!important;appearance:none!important;
+}
+/* tile and row meta is monospace, as the sheet's meta role */
+.ap-tile small,.ap-list-row small{font-family:var(--ur-mono)!important;letter-spacing:.02em!important}
