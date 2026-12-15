@@ -1428,6 +1428,23 @@ html{background:var(--ur-ivory)!important}
 .live-shell :is(.live-tabs button[aria-selected=true],[role=tab][aria-selected=true]){background:var(--ur-black)!important;color:var(--ur-white,#fff)!important}
 /* the live-read line wraps instead of clipping: it carries a count, so it must not be cut */
 .ap .ap-sync small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+/* 320 is the narrowest phone still in use: the dock must not overlap its own
+   centre button and the header must not run the wordmark into the controls */
+@media (max-width:380px){
+ .rm-dock{width:96vw;padding:8px 8px;gap:0}
+ .rm-dock>button{flex:1 1 0;min-width:0;max-width:none;padding:6px 2px;font-size:8px;letter-spacing:0}
+ .rm-dock>button>span,.rm-dock>button>small{font-size:8px!important;width:100%;text-align:center;overflow-wrap:anywhere}
+ .rm-dock .kit-icon-art{width:17px;height:17px}
+ .rm-dock>button.rm-dock-centre{width:48px;height:48px;flex:0 0 48px;margin-top:-20px}
+ .tb-bar{gap:4px!important;padding:6px 8px!important}
+ .tb-brand{min-width:0}
+ /* the wordmark text is dropped at 320 rather than clipped: the mark carries the brand */
+ .tb-brand .accadon-brand>span{display:none}
+ .tb-brand .accadon-brand{font-size:0}
+ .tb-menu{padding:0 6px!important;min-width:48px!important;justify-content:center;font-size:11px!important;letter-spacing:0}
+ .tb-brand .accadon-brand-mark{width:26px;height:26px;min-width:26px}
+ .tb-icon,.tb-menu,.notif-button{width:30px!important;height:30px!important;min-width:30px!important}
+}
 /* chips and small pills sitting in rows */
 .ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
 .dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}

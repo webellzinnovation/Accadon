@@ -47,5 +47,25 @@ try{
    await q.close();
   }
  }
+ // the tournament pages: an event open, its entry list, its draw panel, a match score panel
+ for(const width of [390,768]){
+  for(const role of ['player','parent','family','academy_admin']){
+   const p=await signIn(role);await p.setViewportSize({width,height:width<500?844:1024});
+   await p.goto('http://127.0.0.1:5173/app');await p.waitForTimeout(2200);
+   const ids=await p.evaluate(async()=>{const r=await fetch('/api/live/tournaments');const j=await r.json();return (j.tournaments||[]).map(t=>({id:t.id,name:t.name,status:t.status}))});
+   if(!ids.length){console.log(width,'tournament/'+role,'no tournaments visible');await p.close();continue}
+   const t=ids.find(x=>x.status==='published')||ids[0];
+   await p.goto('http://127.0.0.1:5173/app#/app/tournaments/'+t.id);await p.waitForTimeout(2600);
+   await scan(p,width+' tour/'+role+' event open');
+   const heads=await p.locator('h2,h3').evaluateAll(ns=>ns.map(n=>(n.textContent||'').trim()).filter(Boolean).slice(0,10));
+   console.log(width,'tour/'+role,'sections',JSON.stringify(heads));
+   const match=p.locator('button, [role=button], tr').filter({hasText:/table\s*\d|match|score/i}).first();
+   if(await match.count()){try{await match.click({timeout:4000});await p.waitForTimeout(1800);await scan(p,width+' tour/'+role+' match panel')}catch{console.log(width,'tour/'+role,'match panel not openable')}}
+   else console.log(width,'tour/'+role,'no match control on page');
+   await p.goto('http://127.0.0.1:5173/app#/t/'+t.id);await p.waitForTimeout(2400);
+   await scan(p,width+' tour/'+role+' public event');
+   await p.close();
+  }
+ }
  console.log('TOTALS',JSON.stringify(totals));
 }finally{await b?.close();v?.kill();server.kill()}
