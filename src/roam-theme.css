@@ -279,3 +279,36 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .ui-chip,.dx-pill,.ap-count,.ap-paid,.ap-unpaid,.ap-neutral,.dx-delta,.dx-event-count{border-radius:var(--rm-r)}
 .dx-stats article>span,.dx-stat-icon,.dx-navy-dot{border-radius:var(--rm-r-inner)}
 .tb-avatar,.dx-avatar,.ap-icon-btn,.dx-open,.rm-dock-centre,.rm-dock>button.rm-dock-centre{border-radius:50%}
+
+/* ---------- players page + player sheet: same roam surfaces ---------- */
+.ap{--brand-purple:var(--rm-ink);--app-purple:var(--rm-ink);--focus-ring:none}
+.ap .button.primary,.ap .ap-actions .button.primary{
+ background:var(--rm-lime)!important;color:var(--rm-ink)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;filter:none!important;transform:none!important;
+}
+.ap .ap-actions .live-secondary,.ap .ap-export-head{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;
+ border:0!important;border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.ap .ap-actions .live-secondary:hover,.ap .ap-export-head:hover{background:var(--rm-lime-pale)!important}
+.ap .ap-toggle{border-radius:var(--rm-radius)!important;background:var(--rm-fill)!important}
+.ap .ap-toggle button{border-radius:calc(var(--rm-radius) - 6px)!important;background:transparent!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--rm-card)!important;border:2px solid var(--rm-ink)!important}
+.ap .ap-search{
+ background:var(--rm-card)!important;border:2px solid var(--rm-ink)!important;
+ border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.ap .ap-search:focus-within{border-color:var(--rm-ink)!important;box-shadow:none!important}
+.ap .ap-search input{background:transparent!important;color:var(--rm-ink)!important}
+.ap .ap-search input::placeholder{color:var(--rm-ink-soft)!important}
+.ap .ap-filters-toggle{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:var(--rm-shadow-soft)!important;color:var(--rm-ink)!important;
+}
+.ap .ap-panel>.ap-search{border:0!important;border-bottom:2px solid var(--rm-ink)!important;border-radius:0!important}
+.ap .ap-sheet{box-shadow:var(--rm-shadow)!important}
+.ap .ap-search input[type=search],.ap .ap-search input{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;color:var(--rm-ink)!important;
+}
