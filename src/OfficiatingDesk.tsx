@@ -35,7 +35,7 @@ function ScoreForm({match,onSaved}:{match:Match;onSaved:()=>Promise<void>}){
 
 export function OfficiatingDesk({rows,onScored}:{rows:OfficiatingRow[];onScored:()=>Promise<void>}){
  const [open,setOpen]=useState<string|null>(null);
- if(!rows.length)return <div className="live-empty"><h3>You are not officiating anywhere yet</h3>
+ if(!rows.length)return <div className="live-empty"><h3>You are not umpiring anywhere yet</h3>
   <p>An organiser adds you to an event from the tournament's Settings → Roles, with the table you own. Once they do, the fixtures waiting at your table appear here and you score them from this page.</p></div>;
  return <div className="off-desk">
   {rows.map(r=><section key={r.id} className="off-event">

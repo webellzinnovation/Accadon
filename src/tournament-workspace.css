@@ -97,3 +97,15 @@
 .off-score-set input{width:56px!important;text-align:center}
 .off-score-set em{font-style:normal;color:#94a3b8}
 .off-add-set{min-height:42px!important}
+
+/* Registration rules, enforced at the entry route. */
+.tour-ws-options{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:16px}
+.tour-ws-option-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.tour-ws-option-row label,.tour-ws-option-row>label{display:flex;flex-direction:column;gap:2px;flex:1 1 260px;min-width:0}
+.tour-ws-option-row b{font-size:14px;color:#1e293b}
+.tour-ws-option-row small{font-size:12px;color:#64748b}
+.tour-ws-check{flex-direction:row!important;align-items:flex-start;gap:10px!important}
+.tour-ws-check input{width:20px!important;height:20px;flex:0 0 20px;margin-top:2px}
+.tour-ws-check span{display:flex;flex-direction:column;gap:2px}
+.tour-ws-option-row input[type=number]{width:96px!important;flex:0 0 96px}
+.tour-ws-option-actions{display:flex;justify-content:flex-end;margin-top:12px}

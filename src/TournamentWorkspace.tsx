@@ -4,6 +4,7 @@ import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
 import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
+import {OptionsPanel} from './OptionsPanel';
 import './tournament-workspace.css';
 
 /* The ten-section tournament workspace. Tab order follows the reference the
@@ -66,6 +67,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [courts,setCourts]=useState<string[]>([]);
  const [staffCount,setStaffCount]=useState(0);
+ const [optionNote,setOptionNote]=useState('Registration rules and entry limits');
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
 
@@ -209,10 +211,11 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     <SettingsCard title="Branding" note="Event colours and logo on the public page" state="Not built"/>
     <SettingsCard title="Sponsors" note="Sponsor logos and their placement" state="Not built"/>
     <SettingsCard title="Plan and payments" note="This tournament is free to run; academy plans live in the partner workspace" state="Open"/>
-    <SettingsCard title="More options" note="Registration rules, entry limits, seed tiebreaks" state="Stage 4"/>
+    <SettingsCard title="More options" note={optionNote} state="Open"/>
    </div>
    <VenuesPanel tournamentId={t.id} canManage={canManage} onCourts={setCourts}/>
    <StaffPanel tournamentId={t.id} canManage={canManage} onCount={setStaffCount}/>
+   <OptionsPanel tournamentId={t.id} canManage={canManage} onNote={setOptionNote}/>
   </section>:null}
  </div>;
 }
