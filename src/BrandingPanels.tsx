@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {KitSelect} from './KitPickers';
 import {api} from './LiveWorkspace';
 
 /* Branding and sponsors: what this event looks like on its public page. Colours
@@ -56,17 +57,13 @@ export function SponsorsPanel({tournamentId,canManage,onCount}:{tournamentId:str
     {s.logo?<img src={s.logo} alt={s.name}/>:<span className="tour-ws-sponsor-mono">{s.name.slice(0,2).toUpperCase()}</span>}
     <span className="tour-ws-sponsor-main"><b>{s.name}</b>{s.url?<small>{s.url}</small>:null}</span>
     <span className="ui-chip">{s.placement}</span>
-    {canManage?<select aria-label={'Placement for '+s.name} value={s.placement} disabled={busy} onChange={e=>void run(async()=>{await api('/sponsors/'+s.id,'PATCH',{placement:e.target.value})},'Placement saved.')}>
-     <option value="header">Header</option><option value="footer">Footer</option><option value="court">Beside the courts</option>
-    </select>:null}
+    {canManage?<KitSelect hideLabel label={'Placement for '+s.name} value={s.placement} disabled={busy} options={[{value:'header',label:'Header'},{value:'footer',label:'Footer'},{value:'court',label:'Beside the courts'}]} onChange={v=>void run(async()=>{await api('/sponsors/'+s.id,'PATCH',{placement:v})},'Placement saved.')}/>:null}
     {canManage?<button type="button" className="live-danger" disabled={busy} onClick={()=>void run(async()=>{await api('/sponsors/'+s.id,'DELETE')},'Sponsor removed.')}>Remove</button>:null}
    </li>)}</ul>}
   {canManage?<div className="tour-ws-sponsor-add">
    <input aria-label="Sponsor name" placeholder="Sponsor name" maxLength={120} value={name} onChange={e=>setName(e.target.value)}/>
    <input aria-label="Sponsor link" placeholder="https://… (optional)" maxLength={300} value={url} onChange={e=>setUrl(e.target.value)}/>
-   <select aria-label="Sponsor placement" value={placement} onChange={e=>setPlacement(e.target.value as 'header'|'footer'|'court')}>
-    <option value="header">Header</option><option value="footer">Footer</option><option value="court">Beside the courts</option>
-   </select>
+   <KitSelect label="Sponsor placement" value={placement} options={[{value:'header',label:'Header'},{value:'footer',label:'Footer'},{value:'court',label:'Beside the courts'}]} onChange={v=>setPlacement(v as 'header'|'footer'|'court')}/>
    <input aria-label="Sponsor logo" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void readFile(f).then(setLogo).catch(err=>setError(err.message))}}/>
    <button type="button" className="button primary" disabled={busy||!name.trim()} onClick={()=>void run(async()=>{
     await api('/tournaments/'+tournamentId+'/sponsors','POST',{name:name.trim(),url:url.trim(),placement,logo});

@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {KitSelect} from './KitPickers';
 import {api} from './LiveWorkspace';
 
 /* Gallery, Streams and Finances. Each one adds a record, shows it, and survives a
@@ -69,7 +70,7 @@ export function StreamsPanel({tournamentId,canManage,courts,onCount}:{tournament
   {canManage?<div className="tour-ws-media-add">
    <input aria-label="Stream label" placeholder="Court 1 live" maxLength={120} value={label} onChange={e=>setLabel(e.target.value)}/>
    <input aria-label="Stream link" placeholder="https://youtube.com/live/…" maxLength={500} value={url} onChange={e=>setUrl(e.target.value)}/>
-   {courts.length?<select aria-label="Stream court" value={court} onChange={e=>setCourt(e.target.value)}><option value="">Any court</option>{courts.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>:null}
+   {courts.length?<KitSelect label="Stream court" value={court} options={[{value:'',label:'Any court'},...courts.map(c=>({value:c.id,label:c.name}))]} onChange={setCourt}/>:null}
    <button type="button" className="button primary" disabled={busy||!url.trim()} onClick={()=>void run(async()=>{await api('/tournaments/'+tournamentId+'/streams','POST',{label:label.trim(),url:url.trim(),venue_court_id:court||null});setLabel('');setUrl('');setCourt('')},'Stream added. Set it live when you go on air.')}>Add stream</button>
   </div>:null}
  </section>;
@@ -93,9 +94,7 @@ export function FinancesPanel({tournamentId,canManage,onTotals}:{tournamentId:st
     {canManage?<td className="tour-page-decide">{e.status==='due'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'PATCH',{status:'waived'})},'Marked waived.')}>Waive</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'PATCH',{status:'paid'})},'Marked paid.')}>Mark paid</button></>:<button className="live-danger" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'DELETE')},'Removed.')}>Remove</button>}</td>:null}
    </tr>)}</tbody></table></div>}
   {canManage?<div className="tour-ws-media-add">
-   <select aria-label="Money kind" value={kind} onChange={e=>setKind(e.target.value as 'entry_fee'|'prize_payout'|'other')}>
-    <option value="entry_fee">Entry fee</option><option value="prize_payout">Prize payout</option><option value="other">Other</option>
-   </select>
+   <KitSelect label="Money kind" value={kind} options={[{value:'entry_fee',label:'Entry fee'},{value:'prize_payout',label:'Prize payout'},{value:'other',label:'Other'}]} onChange={v=>setKind(v as 'entry_fee'|'prize_payout'|'other')}/>
    <input aria-label="Money label" placeholder="What it is for" maxLength={160} value={label} onChange={e=>setLabel(e.target.value)}/>
    <input aria-label="Amount in rupees" inputMode="numeric" placeholder="Amount ₹" maxLength={9} value={amount} onChange={e=>setAmount(e.target.value.replace(/[^0-9]/g,''))}/>
    <button type="button" className="button primary" disabled={busy||!amount} onClick={()=>void run(async()=>{await api('/tournaments/'+tournamentId+'/finances','POST',{kind,label:label.trim(),amount_paise:Number(amount)*100,status:'due'});setLabel('');setAmount('')},'Recorded. The totals above changed.')}>Record</button>

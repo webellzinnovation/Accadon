@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {KitSelect} from './KitPickers';
 import {api} from './LiveWorkspace';
 
 /* Venues and courts as records. A venue belongs to this tournament; each court
@@ -51,7 +52,7 @@ export function VenuesPanel({tournamentId,canManage,onCourts}:{tournamentId:stri
     </div>
     {canManage?<div className="tour-ws-court-add">
      <input aria-label={'New court in '+v.name} placeholder="Table 1" maxLength={60} value={courtDraft[v.id]||''} onChange={e=>setCourtDraft({...courtDraft,[v.id]:e.target.value})}/>
-     <select aria-label={'Kind of court in '+v.name} value={kindDraft[v.id]||'table'} onChange={e=>setKindDraft({...kindDraft,[v.id]:e.target.value})}>{KINDS.map(k=><option key={k} value={k}>{k}</option>)}</select>
+     <KitSelect hideLabel label={'Kind of court in '+v.name} value={kindDraft[v.id]||'table'} options={KINDS.map(k=>({value:k,label:k}))} onChange={k=>setKindDraft({...kindDraft,[v.id]:k})}/>
      <button type="button" className="live-secondary" disabled={busy||!(courtDraft[v.id]||'').trim()} onClick={()=>void run(async()=>{await api('/venues/'+v.id+'/courts','POST',{name:(courtDraft[v.id]||'').trim(),kind:kindDraft[v.id]||'table'});setCourtDraft({...courtDraft,[v.id]:''})},'Court added.')}>Add court</button>
     </div>:null}
    </div>)}

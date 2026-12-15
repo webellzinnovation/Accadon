@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {KitSelect} from './KitPickers';
 import {api} from './LiveWorkspace';
 
 /* Who runs this event: co-organisers, and umpires who own the scores at one
@@ -31,14 +32,8 @@ export function StaffPanel({tournamentId,canManage,onCount}:{tournamentId:string
    </li>)}</ul>}
   {canManage?<div className="tour-ws-staff-add">
    <input aria-label="Person's email" placeholder="Their account email" maxLength={200} value={email} onChange={e=>setEmail(e.target.value)}/>
-   <select aria-label="Role" value={role} onChange={e=>setRole(e.target.value as 'co_organiser'|'umpire')}>
-    <option value="umpire">Umpire</option>
-    <option value="co_organiser">Co-organiser</option>
-   </select>
-   {role==='umpire'?<select aria-label="Table" value={court} onChange={e=>setCourt(e.target.value)}>
-    <option value="">Any table</option>
-    {data.courts.map(c=><option key={c.id} value={c.id}>{c.venue_name} · {c.name}</option>)}
-   </select>:null}
+   <KitSelect label="Role" value={role} options={[{value:'umpire',label:'Umpire'},{value:'co_organiser',label:'Co-organiser'}]} onChange={v=>setRole(v as 'co_organiser'|'umpire')}/>
+   {role==='umpire'?<KitSelect label="Table" value={court} options={[{value:'',label:'Any table'},...data.courts.map(c=>({value:c.id,label:`${c.venue_name} · ${c.name}`}))]} onChange={setCourt}/>:null}
    <button type="button" className="button primary" disabled={busy||!email.trim()} onClick={()=>void run(async()=>{
     await api('/tournaments/'+tournamentId+'/staff','POST',{email:email.trim(),role,court_id:role==='umpire'&&court?court:null});
     setEmail('');setCourt('')},'Added to this event.')}>Add</button>

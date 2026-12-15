@@ -57,3 +57,43 @@
 /* Section heading with its action: never cramped, full width action on a phone. */
 .live-list-heading{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);justify-content:space-between}
 @media(max-width:650px){.live-list-heading>.button.primary{width:100%;justify-content:center}}
+/* A select inside a row that already has its own visible label. */
+.kit-sr-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* THE SHELL. One geometry for every role; only the items change. */
+.app-shell{display:grid;grid-template-columns:var(--shell-width) minmax(0,1fr);min-height:100vh;background:var(--surface-base)}
+:root{--shell-width:268px;--shell-row:var(--control-min);--shell-icon:18px}
+.app-sidebar{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);background:var(--shell-sidebar);color:#fff;min-height:100vh}
+.app-sidebar-brand{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-2) var(--space-2) var(--space-3)}
+.app-sidebar-brand small{font-size:var(--text-muted);color:var(--text-on-dark-muted,#cbb6ea)}
+.app-role-badge{align-self:flex-start;font-size:var(--text-label);font-weight:var(--weight-bold);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius-chip);padding:var(--space-1) var(--space-2);margin:0 var(--space-2) var(--space-2)}
+.app-menu-toggle{display:none}
+.app-nav{display:flex;flex-direction:column;gap:var(--space-1)}
+.app-nav button{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--shell-row);width:100%;padding:0 var(--space-3);border:0;border-radius:var(--radius-input);background:rgba(255,255,255,.06);color:#fff;font-size:var(--text-small);font-weight:600;text-align:left;cursor:pointer;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.app-nav button:hover{background:rgba(255,255,255,.12)}
+.app-nav button[aria-current=page]{background:var(--brand-purple);color:#fff}
+.app-nav button span{display:inline-flex;width:var(--shell-icon);justify-content:center;color:var(--lime)}
+.app-nav button[aria-current=page] span{color:#fff}
+.app-sidebar-foot{margin-top:auto;display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-2) var(--space-1);border-top:1px solid rgba(255,255,255,.14)}
+.app-sidebar-foot b{font-size:var(--text-small)}
+.app-sidebar-foot small{font-size:var(--text-muted);color:#cbb6ea;overflow-wrap:anywhere}
+.app-sidebar-foot button{align-self:flex-start;margin-top:var(--space-1);min-height:var(--control-sm);padding:0 var(--space-3);border-radius:var(--radius-input);border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:var(--text-muted);font-weight:600;cursor:pointer}
+.app-main{display:flex;flex-direction:column;min-width:0}
+.app-topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control-lg);padding:0 var(--space-5);border-bottom:1px solid var(--surface-line);background:var(--surface-card)}
+.app-topbar-title{font-size:var(--text-muted);color:var(--ink-muted)}
+.app-topbar-actions{display:flex;align-items:center;gap:var(--space-3)}
+.app-content{padding:var(--space-5);min-width:0}
+@media (max-width:650px){
+ :root{--shell-width:1fr}
+ .app-shell{grid-template-columns:minmax(0,1fr)}
+ .app-sidebar{min-height:0;padding:var(--space-3)}
+ .app-menu-toggle{display:block;width:100%;min-height:var(--control-md);border-radius:var(--radius-input);border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font-size:var(--text-small);font-weight:600;margin:var(--space-2) 0}
+ .app-nav{display:none}
+ .app-sidebar.menu-open .app-nav{display:flex}
+ .app-sidebar-foot{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-2);border-top:0;padding-top:0}
+ .app-sidebar-foot small{display:none}
+ .app-topbar{padding:0 var(--space-4)}
+ .app-content{padding:var(--space-4)}
+}
+.app-content-flush{padding:0}
+
+.app-nav button[aria-current=page]{font-weight:600}
