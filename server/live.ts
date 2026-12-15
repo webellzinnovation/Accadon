@@ -125,6 +125,8 @@ export function liveRouter(pool?:pg.Pool){
  const pubPrizes=(await pool!.query('SELECT category_id,position,kind,amount_paise,image_data AS image,note FROM tournament_prizes WHERE tournament_id=$1 ORDER BY sort',[id])).rows;
  for(const cat of pubCats)(cat as {prizes?:unknown[]}).prizes=pubPrizes.filter(p=>p.category_id===cat.id);
   const pubSponsors=(await pool!.query('SELECT id,name,url,logo,placement FROM tournament_sponsors WHERE tournament_id=$1 ORDER BY position,created_at',[id])).rows;
+  const pubMedia=(await pool!.query('SELECT id,url,image,caption FROM tournament_media WHERE tournament_id=$1 AND published=true ORDER BY position,created_at',[id])).rows;
+  const pubStreams=(await pool!.query("SELECT id,label,url,state FROM tournament_streams WHERE tournament_id=$1 AND state<>'offline' ORDER BY CASE state WHEN 'live' THEN 0 ELSE 1 END,position",[id])).rows;
   if(!t||!['published','completed'].includes(t.status))throw new HttpError(404,'This tournament page is not available.');
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
@@ -144,7 +146,7 @@ export function liveRouter(pool?:pg.Pool){
     const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
    return {groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name})),standings,champion}};
   const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id))categoryDraws.push({category_id:d.category_id,format:d.format,...await buildView(d)});
-  res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city,brand_primary:t.brand_primary,brand_accent:t.brand_accent,brand_logo:t.brand_logo},sponsors:pubSponsors,categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
+  res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city,brand_primary:t.brand_primary,brand_accent:t.brand_accent,brand_logo:t.brand_logo},sponsors:pubSponsors,media:pubMedia,streams:pubStreams,categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
  }catch(e){next(e)}});
  router.use(async(req,res,next)=>{try{
   const cookie=req.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('accadon_session='))?.split('=')[1];
@@ -509,8 +511,13 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   await pool!.query('DELETE FROM tournament_streams WHERE id=$1',[id]);res.json({deleted:true});
  }catch(e){next(e)}});
  router.get('/tournaments/:id/finances',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);await manageTournament(a,id);
-  const rows=(await pool!.query('SELECT f.*,e.participant_name,e.player_name FROM tournament_finances f LEFT JOIN tournament_entries e ON e.id=f.entry_id WHERE f.tournament_id=$1 ORDER BY f.recorded_at DESC',[id])).rows;
-  const totals=(await pool!.query("SELECT COALESCE(sum(CASE WHEN status='due' THEN amount_paise ELSE 0 END),0)::int AS due,COALESCE(sum(CASE WHEN status='paid' THEN amount_paise ELSE 0 END),0)::int AS paid,COALESCE(sum(CASE WHEN kind='prize_payout' AND status='due' THEN amount_paise ELSE 0 END),0)::int AS owed_prizes FROM tournament_finances WHERE tournament_id=$1",[id])).rows[0];
+  const rows=(await pool!.query('SELECT f.*,u.display_name AS player_name FROM tournament_finances f LEFT JOIN tournament_entries e ON e.id=f.entry_id LEFT JOIN app_users u ON u.id=e.player_id WHERE f.tournament_id=$1 ORDER BY f.recorded_at DESC',[id])).rows;
+  const totals={due:0,paid:0,owed_prizes:0};
+  for(const r of rows as {amount_paise:number;status:string;kind:string}[]){
+   if(r.status==='due')totals.due+=r.amount_paise;
+   if(r.status==='paid')totals.paid+=r.amount_paise;
+   if(r.kind==='prize_payout'&&r.status==='due')totals.owed_prizes+=r.amount_paise;
+  }
   res.json({entries:rows,totals});
  }catch(e){next(e)}});
  router.post('/tournaments/:id/finances',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=financeInput.parse(req.body);

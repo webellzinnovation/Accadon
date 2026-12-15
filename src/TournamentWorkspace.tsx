@@ -6,6 +6,7 @@ import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
 import {OptionsPanel} from './OptionsPanel';
 import {BrandingPanel,SponsorsPanel} from './BrandingPanels';
+import {GalleryPanel,StreamsPanel,FinancesPanel} from './TournamentPanels';
 import './tournament-workspace.css';
 
 /* The ten-section tournament workspace. Tab order follows the reference the
@@ -71,6 +72,9 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const [optionNote,setOptionNote]=useState('Registration rules and entry limits');
  const [brandNote,setBrandNote]=useState('Event colours and logo');
  const [sponsorCount,setSponsorCount]=useState(0);
+ const [mediaCount,setMediaCount]=useState(0);
+ const [streamCount,setStreamCount]=useState(0);
+ const [totals,setTotals]=useState({due:0,paid:0,owed_prizes:0});
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
 
@@ -192,17 +196,10 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     <div className="tour-page-table"><table><thead><tr><th>Player</th><th>P</th><th>W</th><th>L</th><th>Points for</th><th>Points against</th><th>Diff</th></tr></thead><tbody>{stats.map(s=><tr key={s.name}><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.lost}</td><td>{s.pointsFor}</td><td>{s.pointsAgainst}</td><td>{s.pointsFor-s.pointsAgainst>0?'+':''}{s.pointsFor-s.pointsAgainst}</td></tr>)}</tbody></table></div>}
   </section>:null}
 
-  {tab==='gallery'?<section className="tour-page-card"><h2>Gallery</h2><Empty title="No photos yet" copy="Tournament photos will live here: upload them per event and choose which ones show on the public page."/></section>:null}
-  {tab==='streams'?<section className="tour-page-card"><h2>Streams</h2><Empty title="No streams yet" copy="A stream link per table or per court, with the live one pinned to the top of the public page."/></section>:null}
+  {tab==='gallery'?<GalleryPanel tournamentId={t.id} canManage={canManage} courts={courts.map((c,i)=>({id:String(i),name:c}))} onCount={setMediaCount}/>:null}
+  {tab==='streams'?<StreamsPanel tournamentId={t.id} canManage={canManage} courts={courts.map((c,i)=>({id:String(i),name:c}))} onCount={setStreamCount}/>:null}
 
-  {tab==='finances'?<section className="tour-page-card"><h2>Finances</h2>
-   <dl className="tour-ws-facts">
-    <div><dt>Entry fees due</dt><dd>{inr(fees)}</dd></div>
-    <div><dt>From</dt><dd>{accepted.length} accepted entries</dd></div>
-    <div><dt>Prizes promised</dt><dd>{prizeCash?inr(prizeCash):'None in cash'}</dd></div>
-   </dl>
-   <Empty title="No ledger yet" copy="Payments run in test mode today. The fee ledger, refunds and prize payouts arrive with the finances records; nothing here is recorded as paid."/>
-  </section>:null}
+  {tab==='finances'?<FinancesPanel tournamentId={t.id} canManage={canManage} onTotals={setTotals}/>:null}
 
   {tab==='settings'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Settings</h2><span className="tour-page-counts">one hub for everything this event owns</span></div>
    <div className="tour-ws-settings">
