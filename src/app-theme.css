@@ -743,3 +743,8 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
  border-radius:12px!important;line-height:1;flex:1;white-space:nowrap;
 }
 .draw-match-actions :is(.button,.live-secondary,.live-danger){min-height:30px!important;height:30px!important;padding:0 12px!important;font-size:12px!important;border-radius:12px!important}
+
+/* The fixture row's own control is the same small secondary pill as the match
+   actions, so a page carries one secondary button style rather than three.
+   Specificity has to beat the 42px primary-height rule above. */
+.live-shell .tour-ws-fixture .live-secondary{min-height:30px!important;height:30px;padding:0 12px!important;font-size:12px!important;border-radius:var(--r-chip)!important}
