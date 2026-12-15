@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
+import {plural} from './plural';
 import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
 import {OptionsPanel} from './OptionsPanel';
@@ -172,14 +173,14 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
   </section>:null}
 
   <datalist id="tour-ws-courts">{courts.map(c=><option key={c} value={c}/>)}</datalist>
-  {tab==='schedule'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Schedule</h2><span className="tour-page-counts">{matches.length} fixtures · {completed.length} played</span></div>
+  {tab==='schedule'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Schedule</h2><span className="tour-page-counts">{plural(matches.length,'fixture')} · {completed.length} played</span></div>
    {!matches.length?<Empty title="No fixtures yet" copy="The schedule appears once the draw is generated. Accept the entries, then generate the draw from the Draw & scoring panel."/>:
     [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b).map(r=><div key={r} className="tour-ws-round">
-     <h3>{roundLabel(r)}<small>{matches.filter(m=>m.round===r).length} fixtures</small></h3>
+     <h3>{roundLabel(r)}<small>{plural(matches.filter(m=>m.round===r).length,'fixture')}</small></h3>
      {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
     </div>)}
    <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':ownNames.length===1?`${ownNames[0]}'s path`:ownNames.length>1?'Your family\'s path':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':ownNames.length>1?ownNames.join(' · ')+' — only their matches: round, opponent, court and time, and the result once it is played':'Only your matches: round, opponent, court and time, and the result once it is played'}</small></h3>
-    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage} onChanged={()=>setReloadTick(n=>n+1)}/>
+    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage} bare onChanged={()=>setReloadTick(n=>n+1)}/>
    </div>
   </section>:null}
 

@@ -70,7 +70,7 @@ function AdminGames({sets,side}:{sets:GameSet[]|null;side:0|1}){if(!sets||!sets.
 function GroupTable({rows}:{rows:StandingRow[]}){
  return <div className="draw-standings"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.player_id}><td>{i+1}</td><td>{r.name}</td><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td><b>{r.points}</b></td></tr>)}</tbody></table></div>;
 }
-export function DrawPanel({tournamentId,tournamentName,format,canManage,onChanged}:{tournamentId:string;tournamentName:string;format:string;canManage:boolean;onChanged?:()=>void}){
+export function DrawPanel({tournamentId,tournamentName,format,canManage,onChanged,bare}:{tournamentId:string;tournamentName:string;format:string;canManage:boolean;onChanged?:()=>void;bare?:boolean}){
  const [draw,setDraw]=useState<Draw|null>(null),[matches,setMatches]=useState<Match[]>([]),[results,setResults]=useState<Results|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
@@ -96,7 +96,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage,onChange
  const firstRound=matches.filter(m=>m.round===1&&m.status==='scheduled'&&m.player_a&&m.player_b);
  const swapPlayers:[string,string][]=firstRound.flatMap(m=>[[m.player_a!,m.player_a_name!],[m.player_b!,m.player_b_name!]] as [string,string][]);
  const locked=matches.some(m=>m.status==='completed');
- return <section className="draw-panel"><div className="live-list-heading"><h2>Draw & scoring · {tournamentName}</h2><span className="ui-chip amber">{fmt(draw?.format||cats.find(c=>c.id===cat)?.format||format)}</span></div>
+ return <section className="draw-panel">{!bare&&<div className="live-list-heading"><h2>Draw &amp; scoring · {tournamentName}</h2><span className="ui-chip amber">{fmt(draw?.format||cats.find(c=>c.id===cat)?.format||format)}</span></div>}
  {cats.some(c=>c.format)&&<div className="draw-cat-switch"><KitSelect label="Category" value={cat} options={cats.map(c=>({value:c.id,label:c.label}))} onChange={v=>{setDock(null);setCat(v)}}/></div>}
  {error&&<div className="live-error" role="alert">{error}</div>}{notice&&<div className="live-success" role="status">{notice}</div>}
  {canManage&&entries.length>0&&<div className="draw-seeds"><h3>Seeds</h3><p className="live-muted">Seed 1 meets the last seed in round one. Unseeded players fill the remaining slots in entry order. Seeds apply the next time the draw is generated.</p><div className="draw-seed-rows">{entries.map(e=><div className="draw-seed-row" key={e.id}><span>{e.participant_name||e.player_name}</span><input type="number" min={1} max={10000} aria-label={`Seed for ${e.participant_name||e.player_name}`} placeholder="–" value={seeds[e.id]??''} onChange={ev=>setSeeds(p=>({...p,[e.id]:ev.target.value}))}/><button className="live-secondary" disabled={busy} onClick={()=>saveSeed(e)}>Save</button></div>)}</div></div>}
