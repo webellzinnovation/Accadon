@@ -440,3 +440,11 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 .app-dialog .ap-sheet-facts{gap:20px var(--rm-s4)!important}
 .app-dialog .ap-sheet-facts dt{margin:0!important;line-height:1.2!important}
 .app-dialog .ap-sheet-facts dd{margin:4px 0 0!important;line-height:1.35!important}
+/* page actions: equal tiles on a grid, never uneven heights */
+.ap .ap-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--rm-s3)!important;align-items:stretch!important;justify-content:flex-end!important}
+.ap .ap-actions>*{min-height:48px!important;justify-content:center!important;text-align:center!important;white-space:normal!important;line-height:1.25!important}
+@media (max-width:430px){.ap .ap-actions{display:grid!important;grid-template-columns:1fr!important;gap:var(--rm-s3)!important;justify-content:stretch!important}.ap .ap-actions>*{width:100%!important}}
+/* row actions follow the one-radius rule, and chips never crowd a column */
+.ap .ap-row-actions .live-secondary,.ap .ap-row-actions .button{border-radius:var(--rm-radius)!important;min-height:44px!important}
+.ap .ap-renewal>span{white-space:nowrap!important;border-radius:999px!important}
+.ap .ap-rows>li{gap:var(--rm-s4)!important}
