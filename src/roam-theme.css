@@ -427,3 +427,8 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 .app-dialog .ap-sheet-block h3 span{white-space:nowrap!important;font-size:11px!important;letter-spacing:.1em!important;color:var(--rm-ink-soft)!important}
 /* the search row had an outline and a rule under it: one line, not two */
 .ap .ap-panel>.ap-search{border-bottom:0!important;padding-bottom:0!important;margin-bottom:var(--rm-s4)!important}
+/* sheet field grid: give long values the full width on a phone */
+@media (max-width:430px){
+ .app-dialog .ap-sheet-facts{grid-template-columns:1fr!important;gap:var(--rm-s3)!important}
+ .app-dialog .ap-sheet-facts dd{font-size:14px}
+}
