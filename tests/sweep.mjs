@@ -23,6 +23,17 @@ async function main(){
   const rows=await admin.evaluate(async id=>{const r=await fetch(`/api/live/tournaments/${id}/draw`);if(!r.ok)return 0;return ((await r.json()).matches||[]).length},ev.id);
   console.log('SETUP',ev.name,'post',gen,'rows',rows);
   if(!rows)throw new Error('no draw rows for '+ev.name)}
+ // one played match, so standings and all results have something to show
+ for(const ev of events){
+  const scored=await admin.evaluate(async id=>{
+   const d=await (await fetch(`/api/live/tournaments/${id}/draw`)).json();
+   const m=(d.matches||[]).find(x=>x.status==='scheduled'&&x.player_a&&x.player_b);
+   if(!m)return 'no open match';
+   const r=await fetch(`/api/live/matches/${m.id}/score`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({result_type:'played',score_a:11,score_b:7})});
+   return r.status},ev.id);
+  const done=await admin.evaluate(async id=>{const d=await (await fetch(`/api/live/tournaments/${id}/draw`)).json();return (d.matches||[]).filter(x=>x.status==='completed').length},ev.id);
+  console.log('SETUP',ev.name,'scored',scored,'completed',done);
+  if(!done)throw new Error('no completed match in '+ev.name)}
  const scan=async(p,label,requireCards)=>{
   const out=await p.evaluate(()=>{
    const clipped=[],ell=[],seps=[];const card=document.querySelector('.tour-page-card');
@@ -41,20 +52,29 @@ async function main(){
     if(/·\s*·/.test(t)||/·\s*[—–-]\s*·/.test(t))seps.push(t.slice(0,30));
    }
    const cards=document.querySelectorAll('.tour-ws-fixture, .wttx-match, .draw-match, .draw-bye').length;
-   return {clipped:clipped.length,ell:ell.length,seps:seps.length,overflowing,cards,
+   const rows=document.querySelectorAll('.tour-page-table tbody tr, .draw-standings tbody tr, .draw-standings tr').length;
+   const panelText=(document.querySelector('.tour-ws-draw')?.innerText||'').replace(/\s+/g,' ').trim();
+   const cardText=(document.querySelector('.tour-page-card')?.innerText||'').replace(/\s+/g,' ').trim();
+   return {clipped:clipped.length,ell:ell.length,seps:seps.length,overflowing,cards,rows,cardLen:cardText.length,
     rounds:[...document.querySelectorAll('.draw-round')].map(r=>({head:(r.querySelector('h3')?.textContent||'').trim(),cards:r.querySelectorAll('.draw-match,.draw-bye,.wttx-match').length})).slice(0,6),
     inputsInPanel:document.querySelectorAll('.tour-ws-draw input').length}});
   totals.scans++;totals.clipped+=out.clipped;totals.ellipsis+=out.ell;totals.separators+=out.seps;totals.overflowing+=out.overflowing;
   if(requireCards&&!out.cards)throw new Error('EMPTY SCHEDULE at '+label);
-  console.log(label,'cards',out.cards,'clipped',out.clipped,'ellipsis',out.ell,'separators',out.seps,'past-card',out.overflowing,'inputs',out.inputsInPanel,'rounds',JSON.stringify(out.rounds));
+  if(label.endsWith('Participants')&&!out.rows)throw new Error('EMPTY PARTICIPANTS at '+label);
+  if(label.endsWith('Standings')&&!out.rows&&out.cardLen<20)throw new Error('EMPTY STANDINGS at '+label);
+  if(label.endsWith('All Results')&&label.includes('academy_admin')&&!out.rows)throw new Error('EMPTY RESULTS at '+label);
+  if(label.endsWith('All Results')&&!out.rows&&out.cardLen<20)throw new Error('BLANK RESULTS at '+label);
+  console.log(label,'cards',out.cards,'rows',out.rows,'clipped',out.clipped,'ellipsis',out.ell,'separators',out.seps,'past-card',out.overflowing,'inputs',out.inputsInPanel,'rounds',JSON.stringify(out.rounds));
   return out};
- for(const width of [390,768]){
-  for(const role of ['academy_admin','player','parent']){
+ const W=(process.env.ONLY_WIDTH?[Number(process.env.ONLY_WIDTH)]:[390,768]);
+ const R=(process.env.ONLY_ROLE?[process.env.ONLY_ROLE]:['academy_admin','player','parent']);
+ for(const width of W){
+  for(const role of R){
    for(const ev of events){
     const p=await mk(role,width);
     await p.goto('http://127.0.0.1:5173/app#/app/tournaments/'+ev.id);await p.waitForTimeout(2400);
     const tabs=p.locator('.tour-ws-tabs [role=tab]');
-    for(const name of ['Schedule']){
+    for(const name of ['Participants','Schedule','Standings','All Results']){
      const tab=tabs.filter({hasText:new RegExp('^'+name)}).first();
      if(!(await tab.count())){console.log(width,role,ev.name,name,'tab missing');continue}
      await tab.click();await p.waitForTimeout(1200);
