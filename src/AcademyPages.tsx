@@ -2,7 +2,8 @@ import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {AppDialog} from './AppDialog';
 import {KitIcon} from './KitIcon';
-import {KitSelect} from './KitPickers';
+import {KitSelect,KitFormSelect} from './KitPickers';
+import {DateFormField} from './AppDateInput';
 import {Flash,celebrate} from './KitFeedback';
 
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
@@ -57,11 +58,11 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
 }
 
 export function PlayersPage(){
- type Data={players:Player[];counts:{players:number;parents:number};packages:string[];categories:string[];viewer?:Viewer};
+ type Data={players:Player[];counts:{players:number;parents:number};packages:string[];categories:string[];package_options?:{id:string;name:string;monthly_sessions:number}[];viewer?:Viewer};
  const [d,setD]=useState<Data|null>(null);
  const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
  const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
- const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null);
+ const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null),[adding,setAdding]=useState(false),[formError,setFormError]=useState('');
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
@@ -88,7 +89,7 @@ export function PlayersPage(){
     <button type="button" className="live-secondary">This month</button>
     <button type="button" className="live-secondary">Export</button>
     <button type="button" className="live-secondary">Trial session</button>
-    <button type="button" className="button primary">+ Add new player</button>
+    <button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button>
    </>}/>
   <div className="ap-sync">
    <div><b>Live database</b><small>Last read {readAt||'just now'} · {d.counts.players} players · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
@@ -134,6 +135,21 @@ export function PlayersPage(){
      </div>
     </li>)}</ul>
    </div>}
+  {adding&&<AppDialog title="Add a player" onClose={()=>setAdding(false)}>
+   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);setFormError('');void (async()=>{try{
+     const made=await api('/academy/players','POST',{name:String(f.get('name')||'').trim(),date_of_birth:String(f.get('date_of_birth')||'')||null,phone:String(f.get('phone')||''),email:String(f.get('email')||''),sport:String(f.get('sport')||'table_tennis'),gender:String(f.get('gender')||'')||null,package_id:String(f.get('package_id')||'')||null}) as {code:string};
+     setAdding(false);await load();setFlash((made?.code?made.code+' added':'Player added'));celebrate('player_added')}catch(err){setFormError((err as Error).message)}})()}}>
+    <label>Full name<input name="name" required maxLength={100} placeholder="Player name"/></label>
+    <DateFormField label="Date of birth" name="date_of_birth"/>
+    <label>Phone<input name="phone" maxLength={30} placeholder="+91"/></label>
+    <label>Email<input name="email" type="email" maxLength={200} placeholder="name@example.com"/></label>
+    <KitFormSelect label="Sport" name="sport" defaultValue="table_tennis" options={[{value:'table_tennis',label:'Table tennis'},{value:'badminton',label:'Badminton'},{value:'football',label:'Football'},{value:'cricket',label:'Cricket'}]}/>
+    <KitFormSelect label="Gender (sets Mens or Womens for an adult)" name="gender" defaultValue="" options={[{value:'',label:'Not recorded'},{value:'male',label:'Male'},{value:'female',label:'Female'}]}/>
+    <KitFormSelect label="First package" name="package_id" defaultValue="" options={[{value:'',label:'No package yet'},...(d.package_options||[]).map(pk=>({value:pk.id,label:pk.name+' ('+pk.monthly_sessions+' sessions)'}))]}/>
+    {formError&&<p className="live-error" role="alert">{formError}</p>}
+    <div className="live-form-actions"><button className="button primary">Add player</button><button type="button" className="live-secondary" onClick={()=>setAdding(false)}>Cancel</button></div>
+   </form>
+  </AppDialog>}
   {sheet&&<AppDialog title={sheet.name} onClose={()=>setSheet(null)}>
    <div className="ap-sheet">
     <p className="ap-sheet-sub">{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</p>
@@ -156,7 +172,7 @@ export function PlayersPage(){
     <p className="ap-sheet-note">Set parent, add a child, view as player and delete belong on this sheet too. They are not built yet, so they are not on the card either.</p>
    </div>
   </AppDialog>}
-  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>
+  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button></footer>
  </div>;
 }
 

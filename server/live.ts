@@ -819,9 +819,29 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
     last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null};
   });
   const parents=await q(`SELECT count(DISTINCT g.guardian_account_id)::int AS n FROM guardian_profile_links g JOIN player_profiles pp ON pp.id=g.child_profile_id JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1) WHERE g.status='verified'`,[acad]);
-  res.json({players,counts:{players:players.length,parents:parents[0]?.n||0},packages:[...new Set(players.map(p=>p.package_name).filter(Boolean))] as string[],categories:[...new Set(players.map(p=>p.category))] as string[],
+  const packageOptions=await q('SELECT id,name,monthly_sessions FROM academy_packages WHERE academy_id=$1 AND active ORDER BY name',[acad]);
+  res.json({players,counts:{players:players.length,parents:parents[0]?.n||0},packages:[...new Set(players.map(p=>p.package_name).filter(Boolean))] as string[],categories:[...new Set(players.map(p=>p.category))] as string[],package_options:packageOptions,
    viewer:{role:a.role,can_switch:a.role==='academy_admin'||a.role==='superadmin'}});
  }catch(e){next(e)}});
+ /* Adding a player is the academy's own roster action: it creates the profile,
+    the active membership and, when chosen, the first package, then returns the
+    code so the screen can confirm what was made. */
+ const addPlayerInput=z.object({name:z.string().trim().min(2).max(100),date_of_birth:z.iso.date().nullable().optional(),phone:z.string().trim().max(30).default(''),email:z.string().trim().max(200).default(''),sport:z.enum(['football','badminton','table_tennis','cricket']).default('table_tennis'),gender:z.enum(['male','female']).nullable().optional(),package_id:z.uuid().nullable().optional()});
+ router.post('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['academy_admin']);const i=addPlayerInput.parse(req.body);
+  let pkg:Record<string,unknown>|null=null;
+  if(i.package_id){pkg=(await pool!.query('SELECT id,price_paise FROM academy_packages WHERE id=$1 AND academy_id=$2 AND active',[i.package_id,a.academy_id])).rows[0]||null;if(!pkg)throw new HttpError(422,'That package is not one of your academy packages.')}
+  const id=randomUUID(),mem=randomUUID();
+  /* The next code follows the highest code already on record, so a roster that
+     was seeded or imported outside the counter can never collide with it. */
+  const nextNo=Number((await pool!.query("SELECT COALESCE(max(NULLIF(regexp_replace(player_code,'\\D','','g'),''))::int,100)+1 AS n FROM player_profiles WHERE player_code LIKE 'ESTT-%'")).rows[0].n);
+  const code='ESTT-'+String(nextNo).padStart(3,'0');
+  await transaction(pool!,async c=>{
+   await c.query('INSERT INTO player_profiles(id,display_name,date_of_birth,phone,email,player_code,gender) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,i.name,i.date_of_birth||null,i.phone,i.email,code,i.gender||null]);
+   await c.query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,$4,'active',$5,now())",[mem,a.academy_id,id,i.sport,a.id]);
+   if(pkg)await c.query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE,CURRENT_DATE+30,$5,'pending',$6)",[randomUUID(),a.academy_id,mem,pkg.id,pkg.price_paise,a.id]);
+   await audit(c,a,'player_added',id,a.academy_id);
+  });
+  res.status(201).json({id,code})}catch(e){next(e)}});
  /* Pause and resume are one state per player: a paused player shows Resume, an
     active one shows Pause, never both. */
  router.post('/academy/players/:id/pause',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);
