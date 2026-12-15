@@ -9,10 +9,10 @@
  /* Colour — content */
  --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
  --meter-track:#e9e5f6;--meter-track-2:#f7f4fe;
- --ink-strong:#0f172a;--ink-body:#334155;--ink-muted:#64748b;--ink-faint:#94a3b8;
+ --ink-strong:#111111;--ink-body:#111111;--ink-muted:#9998A6;--ink-faint:#9998A6;
  /* Colour — action and accent */
- --action:#7b46f8;--action-ink:#ffffff;--brand-orange:#fe8616;--lime:#bdf522;--lime-ink:#4d7c0f;
- --brand-purple:#7b46f8;--brand-deep:#3d1f63;--brand-tint:#f2e9ff;
+ --action:#111111;--action-ink:#ffffff;--brand-orange:#111111;--lime:#D7FF35;--lime-ink:#111111;
+ --brand-purple:#111111;--brand-deep:#111111;--brand-tint:#F7F5F0;
  /* Colour — semantic */
  --ok-bg:#ecfdf5;--ok-ink:#047857;--pending-bg:#fffbeb;--pending-ink:#b45309;--danger-bg:#fff1f2;--danger-ink:#be123c;
  /* Type — kit scale. Body 17/1.6, muted 14, eyebrow 12 caps. */
@@ -31,7 +31,7 @@
  --dur-fast:150ms;--dur-med:220ms;--dur-slow:300ms;--ease:cubic-bezier(.22,1,.36,1);
  /* Elevation and focus */
  --shadow-card:0 1px 2px rgba(15,23,42,.05);--shadow-pop:0 18px 44px rgba(30,41,59,.16);
- --focus-ring:#65a30d;
+ --focus-ring:#4169F5;
 }
 /* Themed scrollbars, app-wide. */
 *{scrollbar-width:thin;scrollbar-color:#c7b6dd transparent}

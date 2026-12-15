@@ -68,7 +68,7 @@ function AdminGames({sets,side}:{sets:GameSet[]|null;side:0|1}){if(!sets||!sets.
 function GroupTable({rows}:{rows:StandingRow[]}){
  return <div className="draw-standings"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.player_id}><td>{i+1}</td><td>{r.name}</td><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td><b>{r.points}</b></td></tr>)}</tbody></table></div>;
 }
-export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tournamentId:string;tournamentName:string;format:string;canManage:boolean}){
+export function DrawPanel({tournamentId,tournamentName,format,canManage,onChanged}:{tournamentId:string;tournamentName:string;format:string;canManage:boolean;onChanged?:()=>void}){
  const [draw,setDraw]=useState<Draw|null>(null),[matches,setMatches]=useState<Match[]>([]),[results,setResults]=useState<Results|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
@@ -87,7 +87,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage}:{tourna
  useEffect(()=>{let live=true;setCatsReady(false);setCat('');(async()=>{try{const c=await api(`/tournaments/${tournamentId}/categories`);const list=(c.categories??c) as {id:string;label:string;format:string|null}[];if(!live)return;setCats(list);if(list.some(x=>x.format))setCat(list[0].id)}catch{if(live)setCats([])}if(live)setCatsReady(true)})();return()=>{live=false}},[tournamentId]);
  useEffect(()=>{if(catsReady)void load()},[tournamentId,cat,catsReady]);
  useEffect(()=>{const s:Record<string,string>={};for(const e of entries)if(e.seed!=null)s[e.id]=String(e.seed);setSeeds(s)},[entries]);
- const run=async(fn:()=>Promise<unknown>,ok:string)=>{setBusy(true);setError('');setNotice('');try{await fn();await load();setNotice(ok);return true}catch(e){setError((e as Error).message);return false}finally{setBusy(false)}};
+ const run=async(fn:()=>Promise<unknown>,ok:string)=>{setBusy(true);setError('');setNotice('');try{await fn();await load();setNotice(ok);onChanged?.();return true}catch(e){setError((e as Error).message);return false}finally{setBusy(false)}};
  const saveSeed=(e:Entry)=>{const v=seeds[e.id]??'';void run(()=>api(`/entries/${e.id}`,'PATCH',{seed:v===''?null:Number(v)}),'Seed saved. It applies the next time the draw is generated.')};
  if(loading)return <p role="status">Loading draw…</p>;
  const rounds=[...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b);

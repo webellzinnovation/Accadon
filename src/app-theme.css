@@ -130,9 +130,9 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-shell .live-stage-note b{color:var(--lime-ink)}
 .live-shell .live-stage-note p{color:var(--ink-muted)}
 :is(.live-shell,.live-login) .ui-chip{border-radius:10px}
-:is(.live-shell) .ui-chip.green{background:var(--ok-bg);border-color:var(--palette-a7f3d0);color:var(--ok-ink)}
-:is(.live-shell) .ui-chip.amber{background:var(--pending-bg);border-color:var(--palette-fde68a);color:var(--pending-ink)}
-:is(.live-shell) .ui-chip.red{background:var(--danger-bg);border-color:var(--palette-fecdd3);color:var(--danger-ink)}
+:is(.live-shell) .ui-chip.green{background:var(--ur-mint);border-color:var(--ur-black);color:var(--ur-black)}
+:is(.live-shell) .ui-chip.amber{background:var(--ur-yellow);border-color:var(--ur-black);color:var(--ur-black)}
+:is(.live-shell) .ui-chip.red{background:var(--ur-pink);border-color:var(--ur-black);color:var(--ur-black)}
 :is(.live-login) .ui-chip.green{background:var(--palette-71d89a14);border-color:var(--palette-71d89a66);color:var(--palette-a6efbd)}
 :is(.live-login) .ui-chip.amber{background:var(--palette-ffb37314);border-color:var(--palette-ffb37366);color:var(--palette-ffb373)}
 :is(.live-login) .ui-chip.red{background:var(--palette-ff9d8a14);border-color:var(--palette-ff9d8a66);color:var(--palette-ff9d8a)}
@@ -612,47 +612,49 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .live-shell:not(.console-shell) .live-record>p+p:not(.live-muted){margin-top:0}
 @media(max-width:650px){.console-shell .console-user-list .live-record>.live-record-actions{flex-basis:100%;margin:6px 0 0}}
 
-/* Tournament page: one tournament on its own page, laid out like a real event site. */
-.tour-page{display:grid;gap:16px}
-.tour-page-crumbs{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-muted)}
-.tour-page-crumbs button{background:none;border:0;color:var(--palette-6b30d8);font-weight:700;font-size:14px;padding:8px 0;min-height:44px;cursor:pointer}
-.tour-page-crumbs b{color:var(--ink-strong)}
-.tour-page-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;padding:22px;border-radius:var(--app-radius);background:linear-gradient(150deg,var(--shell-active),var(--shell-sidebar));color:var(--palette-fff);border:1px solid var(--palette-644681)}
-.tour-page-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.tour-page-hero h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;color:var(--palette-fff)}
-.tour-page-org{margin:0 0 16px;color:var(--palette-d2c0e3);font-size:14px}
-.tour-page-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:0}
-.tour-page-facts dt{font-size:12px;letter-spacing:1.4px;color:var(--palette-b79ed1);font-weight:700}
-.tour-page-facts dd{margin:4px 0 0;font-size:15px;color:var(--palette-fff)}
-.tour-page-hero-stats{display:grid;gap:12px;align-content:start;border-left:1px solid rgba(255,255,255,.18);padding-left:22px}
+/* Tournament page on the roam language: ivory page, white cards with a 2px black
+   border, black display titles, cobalt only for the italic word and a real action. */
+.tour-page{display:grid;gap:var(--ur-lg)}
+.tour-page-crumbs{display:flex;align-items:center;gap:10px;font-family:var(--ur-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ur-grey)}
+.tour-page-crumbs button{background:none;border:0;color:var(--ur-black);font-family:var(--ur-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
+.tour-page-crumbs b{color:var(--ur-black)}
+.tour-page-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--ur-xl);padding:var(--ur-xl);border-radius:var(--ur-rs-card-short);background:var(--ur-white);color:var(--ur-black);border:2px solid var(--ur-black)}
+.tour-page-chips{display:flex;flex-wrap:wrap;gap:var(--ur-sm);margin-bottom:var(--ur-md)}
+.tour-page-hero h1{font-family:var(--ur-display);font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.02;letter-spacing:-.02em;margin:0 0 6px;color:var(--ur-black);text-transform:uppercase}
+.tour-page-hero h1 em{font-family:var(--ur-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--ur-cobalt)}
+.tour-page-org{margin:0 0 var(--ur-lg);color:var(--ur-grey);font-size:13px}
+.tour-page-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--ur-md);margin:0}
+.tour-page-facts dt{font-family:var(--ur-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ur-grey);font-weight:700}
+.tour-page-facts dd{margin:4px 0 0;font-size:15px;color:var(--ur-black)}
+.tour-page-hero-stats{display:grid;gap:var(--ur-md);align-content:start;border-left:2px solid var(--ur-black);padding-left:var(--ur-xl)}
 .tour-page-hero-stats div{display:grid;gap:2px}
-.tour-page-hero-stats small{font-size:12px;letter-spacing:1.4px;color:var(--palette-b79ed1);font-weight:700}
-.tour-page-hero-stats strong{font-size:30px;line-height:1.1}
-.tour-page-hero-stats span{font-size:13px;color:var(--palette-d2c0e3)}
-.tour-page-actions{display:flex;flex-wrap:wrap;gap:8px}
-.tour-page-tabs{display:flex;gap:4px;border-bottom:1px solid var(--surface-line);position:sticky;top:0;background:var(--surface-base);z-index:2}
-.tour-page-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;font-size:15px;font-weight:700;color:var(--ink-muted);min-height:44px;cursor:pointer}
-.tour-page-tabs button[aria-selected=true]{color:var(--action);border-bottom-color:var(--action)}
-.tour-page-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
-.tour-page-card{background:var(--palette-fff);border:1px solid var(--surface-line);border-radius:var(--app-radius);padding:22px}
-.tour-page-card h2{font-size:20px;margin:0 0 12px}
-.tour-page-card h3{font-size:16px;margin:22px 0 10px}
-.tour-page-card p{font-size:14px;line-height:1.65;color:var(--palette-475569);margin:0 0 10px}
-.tour-page-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.tour-page-counts{font-size:13px;color:var(--ink-muted)}
-.tour-page-table{overflow-x:auto;margin-top:12px}
+.tour-page-hero-stats small{font-family:var(--ur-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ur-grey);font-weight:700}
+.tour-page-hero-stats strong{font-family:var(--ur-display);font-size:30px;line-height:1.05;color:var(--ur-black)}
+.tour-page-hero-stats span{font-size:13px;color:var(--ur-grey)}
+.tour-page-actions{display:flex;flex-wrap:wrap;gap:var(--ur-sm)}
+.tour-page-tabs{display:flex;gap:var(--ur-sm);border-bottom:2px solid var(--ur-black);position:sticky;top:0;background:var(--ur-ivory);z-index:2}
+.tour-page-tabs button{background:var(--ur-white);border:2px solid var(--ur-black);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;color:var(--ur-black);min-height:44px;cursor:pointer}
+.tour-page-tabs button[aria-selected=true]{background:var(--ur-black);color:var(--ur-white)}
+.tour-page-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:var(--ur-lg);align-items:start}
+.tour-page-card{background:var(--ur-white);border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);padding:var(--ur-xl)}
+.tour-page-card h2{font-family:var(--ur-display);font-size:20px;margin:0 0 var(--ur-md);color:var(--ur-black)}
+.tour-page-card h3{font-family:var(--ur-display);font-size:16px;margin:var(--ur-xl) 0 10px;color:var(--ur-black)}
+.tour-page-card p{font-size:14px;line-height:1.65;color:var(--ur-black);margin:0 0 10px}
+.tour-page-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ur-md);flex-wrap:wrap}
+.tour-page-counts{font-family:var(--ur-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ur-grey)}
+.tour-page-table{overflow-x:auto;margin-top:var(--ur-md)}
 .tour-page-table table{width:100%;border-collapse:collapse;font-size:14px}
-.tour-page-table th,.tour-page-table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--palette-eef2f7);white-space:nowrap}
-.tour-page-table thead th{font-size:12px;letter-spacing:1.2px;color:var(--ink-muted)}
-.tour-page-table tbody th{font-weight:700;color:var(--ink-strong)}
-.tour-page-table tbody th small{display:block;font-weight:500;color:var(--ink-faint);font-size:12px}
-.tour-page-decide{display:flex;gap:8px}
-.tour-page-prizes{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px}
-.tour-page-prizes li{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:10px 0;border-bottom:1px solid var(--palette-eef2f7)}
-.tour-page-org-block{margin:0 0 22px;font-weight:700}
+.tour-page-table th,.tour-page-table td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(17,17,17,.12);white-space:nowrap}
+.tour-page-table thead th{font-family:var(--ur-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ur-grey)}
+.tour-page-table tbody th{font-weight:700;color:var(--ur-black)}
+.tour-page-table tbody th small{display:block;font-weight:500;color:var(--ur-grey);font-size:12px}
+.tour-page-decide{display:flex;gap:var(--ur-sm)}
+.tour-page-prizes{list-style:none;margin:0 0 var(--ur-xl);padding:0;display:grid;gap:10px}
+.tour-page-prizes li{display:flex;justify-content:space-between;gap:var(--ur-md);font-size:14px;padding:10px 0;border-bottom:1px solid rgba(17,17,17,.12)}
+.tour-page-org-block{margin:0 0 var(--ur-xl);font-weight:700}
 .tour-page-draw .draw-panel>.live-list-heading{display:none}
-@media(max-width:1000px){.tour-page-hero{grid-template-columns:1fr}.tour-page-hero-stats{border-left:0;padding-left:0;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.18);padding-top:14px}.tour-page-grid{grid-template-columns:1fr}}
-@media(max-width:650px){.tour-page-hero h1{font-size:28px}.tour-page-facts{grid-template-columns:1fr 1fr}.tour-page-tabs{overflow-x:auto}}
+@media(max-width:1000px){.tour-page-hero{grid-template-columns:1fr}.tour-page-hero-stats{border-left:0;padding-left:0;grid-template-columns:1fr 1fr;border-top:2px solid var(--ur-black);padding-top:var(--ur-md)}.tour-page-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.tour-page-hero h1{font-size:26px}.tour-page-facts{grid-template-columns:1fr 1fr}.tour-page-tabs{overflow-x:auto}}
 
 /* A tournament page carries its own title, so the workspace heading steps aside. */
 .live-main-tournament .live-page-heading{display:none}

@@ -63,6 +63,7 @@ function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number
 
 export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit,reload}:{t:T;role:string;cats:Cat[];entries:Entry[];prizes:Prize[];canManage:boolean;onEdit:()=>void;reload:()=>Promise<void>}){
  const [tab,setTab]=useState<TabId>('home');
+ const [reloadTick,setReloadTick]=useState(0);
  const [cat,setCat]=useState<string>('');
  const [draw,setDraw]=useState<{matches:Match[];draw:{format:string;category_label?:string|null}}|null>(null);
  const [results,setResults]=useState<Results|null>(null);
@@ -89,7 +90,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
    try{const r=await api('/tournaments/'+t.id+'/results'+q) as Results;if(live)setResults(r)}catch{/* no results yet is a normal state */}
   })();
   return ()=>{live=false};
- },[t.id,cat]);
+ },[t.id,cat,reloadTick]);
 
  const matches=draw?.matches||[];
  const isRR=(draw?.draw.format||results?.format||t.format)==='round_robin';
@@ -173,7 +174,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
      {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
     </div>)}
    <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':'Your matches only: round, opponent, court and time, and the result once it is played'}</small></h3>
-    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage}/>
+    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage} onChanged={()=>setReloadTick(n=>n+1)}/>
    </div>
   </section>:null}
 

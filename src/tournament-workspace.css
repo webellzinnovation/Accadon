@@ -6,104 +6,104 @@
 .tour-ws-tabs{margin:0;scroll-snap-type:x proximity;min-width:0;overflow-x:auto}
 .tour-ws-tabs button{scroll-snap-align:start;white-space:nowrap}
 .tour-ws-cats{display:flex;flex-wrap:wrap;gap:8px}
-.tour-ws-cats .ui-chip{cursor:pointer;border:1px solid var(--surface-line);background:var(--palette-fff);color:var(--palette-475569);padding:8px 14px;border-radius:12px;font-weight:600}
-.tour-ws-cats .ui-chip.green{border-color:var(--action);background:var(--palette-fff7f0);color:var(--palette-b44500)}
+.tour-ws-cats .ui-chip{cursor:pointer;border:1px solid rgba(17,17,17,.12);background:var(--ur-white);color:var(--ur-grey);padding:8px 14px;border-radius:12px;font-weight:600}
+.tour-ws-cats .ui-chip.green{border-color:var(--ur-black);background:var(--ur-ivory);color:var(--ur-black)}
 .tour-ws-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
-.tour-ws-home h3{margin:16px 0 8px;font-size:15px;color:var(--palette-475569)}
+.tour-ws-home h3{margin:16px 0 8px;font-size:15px;color:var(--ur-grey)}
 .tour-ws-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 16px}
-.tour-ws-facts dt{font-size:12px;font-weight:600;color:var(--palette-74528d);margin:0 0 2px}
-.tour-ws-facts dd{margin:0;font-size:15px;font-weight:600;color:var(--palette-1e293b)}
-.tour-ws-next{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--surface-line);border-radius:14px;background:var(--palette-fff)}
-.tour-ws-next b{font-size:16px;color:var(--palette-1e293b)}
-.tour-ws-next em{font-style:normal;color:var(--ink-faint);font-weight:600}
-.tour-ws-next span{font-size:14px;color:var(--palette-475569)}
-.tour-ws-next small{font-size:12px;color:var(--palette-74528d);font-weight:600}
+.tour-ws-facts dt{font-size:12px;font-weight:600;color:var(--ur-grey);margin:0 0 2px}
+.tour-ws-facts dd{margin:0;font-size:15px;font-weight:600;color:var(--ur-black)}
+.tour-ws-next{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);background:var(--ur-white)}
+.tour-ws-next b{font-size:16px;color:var(--ur-black)}
+.tour-ws-next em{font-style:normal;color:var(--ur-grey);font-weight:600}
+.tour-ws-next span{font-size:14px;color:var(--ur-grey)}
+.tour-ws-next small{font-size:12px;color:var(--ur-grey);font-weight:600}
 .tour-ws-round{margin:0 0 16px}
-.tour-ws-round h3{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;font-size:15px;color:var(--palette-1e293b)}
-.tour-ws-round h3 small{font-size:12px;font-weight:600;color:var(--ink-faint)}
-.tour-ws-fixture{border:1px solid var(--surface-line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--palette-fff)}
+.tour-ws-round h3{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;font-size:15px;color:var(--ur-black)}
+.tour-ws-round h3 small{font-size:12px;font-weight:600;color:var(--ur-grey)}
+.tour-ws-fixture{border:1px solid rgba(17,17,17,.12);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--ur-white)}
 .tour-ws-fixture-main{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.tour-ws-fixture-when{font-size:13px;font-weight:700;color:var(--palette-61417d);min-width:104px}
-.tour-ws-fixture-court{font-size:13px;color:var(--palette-475569);min-width:76px}
-.tour-ws-fixture-players{flex:1 1 240px;font-size:14px;font-weight:600;color:var(--palette-1e293b)}
-.tour-ws-fixture-players em{font-style:normal;color:var(--ink-faint)}
-.tour-ws-fixture-winner{font-size:12px;font-weight:700;color:var(--palette-b44500)}
+.tour-ws-fixture-when{font-size:13px;font-weight:700;color:var(--ur-black);min-width:104px}
+.tour-ws-fixture-court{font-size:13px;color:var(--ur-grey);min-width:76px}
+.tour-ws-fixture-players{flex:1 1 240px;font-size:14px;font-weight:600;color:var(--ur-black)}
+.tour-ws-fixture-players em{font-style:normal;color:var(--ur-grey)}
+.tour-ws-fixture-winner{font-size:12px;font-weight:700;color:var(--ur-black)}
 .tour-ws-fixture-edit{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .tour-ws-fixture-edit input{flex:1 1 180px}
 .tour-ws-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.tour-ws-groups h3{margin:0 0 8px;font-size:15px;color:var(--palette-1e293b)}
-.tour-ws-champion{font-size:16px;color:var(--palette-1e293b)}
-.tour-ws-empty{border:1px dashed var(--palette-d6bee9);border-radius:14px;padding:16px;background:var(--palette-fcfaff);color:var(--palette-475569)}
-.tour-ws-empty b{display:block;font-size:15px;color:var(--palette-1e293b);margin-bottom:4px}
+.tour-ws-groups h3{margin:0 0 8px;font-size:15px;color:var(--ur-black)}
+.tour-ws-champion{font-size:16px;color:var(--ur-black)}
+.tour-ws-empty{border:2px dashed var(--ur-black);border-radius:var(--ur-rs-card-short);padding:16px;background:var(--ur-ivory);color:var(--ur-grey)}
+.tour-ws-empty b{display:block;font-size:15px;color:var(--ur-black);margin-bottom:4px}
 .tour-ws-empty p{margin:0;font-size:14px}
 .tour-ws-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tour-ws-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--surface-line);border-radius:14px;padding:14px 16px;background:var(--palette-fff)}
-.tour-ws-setting.is-pending{background:var(--palette-fcfaff);border-style:dashed;border-color:var(--palette-d6bee9)}
-.tour-ws-setting b{display:block;font-size:15px;color:var(--palette-1e293b);margin-bottom:2px}
-.tour-ws-setting span{font-size:13px;color:var(--palette-475569)}
+.tour-ws-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);padding:14px 16px;background:var(--ur-white)}
+.tour-ws-setting.is-pending{background:var(--ur-ivory);border-style:dashed;border-color:var(--ur-black)}
+.tour-ws-setting b{display:block;font-size:15px;color:var(--ur-black);margin-bottom:2px}
+.tour-ws-setting span{font-size:13px;color:var(--ur-grey)}
 .tour-ws-setting-side{flex:0 0 auto}
-.tour-ws-draw{margin-top:22px;border-top:1px solid var(--surface-line);padding-top:16px}
-.tour-ws-draw h3{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:15px;color:var(--palette-1e293b)}
-.tour-ws-draw h3 small{font-size:12px;font-weight:600;color:var(--ink-faint)}
+.tour-ws-draw{margin-top:22px;border-top:1px solid rgba(17,17,17,.12);padding-top:16px}
+.tour-ws-draw h3{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:15px;color:var(--ur-black)}
+.tour-ws-draw h3 small{font-size:12px;font-weight:600;color:var(--ur-grey)}
 @media(max-width:1000px){.tour-ws-home{grid-template-columns:1fr}.tour-ws-settings{grid-template-columns:1fr}.tour-ws-groups{grid-template-columns:1fr}}
 @media(max-width:650px){.tour-ws-facts{grid-template-columns:1fr 1fr}.tour-ws-fixture-when{min-width:0}.tour-ws-fixture-court{min-width:0}}
 
 /* Venues and courts inside Settings: records, not free text. */
-.tour-ws-venues{margin-top:16px;border-top:1px solid var(--surface-line);padding-top:16px}
+.tour-ws-venues{margin-top:16px;border-top:1px solid rgba(17,17,17,.12);padding-top:16px}
 .tour-ws-tables{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
-.tour-ws-tables label{font-size:13px;font-weight:600;color:var(--palette-74528d)}
+.tour-ws-tables label{font-size:13px;font-weight:600;color:var(--ur-grey)}
 .tour-ws-tables input{width:96px!important;flex:0 0 96px}
 .tour-ws-tables small{flex:1 1 240px;font-size:13px}
-.tour-ws-venue{border:1px solid var(--surface-line);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:var(--palette-fff)}
+.tour-ws-venue{border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);padding:14px 16px;margin:0 0 12px;background:var(--ur-white)}
 .tour-ws-venue-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}
-.tour-ws-venue-head b{font-size:15px;color:var(--palette-1e293b)}
-.tour-ws-venue-head span{font-size:13px;color:var(--palette-475569);flex:1 1 200px}
+.tour-ws-venue-head b{font-size:15px;color:var(--ur-black)}
+.tour-ws-venue-head span{font-size:13px;color:var(--ur-grey);flex:1 1 200px}
 .tour-ws-courts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .tour-ws-courts .ui-chip{display:inline-flex;align-items:center;gap:6px}
 .tour-ws-court-x{border:0;background:none;color:var(--danger-ink);font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
 .tour-ws-court-add,.tour-ws-venue-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-court-add input{flex:1 1 160px}
 .tour-ws-court-add select{flex:0 0 110px}
-.tour-ws-venue-add{margin-top:8px;padding-top:12px;border-top:1px dashed var(--palette-d6bee9)}
+.tour-ws-venue-add{margin-top:8px;padding-top:12px;border-top:1px dashed var(--ur-black)}
 .tour-ws-venue-add input{flex:1 1 180px}
 @media(max-width:650px){.tour-ws-court-add select{flex:1 1 110px}}
 
 /* Who runs the event: co-organisers and the umpire at each table. */
-.tour-ws-staff{margin-top:16px;border-top:1px solid var(--surface-line);padding-top:16px}
+.tour-ws-staff{margin-top:16px;border-top:1px solid rgba(17,17,17,.12);padding-top:16px}
 .tour-ws-staff-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.tour-ws-staff-list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--surface-line);border-radius:12px;padding:10px 12px;background:var(--palette-fff)}
+.tour-ws-staff-list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid rgba(17,17,17,.12);border-radius:12px;padding:10px 12px;background:var(--ur-white)}
 .tour-ws-staff-list li>span:first-child{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0}
-.tour-ws-staff-list b{font-size:14px;color:var(--palette-1e293b)}
-.tour-ws-staff-list small{font-size:12px;color:var(--ink-muted);overflow-wrap:anywhere}
+.tour-ws-staff-list b{font-size:14px;color:var(--ur-black)}
+.tour-ws-staff-list small{font-size:12px;color:var(--ur-grey);overflow-wrap:anywhere}
 .tour-ws-staff-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-staff-add input{flex:1 1 220px}
 .tour-ws-staff-add select{flex:0 0 160px}
 
 /* The umpire's desk, inside the player workspace. */
 .off-desk{display:flex;flex-direction:column;gap:16px}
-.off-event{border:1px solid var(--surface-line);border-radius:14px;padding:16px;background:var(--palette-fff)}
+.off-event{border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);padding:16px;background:var(--ur-white)}
 .off-event-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.off-event-head h3{margin:0 0 2px;font-size:16px;color:var(--palette-1e293b)}
-.off-event-head small{font-size:13px;color:var(--ink-muted)}
+.off-event-head h3{margin:0 0 2px;font-size:16px;color:var(--ur-black)}
+.off-event-head small{font-size:13px;color:var(--ur-grey)}
 .off-fixtures{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.off-fixtures li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--surface-line);border-radius:12px;padding:10px 12px}
+.off-fixtures li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid rgba(17,17,17,.12);border-radius:12px;padding:10px 12px}
 .off-fixture-main{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0}
-.off-fixture-main b{font-size:14px;color:var(--palette-1e293b)}
-.off-fixture-main em{font-style:normal;color:var(--ink-faint)}
-.off-fixture-main span{font-size:12px;color:var(--ink-muted)}
+.off-fixture-main b{font-size:14px;color:var(--ur-black)}
+.off-fixture-main em{font-style:normal;color:var(--ur-grey)}
+.off-fixture-main span{font-size:12px;color:var(--ur-grey)}
 .off-score{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;flex:1 1 100%}
-.off-score-set label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--palette-74528d)}
+.off-score-set label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--ur-grey)}
 .off-score-set span{display:flex;align-items:center;gap:6px}
 .off-score-set input{width:56px!important;text-align:center}
-.off-score-set em{font-style:normal;color:var(--ink-faint)}
+.off-score-set em{font-style:normal;color:var(--ur-grey)}
 .off-add-set{min-height:42px!important}
 
 /* Registration rules, enforced at the entry route. */
-.tour-ws-options{margin-top:16px;border-top:1px solid var(--surface-line);padding-top:16px}
-.tour-ws-option-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--surface-line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--palette-fff)}
+.tour-ws-options{margin-top:16px;border-top:1px solid rgba(17,17,17,.12);padding-top:16px}
+.tour-ws-option-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);padding:12px 14px;margin:0 0 10px;background:var(--ur-white)}
 .tour-ws-option-row label,.tour-ws-option-row>label{display:flex;flex-direction:column;gap:2px;flex:1 1 260px;min-width:0}
-.tour-ws-option-row b{font-size:14px;color:var(--palette-1e293b)}
-.tour-ws-option-row small{font-size:12px;color:var(--ink-muted)}
+.tour-ws-option-row b{font-size:14px;color:var(--ur-black)}
+.tour-ws-option-row small{font-size:12px;color:var(--ur-grey)}
 .tour-ws-check{flex-direction:row!important;align-items:flex-start;gap:10px!important}
 .tour-ws-check input{width:20px!important;height:20px;flex:0 0 20px;margin-top:2px}
 .tour-ws-check span{display:flex;flex-direction:column;gap:2px}
@@ -111,20 +111,20 @@
 .tour-ws-option-actions{display:flex;justify-content:flex-end;margin-top:12px}
 
 /* Branding and sponsors. */
-.tour-ws-brand,.tour-ws-sponsors{margin-top:16px;border-top:1px solid var(--surface-line);padding-top:16px}
+.tour-ws-brand,.tour-ws-sponsors{margin-top:16px;border-top:1px solid rgba(17,17,17,.12);padding-top:16px}
 .tour-ws-brand-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:12px}
-.tour-ws-brand-row label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--palette-74528d)}
+.tour-ws-brand-row label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ur-grey)}
 .tour-ws-brand-row input[type=color]{width:64px!important;height:44px;padding:2px;border-radius:12px}
 .tour-ws-logo{gap:8px!important}
-.tour-ws-logo img{width:88px;height:88px;object-fit:contain;border:1px solid var(--surface-line);border-radius:12px;background:var(--palette-fff);padding:6px}
+.tour-ws-logo img{width:88px;height:88px;object-fit:contain;border:1px solid rgba(17,17,17,.12);border-radius:12px;background:var(--ur-white);padding:6px}
 .tour-ws-logo input[type=file]{font-size:12px;max-width:220px}
 .tour-ws-sponsor-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.tour-ws-sponsor-list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--surface-line);border-radius:12px;padding:10px 12px;background:var(--palette-fff)}
-.tour-ws-sponsor-list img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:var(--palette-fff);border:1px solid var(--surface-line);padding:4px}
-.tour-ws-sponsor-mono{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--brand-tint);color:var(--brand-deep);font-weight:800;font-size:14px}
+.tour-ws-sponsor-list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid rgba(17,17,17,.12);border-radius:12px;padding:10px 12px;background:var(--ur-white)}
+.tour-ws-sponsor-list img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:var(--ur-white);border:1px solid rgba(17,17,17,.12);padding:4px}
+.tour-ws-sponsor-mono{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ur-ivory);color:var(--ur-black);font-weight:800;font-size:14px}
 .tour-ws-sponsor-main{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0}
-.tour-ws-sponsor-main b{font-size:14px;color:var(--palette-1e293b)}
-.tour-ws-sponsor-main small{font-size:12px;color:var(--ink-muted);overflow-wrap:anywhere}
+.tour-ws-sponsor-main b{font-size:14px;color:var(--ur-black)}
+.tour-ws-sponsor-main small{font-size:12px;color:var(--ur-grey);overflow-wrap:anywhere}
 .tour-ws-sponsor-list select{flex:0 0 150px}
 .tour-ws-sponsor-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-sponsor-add input[type=text],.tour-ws-sponsor-add input:not([type]){flex:1 1 160px}
@@ -132,18 +132,18 @@
 
 /* Gallery, streams and the ledger. */
 .tour-ws-gallery{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.tour-ws-gallery li{border:1px solid var(--surface-line);border-radius:12px;overflow:hidden;background:var(--palette-fff);display:flex;flex-direction:column}
-.tour-ws-gallery img{width:100%;height:130px;object-fit:cover;background:var(--brand-tint)}
-.tour-ws-gallery li>a{display:block;padding:12px;font-size:13px;color:var(--palette-61417d);overflow-wrap:anywhere}
-.tour-ws-gallery-cap{padding:8px 12px 0;font-size:13px;color:var(--palette-475569);flex:1}
+.tour-ws-gallery li{border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);overflow:hidden;background:var(--ur-white);display:flex;flex-direction:column}
+.tour-ws-gallery img{width:100%;height:130px;object-fit:cover;background:var(--ur-ivory)}
+.tour-ws-gallery li>a{display:block;padding:12px;font-size:13px;color:var(--ur-black);overflow-wrap:anywhere}
+.tour-ws-gallery-cap{padding:8px 12px 0;font-size:13px;color:var(--ur-grey);flex:1}
 .tour-ws-gallery-actions{display:flex;gap:8px;padding:10px 12px 12px}
 .tour-ws-gallery-actions :is(.button,.live-secondary,.live-danger){min-height:42px!important;padding:8px 14px!important;font-size:14px!important;flex:1}
 .tour-ws-media-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-media-add input:not([type=file]),.tour-ws-media-add select{flex:1 1 160px}
 .tour-ws-media-add input[type=file]{flex:1 1 200px;font-size:12px}
 .tour-ws-streams{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.tour-ws-streams li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--surface-line);border-radius:12px;padding:10px 12px;background:var(--palette-fff)}
+.tour-ws-streams li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid rgba(17,17,17,.12);border-radius:12px;padding:10px 12px;background:var(--ur-white)}
 .tour-ws-stream-main{display:flex;flex-direction:column;gap:2px;flex:1 1 200px;min-width:0}
-.tour-ws-stream-main b{font-size:14px;color:var(--palette-1e293b)}
-.tour-ws-stream-main small{font-size:12px;color:var(--ink-muted);overflow-wrap:anywhere}
+.tour-ws-stream-main b{font-size:14px;color:var(--ur-black)}
+.tour-ws-stream-main small{font-size:12px;color:var(--ur-grey);overflow-wrap:anywhere}
 .tour-ws-stream-actions{display:flex;gap:8px}
