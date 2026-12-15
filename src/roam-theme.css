@@ -487,3 +487,11 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 @media (max-width:430px){
  .ap .ap-actions>*:last-child{grid-column:1/-1!important}
 }
+/* dialogs are portalled outside .live-shell, so their fields need the same treatment */
+.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:var(--rm-card)!important;background-image:none!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ color:var(--rm-ink)!important;box-shadow:none!important;
+}
+.app-dialog label{color:var(--rm-ink-soft)!important}
+.app-dialog :is(input,select,textarea):focus{outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important}
