@@ -495,3 +495,20 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 }
 .app-dialog label{color:var(--rm-ink-soft)!important}
 .app-dialog :is(input,select,textarea):focus{outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important}
+
+/* ---------- fixes for the circled faults on the live preview ---------- */
+/* 1 + 2: chips are rectangles, never circles, and the selected state is not an outline */
+.ap .ap-days button,.ap .ap-toggle button{
+ min-height:44px!important;min-width:64px!important;padding:0 var(--rm-s4)!important;
+ border:0!important;border-radius:var(--rm-radius)!important;
+ background:var(--rm-fill)!important;color:var(--rm-ink-soft)!important;font-weight:600!important;
+}
+.ap .ap-days button[aria-pressed=true],.ap .ap-toggle button[aria-pressed=true]{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;font-weight:900!important;
+ border:0!important;
+}
+/* 3: the search field sits inside its card, one line only, no full-bleed rules */
+.ap .ap-search{overflow:hidden!important;border:0!important;box-shadow:inset 0 0 0 2px var(--rm-ink)!important;border-radius:var(--rm-radius)!important;padding:0 var(--rm-s4)!important;background:var(--rm-card)!important}
+.ap .ap-search input,.ap .ap-search input[type=search]{border:0!important;box-shadow:none!important;outline:0!important;width:100%!important;min-width:0!important;background:transparent!important;color:var(--rm-ink)!important}
+.ap .ap-search:focus-within{box-shadow:inset 0 0 0 2px var(--rm-ink)!important}
+.ap .ap-panel>.ap-search{border:0!important;border-bottom:0!important;box-shadow:none!important;padding:0!important;margin:0 0 var(--rm-s4)!important}
