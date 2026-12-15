@@ -39,6 +39,11 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
     <button type="button" className="tb-menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}>{drawer?'Close':'Menu'}</button>
    </div>
   </header>
+  <nav className="rm-dock" aria-label={role+' shortcuts'}>
+   {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{it.label}</span></button>)}
+   <button type="button" className="rm-dock-centre" aria-label="Open menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}><KitIcon name="plus"/></button>
+   {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{it.label}</span></button>)}
+  </nav>
   {drawer&&<nav id="tb-drawer" className="tb-drawer" aria-label={role+' navigation'}>
    {items.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
    <button type="button" onClick={onSignOut}>Sign out</button>
