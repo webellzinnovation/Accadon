@@ -109,3 +109,23 @@
 .tour-ws-check span{display:flex;flex-direction:column;gap:2px}
 .tour-ws-option-row input[type=number]{width:96px!important;flex:0 0 96px}
 .tour-ws-option-actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+/* Branding and sponsors. */
+.tour-ws-brand,.tour-ws-sponsors{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:16px}
+.tour-ws-brand-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:12px}
+.tour-ws-brand-row label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#74528d}
+.tour-ws-brand-row input[type=color]{width:64px!important;height:44px;padding:2px;border-radius:12px}
+.tour-ws-logo{gap:8px!important}
+.tour-ws-logo img{width:88px;height:88px;object-fit:contain;border:1px solid #e2e8f0;border-radius:12px;background:#fff;padding:6px}
+.tour-ws-logo input[type=file]{font-size:12px;max-width:220px}
+.tour-ws-sponsor-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.tour-ws-sponsor-list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fff}
+.tour-ws-sponsor-list img{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #e2e8f0;padding:4px}
+.tour-ws-sponsor-mono{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#f2e9ff;color:#3d1f63;font-weight:800;font-size:14px}
+.tour-ws-sponsor-main{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0}
+.tour-ws-sponsor-main b{font-size:14px;color:#1e293b}
+.tour-ws-sponsor-main small{font-size:12px;color:#64748b;overflow-wrap:anywhere}
+.tour-ws-sponsor-list select{flex:0 0 150px}
+.tour-ws-sponsor-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tour-ws-sponsor-add input[type=text],.tour-ws-sponsor-add input:not([type]){flex:1 1 160px}
+.tour-ws-sponsor-add select{flex:0 0 150px}

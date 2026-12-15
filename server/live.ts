@@ -433,6 +433,38 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const row=(await pool!.query('SELECT auto_accept,entry_limit_per_player FROM tournaments WHERE id=$1',[id])).rows[0];
   res.json({saved:true,auto_accept:row.auto_accept,entry_limit_per_player:row.entry_limit_per_player});
  }catch(e){next(e)}});
+ // Branding and sponsors: what this event looks like on its public page.
+ const brandingInput=z.object({brand_primary:z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/,'Use a colour like #7b46f8.').optional(),brand_accent:z.string().trim().regex(/^$|^#[0-9a-fA-F]{6}$/,'Use a colour like #ff7a1a.').optional(),brand_logo:z.string().max(400000).nullable().optional()});
+ const sponsorInput=z.object({name:z.string().trim().min(1).max(120),url:z.string().trim().max(300).default(''),logo:z.string().max(400000).nullable().optional(),placement:z.enum(['header','footer','court']).default('footer')});
+ router.get('/tournaments/:id/branding',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);await manageTournament(a,id);
+  const row=(await pool!.query('SELECT brand_primary,brand_accent,brand_logo FROM tournaments WHERE id=$1',[id])).rows[0];
+  const sponsors=(await pool!.query('SELECT * FROM tournament_sponsors WHERE tournament_id=$1 ORDER BY position,created_at',[id])).rows;
+  res.json({...row,sponsors});
+ }catch(e){next(e)}});
+ router.patch('/tournaments/:id/branding',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
+  const i=brandingInput.parse(req.body);await manageTournament(a,id);
+  await pool!.query('UPDATE tournaments SET brand_primary=COALESCE($2,brand_primary),brand_accent=COALESCE($3,brand_accent),brand_logo=COALESCE($4,brand_logo),updated_at=now() WHERE id=$1',[id,i.brand_primary??null,i.brand_accent??null,i.brand_logo===undefined?null:i.brand_logo]);
+  const row=(await pool!.query('SELECT brand_primary,brand_accent,brand_logo FROM tournaments WHERE id=$1',[id])).rows[0];
+  res.json({saved:true,...row});
+ }catch(e){next(e)}});
+ router.post('/tournaments/:id/sponsors',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=sponsorInput.parse(req.body);
+  await manageTournament(a,id);
+  const row=(await pool!.query('INSERT INTO tournament_sponsors(tournament_id,name,url,logo,placement,position) VALUES($1,$2,$3,$4,$5,COALESCE((SELECT max(position)+1 FROM tournament_sponsors WHERE tournament_id=$1),1)) RETURNING *',[id,i.name,i.url,i.logo??null,i.placement])).rows[0];
+  res.status(201).json({sponsor:row});
+ }catch(e){next(e)}});
+ router.patch('/sponsors/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=sponsorInput.partial().parse(req.body);
+  const row0=(await pool!.query('SELECT * FROM tournament_sponsors WHERE id=$1',[id])).rows[0];
+  if(!row0)throw new HttpError(404,'Sponsor not found.');
+  await manageTournament(a,row0.tournament_id);
+  const row=(await pool!.query('UPDATE tournament_sponsors SET name=COALESCE($2,name),url=COALESCE($3,url),logo=COALESCE($4,logo),placement=COALESCE($5,placement) WHERE id=$1 RETURNING *',[id,i.name??null,i.url??null,i.logo===undefined?null:i.logo,i.placement??null])).rows[0];
+  res.json({sponsor:row});
+ }catch(e){next(e)}});
+ router.delete('/sponsors/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
+  const row0=(await pool!.query('SELECT * FROM tournament_sponsors WHERE id=$1',[id])).rows[0];
+  if(!row0)throw new HttpError(404,'Sponsor not found.');
+  await manageTournament(a,row0.tournament_id);
+  await pool!.query('DELETE FROM tournament_sponsors WHERE id=$1',[id]);res.json({deleted:true});
+ }catch(e){next(e)}});
  // Venues and their courts: a tournament's own rooms and the tables inside them.
  const venueInput=z.object({name:z.string().trim().min(1).max(120),address:z.string().trim().max(300).default('')});
  const courtInput=z.object({name:z.string().trim().min(1).max(60),kind:z.enum(['table','court','pitch','ground']).default('table')});
