@@ -53,12 +53,17 @@ try{
    for(const name of ['Participants','Schedule','Standings','All Results','Statistics']){
     const tab=p.locator('.tour-ws-tabs [role=tab]').filter({hasText:new RegExp('^'+name)}).first();
     if(!(await tab.count())){console.log(width,role,name,'tab missing');continue}
-    await tab.click();await p.waitForTimeout(1600);
+    await tab.click();
+    if(name==='Schedule'){
+     // wait for the draw itself, not a fixed delay
+     await p.locator('.tour-ws-fixture, .draw-match, .draw-bye, .wttx-match').first().waitFor({timeout:9000}).catch(()=>{});
+    }else await p.waitForTimeout(1600);
+    await p.waitForTimeout(600);
     await scan(p,width+' '+role+' '+name);
     if(name==='Schedule'){
-     const row=p.locator('.tour-ws-fixture-main').first();
+     const row=p.locator('.tour-ws-fixture-main, .wttx-match, .draw-match').first();
      if(await row.count()){try{await row.click({timeout:3000});await p.waitForTimeout(1200);await scan(p,width+' '+role+' fixture score panel')}catch{console.log(width,role,'fixture row not clickable')}}
-     else console.log(width,role,'no fixture rows (no draw generated)');
+     else console.log(width,role,'no match cards on the schedule');
     }
    }
    await p.context().close();
