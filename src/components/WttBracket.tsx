@@ -4,7 +4,7 @@ export type BracketCard={key:string;node:ReactNode;hot?:boolean};
 export type BracketRound={name:string;cards:BracketCard[]};
 
 /* Avatar slot initials; placeholder entrants (feeder slots) get a dash. */
-export const wttInitials=(n:string)=>/^(winner|loser|to be decided|league rank|bye)/i.test(n.trim())?'–':n.split(/[\s/]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+export const wttInitials=(n:string)=>/^(winner|loser|to be decided|league rank|bye)/i.test(n.trim())?'–':n.split(/[\s/]+/).filter(Boolean).slice(0,1).map(w=>w[0].toUpperCase()).join('');
 
 /* Connected knockout bracket: balanced tree. Every card is vertically centred
    on the matches that feed it, and each column pair shares one trunk x, so the
