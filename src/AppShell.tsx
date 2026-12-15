@@ -64,7 +64,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
    <button type="button" className="rm-dock-centre" aria-label={create?'Create':'Open menu'} aria-expanded={create?createOpen:drawer} aria-controls={create?undefined:'tb-drawer'} aria-haspopup={create?'dialog':undefined} title={create?(direct?direct.label:'Create'):'Open menu'} onClick={openCreate}><KitIcon name="plus"/></button>
    {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
   </nav>
-  {createOpen&&create&&<div className="cr-backdrop" style={{background:`rgba(17,17,17,${0.22-0.14*dragProgress})`,backdropFilter:`blur(${(6-3.4*dragProgress).toFixed(2)}px)`}} onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
+  {createOpen&&create&&<div className="cr-backdrop" style={{background:`rgba(17,17,17,calc(var(--cr-tint,.22) * ${(1-0.6*dragProgress).toFixed(2)}))`,backdropFilter:`blur(calc(var(--cr-blur,6px) * ${(1-0.55*dragProgress).toFixed(2)}))`}} onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
    <div className={'cr-sheet'+(dragY>0?' is-dragging':'')} role="dialog" aria-label="Create" aria-modal="true"
     style={{transform:`translateY(${dragY}px)`}}
     onPointerDown={onDown} onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag}>

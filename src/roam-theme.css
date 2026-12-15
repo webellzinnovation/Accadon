@@ -382,7 +382,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
  box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
 }
-.app-dialog::backdrop{background:rgba(17,17,17,.35)}
+.app-dialog::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
 :is(.app-dialog) :is(.button.primary,.workspace-primary){
  background:var(--rm-lime)!important;color:var(--rm-ink)!important;
  border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
@@ -410,7 +410,7 @@ dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
  border:0!important;border-radius:var(--rm-radius)!important;
  box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
 }
-dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
+dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
 .app-dialog .app-circle-button,.cr-sheet .app-circle-button{background:var(--ur-white)!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;box-shadow:none!important}
 .app-dialog-heading{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--rm-ink)}
 
@@ -1264,9 +1264,12 @@ dialog.app-dialog[data-scroll-end="more"]{
 /* ---------- the dock's create sheet: same cards, same two type roles ---------- */
 .cr-backdrop{
  position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg);
- background:rgba(17,17,17,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ background:rgba(17,17,17,var(--cr-tint,.22));backdrop-filter:blur(var(--cr-blur,6px));-webkit-backdrop-filter:blur(var(--cr-blur,6px));
  transition:background 220ms ease,backdrop-filter 220ms ease;
 }
+/* the blur is a lens, so it softens as the viewport grows: 6px phone, 4px tablet, 3px desktop */
+@media (min-width:700px){.cr-backdrop{--cr-blur:4px;--cr-tint:.18}}
+@media (min-width:1100px){.cr-backdrop{--cr-blur:3px;--cr-tint:.14}}
 @media (min-width:900px){.cr-backdrop{align-items:center}}
 .cr-sheet{
  background:var(--ur-white)!important;border:2.5px solid var(--ur-black)!important;border-radius:var(--ur-r-card)!important;
@@ -1283,7 +1286,9 @@ dialog.app-dialog[data-scroll-end="more"]{
 /* the page settles back under an overlay, and comes forward again when it closes */
 .app-content{transition:transform 280ms cubic-bezier(.22,.9,.24,1)}
 body:has(.cr-backdrop) .app-content,
-body:has(dialog[open]) .app-content{transform:scale(.986) translateY(-4px)}
+body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translateY(-4px)}
+@media (min-width:700px){:root{--settle:.99}}
+@media (min-width:1100px){:root{--settle:.994}}
 @media (prefers-reduced-motion:reduce){
  .app-content{transition:none}
  body:has(.cr-backdrop) .app-content,body:has(dialog[open]) .app-content{transform:none}
