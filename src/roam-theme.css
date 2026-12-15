@@ -739,3 +739,9 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  .ap .ap-actions>*{white-space:normal!important;font-size:12px!important;line-height:1.25!important;
   padding:0 var(--ur-md)!important;min-height:44px!important;text-align:center!important;overflow-wrap:anywhere!important}
 }
+
+/* one action per row on a phone: every label fits on a single line */
+@media (max-width:430px){
+ .ap .ap-actions{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-actions>*{grid-column:1/-1!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important}
+}
