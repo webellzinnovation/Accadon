@@ -90,15 +90,6 @@ export function PlayersPage(){
  });
  const toggle=async(p:Player)=>{setBusy(p.id);setError('');try{await api('/academy/players/'+p.id+(p.paused?'/resume':'/pause'),'POST',{});await load();setFlash(p.name+(p.paused?' resumed':' paused'))}catch(e){setError((e as Error).message)}finally{setBusy('')}};
  const activeFilters=[category,level,pkg].filter(Boolean).length+(day!=='Any'?1:0);
- const exportCsv=()=>{
-  const cell=(v:string|number|null|undefined)=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const head=['Code','Name','Category','Level','Date of birth','Phone','Email','Package','Sessions used','Sessions left','Renewal','Payment','Paused'];
-  const body=rows.map(p=>[p.code,p.name,p.category,p.level,dateOr(p.dob,''),p.phone||'',p.email||'',p.package_name||'',p.sessions_used??'',p.sessions_left??'',dateOr(p.renewal_date,''),p.paid?'Paid':'Unpaid',p.paused?'Yes':'No']);
-  const csv=[head,...body].map(r=>r.map(cell).join(',')).join('\r\n');
-  const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='players-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  setFlash('Exported '+rows.length+' players to CSV');
- };
  const unpaid=d.players.filter(p=>!p.paid).length,never=d.players.filter(p=>!p.last_assessed).length,paused=d.players.filter(p=>p.paused).length;
  return <div className="ap">
   <PageHead title="Players" sub={new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
@@ -107,7 +98,6 @@ export function PlayersPage(){
      <button type="button" aria-pressed={view==='tiles'} onClick={()=>setView('tiles')}><KitIcon name="grid"/>Tiles</button>
      <button type="button" aria-pressed={view==='list'} onClick={()=>setView('list')}><KitIcon name="list"/>List</button>
     </div>}
-    <button type="button" className="live-secondary ap-export-head" onClick={exportCsv}>Export CSV</button>
     <button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button>
    </>}/>
   <div className="ap-sync">
@@ -129,7 +119,7 @@ export function PlayersPage(){
    <KitSelect label="Package type" value={pkg} options={[{value:'',label:'All packages'},...d.packages.map(p=>({value:p,label:p}))]} onChange={setPkg}/>
    <span className="ap-count">{rows.length} of {d.players.length} shown</span>
   </div>
-  <div className="ap-drawer-actions"><button type="button" className="live-secondary" onClick={exportCsv}>Export CSV</button><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear filters</button></div>
+  <div className="ap-drawer-actions"><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear filters</button></div>
   <div className="ap-days" role="group" aria-label="Coming day">
    <span className="ap-days-label">Coming day</span>
    {DAY_CHIPS.map(c=><button key={c} type="button" aria-pressed={day===c} onClick={()=>setDay(c)}>{c}</button>)}

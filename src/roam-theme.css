@@ -937,3 +937,34 @@ dialog.app-dialog[data-scroll-end="more"]{
  .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::before{top:var(--ur-lg);bottom:1px}
  .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(4)::before{top:1px;bottom:var(--ur-lg)}
 }
+
+/* ---------- top bar: the sheet's dark bar, with the active item on a white shape ---------- */
+.tb-bar{
+ background:var(--ur-black)!important;border:0!important;box-shadow:none!important;
+}
+/* the supplied mark is terracotta and dark green, so it sits on a white disc to stay legible */
+.tb-bar .tb-brand .accadon-brand{color:var(--ur-white)!important}
+.tb-bar .tb-brand .accadon-brand>span{color:var(--ur-white)!important}
+.tb-bar .accadon-brand-mark{
+ background:var(--ur-white);border-radius:50%;padding:5px;box-sizing:content-box;
+ width:28px!important;height:28px!important;
+}
+.tb-bar .tb-nav>button,.tb-bar .tb-more>button{
+ color:rgba(255,255,255,.72)!important;border-radius:var(--ur-r-btn)!important;
+ background:transparent!important;font-weight:600!important;
+}
+.tb-bar .tb-nav>button:hover,.tb-bar .tb-more>button:hover{
+ background:rgba(255,255,255,.12)!important;color:var(--ur-white)!important;
+}
+.tb-bar .tb-nav>button[aria-current=page],.tb-bar .tb-more>button[aria-expanded=true]{
+ background:var(--ur-white)!important;color:var(--ur-black)!important;
+}
+.tb-bar .tb-icon,.tb-bar .tb-account-btn,.tb-bar .tb-menu{
+ background:rgba(255,255,255,.10)!important;border:0!important;color:var(--ur-white)!important;
+}
+.tb-bar .tb-icon:hover,.tb-bar .tb-menu:hover{background:rgba(255,255,255,.20)!important}
+.tb-bar .tb-avatar{background:var(--ur-lime)!important;color:var(--ur-black)!important}
+.tb-bar .tb-account-id b{color:var(--ur-white)!important}
+.tb-bar .tb-account-id small{color:rgba(255,255,255,.60)!important}
+/* the drawers and menus hang below the bar, so they stay light cards with dark text */
+.tb-more-menu,.tb-drawer{background:var(--ur-white)!important;border:0!important;box-shadow:var(--ur-shadow)!important;border-radius:var(--ur-r-card)!important}

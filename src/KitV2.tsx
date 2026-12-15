@@ -77,7 +77,6 @@ export function KitV2(){
   <Section title="Buttons" note="One primary action per view, secondary beside it, icon buttons where a label would crowd the row.">
    <div className="kv-row">
     <button type="button" className="button primary">+ Add new player</button>
-    <button type="button" className="live-secondary">Export</button>
     <button type="button" className="ap-mini">Refresh now</button>
     <button type="button" className="ap-icon-btn" aria-label="Edit specimen" title="Edit"><KitIcon name="edit"/></button>
     <button type="button" className="ap-icon-btn is-ok" aria-label="Resume specimen" title="Resume"><KitIcon name="play"/></button>
