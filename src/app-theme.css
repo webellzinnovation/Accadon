@@ -531,14 +531,14 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 .pub-status.s{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--palette-eee2ff)}
 .pub-status.live{background:var(--palette-a3e635);color:var(--palette-1a2e05);box-shadow:0 0 18px rgba(17,17,17,.6)}
 .pub-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.pub-facts li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:600;color:var(--palette-eee2ff);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.pub-facts .kit-icon-art{width:16px;height:16px;flex:none;color:var(--palette-a3e635)}
+.pub-facts li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--ur-rs-chip);background:var(--ur-white);border:2px solid var(--ur-black);font-size:13px;color:var(--ur-black)}
+.pub-facts .kit-icon-art{width:16px;height:16px;flex:none;color:var(--ur-black)}
 .pub-hero-reg{margin:var(--ur-lg) 0 0;font-size:14px;color:var(--ur-grey)}
 .pub-hero-cta{display:flex;flex-direction:column;gap:12px;min-width:210px}
-.pub-hero-cta .button{width:100%}
+.pub-hero-cta .button{width:100%;border:2px solid var(--ur-black);background:var(--ur-white);color:var(--ur-black)}
 .pub-hero-cta .pub-share{background:transparent;border:1px solid var(--palette-644681);color:var(--palette-d2c0e3)}
 .pub-hero-cta .pub-share:hover{border-color:var(--palette-a3e635);color:var(--palette-a3e635)}
-.pub-bar{position:sticky;top:0;z-index:20;margin:18px 0;padding:10px 0 0;background:rgba(247,242,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--app-line)}
+.pub-bar{position:sticky;top:0;z-index:20;margin:18px 0;padding:10px 0 0;background:var(--ur-ivory);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:2px solid var(--ur-black)}
 .pub-cats{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:thin;scrollbar-color:var(--palette-c9b5df) transparent}
 .pub-cats button{flex:none;min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--app-line);background:var(--palette-fff);color:var(--app-purple);font-size:15px;font-weight:700}
 .pub-cats button[aria-selected=true]{background:var(--app-purple);border-color:var(--app-purple);color:var(--palette-fff);box-shadow:0 6px 16px rgba(17,17,17,.3)}
@@ -625,9 +625,19 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .live-shell:not(.console-shell) .live-record>p+p:not(.live-muted){margin-top:0}
 @media(max-width:650px){.console-shell .console-user-list .live-record>.live-record-actions{flex-basis:100%;margin:6px 0 0}}
 
+.draw-view-toggle{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--ur-md);margin:0 0 var(--ur-lg);max-width:100%;min-width:0}
+.draw-view-toggle>button{width:100%;min-width:0;justify-content:center}
 .draw-bye{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:10px 0;border-bottom:1px solid rgba(17,17,17,.12);font-family:var(--ur-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ur-grey)}
 .draw-bye b{font-family:var(--ur-sans);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ur-black);font-weight:700}
 .draw-bye small{margin-left:auto;font-size:10px;color:var(--ur-grey)}
+/* The public event page holds a 4.5:1 floor: small text is black, and grey is
+   kept for large type and for decoration only. */
+.pub-t :is(.wttx-meta,.wttx-meta span,.wttx-meta b,.wttx-sched,.wttx-sched span,.wttx-row .p,.wttx-row .p b,.wttx-row .gw,.wttx-row .gs){color:var(--ur-black)}
+.pub-t :is(.pub-t-round,.pub-t-round h2,.pub-t-round h3,.pub-t-round small,.pub-tabs button,.pub-facts li,.pub-hero-reg,.pub-card p,.pub-card small,.pub-t-info,.pub-prizes li){color:var(--ur-black)}
+.pub-t .wttx-ava.tbd{color:var(--ur-grey);border-color:var(--ur-grey)}
+.pub-t :is(button,.wttx-round,.wttx-ava,.wttx-chip,.pub-t-foot,.pub-t-foot p,.footer-place,.footer-place p){color:var(--ur-black)}
+.pub-t :is(.wttx-ava,.wttx-chip){border-color:var(--ur-black)}
+footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!important}
 /* Tournament page on the roam language: ivory page, white cards with a 2px black
    border, black display titles, cobalt only for the italic word and a real action. */
 .tour-page{display:grid;gap:var(--ur-lg)}

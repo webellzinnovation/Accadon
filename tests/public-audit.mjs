@@ -60,11 +60,31 @@ async function main(){
     if((getComputedStyle(el).overflowX==='auto'||getComputedStyle(el).overflowX==='scroll')&&el.scrollWidth>el.clientWidth+1)
      past.push({scroller:(el.className||'').toString().slice(0,30),sw:el.scrollWidth,cw:el.clientWidth});
    }
+   /* WCAG contrast: each text element's colour against the nearest painted background */
+   const lum=c=>{const m=c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);if(!m)return null;
+    const [r,g,b]=[m[1],m[2],m[3]].map(Number).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
+    return 0.2126*r+0.7152*g+0.0722*b};
+   const bgOf=el=>{let n=el;while(n&&n!==document.documentElement){const st=getComputedStyle(n);
+    if(st.backgroundColor&&st.backgroundColor!=='rgba(0, 0, 0, 0)'&&st.backgroundColor!=='transparent')return st.backgroundColor;
+    if(st.backgroundImage&&st.backgroundImage.includes('gradient'))return null;n=n.parentElement}return getComputedStyle(document.body).backgroundColor};
+   const fails=[];
+   for(const el of document.querySelectorAll('body *')){
+    if(el.children.length)continue;const st=getComputedStyle(el);
+    if(st.display==='none'||st.visibility==='hidden'||Number(st.opacity)===0)continue;
+    const t=(el.textContent||'').trim();if(!t)continue;
+    const bg=bgOf(el);if(!bg)continue;
+    const l1=lum(st.color),l2=lum(bg);if(l1==null||l2==null)continue;
+    const ratio=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+    const px=parseFloat(st.fontSize),bold=Number(st.fontWeight)>=700;
+    const large=px>=24||(bold&&px>=18.66);
+    const floor=large?3:4.5;
+    if(ratio<floor)fails.push({t:t.slice(0,22),cls:(el.className&&typeof el.className==='string'?el.className.split(' ')[0]:el.tagName),ratio:Number(ratio.toFixed(2)),fg:st.color,bg,px:Math.round(px)})}
+   fails.sort((a,b)=>a.ratio-b.ratio);
    const text=document.body.innerText;
    return {off,shadows:[...shadows].slice(0,4),past:past.slice(0,8),pastCount:past.length,
     textHits:{email:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(text),phone:/(\+91[\s-]?)?[6-9]\d{9}\b/.test(text),dob:/\b(19|20)\d{2}-\d{2}-\d{2}\b/.test(text)},
     bracketCols:document.querySelectorAll('.wttx-bcol, .draw-round').length,
-    sample:text.replace(/\s+/g,' ').slice(0,90)};
+    sample:text.replace(/\s+/g,' ').slice(0,90),contrastFails:fails.length,worst:fails.slice(0,4),byClass:[...new Set(fails.map(f=>f.cls))].slice(0,14)};
   });
   console.log('AUDIT '+label,JSON.stringify(out));
  };

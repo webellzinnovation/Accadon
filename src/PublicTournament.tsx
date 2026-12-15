@@ -47,6 +47,8 @@ function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
  const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
  const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
  const label=`${matchPrefix(format,maxRound,m)}${m.position}`;
+ /* a bye is not a match: one line, no opponent slot, no score dashes, no chip */
+ if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye <small>{label}</small></div>;
  return <article className="competition-match wttx-match">
   <div className="wttx-meta"><span><b>{label}</b></span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
   <div className="wttx-rows">

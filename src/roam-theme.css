@@ -1464,3 +1464,7 @@ html{background:var(--ur-ivory)!important}
 .ap .ap-panel .ap-search{border-radius:max(var(--ur-rs-input),calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
 /* the create sheet */
 .cr-sheet{border-radius:var(--ur-rs-sheet)!important}
+
+/* The marketing header is a flat band: the page grid begins under its rule,
+   so no texture runs behind the wordmark or the menu. */
+.header,.pub-bar{background:var(--ur-ivory)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
