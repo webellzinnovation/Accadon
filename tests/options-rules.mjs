@@ -53,8 +53,6 @@ try{
  // enforcement: a player with no entry is accepted on arrival, a second entry is refused
  const cats=await (await admin.context().request.get(`${API}/tournaments/${cup.id}/categories`)).json();
  const openA=cats.categories.find(c=>c.label==='Open A'),openB=cats.categories.find(c=>c.label==='Open B');
- const optNow=await (await admin.context().request.get(`${API}/tournaments/${cup.id}/options`)).json();
- console.log('options now:',JSON.stringify(optNow));
  const p5=await browser.newContext();
  const login=await p5.request.post(API+'/login',{headers:H,data:{email:'draws-p5@example.test',password:'Browser-test-only-password'}});
  assert.equal(login.status(),200,'player signed in');
@@ -64,8 +62,6 @@ try{
  const same=await p5.request.post(API+'/entries',{headers:H,data:{tournament_id:cup.id,category_id:openA.id}});
  assert.equal(same.status(),409,'the same category cannot be entered twice');
  assert.match((await same.json()).error,/already entered in this category/);
- const mineNow=await (await p5.request.get(API+'/entries')).json();
- console.log('player sees:',JSON.stringify((mineNow.entries||[]).filter(e=>e.tournament_id===cup.id)));
  const second=await p5.request.post(API+'/entries',{headers:H,data:{tournament_id:cup.id,category_id:openB.id}});
  assert.equal(second.status(),409,'a second category is refused by the per-player limit');
  assert.match((await second.json()).error,/allows 1 entry per player/);
