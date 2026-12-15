@@ -843,6 +843,28 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    await audit(c,a,'player_added',id,a.academy_id);
   });
   res.status(201).json({id,code})}catch(e){next(e)}});
+ /* One player's whole record, for the detail sheet: who they are, their package
+    and sessions, their attendance, their last assessments and their parents. */
+ router.get('/academy/players/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const id=z.uuid().parse(req.params.id);
+  const acad=a.role==='superadmin'?null:a.academy_id;
+  const p=(await pool!.query(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.gender,pp.phone,pp.email,pp.player_code,m.sport,m.accepted_at,m.paused_at,
+    pk.name AS package_name,pk.monthly_sessions,pk.price_paise,ppp.start_date,ppp.renewal_date,ppp.fee_amount_paise,COALESCE(ppp.payment_status,'pending') AS payment_status
+   FROM player_profiles pp
+   JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($2::uuid IS NULL OR m.academy_id=$2)
+   LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
+   LEFT JOIN academy_packages pk ON pk.id=ppp.package_id
+   WHERE pp.id=$1 LIMIT 1`,[id,acad])).rows[0];
+  if(!p)throw new HttpError(404,'That player is not an active member of your academy.');
+  const att=(await pool!.query("SELECT count(*)::int AS marked, count(*) FILTER (WHERE status='present')::int AS present FROM attendance_records WHERE profile_id=$1",[id])).rows[0];
+  const logs=(await pool!.query("SELECT a.assessed_on,a.rating,a.focus,a.strengths,u.display_name AS coach FROM assessments a LEFT JOIN app_users u ON u.id=a.coach_id WHERE a.profile_id=$1 ORDER BY a.assessed_on DESC LIMIT 6",[id])).rows;
+  const parents=(await pool!.query("SELECT u.display_name,u.email,g.relationship FROM guardian_profile_links g JOIN app_users u ON u.id=g.guardian_account_id WHERE g.child_profile_id=$1 AND g.status='verified'",[id])).rows;
+  res.json({player:{id:p.id,name:p.display_name,dob:dstr(p.date_of_birth),gender:p.gender||null,phone:p.phone||'',email:p.email||'',code:p.player_code||null,sport:p.sport,joined:dstr(p.accepted_at),paused:!!p.paused_at,
+    package_name:p.package_name||null,monthly_sessions:p.monthly_sessions?Number(p.monthly_sessions):null,
+    fee_paise:p.fee_amount_paise?Number(p.fee_amount_paise):(p.price_paise?Number(p.price_paise):null),
+    start_date:dstr(p.start_date),renewal_date:dstr(p.renewal_date),paid:p.payment_status==='paid'},
+   attendance:{marked:att?.marked||0,present:att?.present||0},
+   assessments:logs.map((l:Record<string,unknown>)=>({date:dstr(l.assessed_on),rating:l.rating?Number(l.rating):null,focus:l.focus||'',strengths:l.strengths||'',coach:l.coach||null})),
+   parents})}catch(e){next(e)}});
  /* Pause and resume are one state per player: a paused player shows Resume, an
     active one shows Pause, never both. */
  router.post('/academy/players/:id/pause',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);

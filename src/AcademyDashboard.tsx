@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {KitIcon} from './KitIcon';
+import {Avatar} from './ProfileAvatar';
 
 /* Academy dashboard, built to the reference layout: a welcome line, a row of
    meters, three icon figures, then three columns of mixed-height cards and a
@@ -21,20 +22,6 @@ const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(''
 const monthName=(m:string)=>{const [y,mm]=m.split('-');return new Date(Number(y),Number(mm)-1,1).toLocaleDateString(undefined,{month:'short'})};
 const pctOf=(n:number,total:number)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
 const plural=(n:number,one:string,many:string)=>n+' '+(n===1?one:many);
-/* Every profile has a portrait in the demo. A real upload replaces it; until
-   then the image is served from the repo, never hotlinked. */
-const PORTRAITS=['owner','coach','parent','player'];
-const portraitFor=(seed:string)=>'/portraits/portrait-'+PORTRAITS[Math.abs([...seed].reduce((a,c)=>a+c.charCodeAt(0),0))%PORTRAITS.length]+'.jpg';
-
-function Avatar({name,photo,size}:{name:string;photo?:string|null;size?:number}){
- const [failed,setFailed]=useState(false);
- const src=photo||portraitFor(name);
- const px=size||40;
- return <span className="dx-avatar" style={{width:px,height:px,flexBasis:px}}>
-  {failed?initials(name):<img src={src} alt="" onError={()=>setFailed(true)}/>}
- </span>;
-}
-
 function Meter({label,pct}:{label:string;pct:number}){
  return <div className="dx-chip">
   <small>{label}</small>

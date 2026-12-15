@@ -4,6 +4,7 @@ import {AppDialog} from './AppDialog';
 import {KitIcon} from './KitIcon';
 import {KitSelect,KitFormSelect} from './KitPickers';
 import {DateFormField} from './AppDateInput';
+import {Avatar} from './ProfileAvatar';
 import {Flash,celebrate} from './KitFeedback';
 
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
@@ -21,7 +22,6 @@ const dateOf=(d:string|null|undefined):string|null=>{
 };
 const dateOr=(d:string|null|undefined,fallback:string)=>dateOf(d)||fallback;
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
-const initials=(n:string)=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 
 function PageHead({title,sub,actions}:{title:string;sub:string;actions?:React.ReactNode}){
  return <header className="ap-head"><div><h1>{title}</h1><p>{sub}</p></div>{actions&&<div className="ap-actions">{actions}</div>}</header>;
@@ -31,6 +31,10 @@ function PageHead({title,sub,actions}:{title:string;sub:string;actions?:React.Re
 /* Structure follows EliteSpin's Players screen section for section; the skin is
    Accadon's kit. The tile and list switch is the academy admin's only. */
 type Viewer={role:string;can_switch:boolean};
+type Detail={player:{id:string;name:string;dob:string|null;gender:string|null;phone:string;email:string;code:string|null;sport:string;joined:string|null;paused:boolean;package_name:string|null;monthly_sessions:number|null;fee_paise:number|null;start_date:string|null;renewal_date:string|null;paid:boolean};
+ attendance:{marked:number;present:number};
+ assessments:{date:string|null;rating:number|null;focus:string;strengths:string;coach:string|null}[];
+ parents:{display_name:string;email:string;relationship:string}[]};
 const WEEKDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAY_CHIPS=['Any',...WEEKDAYS];
 
@@ -41,7 +45,7 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const rhythm=[p.days.length?p.days.join(', '):'No training days set',p.timing].filter(Boolean).join(' · ');
  return <li className={'ap-tile'+(p.paused?' is-paused':'')}>
   <div className="ap-tile-top">
-   <span className="ap-tile-avatar">{initials(p.name)}</span>
+   <Avatar name={p.name} size={34}/>
    <b className="ap-tile-name" title={p.name}>{p.name}</b>
    <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title={'View info & history ('+p.assess_logs+')'} onClick={()=>onOpen(p)}><KitIcon name="clock"/><span className="ap-icon-count">{p.assess_logs}</span></button>
   </div>
@@ -62,9 +66,10 @@ export function PlayersPage(){
  const [d,setD]=useState<Data|null>(null);
  const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
  const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
- const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null),[adding,setAdding]=useState(false),[formError,setFormError]=useState('');
+ const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null),[adding,setAdding]=useState(false),[formError,setFormError]=useState(''),[detail,setDetail]=useState<Detail|null>(null);
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
+ useEffect(()=>{if(!sheet){setDetail(null);return}void (async()=>{try{setDetail(await api('/academy/players/'+sheet.id) as Detail)}catch(e){setFormError((e as Error).message)}})()},[sheet]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
  if(!d)return <div className="ap" aria-busy="true"><p className="live-muted" role="status">Reading the players…</p><div className="ap-tiles">{[0,1,2].map(i=><div key={i} className="ap-skeleton" aria-hidden="true"/>)}</div></div>;
  const canSwitch=d.viewer?.can_switch!==false;
@@ -96,6 +101,7 @@ export function PlayersPage(){
    <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button><button type="button" className="ap-mini">Options</button></div>
   </div>
   {flash&&<Flash message={flash} onDone={()=>setFlash('')}/>}
+  <div className="ap-panel">
   <div className="ap-search"><span className="ap-search-icon"><KitIcon name="search"/></span>
    <input type="search" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search players" placeholder="Search player name, parent, phone, date of birth or category…"/>
    {q&&<button type="button" className="ap-search-clear" aria-label="Clear search" onClick={()=>setQ('')}><KitIcon name="close"/></button>}
@@ -110,6 +116,7 @@ export function PlayersPage(){
    <span className="ap-days-label">Coming day</span>
    {DAY_CHIPS.map(c=><button key={c} type="button" aria-pressed={day===c} onClick={()=>setDay(c)}>{c}</button>)}
   </div>
+  </div>
   {!rows.length?<div className="ap-empty"><h3>No players match this search</h3><p>Clear the search or a filter, or add a player to start their sessions, package and assessments.</p><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear all</button></div>:
    view==='tiles'?
    <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} onOpen={setSheet}/>)}</ul>
@@ -117,7 +124,7 @@ export function PlayersPage(){
    <div className="ap-list">
     <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
     <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
-     <div className="ap-cell ap-cell-player"><span className="ap-avatar">{initials(p.name)}</span><div><b>{p.name}</b><small>{p.code}</small></div></div>
+     <div className="ap-cell ap-cell-player"><Avatar name={p.name} size={28}/><div><b>{p.name}</b><small>{p.code}</small></div></div>
      <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
      <div className="ap-cell ap-cell-level"><small>Level</small><b title={p.level}>{p.level}</b></div>
      <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
@@ -127,7 +134,7 @@ export function PlayersPage(){
      <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
      <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
      <div className="ap-row-phone">
-      <div className="ap-row-phone-top"><span className="ap-avatar">{initials(p.name)}</span><b>{p.name}</b><small>{p.code}</small>
+      <div className="ap-row-phone-top"><Avatar name={p.name} size={26}/><b>{p.name}</b><small>{p.code}</small>
        <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
       </div>
       <p className="ap-row-phone-line">{p.package_name?p.package_name+(p.monthly_sessions?' · '+p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):''):'No package yet · sessions not tracked'}</p>
@@ -152,24 +159,35 @@ export function PlayersPage(){
   </AppDialog>}
   {sheet&&<AppDialog title={sheet.name} onClose={()=>setSheet(null)}>
    <div className="ap-sheet">
-    <p className="ap-sheet-sub">{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</p>
-    <dl className="ap-sheet-facts">
-     <div><dt>Date of birth</dt><dd>{dateOr(sheet.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
-     <div><dt>Joined</dt><dd>{dateOr(sheet.joined,'Not recorded')}</dd></div>
-     <div><dt>Phone</dt><dd>{sheet.phone||'Not on record'}</dd></div>
-     <div><dt>Email</dt><dd>{sheet.email||'Not on record'}</dd></div>
-     <div><dt>Package</dt><dd>{sheet.package_name||'No package'}</dd></div>
-     <div><dt>Sessions</dt><dd>{sheet.monthly_sessions?sheet.sessions_used+' of '+sheet.monthly_sessions+' used'+(sheet.sessions_left!==null?' · '+sheet.sessions_left+' left':''):'Not tracked'}</dd></div>
-     <div><dt>Renewal</dt><dd>{dateOr(sheet.renewal_date,'Not set')}</dd></div>
-     <div><dt>Payment</dt><dd>{sheet.paid?'Paid':'Unpaid'}</dd></div>
-     <div><dt>Parent</dt><dd>{sheet.parent_name||'Not linked yet'}</dd></div>
-     <div><dt>History</dt><dd>{sheet.assess_logs} assessment{sheet.assess_logs===1?'':'s'} on record</dd></div>
-    </dl>
-    <div className="live-form-actions">
+    <div className="ap-sheet-head">
+     <Avatar name={sheet.name} size={64}/>
+     <div>
+      <b>{sheet.name}</b>
+      <small>{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</small>
+      <small>{sheet.parent_name?'Parent: '+sheet.parent_name:'No parent linked yet'}</small>
+     </div>
      <button type="button" className="button primary" disabled={busy===sheet.id} onClick={()=>void toggle(sheet).then(()=>setSheet(null))}>{busy===sheet.id?'Working…':sheet.paused?'Resume player':'Pause player'}</button>
-     <button type="button" className="live-secondary" onClick={()=>setSheet(null)}>Close</button>
     </div>
-    <p className="ap-sheet-note">Set parent, add a child, view as player and delete belong on this sheet too. They are not built yet, so they are not on the card either.</p>
+    {!detail?<p className="live-muted" role="status">Reading the record…</p>:<>
+     <dl className="ap-sheet-facts">
+      <div><dt>Date of birth</dt><dd>{dateOr(detail.player.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
+      <div><dt>Joined</dt><dd>{dateOr(detail.player.joined,'Not recorded')}</dd></div>
+      <div><dt>Phone</dt><dd>{detail.player.phone||'Not on record'}</dd></div>
+      <div><dt>Email</dt><dd>{detail.player.email||'Not on record'}</dd></div>
+      <div><dt>Sport</dt><dd>{detail.player.sport||'Not set'}</dd></div>
+      <div><dt>Package</dt><dd>{detail.player.package_name||'No package'}</dd></div>
+      <div><dt>Cycle</dt><dd>{dateOr(detail.player.start_date,'Not set')} to {dateOr(detail.player.renewal_date,'not set')}</dd></div>
+      <div><dt>Payment</dt><dd>{detail.player.paid?'Paid':'Unpaid'}{detail.player.fee_paise!==null?' · '+rupees(detail.player.fee_paise):''}</dd></div>
+      <div><dt>Attendance</dt><dd>{detail.attendance.present} of {detail.attendance.marked} sessions attended</dd></div>
+      <div><dt>Parents</dt><dd>{detail.parents.length?detail.parents.map(g=>g.display_name).join(', '):'Not linked yet'}</dd></div>
+     </dl>
+     <div className="ap-sheet-block">
+      <h3>Assessment history <span>{detail.assessments.length?detail.assessments.length+' on record':'none yet'}</span></h3>
+      {detail.assessments.length?<ul className="ap-sheet-logs">{detail.assessments.map((l,i)=><li key={i}><b>{l.rating!==null?l.rating+'/5':'—'}</b><small>{dateOr(l.date,'Date not set')}{l.coach?' · '+l.coach:''}</small><span>{l.focus||l.strengths||'No focus recorded'}</span></li>)}</ul>
+       :<p className="ap-sheet-note">No assessment yet. The first one sets the starting point.</p>}
+     </div>
+     <p className="ap-sheet-note">Add child, edit parent, view as player and delete belong here too. They are not built yet, so they are not on the card either.</p>
+    </>}
    </div>
   </AppDialog>}
   <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button></footer>
@@ -197,7 +215,7 @@ export function AssessmentsPage(){
   </section>
   {!rows.length?<div className="ap-empty"><h3>No assessment recorded yet</h3><p>Use Daily assess to record a rating, strengths and the next focus for a player.</p></div>:
    <ul className="ap-rows">{rows.map(r=><li key={r.id}>
-    <span className="ap-avatar">{initials(r.name)}</span>
+    <Avatar name={r.name} size={28}/>
     <div className="ap-identity"><b>{r.name}</b><small>{r.level}{r.rating?' · '+r.rating+'/5':''}</small></div>
     <div className="ap-contact"><small>{r.last_assessed?'Last assessed '+dateOr(r.last_assessed,''):'No assessment recorded yet'}</small><small className="ap-muted">{r.last_coach?'Coach '+r.last_coach:''}</small></div>
     <div className="ap-package"><small>{r.logs} log{r.logs===1?'':'s'}</small><small className="ap-muted">{r.next_focus||'No focus recorded'}</small></div>
