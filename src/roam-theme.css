@@ -312,3 +312,25 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  background:transparent!important;background-color:transparent!important;
  border:0!important;box-shadow:none!important;color:var(--rm-ink)!important;
 }
+
+/* ---------- root fix: the old kit's lavender form controls ---------- */
+.kit{--kit-lavender:var(--rm-fill);--kit-peach:var(--rm-fill);--kit-mint:var(--rm-fill)}
+.kit .kit-fields input:not([type=checkbox]):not([type=radio]),
+.kit .kit-fields textarea,
+.kit .kit-select-trigger,
+.kit .kit-date-trigger,
+.kit input[type=text],.kit input[type=search],.kit input[type=number],.kit input[type=date],.kit select,.kit textarea{
+ background:var(--rm-card)!important;background-color:var(--rm-card)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;color:var(--rm-ink)!important;
+}
+.kit .kit-fields input:not([type=checkbox]):not([type=radio]):focus,
+.kit .kit-fields textarea:focus,
+.kit .kit-select-trigger:focus-visible,.kit .kit-select-trigger[aria-expanded=true],
+.kit .kit-date-trigger:focus-visible{
+ outline:2px solid var(--rm-ink)!important;outline-offset:2px;background:var(--rm-card)!important;box-shadow:none!important;
+}
+/* toggle segments: separate chips, not one shared box */
+.ap .ap-toggle{gap:6px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.ap .ap-toggle button{background:var(--rm-fill)!important;border:2px solid transparent!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--rm-card)!important;border-color:var(--rm-ink)!important}
