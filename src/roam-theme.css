@@ -376,3 +376,31 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  background:var(--rm-card)!important;background-image:none!important;
  outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important;
 }
+
+/* ---------- dialogs and sheets (portalled, so not inside .ap) ---------- */
+.app-dialog{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
+}
+.app-dialog::backdrop{background:rgba(17,17,17,.35)}
+:is(.app-dialog) :is(.button.primary,.workspace-primary){
+ background:var(--rm-lime)!important;color:var(--rm-ink)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;filter:none!important;
+}
+:is(.app-dialog) :is(.button:not(.primary),.live-secondary){
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;
+ border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.app-dialog a:not(.button){color:var(--rm-ink)!important}
+.app-dialog .ap-sheet-facts dt{color:var(--rm-ink-soft)!important}
+.app-dialog .ap-sheet-facts dd{color:var(--rm-ink)!important}
+
+/* ---------- the meters card was a card with no padding ---------- */
+.dx-chips{
+ padding:var(--rm-s5)!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--rm-s5)!important;
+}
+@media (max-width:767px){
+ .dx-chips{padding:var(--rm-s4)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s4)!important}
+}
