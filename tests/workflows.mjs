@@ -12,7 +12,10 @@ try{
  await waitReady(server);
  for(let i=0;i<80;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await new Promise(r=>setTimeout(r,200))}}
  const ctx=await b.newContext();
- const open=async(email)=>{const p=await ctx.newPage();await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-group').first().waitFor();await p.evaluate(e=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})}),email);return p};
+ const sessions={};
+ // one browser context per user: cookies are per context, so signing a second user in
+ // does not silently turn the first user's page into that user
+ const open=async(email)=>{if(!sessions[email]){const c=await b.newContext();const p=await c.newPage();await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-group').first().waitFor();await p.evaluate(e=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})}),email);sessions[email]=p}return sessions[email]};
  const call=async(p,path,method='GET',body)=>await p.evaluate(async([path,method,body])=>{const r=await fetch('/api/live'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});return {status:r.status,body:await r.json().catch(()=>null)}},[path,method,body]);
 
  const admin=await open('draws-admin@example.test');
@@ -72,25 +75,27 @@ try{
 
  // enter a player on the academy's behalf
  const entry=tourns?await call(admin,'/entries','POST',{tournament_id:tourns.id,profile_id:players[0].id}):{status:'no tournament'};
- const entryAfter=tourns?(await call(admin,'/entries')).body.entries?.find(e=>e.tournament_id===tourns.id):null;
- rows.push({workflow:'academy enters a player on their behalf',call:'POST /entries',status:entry.status,ok:entry.status<300,proof:entry.body?.error||String(JSON.stringify(entry.body||{})).slice(0,60),sourceRecorded:entryAfter?entryAfter.entry_source:'no entry row'})
+ const entryAfter=tourns?(await call(admin,'/entries')).body.entries?.find(e=>e.tournament_id===tourns.id&&e.entry_source==='academy'):null;
+ rows.push({workflow:'academy enters a player on their behalf',call:'POST /entries',status:entry.status,ok:entry.status<300&&entryAfter?.entry_source==='academy',proof:entry.body?.error||('source reads '+(entryAfter?entryAfter.entry_source:'no academy entry row')),sourceRecorded:entryAfter?entryAfter.entry_source:'no entry row'})
 
  // a self entry records source self
  const selfP=await open('draws-p1@example.test');
  const selfEntry=tourns?await call(selfP,'/entries','POST',{tournament_id:tourns.id}):{status:'no tournament'};
- const selfAfter=tourns?(await call(admin,'/entries')).body.entries?.filter(e=>e.tournament_id===tourns.id).pop():null;
- rows.push({workflow:'player enters themselves',call:'POST /entries as a player',status:selfEntry.status,ok:selfEntry.status<300&&selfAfter?.entry_source==='self',proof:selfEntry.body?.error||('source reads '+selfAfter?.entry_source)});
+ const selfAfter=tourns?(await call(admin,'/entries')).body.entries?.find(e=>e.tournament_id===tourns.id&&e.entry_source==='self'):null;
+ rows.push({workflow:'player enters themselves',call:'POST /entries as a player',status:selfEntry.status,ok:selfEntry.status<300&&selfAfter?.entry_source==='self',proof:selfEntry.body?.error||('source reads '+(selfAfter?selfAfter.entry_source:'no self entry row'))});
 
- // draw, then a score, on the academy-created tournament
- let drawRes={status:'no tournament'},scoreRes={status:'no match'};
- if(tourns){
+ // accept both entries, then draw, then post a score and read it back
+ let acceptRes={status:'no entries'},drawRes={status:'no tournament'},scoreRes={status:'no match'};
+ if(tourns&&entryAfter&&selfAfter){
+  acceptRes=await call(admin,'/entries/'+entryAfter.id,'PATCH',{status:'accepted'});
+  await call(admin,'/entries/'+selfAfter.id,'PATCH',{status:'accepted'});
   drawRes=await call(admin,'/tournaments/'+tourns.id+'/draw','POST',{});
   const matches=(await call(admin,'/tournaments/'+tourns.id+'/draw')).body;
   const first=matches?.matches?.[0]||matches?.draw?.matches?.[0];
   if(first)scoreRes=await call(admin,'/matches/'+first.id+'/score','POST',{score_a:11,score_b:7,sets:[{a:11,b:7}]});
   const after=(await call(admin,'/tournaments/'+tourns.id+'/draw')).body;
   const m2=after?.matches?.[0]||after?.draw?.matches?.[0];
-  rows.push({workflow:'run a tournament: draw and score',call:'POST /tournaments/:id/draw then /matches/:id/score',status:drawRes.status+'/'+scoreRes.status,ok:(drawRes.status<300&&scoreRes.status<300&&!!m2),proof:m2?('match reads '+m2.score_a+'-'+m2.score_b):('draw '+drawRes.status+': '+String(JSON.stringify(drawRes.body||{})).slice(0,140)+' / score '+scoreRes.status+': '+String(JSON.stringify(scoreRes.body||{})).slice(0,80))});
+  rows.push({workflow:'run a tournament: accept, draw, score',call:'PATCH /entries/:id accepted, POST /tournaments/:id/draw, POST /matches/:id/score',status:acceptRes.status+'/'+drawRes.status+'/'+scoreRes.status,ok:(acceptRes.status<300&&drawRes.status<300&&scoreRes.status<300&&!!m2&&m2.score_a===1&&m2.score_b===0&&!!m2.winner_id&&!!m2.winner_name),proof:m2?('games read '+m2.score_a+'-'+m2.score_b+', first game '+(m2.sets&&m2.sets[0]?m2.sets[0].a+'-'+m2.sets[0].b:JSON.stringify(m2.sets||null))+', winner '+m2.winner_name+', status '+m2.status):('draw '+drawRes.status+': '+String(JSON.stringify(drawRes.body||{})).slice(0,140)+' / score '+scoreRes.status+': '+String(JSON.stringify(scoreRes.body||{})).slice(0,80))});
  }
 
  // my account
