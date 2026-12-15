@@ -1,11 +1,13 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {AppDialog} from './AppDialog';
+import {KitIcon} from './KitIcon';
+import {KitSelect} from './KitPickers';
 
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
    in Accadon's kit: Players (list), Assessments (skills), Subscriptions. */
 
-type Player={id:string;name:string;code:string;phone:string;email:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;sessions_left:number|null;renewal_date:string|null;paid:boolean;guardians:number;entries:number;last_assessed:string|null};
+type Player={id:string;name:string;code:string;phone:string;email:string;dob:string|null;age:number|null;category:string;level:string;rating:number|null;sport:string;package_name:string|null;monthly_sessions:number|null;weekly_sessions:number|null;sessions_used:number;sessions_left:number|null;renewal_date:string|null;paid:boolean;paused:boolean;joined:string|null;days:string[];timing:string|null;parent_name:string|null;assess_logs:number;guardians:number;entries:number;last_assessed:string|null};
 /* A date that cannot be computed never prints as Invalid Date: it returns null and
    the caller states plainly that the date is not set. */
 const dateOf=(d:string|null|undefined):string|null=>{
@@ -24,50 +26,119 @@ function PageHead({title,sub,actions}:{title:string;sub:string;actions?:React.Re
 }
 
 /* ---------------- Players ---------------- */
+/* Structure follows EliteSpin's Players screen section for section; the skin is
+   Accadon's kit. The tile and list switch is the academy admin's only. */
+type Viewer={role:string;can_switch:boolean};
+const WEEKDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAY_CHIPS=['Any',...WEEKDAYS];
+
+function PlayerTile({p,busy,onToggle}:{p:Player;busy:boolean;onToggle:(p:Player)=>void}){
+ const used=p.sessions_used??0,total=p.monthly_sessions??0;
+ const pct=total?Math.min(100,Math.round((used/total)*100)):0;
+ return <li className={'ap-tile'+(p.paused?' is-paused':'')}>
+  <div className="ap-tile-top">
+   <span className="ap-tile-avatar">{initials(p.name)}</span>
+   <div className="ap-tile-who">
+    <b title={p.name}>{p.name}</b>
+   </div>
+   <div className="ap-tile-sub">
+    <small className="ap-tile-meta">{p.code} · {p.category} · {p.level}</small>
+    <small className="ap-tile-joined">Joined: {dateOr(p.joined,'not recorded')}</small>
+   </div>
+   <div className="ap-tile-tools">
+    {p.guardians>0&&<button type="button" className="ap-mini">+ Child</button>}
+    <button type="button" className={'ap-mini'+(p.paused?' is-ok':'')} disabled={busy} onClick={()=>onToggle(p)}>{busy?'Working…':p.paused?'Resume':'Pause'}</button>
+    <button type="button" className="ap-mini">Edit</button>
+   </div>
+  </div>
+  <div className="ap-tile-pack">
+   <b title={p.package_name||''}>{p.package_name?p.package_name+(total?' ('+total+' sessions)':''):'No package yet'}</b>
+   <span>{total?used+' / '+total+(p.sessions_left!==null?' ('+p.sessions_left+' left)':''):'Sessions not tracked'}</span>
+  </div>
+  <div className="ap-progress" role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance'}><span style={{width:pct+'%'}}/></div>
+  <p className="ap-tile-line"><KitIcon name="calendar"/><span className="ap-tile-days">{p.days.length?p.days.join(', '):'No training days set'}</span></p>
+  <p className="ap-tile-line"><KitIcon name="clock"/><span>{p.timing||'Timing not set'}</span></p>
+  <p className="ap-tile-line"><KitIcon name="people"/><span className="ap-tile-parent">{p.parent_name?'Parent: '+p.parent_name:'Parent: not linked yet'}</span><button type="button" className="ap-link">{p.parent_name?'Edit parent':'+ Set parent'}</button></p>
+  <div className="ap-tile-foot">
+   <button type="button" className="ap-link"><KitIcon name="clock"/><span>View info &amp; history ({p.assess_logs})</span></button>
+   <button type="button" className="ap-cta">View as player</button>
+   <button type="button" className="ap-link is-danger"><KitIcon name="trash"/><span>Delete</span></button>
+  </div>
+ </li>;
+}
+
 export function PlayersPage(){
- const [d,setD]=useState<{players:Player[];counts:{players:number;parents:number};packages:string[];categories:string[]}|null>(null);
- const [error,setError]=useState(''),[view,setView]=useState<'players'|'parents'>('players');
- const [category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState('');
- useEffect(()=>{void (async()=>{try{setD(await api('/academy/players') as typeof d)}catch(e){setError((e as Error).message)}})()},[]);
+ type Data={players:Player[];counts:{players:number;parents:number};packages:string[];categories:string[];viewer?:Viewer};
+ const [d,setD]=useState<Data|null>(null);
+ const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
+ const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
+ const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false);
+ const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
+ useEffect(()=>{void load()},[]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
  if(!d)return <p className="live-muted" role="status">Reading the players…</p>;
- const rows=d.players.filter(p=>(!category||p.category===category)&&(!level||p.level===level)&&(!pkg||p.package_name===pkg));
+ const canSwitch=d.viewer?.can_switch!==false;
+ const needle=q.trim().toLowerCase();
+ const rows=d.players.filter(p=>{
+  if(category&&p.category!==category)return false;
+  if(level&&p.level!==level)return false;
+  if(pkg&&p.package_name!==pkg)return false;
+  if(day!=='Any'&&!p.days.includes(day))return false;
+  if(!needle)return true;
+  return [p.name,p.code,p.category,p.level,p.phone,p.email,p.parent_name||'',dateOf(p.dob)||'',p.package_name||''].join(' ').toLowerCase().includes(needle);
+ });
+ const toggle=async(p:Player)=>{setBusy(p.id);setError('');try{await api('/academy/players/'+p.id+(p.paused?'/resume':'/pause'),'POST',{});await load()}catch(e){setError((e as Error).message)}finally{setBusy('')}};
+ const unpaid=d.players.filter(p=>!p.paid).length,never=d.players.filter(p=>!p.last_assessed).length,paused=d.players.filter(p=>p.paused).length;
  return <div className="ap">
   <PageHead title="Players" sub={new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
    actions={<>
-    <div className="ap-toggle" role="group" aria-label="Players or parents">
-     <button type="button" aria-pressed={view==='players'} onClick={()=>setView('players')}>Players <b>{d.counts.players}</b></button>
-     <button type="button" aria-pressed={view==='parents'} onClick={()=>setView('parents')}>Parents <b>{d.counts.parents}</b></button>
-    </div>
+    {canSwitch&&<div className="ap-toggle ap-toggle-view" role="group" aria-label="Tile or list view">
+     <button type="button" aria-pressed={view==='tiles'} onClick={()=>setView('tiles')}><KitIcon name="grid"/>Tiles</button>
+     <button type="button" aria-pressed={view==='list'} onClick={()=>setView('list')}><KitIcon name="list"/>List</button>
+    </div>}
     <button type="button" className="live-secondary">This month</button>
     <button type="button" className="live-secondary">Export</button>
     <button type="button" className="live-secondary">Trial session</button>
     <button type="button" className="button primary">+ Add new player</button>
    </>}/>
-  <p className="ap-status">Live database · {d.counts.players} active players · every row is scoped to your academy</p>
-  <div className="ap-filters">
-   <label>Category<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{d.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-   <label>Skill<select value={level} onChange={e=>setLevel(e.target.value)}><option value="">All levels</option>{['Advanced','Intermediate','Beginner','Not assessed'].map(l=><option key={l} value={l}>{l}</option>)}</select></label>
-   <label>Package<select value={pkg} onChange={e=>setPkg(e.target.value)}><option value="">All packages</option>{d.packages.map(p=><option key={p} value={p}>{p}</option>)}</select></label>
-   <span className="ap-count">{rows.length} shown</span>
+  <div className="ap-sync">
+   <div><b>Live database</b><small>Last read {readAt||'just now'} · {d.counts.players} players · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
+   <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button><button type="button" className="ap-mini">Options</button></div>
   </div>
-  {!rows.length?<div className="ap-empty"><h3>No players match these filters</h3><p>Clear a filter, or add a player to start their sessions, package and assessments.</p></div>:
-   <ul className="ap-rows">{rows.map(p=><li key={p.id}>
-    <div className="ap-row-main"><span className="ap-avatar">{initials(p.name)}</span><div className="ap-identity"><b>{p.name}</b><small>{p.code}</small></div></div>
-    <div className="ap-row-facts">
-     <div className="ap-cell"><small className="ap-label">Category</small><b>{p.category}</b></div>
-     <div className="ap-cell"><small className="ap-label">Level</small><b>{p.level}</b></div>
-     <div className="ap-cell"><small className="ap-label">Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
-     <div className="ap-cell"><small className="ap-label">Phone</small><b>{p.phone||'Not on record'}</b></div>
-     <div className="ap-cell"><small className="ap-label">Email</small><b>{p.email||'Not on record'}</b></div>
-     <div className="ap-cell"><small className="ap-label">Package</small><b>{p.package_name||'No package'}</b><small className="ap-muted">{p.sessions_left===null?'Sessions not tracked':p.sessions_left+' sessions left'}</small></div>
-     <div className="ap-cell"><small className="ap-label">Renewal</small><b>{dateOr(p.renewal_date,'No renewal date set')}</b></div>
-     <div className="ap-cell"><small className="ap-label">Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
-    </div>
-    <div className="ap-row-actions"><button type="button" className="live-secondary">View info</button><button type="button" className="live-secondary">History</button><button type="button" className="live-secondary">View as parent</button><button type="button" className="live-secondary">Edit</button></div>
-   </li>)}</ul>}
-  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked</span><span>{d.players.filter(p=>!p.paid).length} unpaid · {d.players.filter(p=>!p.last_assessed).length} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>
-  {view==='parents'&&<p className="ap-status">Parent view: {d.counts.parents} guardians are linked to these players. Each parent only ever sees their own children.</p>}
+  <div className="ap-search"><span className="ap-search-icon"><KitIcon name="search"/></span>
+   <input type="search" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search players" placeholder="Search player name, parent, phone, date of birth or category…"/>
+   {q&&<button type="button" className="ap-search-clear" aria-label="Clear search" onClick={()=>setQ('')}><KitIcon name="close"/></button>}
+  </div>
+  <div className="ap-filters">
+   <KitSelect label="Category (date of birth)" value={category} options={[{value:'',label:'All categories'},...d.categories.map(c=>({value:c,label:c}))]} onChange={setCategory}/>
+   <KitSelect label="Player skill" value={level} options={[{value:'',label:'All skills'},...['Advanced','Intermediate','Beginner','Not assessed'].map(l=>({value:l,label:l}))]} onChange={setLevel}/>
+   <KitSelect label="Package type" value={pkg} options={[{value:'',label:'All packages'},...d.packages.map(p=>({value:p,label:p}))]} onChange={setPkg}/>
+   <span className="ap-count">{rows.length} of {d.players.length} shown</span>
+  </div>
+  <div className="ap-days" role="group" aria-label="Coming day">
+   <span className="ap-days-label">Coming day</span>
+   {DAY_CHIPS.map(c=><button key={c} type="button" aria-pressed={day===c} onClick={()=>setDay(c)}>{c}</button>)}
+  </div>
+  {!rows.length?<div className="ap-empty"><h3>No players match this search</h3><p>Clear the search or a filter, or add a player to start their sessions, package and assessments.</p><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear all</button></div>:
+   view==='tiles'?
+   <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} busy={busy===p.id} onToggle={p2=>void toggle(p2)}/>)}</ul>
+   :
+   <div className="ap-list">
+    <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Sessions</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
+    <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
+     <div className="ap-cell ap-cell-player"><span className="ap-avatar">{initials(p.name)}</span><div><b>{p.name}</b><small>{p.code}</small></div></div>
+     <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
+     <div className="ap-cell"><small>Level</small><b title={p.level}>{p.level}</b></div>
+     <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
+     <div className="ap-cell ap-cell-contact"><small>Contact</small><b className="ap-nowrap" title={p.phone||''}>{p.phone||'No phone'}</b><small className="ap-nowrap ap-muted" title={p.email||''}>{p.email||'No email'}</small></div>
+     <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used':'Sessions not tracked'}</small></div>
+     <div className="ap-cell"><small>Sessions</small><b>{p.sessions_left===null?'Not tracked':p.sessions_left+' left'}</b></div>
+     <div className="ap-cell"><small>Renewal</small><b title={dateOr(p.renewal_date,'Not set')}>{dateOr(p.renewal_date,'Not set')}</b></div>
+     <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
+     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-mini">Info</button><button type="button" className="ap-mini">Edit</button><button type="button" className={'ap-mini'+(p.paused?' is-ok':'')} disabled={busy===p.id} onClick={()=>void toggle(p)}>{p.paused?'Resume':'Pause'}</button></div>
+    </li>)}</ul>
+   </div>}
+  <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>
  </div>;
 }
 

@@ -1,6 +1,6 @@
 // TEST-ONLY: isolated embedded Postgres for browser verification. Never imported by production.
 import {PGlite} from '@electric-sql/pglite';import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';import type pg from 'pg';import {createApp} from '../server/app.js';import {hashPassword} from '../server/live.js';
-const db=new PGlite();for(const f of ['001_inquiries','002_academy_inquiries','003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching', '011_notifications', '012_payments', '013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth','023_onboarding','024_category_format','025_prizes','027_category_draws','028_entry_details','029_academy_approval','030_plan_tiers','031_free_tournaments','032_plan_cleanup','033_venues','034_tournament_staff','035_entry_rules','036_entry_per_category','037_branding_sponsors','038_media_streams_finances','039_academy_tournament_access','040_player_identity'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
+const db=new PGlite();for(const f of ['001_inquiries','002_academy_inquiries','003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching', '011_notifications', '012_payments', '013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth','023_onboarding','024_category_format','025_prizes','027_category_draws','028_entry_details','029_academy_approval','030_plan_tiers','031_free_tournaments','032_plan_cleanup','033_venues','034_tournament_staff','035_entry_rules','036_entry_per_category','037_branding_sponsors','038_media_streams_finances','039_academy_tournament_access','040_player_identity','041_player_pause'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
 const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;
 const id=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'superadmin')",[id,'synthetic-admin@example.test','Synthetic test admin',await hashPassword('Browser-test-only-password')]);
 if(process.env.FIXTURE_WEBSITE==='1'){
@@ -71,16 +71,20 @@ await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELEC
    const dob=`${2007+Math.floor(i/2)}-${String(1+(i%12)).padStart(2,'0')}-${String(1+(i%27)).padStart(2,'0')}`;
    await query("INSERT INTO player_profiles(id,account_id,display_name,phone,email,date_of_birth,player_code) VALUES($1,$2,$3,$4,$5,$6,$7)",[pr,u,name,'+91 98'+String(76543000+i*137).slice(0,8),`${first[i%first.length].toLowerCase()}.${last[i%last.length].toLowerCase()}${i+1}@example.test`,dob,'ESTT-'+String(101+i)]);
    const mem=randomUUID();
-   await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,$4,'active',$5,now())",[mem,dAcad,pr,i%3===0?'badminton':'table_tennis',dAdm]);
+   await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,$4,'active',$5,now()-($6||' days')::interval)",[mem,dAcad,pr,i%3===0?'badminton':'table_tennis',dAdm,String(20+(i*7)%300)]);
+   if(i%11===2)await query("UPDATE academy_memberships SET paused_at=now()-(($2||' days')::interval) WHERE id=$1",[mem,String(3+(i%5))]);
    const pk=packs[i%packs.length];
    const offset=i%7===0?-3:i%5===0?4:20+(i%10);
    await query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE-24,CURRENT_DATE+$5::int,$6,$7,$8)",[randomUUID(),dAcad,mem,pk.id,offset,350000+(i%3)*100000,i%4===0?'pending':'paid',dAdm]);
+   const used=Math.min(pk.monthly,(i*3)%(pk.monthly+1));
+   for(let k=0;k<used;k++)await query("INSERT INTO attendance_records(id,academy_id,batch_id,session_date,slot,profile_id,status,marked_by) VALUES(gen_random_uuid(),$1,$2,CURRENT_DATE-$3::int,$4,$5,'present',$6)",[dAcad,bt,1+((k*2)%40),k%2?'evening':'morning',pr,dAdm]);
    if(i%5!==0){const n=1+(i%3);for(let k=0;k<n;k++)await query("INSERT INTO assessments(id,academy_id,profile_id,coach_id,assessed_on,rating,strengths,focus) VALUES(gen_random_uuid(),$1,$2,$3,CURRENT_DATE-$4::int,$5,$6,$7)",[dAcad,pr,dAdm,3+k*14,1+((i+k)%5),'Forehand loop and footwork','Serve variation under pressure'])}
   }
   for(let g=0;g<4;g++){
    const u=randomUUID();const email=`guardian${g+1}@example.test`;
-   await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'parent')",[u,email,'Parent '+(g+1),await hashPassword('Browser-test-only-password')]);
-   await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,$2,'Pune')",[u,'Parent '+(g+1)]);
+   const gname=['Sudhir Menon','Latha Iyer','Prakash Rao','Anita Sharma'][g];
+   await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'parent')",[u,email,gname,await hashPassword('Browser-test-only-password')]);
+   await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,$2,'Pune')",[u,gname]);
    for(const child of [kids[g*2],kids[g*2+1]])if(child)await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[u,child]);
   }
   const ent=(await query("SELECT e.id,e.tournament_id,e.player_id FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id WHERE t.academy_id=$1 LIMIT 1",[dAcad])).rows[0] as {id:string;tournament_id:string;player_id:string}|undefined;

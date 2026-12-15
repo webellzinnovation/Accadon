@@ -10,6 +10,20 @@ import {randomBytes,randomUUID,scrypt as scryptCb,timingSafeEqual,createHash} fr
 import {promisify} from 'node:util';
 import {z} from 'zod';
 import type pg from 'pg';
+/* Package facts become the tile's day and timing lines. A weekday package names
+   the weekdays it covers, a weekend package the weekend, and a mixed package
+   spreads the player's weekly sessions across the week. */
+const DAY_POOLS:{[k:string]:string[]}={weekdays:['Mon','Tue','Wed','Thu','Fri'],weekend:['Sat','Sun'],all:['Mon','Tue','Wed','Thu','Fri','Sat','Sun']};
+function trainingDays(dayType:string|null,weekly:number):string[]{
+ const pool=DAY_POOLS[dayType||'all']||DAY_POOLS.all;
+ const n=Math.max(1,Math.min(pool.length,weekly||pool.length));
+ if(n>=pool.length)return pool;
+ const out:string[]=[];
+ for(let i=0;i<n;i++)out.push(pool[Math.min(pool.length-1,Math.round(i*(pool.length-1)/Math.max(1,n-1)))]);
+ return [...new Set(out)];
+}
+const SLOT_TIMES:{[k:string]:string}={morning:'6:30 AM to 7:30 AM',evening:'5:00 PM to 6:00 PM',mixed:'Morning and evening'};
+function slotTiming(slot:string|null):string|null{return slot?(SLOT_TIMES[slot]||null):null}
 const dstr=(v:unknown):string|null=>{if(!v)return null;if(v instanceof Date)return v.toISOString().slice(0,10);const t=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(t)?t:null};
 const scrypt=promisify(scryptCb);
 async function requireApprovedAcademy(pool:pg.Pool|undefined,user:{role:string;academy_id?:string|null}){
@@ -769,15 +783,17 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const packageInput=z.object({name:z.string().trim().min(2).max(120),day_type:z.enum(['weekdays','weekend','all']),weekly_sessions:z.number().int().min(1).max(14),monthly_sessions:z.number().int().min(1).max(62),preferred_slot:z.enum(['morning','evening','mixed']).default('mixed'),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).default(''),academy_id:z.uuid().optional()});
  const packagePatch=z.object({name:z.string().trim().min(2).max(120).optional(),day_type:z.enum(['weekdays','weekend','all']).optional(),weekly_sessions:z.number().int().min(1).max(14).optional(),monthly_sessions:z.number().int().min(1).max(62).optional(),preferred_slot:z.enum(['morning','evening','mixed']).optional(),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).optional(),active:z.boolean().optional()});
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
- router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+  router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,
+  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,m.accepted_at,m.paused_at,
     COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.renewal_date,ppp.start_date,
-    pk.name AS package_name,pk.monthly_sessions,
+    pk.name AS package_name,pk.monthly_sessions,pk.weekly_sessions,pk.day_type,pk.preferred_slot,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present') AS sessions_used,
     (SELECT max(a2.rating) FROM assessments a2 WHERE a2.profile_id=pp.id) AS level_rating,
     (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed,
+    (SELECT count(*)::int FROM assessments a2 WHERE a2.profile_id=pp.id) AS assess_logs,
     (SELECT count(*)::int FROM guardian_profile_links g WHERE g.child_profile_id=pp.id AND g.status='verified') AS guardians,
+    (SELECT u.display_name FROM guardian_profile_links g JOIN app_users u ON u.id=g.guardian_account_id WHERE g.child_profile_id=pp.id AND g.status='verified' ORDER BY u.display_name LIMIT 1) AS parent_name,
     (SELECT count(*)::int FROM tournament_entries e WHERE e.profile_id=pp.id) AS entries
    FROM player_profiles pp
    JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1)
@@ -794,14 +810,31 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    const monthly=Number(r.monthly_sessions||0),used=Number(r.sessions_used||0);
    const renewal=dstr(r.renewal_date);
    return {id:r.id,name:r.display_name,code:r.player_code?String(r.player_code):'No code yet',phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
-    sport:r.sport,package_name:r.package_name||null,sessions_left:monthly?Math.max(0,monthly-used):null,
+    sport:r.sport,package_name:r.package_name||null,monthly_sessions:monthly||null,weekly_sessions:r.weekly_sessions?Number(r.weekly_sessions):null,
+    sessions_used:used,sessions_left:monthly?Math.max(0,monthly-used):null,
+    days:trainingDays(r.day_type?String(r.day_type):null,r.weekly_sessions?Number(r.weekly_sessions):0),
+    timing:slotTiming(r.preferred_slot?String(r.preferred_slot):null),
+    joined:dstr(r.accepted_at),paused:!!r.paused_at,parent_name:r.parent_name?String(r.parent_name):null,assess_logs:Number(r.assess_logs||0),
     renewal_date:renewal,paid:r.payment_status==='paid',guardians:Number(r.guardians||0),entries:Number(r.entries||0),
     last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null};
   });
   const parents=await q(`SELECT count(DISTINCT g.guardian_account_id)::int AS n FROM guardian_profile_links g JOIN player_profiles pp ON pp.id=g.child_profile_id JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1) WHERE g.status='verified'`,[acad]);
-  res.json({players,counts:{players:players.length,parents:parents[0]?.n||0},packages:[...new Set(players.map(p=>p.package_name).filter(Boolean))] as string[],categories:[...new Set(players.map(p=>p.category))] as string[]});
+  res.json({players,counts:{players:players.length,parents:parents[0]?.n||0},packages:[...new Set(players.map(p=>p.package_name).filter(Boolean))] as string[],categories:[...new Set(players.map(p=>p.category))] as string[],
+   viewer:{role:a.role,can_switch:a.role==='academy_admin'||a.role==='superadmin'}});
  }catch(e){next(e)}});
- router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+ /* Pause and resume are one state per player: a paused player shows Resume, an
+    active one shows Pause, never both. */
+ router.post('/academy/players/:id/pause',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);
+  const m=(await pool!.query("SELECT m.id,m.academy_id FROM academy_memberships m WHERE m.profile_id=$1 AND m.status='active' AND ($2::uuid IS NULL OR m.academy_id=$2) LIMIT 1",[id,a.role==='superadmin'?null:a.academy_id])).rows[0];
+  if(!m)throw new HttpError(404,'That player is not an active member of your academy.');
+  await transaction(pool!,async c=>{await c.query('UPDATE academy_memberships SET paused_at=COALESCE(paused_at,now()) WHERE id=$1',[m.id]);await audit(c,a,'player_paused',id,m.academy_id)});
+  res.json({paused:true})}catch(e){next(e)}});
+ router.post('/academy/players/:id/resume',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);
+  const m=(await pool!.query("SELECT m.id,m.academy_id FROM academy_memberships m WHERE m.profile_id=$1 AND m.status='active' AND ($2::uuid IS NULL OR m.academy_id=$2) LIMIT 1",[id,a.role==='superadmin'?null:a.academy_id])).rows[0];
+  if(!m)throw new HttpError(404,'That player is not an active member of your academy.');
+  await transaction(pool!,async c=>{await c.query('UPDATE academy_memberships SET paused_at=NULL WHERE id=$1',[m.id]);await audit(c,a,'player_resumed',id,m.academy_id)});
+  res.json({paused:false})}catch(e){next(e)}});
+router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
   const players=await q(`SELECT pp.id,pp.display_name,
     (SELECT max(a2.rating) FROM assessments a2 WHERE a2.profile_id=pp.id) AS level_rating,

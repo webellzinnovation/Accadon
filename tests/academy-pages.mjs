@@ -16,6 +16,7 @@ try{
   await p.evaluate(()=>window.scrollTo(0,760));await p.waitForTimeout(250);await p.screenshot({path:`artifacts/ws/${name}-390-scrolled.png`});};
  for(const [label,name] of [['Players','players'],['Assessments','assessments'],['Subscriptions','subscriptions']]){
   await open(label);await shots(name);
+  if(label==='Players'){await p.evaluate(()=>window.scrollTo(0,0));await p.locator('.ap-toggle-view button',{hasText:'List'}).click();await p.waitForTimeout(400);await p.screenshot({path:'artifacts/ws/players-390-list.png'});await p.evaluate(()=>window.scrollTo(0,900));await p.waitForTimeout(300);await p.screenshot({path:'artifacts/ws/players-390-list-scrolled.png'});await p.locator('.ap-toggle-view button',{hasText:'Tiles'}).click();await p.waitForTimeout(300)}
   console.log('nav:',(await p.locator('.app-nav button').allInnerTexts()).join('|'));
   console.log('active:',await p.locator('.app-nav button[aria-current=page]').allInnerTexts());
   const txt=await p.locator('.app-content').innerText();
@@ -25,6 +26,7 @@ try{
  for(const [label,name] of [['Players','players'],['Assessments','assessments'],['Subscriptions','subscriptions']]){
   await d.goto('http://127.0.0.1:5173/academy/'+name);await d.waitForTimeout(2200);
   await d.screenshot({path:`artifacts/ws/${name}-desktop.png`});
+  if(name==='players'){await d.locator('.ap-toggle-view button',{hasText:'List'}).click();await d.waitForTimeout(500);await d.screenshot({path:'artifacts/ws/players-desktop-list.png'});console.log('list cols:',await d.locator('.ap-list-row').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns));console.log('email cell:',await d.locator('.ap-list-row .ap-cell-contact small').last().evaluate(el=>({txt:el.textContent,ws:getComputedStyle(el).whiteSpace,sw:el.scrollWidth,cw:el.clientWidth})))}
  }
  console.log('shots written');
 }finally{await b?.close();v?.kill();server.kill()}
