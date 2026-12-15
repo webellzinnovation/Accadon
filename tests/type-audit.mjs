@@ -7,18 +7,18 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 const SCALE=[44,34,24,20,17,15,14,12];
 const EXCEPTIONS=[
- {size:11,reason:'mono overline and bye note: the only place below the label step'},
- {size:10,reason:'mono caption inside the bye note'},
- {size:16,reason:'native form controls and inputs, which browsers do not inherit'},
- {size:18,reason:'native inputs and icons'},
- {size:22,reason:'icon glyphs, not text'},
- {size:26,reason:'icon glyphs, not text'},
- {size:30,reason:'icon glyphs, not text'},
- {size:32,reason:'icon glyphs, not text'},
- {size:40,reason:'icon glyphs, not text'},
- {size:46,reason:'clamp() headline upper bound on the dashboard'},
- {size:50,reason:'clamp() headline upper bound on marketing pages'},
- {size:64,reason:'clamp() headline upper bound on the login page'},
+ {size:11,reason:'mono overline and the bye note, where the mono face is legible smaller',roles:['button.tb-menu','div.draw-bye','small','b']},
+ {size:10,reason:'mono caption inside the bye note and table facts',roles:['small','span','dt']},
+ {size:16,reason:'native form controls and the skip link, which browsers set themselves',roles:['a.skip-link','input','select','textarea']},
+ {size:18,reason:'native inputs and icon wrappers',roles:['input','select','textarea','strong']},
+ {size:22,reason:'a single icon glyph, not text',textMax:1},
+ {size:26,reason:'a single icon glyph, not text',textMax:1},
+ {size:30,reason:'a single icon glyph, not text',textMax:1},
+ {size:32,reason:'a single icon glyph, not text',textMax:1},
+ {size:40,reason:'a single icon glyph, not text',textMax:1},
+ {size:46,reason:'clamp() upper bound of a headline',roles:['h1','em']},
+ {size:50,reason:'clamp() upper bound of a headline',roles:['h1','em']},
+ {size:64,reason:'clamp() upper bound of the login headline',roles:['h1','em']},
 ];
 const AUDIT=`((scale,exceptions)=>{
  const px=el=>Math.round(parseFloat(getComputedStyle(el).fontSize)*10)/10;
@@ -32,7 +32,10 @@ const AUDIT=`((scale,exceptions)=>{
   const st=getComputedStyle(el);if(st.display==='none'||st.visibility==='hidden')continue;
   checked++;
   const s=px(el);if(scale.includes(s))continue;
-  const ex=exceptions.find(e=>Math.abs(e.size-s)<0.1);
+  const key=sel(el);
+  const ex=exceptions.find(e=>Math.abs(e.size-s)<0.1
+    &&(!e.textMax||own.length<=e.textMax)
+    &&(!e.roles||e.roles.some(r=>key.includes(r))));
   if(ex){named.push({s:sel(el),size:s,reason:ex.reason});continue}
   bad.push({s:sel(el),size:s,t:own.slice(0,16)})}
  const by={};for(const b of bad){const k=b.s+' @'+b.size+'px';by[k]=(by[k]||0)+1}
