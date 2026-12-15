@@ -786,7 +786,9 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
   router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.gender,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,m.accepted_at,m.paused_at,
+  /* contact details belong to the academy admin and the player's own account;
+     a coach gets the name and the training facts, and no contact column at all */
+  const rows=await q(`SELECT pp.id,pp.display_name,${a.role==='coach'||a.role==='assistant_coach'?'NULL::date AS date_of_birth,pp.gender,NULL::text AS phone,NULL::text AS email':'pp.date_of_birth,pp.gender,pp.phone,pp.email'},pp.player_code,m.status AS membership_status,m.sport,m.accepted_at,m.paused_at,
     COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.renewal_date,ppp.start_date,
     pk.name AS package_name,pk.monthly_sessions,pk.weekly_sessions,pk.day_type,pk.preferred_slot,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present') AS sessions_used,
