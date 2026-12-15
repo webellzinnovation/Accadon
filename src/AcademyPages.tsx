@@ -55,7 +55,7 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
    <b title={p.package_name||''}>{p.package_name?p.package_name+(total?' ('+total+' sessions)':''):'No package yet'}</b>
    <span>{p.sessions_left!==null?p.sessions_left+' left':'Not tracked'}</span>
   </div>
-  <div className="ap-progress" role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance'}><span style={{width:pct+'%'}}/></div>
+  <div className={'ap-progress'+(total?'':' is-empty')} role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance set'}><span style={{width:total?pct+'%':'100%'}}/></div>
   <p className="ap-tile-line" title={rhythm}><KitIcon name="calendar"/><span>{rhythm}</span></p>
   </div>
  </li>;
@@ -66,6 +66,7 @@ export function PlayersPage(){
  const [d,setD]=useState<Data|null>(null);
  const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
  const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
+ const [filtersOpen,setFiltersOpen]=useState(false);
  const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null),[adding,setAdding]=useState(false),[formError,setFormError]=useState(''),[detail,setDetail]=useState<Detail|null>(null);
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
@@ -83,6 +84,16 @@ export function PlayersPage(){
   return [p.name,p.code,p.category,p.level,p.phone,p.email,p.parent_name||'',dateOf(p.dob)||'',p.package_name||''].join(' ').toLowerCase().includes(needle);
  });
  const toggle=async(p:Player)=>{setBusy(p.id);setError('');try{await api('/academy/players/'+p.id+(p.paused?'/resume':'/pause'),'POST',{});await load();setFlash(p.name+(p.paused?' resumed':' paused'))}catch(e){setError((e as Error).message)}finally{setBusy('')}};
+ const activeFilters=[category,level,pkg].filter(Boolean).length+(day!=='Any'?1:0);
+ const exportCsv=()=>{
+  const cell=(v:string|number|null|undefined)=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['Code','Name','Category','Level','Date of birth','Phone','Email','Package','Sessions used','Sessions left','Renewal','Payment','Paused'];
+  const body=rows.map(p=>[p.code,p.name,p.category,p.level,dateOr(p.dob,''),p.phone||'',p.email||'',p.package_name||'',p.sessions_used??'',p.sessions_left??'',dateOr(p.renewal_date,''),p.paid?'Paid':'Unpaid',p.paused?'Yes':'No']);
+  const csv=[head,...body].map(r=>r.map(cell).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='players-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setFlash('Exported '+rows.length+' players to CSV');
+ };
  const unpaid=d.players.filter(p=>!p.paid).length,never=d.players.filter(p=>!p.last_assessed).length,paused=d.players.filter(p=>p.paused).length;
  return <div className="ap">
   <PageHead title="Players" sub={new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
@@ -91,21 +102,22 @@ export function PlayersPage(){
      <button type="button" aria-pressed={view==='tiles'} onClick={()=>setView('tiles')}><KitIcon name="grid"/>Tiles</button>
      <button type="button" aria-pressed={view==='list'} onClick={()=>setView('list')}><KitIcon name="list"/>List</button>
     </div>}
-    <button type="button" className="live-secondary">This month</button>
-    <button type="button" className="live-secondary">Export</button>
-    <button type="button" className="live-secondary">Trial session</button>
+    <button type="button" className="live-secondary" onClick={exportCsv}>Export CSV</button>
     <button type="button" className="button primary" onClick={()=>setAdding(true)}>+ Add new player</button>
    </>}/>
   <div className="ap-sync">
    <div><b>Live database</b><small>Last read {readAt||'just now'} · {d.counts.players} players · {d.counts.parents} parents linked · every row scoped to your academy</small></div>
-   <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button><button type="button" className="ap-mini">Options</button></div>
+   <div className="ap-sync-actions"><button type="button" className={'ap-mini'+(fresh?' is-fresh':'')} onClick={()=>void load()}>Refresh now</button></div>
   </div>
   {flash&&<Flash message={flash} onDone={()=>setFlash('')}/>}
-  <div className="ap-panel">
+  <div className={'ap-panel'+(filtersOpen?' is-filters-open':'')}>
   <div className="ap-search"><span className="ap-search-icon"><KitIcon name="search"/></span>
-   <input type="search" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search players" placeholder="Search player name, parent, phone, date of birth or category…"/>
+   <input type="search" value={q} onChange={e=>setQ(e.target.value)} aria-label="Search players" placeholder="Search players, parents, phone…"/>
    {q&&<button type="button" className="ap-search-clear" aria-label="Clear search" onClick={()=>setQ('')}><KitIcon name="close"/></button>}
   </div>
+  <button type="button" className="ap-filters-toggle" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(v=>!v)}>
+   <span>Filters{activeFilters?' · '+activeFilters+' on':''}</span><span className="ap-filters-caret" aria-hidden="true"/>
+  </button>
   <div className="ap-filters">
    <KitSelect label="Category (date of birth)" value={category} options={[{value:'',label:'All categories'},...d.categories.map(c=>({value:c,label:c}))]} onChange={setCategory}/>
    <KitSelect label="Player skill" value={level} options={[{value:'',label:'All skills'},...['Advanced','Intermediate','Beginner','Not assessed'].map(l=>({value:l,label:l}))]} onChange={setLevel}/>

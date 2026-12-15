@@ -15,6 +15,9 @@ try{
  await p.evaluate(()=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'draws-admin@example.test'})}));
  await p.goto('http://127.0.0.1:5173/academy/players');await p.waitForTimeout(2600);
  await p.screenshot({path:`artifacts/ws/players-${tag}.png`});
+ if(width<700){
+  const t=p.locator('.ap-filters-toggle');if(await t.count()){await t.click();await p.waitForTimeout(400);await p.screenshot({path:`artifacts/ws/players-${tag}-filters.png`});await t.click();await p.waitForTimeout(300)}
+ }
  const txt=await p.locator('.app-content').innerText().catch(()=>'');
  console.log(tag,'chars',txt.length,'| head:',txt.split('\n').slice(0,3).join(' / '));
  if(width>=900){
