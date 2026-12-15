@@ -160,7 +160,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-navy-dot .kit-icon-art{width:15px;height:15px}
 .dx-card h2,.dx-week h2{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:16px;letter-spacing:-.01em}
 .dx-event{background:var(--rm-card);border:0;border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:var(--space-2) var(--space-3)}
-.dx-event b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:13px}
+.dx-event b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:14px}
 .dx-event-count{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:700;font-size:11px;padding:3px 9px}
 .dx-acc-row button{font-family:var(--rm-display);font-weight:700;color:var(--rm-ink)}
 .dx-acc-row button b{font-weight:900;font-size:18px}
@@ -603,7 +603,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
  .ap .ap-actions{grid-template-columns:1fr 1fr!important;gap:12px!important}
  .ap .ap-actions>*:first-child{grid-column:auto!important}
  .ap .ap-actions>*:last-child{grid-column:1/-1!important}
- .ap .ap-actions>*{font-size:13px!important;white-space:nowrap!important;min-height:44px!important}
+ .ap .ap-actions>*{font-size:14px!important;white-space:nowrap!important;min-height:44px!important}
  .ap .ap-actions .ap-toggle{width:100%!important;justify-content:space-between!important}
  .ap .ap-actions .ap-toggle button{flex:1 1 0!important;min-width:0!important;padding:0 8px!important}
 }
@@ -764,7 +764,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 /* one action per row on a phone: every label fits on a single line */
 @media (max-width:430px){
  .ap .ap-actions{grid-template-columns:minmax(0,1fr)!important}
- .ap .ap-actions>*{grid-column:1/-1!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important}
+ .ap .ap-actions>*{grid-column:1/-1!important;font-size:14px!important;white-space:nowrap!important;overflow-wrap:normal!important}
 }
 
 /* the sheet's one action is the width of the sheet on a phone */
@@ -894,7 +894,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 }
 .ap .ap-row-sub{
  margin:0!important;padding:0!important;border:0!important;
- font-family:var(--ur-sans)!important;font-size:13px!important;line-height:1.35!important;
+ font-family:var(--ur-sans)!important;font-size:14px!important;line-height:1.35!important;
  color:#111111!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
 }
 /* state pills: mint with dark text when a thing is on */
@@ -1036,7 +1036,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 .dx-grid,.dx-col{gap:var(--ur-xl)!important}
 .dx-welcome{padding:var(--ur-lg) var(--ur-xl) var(--ur-xl)!important}
 .dx-welcome h1{font-size:38px!important;line-height:1.02!important;margin:0!important}
-.dx-welcome p{margin:var(--ur-sm) 0 0!important;font-size:13px!important;line-height:1.3!important}
+.dx-welcome p{margin:var(--ur-sm) 0 0!important;font-size:14px!important;line-height:1.3!important}
 .dx-card{padding:var(--ur-lg)!important}
 .dx-card:has(.dx-bars),.dx-card:has(.dx-ring){padding:20px!important}
 .dx-chips{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}
@@ -1152,7 +1152,7 @@ dialog.app-dialog[data-scroll-end="more"]{
  font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;
  text-transform:none!important;letter-spacing:0!important;font-size:1em!important;color:var(--ur-black)!important;
 }
-.ap .ap-head p{margin:var(--ur-xs) 0 0!important;font-size:13px!important;line-height:1.35!important;color:#111111!important}
+.ap .ap-head p{margin:var(--ur-xs) 0 0!important;font-size:14px!important;line-height:1.35!important;color:#111111!important}
 
 /* ---------- figure cards: mono label, display numeral, one accent shape each ---------- */
 .ap .ap-figures{gap:var(--ur-lg)!important}
@@ -1217,7 +1217,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 .ap .ap-acct-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ur-md) var(--ur-lg)!important;margin:0!important}
 .ap .ap-acct-facts>div{min-width:0!important;border-top:1px solid rgba(17,17,17,.10)!important;padding-top:var(--ur-sm)!important}
 .ap .ap-acct-facts dt{font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
-.ap .ap-acct-facts dd{margin:2px 0 0!important;font-size:13px!important;line-height:1.3!important;color:var(--ur-black)!important;overflow-wrap:anywhere!important}
+.ap .ap-acct-facts dd{margin:2px 0 0!important;font-size:14px!important;line-height:1.3!important;color:var(--ur-black)!important;overflow-wrap:anywhere!important}
 .ap .ap-acct-form{display:flex!important;align-items:flex-end!important;gap:var(--ur-md)!important;margin:0!important;flex-wrap:wrap!important}
 .ap .ap-acct-form label{flex:1 1 220px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-xs)!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
 .ap .ap-acct-form input{
@@ -1229,7 +1229,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 .ap .ap-acct-plan{margin:0!important}
 .ap .ap-acct-plan b{display:block!important;font-family:var(--ur-display)!important;font-size:22px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;color:var(--ur-black)!important}
 .ap .ap-acct-plan small{display:block!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.04em!important;color:#111111!important;margin-top:2px!important}
-.ap .ap-acct-empty{margin:0!important;font-size:13px!important;line-height:1.4!important;color:#111111!important}
+.ap .ap-acct-empty{margin:0!important;font-size:14px!important;line-height:1.4!important;color:#111111!important}
 .ap .ap-acct-signout{align-self:flex-start!important;min-height:44px!important}
 .ap .ap-flash{
  margin:0!important;background:var(--ur-mint)!important;color:var(--ur-black)!important;
@@ -1247,9 +1247,9 @@ dialog.app-dialog[data-scroll-end="more"]{
 @media (max-width:650px){
  .ap .ap-figures article strong{font-size:24px!important}
  .ap .ap-figures article span{font-size:10px!important}
- .ap .ap-row-end b{font-size:13px!important}
+ .ap .ap-row-end b{font-size:14px!important}
  .ap .ap-actions>*{white-space:nowrap!important}
- .ap .ap-row-sub{font-size:11.5px!important}
+ .ap .ap-row-sub{font-size:12px!important}
  .ap .ap-acct-facts{grid-template-columns:minmax(0,1fr)!important}
 }
 /* the state lives in the row on a desktop and inside the row's own text on a phone */
@@ -1267,7 +1267,7 @@ dialog.app-dialog[data-scroll-end="more"]{
  .ap .ap-row-name b{font-size:14px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
 /* the session card closes on one line: the paragraph and its control share the line */
-.ap .ap-acct-line{margin:0!important;font-size:13px!important;line-height:1.45!important;color:#111111!important;display:block!important}
+.ap .ap-acct-line{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#111111!important;display:block!important}
 .ap .ap-acct-line b{color:var(--ur-black)!important;font-weight:700!important;overflow-wrap:anywhere!important}
 .ap .ap-acct-line .ap-acct-signout{margin-left:var(--ur-md)!important;display:inline-flex!important;align-items:center!important;vertical-align:middle!important}
 /* five figure cards stay one consistent grid: no card stretches to fill a row */
@@ -1318,7 +1318,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 }
 .cr-sheet header{display:flex;align-items:center;justify-content:space-between;gap:var(--ur-md);margin:0 0 var(--ur-sm)}
 .cr-sheet h2{margin:0;font-family:var(--ur-display);font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--ur-black)}
-.cr-sheet .cr-sub{margin:0 0 var(--ur-lg);font-size:13px;line-height:1.4;color:#111111}
+.cr-sheet .cr-sub{margin:0 0 var(--ur-lg);font-size:14px;line-height:1.4;color:#111111}
 .cr-sheet ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .cr-sheet li+li{border-top:1px solid rgba(17,17,17,.10)}
 .cr-sheet li>button{
@@ -1417,8 +1417,8 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 .signin-as .signin-as-card:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--ur-shadow)}
 .signin-as .signin-as-card:disabled{opacity:.55;cursor:not-allowed}
 .signin-as .signin-as-card b{font-family:var(--ur-display);font-size:20px;color:var(--ur-black);letter-spacing:.01em}
-.signin-as .signin-as-card small{font-family:var(--ur-sans);font-size:13px;line-height:1.45;color:#111111}
-.signin-as .signin-as-card .signin-as-can{background:none!important;color:var(--ur-black)!important;font-size:13px!important;font-weight:600;padding:0!important;border-radius:0!important}
+.signin-as .signin-as-card small{font-family:var(--ur-sans);font-size:12px;line-height:1.45;color:#111111}
+.signin-as .signin-as-card .signin-as-can{background:none!important;color:var(--ur-black)!important;font-size:14px!important;font-weight:600;padding:0!important;border-radius:0!important}
 .signin-as .signin-as-card span{
  margin-top:auto;padding-top:var(--ur-sm);font-family:var(--ur-sans);font-size:14px;font-weight:800;color:var(--ur-black);
  display:block;text-align:left
