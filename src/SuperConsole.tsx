@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
 import {Brand} from './Brand';
+import {NotificationBell} from './NotificationBell';
 import {api,formValues} from './LiveWorkspace';
 type User={id:string;email:string;display_name:string;role:string;academy_id:string|null;active?:boolean};
 type Academy={id:string;name:string;city:string;published?:boolean;onboarding_step?:number;approval_status?:'pending'|'approved'|'rejected';plan_id?:string|null;plan_name?:string|null;plan_status?:string|null;students?:number;tournaments_enabled?:boolean};
@@ -31,7 +32,7 @@ export function SuperConsole({user,signOut}:{user:User;signOut:()=>Promise<void>
  useEffect(()=>{void load()},[roleFilter,academyFilter,selected]);
  async function openAcademy(id:string){setSelected(id);setView('academy-detail')}
  return <main className="live-shell console-shell"><aside className="live-sidebar"><div className="live-brand"><Brand/><small>Platform console</small></div><span className="live-role">Superadmin</span><nav aria-label="Superadmin console">{views.map(([id,label])=><button type="button" key={id} onClick={()=>{setView(id);setError('');setNotice('')}} aria-current={view===id||(id==='academies'&&view==='academy-detail')?'page':undefined}>{label}<span><KitIcon name="arrow"/></span></button>)}</nav><div className="live-sidebar-foot"><b>{user.display_name}</b><small>{user.email}</small><button disabled={busy} onClick={()=>void run(signOut)}>Sign out</button></div></aside>
- <section className="live-main"><header className="live-topbar"><span>Console / {views.find(v=>v[0]===view)?.[1]||'Academy detail'}</span><span className="ui-chip green">LIVE DATA</span></header>
+ <section className="live-main"><header className="live-topbar"><span>Console / {views.find(v=>v[0]===view)?.[1]||'Academy detail'}</span><span style={{display:'flex',gap:'10px',alignItems:'center'}}><span className="ui-chip green">LIVE DATA</span><NotificationBell/></span></header>
  {error&&<p className="live-error" role="alert">{error}</p>}{notice&&<p className="live-notice" role="status">{notice}</p>}
  {view==='overview'&&overview&&<><div className="live-page-heading"><div><div className="eyebrow">SUPERADMIN / PLATFORM</div><h1>Platform overview</h1><p>Real counts from the live database. No sample rows are shown here.</p></div></div>
  <div className="live-metrics"><article><small>Academies</small><strong>{overview.academies.total}</strong><span>{overview.academies.live} live · {overview.academies.onboarding} onboarding</span></article><article><small>Accounts</small><strong>{overview.users.total}</strong><span>{overview.users.staff} staff · {overview.users.players} players · {overview.users.parents} parents</span></article><article><small>Tournaments</small><strong>{overview.tournaments.total}</strong><span>{overview.tournaments.published} published</span></article><article><small>Organizers</small><strong>{overview.organizers.total}</strong><span>Independent organizers</span></article></div>
