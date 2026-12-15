@@ -19,6 +19,10 @@ try{
   const bar=p.locator('.tb-bar');
   await p.screenshot({path:`artifacts/ws/bar-${width}.png`,clip:{x:0,y:0,width,height:130}});
   const box=await bar.boundingBox();
+  const geo=await p.evaluate(()=>{const b=document.querySelector('.tb-bar');const cs=getComputedStyle(b);const br=b.getBoundingClientRect();
+   const kids=[...b.children].flatMap(c=>[c,...c.children]).map(e=>{const r=e.getBoundingClientRect();return {c:e.className,w:Math.round(r.width),l:Math.round(r.left),r:Math.round(r.right)}});
+   return {bar:{l:Math.round(br.left),r:Math.round(br.right),w:Math.round(br.width)},padL:cs.paddingLeft,padR:cs.paddingRight,borderL:cs.borderLeftWidth,contentL:Math.round(br.left+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft)),contentR:Math.round(br.right-parseFloat(cs.borderRightWidth)-parseFloat(cs.paddingRight)),kids,scrollW:Math.round(b.scrollWidth),clientW:Math.round(b.clientWidth)};});
+  console.log('GEO',width,JSON.stringify(geo));
   const kids=await p.locator('.tb-bar > *').evaluateAll(els=>els.map(e=>({cls:e.className,left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right),text:(e.textContent||'').trim().slice(0,30)})));
   console.log(width,'bar',JSON.stringify(box),JSON.stringify(kids));
   await p.close();

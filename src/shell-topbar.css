@@ -3,7 +3,7 @@
    right. No sidebar. Roles with more sections than fit use More, and narrow
    screens use the drawer. */
 .tb-shell{display:flex;flex-direction:column;min-height:100vh;background:var(--surface-page)}
-.tb-bar{display:flex;align-items:center;gap:var(--space-5);padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4);background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);box-shadow:var(--shadow-card);position:sticky;top:var(--space-3);z-index:40;min-height:64px;margin:var(--space-3) var(--space-4) 0}
+.tb-bar{display:flex;align-items:center;gap:var(--space-5);padding:var(--space-2) var(--space-4);background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);box-shadow:var(--shadow-card);position:sticky;top:var(--space-3);z-index:40;min-height:64px;margin:var(--space-3) var(--space-4) 0}
 
 .tb-brand{display:flex;align-items:center;gap:var(--space-2);min-width:0;flex:0 0 auto;padding-right:var(--space-2);margin-right:auto}
 .tb-mark{display:flex;align-items:center}
@@ -48,9 +48,17 @@
  .tb-account-id{display:none}
 }
 @media (max-width:650px){
- .tb-account-btn{padding:3px}
+ .tb-brand{flex:0 1 auto;min-width:0;padding-right:0;gap:var(--space-1)}
+ .tb-brand .accadon-brand{font-size:22px;letter-spacing:-.6px;min-width:0;overflow:hidden}
+ .tb-brand .accadon-brand-mark{width:32px;height:32px;min-width:32px}
+ .tb-menu{min-height:36px;padding:0 var(--space-2);font-size:11px}
+ .tb-account-btn{padding:2px}
 
  .tb-icon{width:36px;height:36px}
  .tb-avatar{width:28px;height:28px;flex-basis:28px}
- .tb-bar{gap:var(--space-1)}
+ .tb-bar{gap:var(--space-2);padding:var(--space-2) var(--space-3)}
+}
+@media (max-width:420px){
+ .tb-brand .accadon-brand{font-size:20px}
+ .tb-brand .accadon-brand-mark{width:30px;height:30px;min-width:30px}
 }
