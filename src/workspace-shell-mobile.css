@@ -1,0 +1,20 @@
+/* Workspace shell on a phone. Under 650px the sidebar is the brand, the role
+   chip and one control that opens the same navigation; above 650px nothing
+   here applies, so the desktop rail is untouched. Reversible: the control
+   only toggles a class, and choosing a page closes the menu again. */
+.live-menu-toggle{display:none}
+
+@media(max-width:650px){
+ .live-sidebar{padding:12px 14px;gap:10px}
+ .live-menu-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:44px;padding:10px 16px;border-radius:12px;
+  background:rgba(255,255,255,.14);border:1px solid #644681;
+  color:#f2e9ff;font-size:15px;font-weight:700;cursor:pointer;
+ }
+ .live-menu-toggle:hover{border-color:#bdf522;color:#bdf522}
+ .live-sidebar:not(.menu-open) nav{display:none}
+ .live-sidebar:not(.menu-open) .live-sidebar-foot{display:none}
+ .live-sidebar.menu-open nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .live-sidebar.menu-open .live-sidebar-foot{display:grid}
+}

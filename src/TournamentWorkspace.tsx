@@ -85,10 +85,14 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const completed=matches.filter(m=>m.status==='completed');
  const next=machesNext(matches);
  const allResults=useMemo(()=>{
+  /* A round robin answers the results route with standings only, so the played
+     matches come from the draw there and from the rounds list otherwise. */
   const rounds=results?.rounds||[];
-  const flat=rounds.flatMap(r=>r.matches.filter(m=>m.status==='completed').map(m=>({...m,round:r.round})));
+  const flat=rounds.length
+   ? rounds.flatMap(r=>r.matches.filter(m=>m.status==='completed').map(m=>({...m,round:r.round})))
+   : matches.filter(m=>m.status==='completed').map(m=>({...m,round:m.round}));
   return flat.sort((a,b)=>b.round-a.round||a.position-b.position);
- },[results]);
+ },[results,matches]);
 
  const stats=useMemo(()=>{
   const rows=new Map<string,{name:string;played:number;won:number;lost:number;pointsFor:number;pointsAgainst:number;setsFor:number;setsAgainst:number}>();

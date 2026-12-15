@@ -34,6 +34,19 @@ try{
     for(const m of playable)await post(`/matches/${m.id}/score`,{result_type:'played',sets:[{a:11,b:7},{a:11,b:9}]});
    }
   }
+  if(label==='mobile'){
+   await page.screenshot({path:'artifacts/ws/mobile-shell-closed.png'});
+   await page.getByRole('button',{name:'Workspace menu'}).click();
+   await page.waitForTimeout(200);
+   await page.screenshot({path:'artifacts/ws/mobile-shell-open.png'});
+   await page.getByRole('navigation',{name:'Live workspace'}).getByRole('button',{name:'Tournament entries'}).click();
+   await page.waitForTimeout(400);
+   const moved=await page.locator('.live-page-heading h1').innerText();
+   console.log('menu navigates to:',moved);
+   await page.getByRole('button',{name:'Workspace menu'}).click();
+   await page.getByRole('navigation',{name:'Live workspace'}).getByRole('button',{name:'Tournaments'}).click();
+   await page.waitForTimeout(400);
+  }
   await page.reload();
   const card=page.locator('.live-record').filter({hasText:'Winter Round Robin'}).first();
   await card.getByRole('button',{name:/Open tournament/}).click();
