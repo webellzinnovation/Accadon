@@ -785,7 +785,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
   router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
-  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,m.accepted_at,m.paused_at,
+  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,pp.gender,pp.phone,pp.email,pp.player_code,m.status AS membership_status,m.sport,m.accepted_at,m.paused_at,
     COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.renewal_date,ppp.start_date,
     pk.name AS package_name,pk.monthly_sessions,pk.weekly_sessions,pk.day_type,pk.preferred_slot,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present') AS sessions_used,
@@ -804,12 +804,12 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
   const players=rows.map((r:Record<string,unknown>)=>{
    const dob=dstr(r.date_of_birth);
    let age:number|null=null;if(dob){const d=new Date(dob+'T00:00:00');age=today.getFullYear()-d.getFullYear();const m2=today.getMonth()-d.getMonth();if(m2<0||(m2===0&&today.getDate()<d.getDate()))age--}
-   const cat=age===null?'—':age<9?'U9':age<11?'U11':age<13?'U13':age<15?'U15':age<17?'U17':age<19?'U19':'Open';
+   const cat=age===null?'—':age<9?'U9':age<11?'U11':age<13?'U13':age<15?'U15':age<17?'U17':age<19?'U19':r.gender==='male'?'Mens':r.gender==='female'?'Womens':'Open';
    const rating=r.level_rating?Number(r.level_rating):null;
    const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
    const monthly=Number(r.monthly_sessions||0),used=Number(r.sessions_used||0);
    const renewal=dstr(r.renewal_date);
-   return {id:r.id,name:r.display_name,code:r.player_code?String(r.player_code):'No code yet',phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
+   return {id:r.id,name:r.display_name,gender:r.gender||null,code:r.player_code?String(r.player_code):'No code yet',phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
     sport:r.sport,package_name:r.package_name||null,monthly_sessions:monthly||null,weekly_sessions:r.weekly_sessions?Number(r.weekly_sessions):null,
     sessions_used:used,sessions_left:monthly?Math.max(0,monthly-used):null,
     days:trainingDays(r.day_type?String(r.day_type):null,r.weekly_sessions?Number(r.weekly_sessions):0),

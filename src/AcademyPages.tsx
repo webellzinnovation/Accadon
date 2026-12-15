@@ -124,15 +124,14 @@ export function PlayersPage(){
    <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} busy={busy===p.id} onToggle={p2=>void toggle(p2)}/>)}</ul>
    :
    <div className="ap-list">
-    <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Sessions</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
+    <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
     <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
      <div className="ap-cell ap-cell-player"><span className="ap-avatar">{initials(p.name)}</span><div><b>{p.name}</b><small>{p.code}</small></div></div>
      <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
      <div className="ap-cell"><small>Level</small><b title={p.level}>{p.level}</b></div>
      <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
      <div className="ap-cell ap-cell-contact"><small>Contact</small><b className="ap-nowrap" title={p.phone||''}>{p.phone||'No phone'}</b><small className="ap-nowrap ap-muted" title={p.email||''}>{p.email||'No email'}</small></div>
-     <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used':'Sessions not tracked'}</small></div>
-     <div className="ap-cell"><small>Sessions</small><b>{p.sessions_left===null?'Not tracked':p.sessions_left+' left'}</b></div>
+     <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):'Sessions not tracked'}</small></div>
      <div className="ap-cell"><small>Renewal</small><b title={dateOr(p.renewal_date,'Not set')}>{dateOr(p.renewal_date,'Not set')}</b></div>
      <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
      <div className="ap-cell ap-cell-actions"><button type="button" className="ap-mini">Info</button><button type="button" className="ap-mini">Edit</button><button type="button" className={'ap-mini'+(p.paused?' is-ok':'')} disabled={busy===p.id} onClick={()=>void toggle(p)}>{p.paused?'Resume':'Pause'}</button></div>
