@@ -3,6 +3,7 @@ import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
 import {VenuesPanel} from './VenuesPanel';
+import {StaffPanel} from './StaffPanel';
 import './tournament-workspace.css';
 
 /* The ten-section tournament workspace. Tab order follows the reference the
@@ -64,6 +65,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const [results,setResults]=useState<Results|null>(null);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [courts,setCourts]=useState<string[]>([]);
+ const [staffCount,setStaffCount]=useState(0);
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
 
@@ -203,13 +205,14 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     <SettingsCard title="Categories" note={cats.length?`${cats.length} categories, each with its own event type and fee`:'No categories yet'} state={cats.length?'Open':'Empty'}/>
     <SettingsCard title="Venues" note={courts.length?`${courts.length} courts across this event's venues`:'Venues and their courts, with the table count the schedule uses'} state={courts.length?'Open':'Empty'}/>
     <SettingsCard title="Payments" note={t.entry_fee_paise?`Entry fee ${inr(t.entry_fee_paise)}, test mode`:'Free entry'} state="Open"/>
-    <SettingsCard title="Roles" note="Co-organisers and umpires per table" state="Stage 3"/>
+    <SettingsCard title="Roles" note={staffCount?`${staffCount} ${staffCount===1?'person helps':'people help'} run this event`:'Co-organisers and umpires per table'} state={staffCount?'Open':'Empty'}/>
     <SettingsCard title="Branding" note="Event colours and logo on the public page" state="Not built"/>
     <SettingsCard title="Sponsors" note="Sponsor logos and their placement" state="Not built"/>
     <SettingsCard title="Plan and payments" note="This tournament is free to run; academy plans live in the partner workspace" state="Open"/>
     <SettingsCard title="More options" note="Registration rules, entry limits, seed tiebreaks" state="Stage 4"/>
    </div>
    <VenuesPanel tournamentId={t.id} canManage={canManage} onCourts={setCourts}/>
+   <StaffPanel tournamentId={t.id} canManage={canManage} onCount={setStaffCount}/>
   </section>:null}
  </div>;
 }

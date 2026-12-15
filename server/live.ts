@@ -303,12 +303,14 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   if(!draw)throw new HttpError(404,wantCat?'No draw has been generated for this category yet.':'No draw has been generated for this tournament yet.');
   const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
   res.json({draw,matches,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
- router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
+ router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
   let notice:null|{players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}=null;
   await transaction(pool!,async c=>{
    const m=(await c.query('SELECT m.*,t.academy_id,t.owner_id,d.format AS format,t.id AS tournament_id,t.name AS tournament_name FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1 FOR UPDATE',[id])).rows[0];
-   if(!m||(a.role!=='superadmin'&&m.academy_id!==a.academy_id)||(a.role==='organizer'&&m.owner_id!==a.id))throw new HttpError(404,'Match not found in your permitted workspace.');
+   const manager=a.role==='superadmin'||(a.role==='academy_admin'&&m?.academy_id===a.academy_id)||(a.role==='organizer'&&m?.owner_id===a.id);
+   const staff=m?await staffAllows(c,a.id,m.tournament_id,m.court):false;
+   if(!m||(!manager&&!staff))throw new HttpError(404,'Match not found in your permitted workspace.');
    if(m.status==='bye')throw new HttpError(422,'A bye has no score to record.');
    if(!m.player_a||!m.player_b)throw new HttpError(422,'Both players must be known before a score is recorded.');
    const knockout=m.format==='single_elimination'||(m.format==='groups_elimination'&&m.group_label===null);
@@ -394,6 +396,9 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const n=notice as {players:string[];body:string;academy:string|null}|null;
   if(n)for(const pl of n.players)await notify(pool!,pl,{kind:'match_scheduled',title:'Fixture scheduled',body:n.body,link:'#/app/draws',academyId:n.academy}).catch(()=>{});
   res.json({saved:true})}catch(e){next(e)}});
+ const staffAllows=async(c:pg.PoolClient,userId:string,tournamentId:string,court:string)=>{
+  const r=await c.query(`SELECT 1 FROM tournament_staff s LEFT JOIN venue_courts vc ON vc.id=s.court_id WHERE s.tournament_id=$1 AND s.user_id=$2 AND (s.role='co_organiser' OR (s.role='umpire' AND (s.court_id IS NULL OR vc.name=$3))) LIMIT 1`,[tournamentId,userId,court||'']);
+  return (r.rowCount??0)>0};
  // Venues and their courts: a tournament's own rooms and the tables inside them.
  const venueInput=z.object({name:z.string().trim().min(1).max(120),address:z.string().trim().max(300).default('')});
  const courtInput=z.object({name:z.string().trim().min(1).max(60),kind:z.enum(['table','court','pitch','ground']).default('table')});
@@ -458,6 +463,32 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
  }catch(e){next(e)}});
  router.delete('/courts/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
   await courtRow(a,id);await pool!.query('DELETE FROM venue_courts WHERE id=$1',[id]);res.json({deleted:true});
+ }catch(e){next(e)}});
+ // Tournament staff: co-organisers and the umpire at a table. Assigning someone
+ // grants the event's operating rights without changing their account role.
+ const staffInput=z.object({email:z.string().trim().email().max(200),role:z.enum(['co_organiser','umpire']),court_id:z.uuid().nullable().optional()});
+ router.get('/tournaments/:id/staff',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);await manageTournament(a,id);
+  const rows=(await pool!.query(`SELECT s.*,u.display_name,u.email,c.name AS court_name FROM tournament_staff s JOIN app_users u ON u.id=s.user_id LEFT JOIN venue_courts c ON c.id=s.court_id WHERE s.tournament_id=$1 ORDER BY s.role,s.created_at`,[id])).rows;
+  const courts=(await pool!.query('SELECT c.id,c.name,v.name AS venue_name FROM venue_courts c JOIN tournament_venues v ON v.id=c.venue_id WHERE v.tournament_id=$1 ORDER BY c.position',[id])).rows;
+  res.json({staff:rows,courts});
+ }catch(e){next(e)}});
+ router.post('/tournaments/:id/staff',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const i=staffInput.parse(req.body);
+  await manageTournament(a,id);
+  const user=(await pool!.query('SELECT id,display_name,email,role FROM app_users WHERE lower(email)=lower($1)',[i.email])).rows[0];
+  if(!user)throw new HttpError(404,'No account uses that email. Ask them to sign in once, then add them here.');
+  if(i.role==='umpire'&&i.court_id){
+   const court=(await pool!.query('SELECT c.id FROM venue_courts c JOIN tournament_venues v ON v.id=c.venue_id WHERE c.id=$1 AND v.tournament_id=$2',[i.court_id,id])).rows[0];
+   if(!court)throw new HttpError(422,'That table does not belong to this event.')}
+  const row=(await pool!.query('INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING *',[id,user.id,i.role,i.court_id??null])).rows[0];
+  if(!row)throw new HttpError(409,'That person already holds that role here.');
+  await pool!.query('INSERT INTO notifications(id,account_id,kind,title,body,created_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,now())',[user.id,'tournament_staff',i.role==='co_organiser'?'You are co-organising an event':'You are umpiring a table',`You were added to ${(await pool!.query('SELECT name FROM tournaments WHERE id=$1',[id])).rows[0].name}.`]).catch(()=>undefined);
+  res.status(201).json({staff:row});
+ }catch(e){next(e)}});
+ router.delete('/staff/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
+  const row=(await pool!.query('SELECT * FROM tournament_staff WHERE id=$1',[id])).rows[0];
+  if(!row)throw new HttpError(404,'Assignment not found.');
+  await manageTournament(a,row.tournament_id);
+  await pool!.query('DELETE FROM tournament_staff WHERE id=$1',[id]);res.json({deleted:true});
  }catch(e){next(e)}});
  router.get('/tournaments/:id/results',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);
   const t=(await pool!.query('SELECT * FROM tournaments WHERE id=$1',[id])).rows[0];
