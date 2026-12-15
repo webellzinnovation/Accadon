@@ -172,9 +172,9 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
      <h3>{roundLabel(r)}<small>{matches.filter(m=>m.round===r).length} fixtures</small></h3>
      {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
     </div>)}
-   {canManage?<div className="tour-ws-draw"><h3>Draw &amp; scoring<small>The bracket, the score entry and the fixtures for this event</small></h3>
+   <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':'Your matches only: round, opponent, court and time, and the result once it is played'}</small></h3>
     <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage}/>
-   </div>:null}
+   </div>
   </section>:null}
 
   {tab==='standings'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Standings</h2><span className="tour-page-counts">{results?.format?fmt(results.format):'No draw yet'}</span></div>

@@ -382,12 +382,17 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const t=(await pool!.query('SELECT * FROM tournaments WHERE id=$1',[id])).rows[0];
   const entered=(await pool!.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2',[id,a.id])).rowCount;
   if(!t||(a.role!=='superadmin'&&t.academy_id!==a.academy_id&&!entered))throw new HttpError(404,'Tournament not found in your permitted workspace.');
+  const manages=a.role==='superadmin'||(a.role==='academy_admin'&&t.academy_id===a.academy_id)||(a.role==='organizer'&&t.owner_id===a.id);
+  const onStaff=!manages&&(await pool!.query('SELECT 1 FROM tournament_staff WHERE tournament_id=$1 AND user_id=$2',[id,a.id])).rowCount>0;
+  const ownOnly=!manages&&!onStaff;
   const wantCat=z.uuid().optional().parse(req.query.category_id);
   const activeDraws=(await pool!.query("SELECT d.*,c.label AS category_label FROM tournament_draws d LEFT JOIN tournament_categories c ON c.id=d.category_id WHERE d.tournament_id=$1 AND d.status='active' ORDER BY d.created_at",[id])).rows;
   const draw=wantCat?activeDraws.find(d=>d.category_id===wantCat):(activeDraws.find(d=>!d.category_id)||activeDraws[0]);
   if(!draw)throw new HttpError(404,wantCat?'No draw has been generated for this category yet.':'No draw has been generated for this tournament yet.');
-  const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
-  res.json({draw,matches,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
+  const all=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b LEFT JOIN app_users w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  // an entrant reads their own path only: the matches they play in, nothing from another player's side of the bracket
+  const matches=ownOnly?all.filter(m=>m.player_a===a.id||m.player_b===a.id):all;
+  res.json({draw,matches,own_only:ownOnly,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
  router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
   let notice:null|{players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}=null;
