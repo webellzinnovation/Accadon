@@ -793,3 +793,10 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 /* the filter row stays collapsed until its toggle opens it */
 .ap .ap-panel:not(.is-filters-open) .ap-filters{display:none!important}
 .ap .ap-panel.is-filters-open .ap-filters{display:flex!important}
+
+/* the collapse applies to the phone accordion only; wide widths always show the filters */
+@media (min-width:431px){.ap .ap-filters{display:flex!important}}
+@media (max-width:430px){
+ .ap .ap-panel:not(.is-filters-open) .ap-filters{display:none!important}
+ .ap .ap-panel.is-filters-open .ap-filters{display:flex!important}
+}
