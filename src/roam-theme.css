@@ -806,3 +806,69 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  .ap .ap-panel:not(.is-filters-open) .ap-filters,
  .ap .ap-panel .ap-filters{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:var(--ur-lg)!important}
 }
+
+/* ============================================================
+   Grouped rows: one card per group, inset hairlines between rows,
+   a mono label outside the card. Sheet and players list both use it.
+   ============================================================ */
+.ap-group{display:flex!important;flex-direction:column!important;gap:var(--ur-sm)!important;margin:0!important}
+.ap-group-label{
+ margin:0!important;font-family:var(--ur-mono)!important;font-size:11px!important;font-weight:500!important;
+ text-transform:uppercase!important;letter-spacing:.08em!important;color:var(--ur-grey)!important;
+ padding:0 var(--ur-xl)!important;
+}
+/* the sheet's field groups */
+.app-dialog .ap-sheet{gap:var(--ur-xl)!important}
+.app-dialog .ap-sheet-facts{
+ display:block!important;background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:0 var(--ur-xl)!important;margin:0!important;
+ column-gap:0!important;row-gap:0!important;
+}
+.app-dialog .ap-sheet-facts>div{position:relative;padding:var(--ur-lg) 0!important;margin:0!important}
+.app-dialog .ap-sheet-facts>div::after{
+ content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10);
+}
+.app-dialog .ap-sheet-facts>div:last-child::after{display:none}
+.app-dialog .ap-sheet-facts dt{
+ font-family:var(--ur-sans)!important;font-size:14px!important;font-weight:700!important;
+ text-transform:none!important;letter-spacing:0!important;color:var(--ur-black)!important;margin:0!important;
+}
+.app-dialog .ap-sheet-facts dd{
+ font-family:var(--ur-sans)!important;font-size:14px!important;color:var(--ur-grey)!important;
+ margin:var(--ur-xs) 0 0!important;line-height:1.35!important;
+}
+/* the players list is one card of rows, not a card per player */
+.ap .ap-list-head{padding:0 var(--ur-xl) var(--ur-sm)!important;margin:0!important}
+.ap .ap-list>ul{
+ background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:0 var(--ur-xl)!important;margin:0!important;
+ list-style:none!important;
+}
+.ap .ap-list-row{
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ position:relative!important;padding:var(--ur-lg) 0!important;margin:0!important;
+}
+.ap .ap-list-row::after{content:'';position:absolute;left:56px;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10)}
+.ap .ap-list-row:last-child::after{display:none}
+.ap .ap-list-row:hover{background:var(--ur-ivory)!important}
+/* state pills: mint with dark text when a thing is on */
+.ap .ap-paid{background:var(--ur-mint)!important;color:var(--ur-black)!important;border:0!important;padding:var(--ur-xs) var(--ur-md)!important}
+
+/* list rows: one trailing control, equal row heights, no ragged wrapping */
+.ap .ap-list-row{min-height:72px!important;align-items:center!important;column-gap:var(--ur-xl)!important}
+.ap .ap-list-row .ap-cell{min-width:0!important;overflow:hidden!important}
+.ap .ap-list-row .ap-cell b,.ap .ap-list-row .ap-cell small{
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;
+}
+.ap .ap-list-row .ap-cell-actions .ap-icon-btn+.ap-icon-btn{display:none!important}
+.ap .ap-list-row .ap-row-phone-actions .ap-icon-btn+.ap-icon-btn{display:none!important}
+@media (max-width:430px){
+ .ap .ap-list-row::after{left:0!important}
+ .ap .ap-list>ul{padding:0 var(--ur-lg)!important}
+ .ap .ap-list-head{display:none!important}
+}
+
+/* the cell's label stays hidden as the table intends; only the value is clamped */
+.ap .ap-list-row .ap-cell b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+.ap .ap-list-row .ap-cell small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+.ap .ap-list-row .ap-cell>small:first-child{display:none!important}

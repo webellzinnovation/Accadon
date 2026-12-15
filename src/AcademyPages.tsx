@@ -187,18 +187,31 @@ export function PlayersPage(){
      <button type="button" className="button primary" disabled={busy===sheet.id} onClick={()=>void toggle(sheet).then(()=>setSheet(null))}>{busy===sheet.id?'Working…':sheet.paused?'Resume player':'Pause player'}</button>
     </div>
     {!detail?<p className="live-muted" role="status">Reading the record…</p>:<>
-     <dl className="ap-sheet-facts">
-      <div><dt>Date of birth</dt><dd>{dateOr(detail.player.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
-      <div><dt>Joined</dt><dd>{dateOr(detail.player.joined,'Not recorded')}</dd></div>
-      <div><dt>Phone</dt><dd>{detail.player.phone||'Not on record'}</dd></div>
-      <div><dt>Email</dt><dd>{detail.player.email||'Not on record'}</dd></div>
-      <div><dt>Sport</dt><dd>{sportLabel(detail.player.sport)}</dd></div>
-      <div><dt>Package</dt><dd>{detail.player.package_name||'No package'}</dd></div>
-      <div><dt>Cycle</dt><dd>{dateOr(detail.player.start_date,'Not set')} to {dateOr(detail.player.renewal_date,'not set')}</dd></div>
-      <div><dt>Payment</dt><dd>{detail.player.paid?'Paid':'Unpaid'}{detail.player.fee_paise!==null?' · '+rupees(detail.player.fee_paise):''}</dd></div>
-      <div><dt>Attendance</dt><dd>{detail.attendance.present} of {detail.attendance.marked} sessions attended</dd></div>
-      <div><dt>Parents</dt><dd>{detail.parents.length?detail.parents.map(g=>g.display_name).join(', '):'Not linked yet'}</dd></div>
-     </dl>
+     <section className="ap-group">
+      <h4 className="ap-group-label">Profile</h4>
+      <dl className="ap-sheet-facts">
+       <div><dt>Date of birth</dt><dd>{dateOr(detail.player.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
+       <div><dt>Joined</dt><dd>{dateOr(detail.player.joined,'Not recorded')}</dd></div>
+       <div><dt>Sport</dt><dd>{sportLabel(detail.player.sport)}</dd></div>
+      </dl>
+     </section>
+     <section className="ap-group">
+      <h4 className="ap-group-label">Contact</h4>
+      <dl className="ap-sheet-facts">
+       <div><dt>Phone</dt><dd>{detail.player.phone||'Not on record'}</dd></div>
+       <div><dt>Email</dt><dd>{detail.player.email||'Not on record'}</dd></div>
+       <div><dt>Parents</dt><dd>{detail.parents.length?detail.parents.map(g=>g.display_name).join(', '):'Not linked yet'}</dd></div>
+      </dl>
+     </section>
+     <section className="ap-group">
+      <h4 className="ap-group-label">Package</h4>
+      <dl className="ap-sheet-facts">
+       <div><dt>Package</dt><dd>{detail.player.package_name||'No package'}</dd></div>
+       <div><dt>Cycle</dt><dd>{dateOr(detail.player.start_date,'Not set')} to {dateOr(detail.player.renewal_date,'not set')}</dd></div>
+       <div><dt>Payment</dt><dd>{detail.player.paid?'Paid':'Unpaid'}{detail.player.fee_paise!==null?' · '+rupees(detail.player.fee_paise):''}</dd></div>
+       <div><dt>Attendance</dt><dd>{detail.attendance.present} of {detail.attendance.marked} sessions attended</dd></div>
+      </dl>
+     </section>
      <div className="ap-sheet-block">
       <h3>Assessment history <span>{detail.assessments.length?detail.assessments.length+' on record':'none yet'}</span></h3>
       {detail.assessments.length?<ul className="ap-sheet-logs">{detail.assessments.map((l,i)=><li key={i}><b>{l.rating!==null?l.rating+'/5':'—'}</b><small>{dateOr(l.date,'Date not set')}{l.coach?' · '+l.coach:''}</small><span>{l.focus||l.strengths||'No focus recorded'}</span></li>)}</ul>
