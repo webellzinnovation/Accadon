@@ -78,3 +78,22 @@
 .tour-ws-staff-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-staff-add input{flex:1 1 220px}
 .tour-ws-staff-add select{flex:0 0 160px}
+
+/* The umpire's desk, inside the player workspace. */
+.off-desk{display:flex;flex-direction:column;gap:16px}
+.off-event{border:1px solid #e2e8f0;border-radius:14px;padding:16px;background:#fff}
+.off-event-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.off-event-head h3{margin:0 0 2px;font-size:16px;color:#1e293b}
+.off-event-head small{font-size:13px;color:#64748b}
+.off-fixtures{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.off-fixtures li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.off-fixture-main{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0}
+.off-fixture-main b{font-size:14px;color:#1e293b}
+.off-fixture-main em{font-style:normal;color:#94a3b8}
+.off-fixture-main span{font-size:12px;color:#64748b}
+.off-score{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;flex:1 1 100%}
+.off-score-set label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#74528d}
+.off-score-set span{display:flex;align-items:center;gap:6px}
+.off-score-set input{width:56px!important;text-align:center}
+.off-score-set em{font-style:normal;color:#94a3b8}
+.off-add-set{min-height:42px!important}
