@@ -97,3 +97,5 @@
 .app-content-flush{padding:0}
 
 .app-nav button[aria-current=page]{font-weight:600}
+
+.app-sidebar .app-nav button[aria-current=page]{font-weight:600}

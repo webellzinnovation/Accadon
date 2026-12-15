@@ -11,7 +11,7 @@ try{
  const p=await ctx.newPage();await p.setViewportSize({width:390,height:844});
  await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-group').first().waitFor();
  const signIn=async e=>{await p.evaluate(async x=>{await fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:x})})},e)};
- const shot=async(path)=>{await p.waitForTimeout(1800);await p.screenshot({path})};
+ const shot=async(path)=>{await p.waitForTimeout(1800);await p.evaluate(()=>{const b=document.querySelector('.app-menu-toggle');if(b&&b.getAttribute('aria-expanded')==='false')b.click()});await p.waitForTimeout(400);await p.screenshot({path})};
  const metrics=async()=>p.evaluate(()=>{const q=s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e);const r=e.getBoundingClientRect();return{w:Math.round(r.width),h:Math.round(r.height),font:c.fontSize,weight:c.fontWeight,radius:c.borderRadius,bg:c.backgroundColor,pad:c.padding}};return{sidebar:q('.app-sidebar'),nav:q('.app-nav button'),badge:q('.app-role-badge'),foot:q('.app-sidebar-foot'),topbar:q('.app-topbar'),brand:q('.app-sidebar-brand small')}});
  await signIn('draws-admin@example.test');await p.goto('http://127.0.0.1:5173/app');
  await shot('artifacts/ws/shell-academy-390.png');
@@ -22,5 +22,12 @@ try{
  console.log('academy',JSON.stringify(a));
  console.log('superadmin',JSON.stringify(s2));
  const same=JSON.stringify(a)===JSON.stringify(s2);
+ const desk=await ctx.newPage();await desk.setViewportSize({width:1440,height:900});
+ await signIn('draws-admin@example.test');
+ await desk.goto('http://127.0.0.1:5173/app');await desk.waitForTimeout(1600);
+ await desk.screenshot({path:'artifacts/ws/shell-academy-desktop.png'});
+ await signIn('synthetic-admin@example.test');
+ await desk.goto('http://127.0.0.1:5173/superadmin');await desk.waitForTimeout(1600);
+ await desk.screenshot({path:'artifacts/ws/shell-superadmin-desktop.png'});
  console.log('identical geometry and type:',same);
 }finally{await b?.close();v?.kill();server.kill()}
