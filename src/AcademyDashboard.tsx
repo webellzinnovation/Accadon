@@ -55,7 +55,7 @@ export function AcademyDashboard(){
  const severity=(reason:string)=>reason.startsWith('Payment')||reason.includes('overdue')?'is-danger':reason.startsWith('Never')?'is-pending':'is-ok';
  return <div className="dx">
   <header className="dx-welcome">
-   <h1>Welcome back</h1>
+   <h1>Welcome back <span className="rm-script">{academy}</span></h1>
    <p>{academy} · {new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · {plural(t.players,'player','players')} on the roster</p>
   </header>
 
