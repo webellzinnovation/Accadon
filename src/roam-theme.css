@@ -436,3 +436,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 .app-dialog{max-height:92dvh!important}
 .app-dialog .ap-sheet{gap:var(--rm-s3)!important}
 .app-dialog .ap-sheet-facts{gap:var(--rm-s2) var(--rm-s4)!important}
+/* sheet field grid: label, 4 to its value, 20 to the next row - same at every width */
+.app-dialog .ap-sheet-facts{gap:20px var(--rm-s4)!important}
+.app-dialog .ap-sheet-facts dt{margin:0!important;line-height:1.2!important}
+.app-dialog .ap-sheet-facts dd{margin:4px 0 0!important;line-height:1.35!important}
