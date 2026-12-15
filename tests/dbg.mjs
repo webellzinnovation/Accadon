@@ -1,0 +1,21 @@
+import {chromium} from 'playwright';
+import {spawn} from 'node:child_process';
+const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:['ignore','pipe','inherit'],env:{...process.env,FIXTURE_DRAWS:'1'}});
+const vite=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
+await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),60000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(t);res()}})});
+for(let i=0;i<60;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await new Promise(r=>setTimeout(r,200))}}
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+await p.goto('http://127.0.0.1:5173/partner');
+await p.getByLabel('Email',{exact:true}).fill('draws-admin@example.test');
+await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
+await p.getByRole('button',{name:/Sign in/}).click();
+await p.locator('.live-role').waitFor();
+await p.waitForTimeout(1500);
+console.log('URL',p.url());
+const recs=await p.locator('.live-record').all();
+console.log('records',recs.length);
+for(const r of recs.slice(0,6))console.log('---',(await r.innerText()).slice(0,200).replace(/\n/g,' | '));
+console.log('buttons', (await p.locator('button').allInnerTexts()).slice(0,25));
+await p.screenshot({path:'/tmp/partner.png',fullPage:true});
+await b.close();server.kill();vite.kill();

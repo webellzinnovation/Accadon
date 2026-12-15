@@ -1,0 +1,48 @@
+/* Ten-section tournament workspace. Panels sit on the same white cards as the
+   rest of the workspace; controls keep the kit geometry (12px radius, 48px
+   fields) and every gap comes from the kit scale (2,4,6,8,10,12,14,16,22). */
+.tour-ws{display:flex;flex-direction:column;gap:16px}
+.tour-ws-tabs{margin:0;scroll-snap-type:x proximity}
+.tour-ws-tabs button{scroll-snap-align:start;white-space:nowrap}
+.tour-ws-cats{display:flex;flex-wrap:wrap;gap:8px}
+.tour-ws-cats .ui-chip{cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#475569;padding:8px 14px;border-radius:12px;font-weight:600}
+.tour-ws-cats .ui-chip.green{border-color:#fb6400;background:#fff7f0;color:#b44500}
+.tour-ws-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.tour-ws-home h3{margin:16px 0 8px;font-size:15px;color:#475569}
+.tour-ws-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 16px}
+.tour-ws-facts dt{font-size:12px;font-weight:600;color:#74528d;margin:0 0 2px}
+.tour-ws-facts dd{margin:0;font-size:15px;font-weight:600;color:#1e293b}
+.tour-ws-next{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
+.tour-ws-next b{font-size:16px;color:#1e293b}
+.tour-ws-next em{font-style:normal;color:#94a3b8;font-weight:600}
+.tour-ws-next span{font-size:14px;color:#475569}
+.tour-ws-next small{font-size:12px;color:#74528d;font-weight:600}
+.tour-ws-round{margin:0 0 16px}
+.tour-ws-round h3{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;font-size:15px;color:#1e293b}
+.tour-ws-round h3 small{font-size:12px;font-weight:600;color:#94a3b8}
+.tour-ws-fixture{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.tour-ws-fixture-main{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.tour-ws-fixture-when{font-size:13px;font-weight:700;color:#61417d;min-width:104px}
+.tour-ws-fixture-court{font-size:13px;color:#475569;min-width:76px}
+.tour-ws-fixture-players{flex:1 1 240px;font-size:14px;font-weight:600;color:#1e293b}
+.tour-ws-fixture-players em{font-style:normal;color:#94a3b8}
+.tour-ws-fixture-winner{font-size:12px;font-weight:700;color:#b44500}
+.tour-ws-fixture-edit{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tour-ws-fixture-edit input{flex:1 1 180px}
+.tour-ws-groups{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tour-ws-groups h3{margin:0 0 8px;font-size:15px;color:#1e293b}
+.tour-ws-champion{font-size:16px;color:#1e293b}
+.tour-ws-empty{border:1px dashed #d6bee9;border-radius:14px;padding:16px;background:#fcfaff;color:#475569}
+.tour-ws-empty b{display:block;font-size:15px;color:#1e293b;margin-bottom:4px}
+.tour-ws-empty p{margin:0;font-size:14px}
+.tour-ws-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tour-ws-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;background:#fff}
+.tour-ws-setting.is-pending{background:#fcfaff;border-style:dashed;border-color:#d6bee9}
+.tour-ws-setting b{display:block;font-size:15px;color:#1e293b;margin-bottom:2px}
+.tour-ws-setting span{font-size:13px;color:#475569}
+.tour-ws-setting-side{flex:0 0 auto}
+.tour-ws-draw{margin-top:22px;border-top:1px solid #e2e8f0;padding-top:16px}
+.tour-ws-draw h3{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:15px;color:#1e293b}
+.tour-ws-draw h3 small{font-size:12px;font-weight:600;color:#94a3b8}
+@media(max-width:1000px){.tour-ws-home{grid-template-columns:1fr}.tour-ws-settings{grid-template-columns:1fr}.tour-ws-groups{grid-template-columns:1fr}}
+@media(max-width:650px){.tour-ws-facts{grid-template-columns:1fr 1fr}.tour-ws-fixture-when{min-width:0}.tour-ws-fixture-court{min-width:0}}

@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
-import {DrawPanel} from './DrawPanel';
+import {TournamentWorkspace} from './TournamentWorkspace';
 import {KitIcon} from './KitIcon';
 import {dateLabel} from './format-date';
 
@@ -16,7 +16,6 @@ const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'
 const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 
 export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;onBack:()=>void;onEdit:()=>void;onDelete:()=>void}){
- const [tab,setTab]=useState('overview');
  const [cats,setCats]=useState<Cat[]>([]),[prizes,setPrizes]=useState<Prize[]>([]);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false);
@@ -31,7 +30,6 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted'),rejected=entries.filter(e=>e.status==='rejected'||e.status==='withdrawn');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
  const entryFee=t.entry_fee_paise?inr(t.entry_fee_paise):'Free entry';
- const tabs=[['overview','Overview'],['entries','Entries'],['draw','Draw & results']] as const;
  return <div className="tour-page">
   <nav className="tour-page-crumbs" aria-label="Breadcrumb"><button type="button" onClick={onBack}>← All tournaments</button><span>/</span><b>{t.name}</b></nav>
   <header className="tour-page-hero">
@@ -52,28 +50,12 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;
    </div>
   </header>
   {canManage&&<div className="tour-page-actions">
-   <button className="button primary" onClick={()=>setTab('draw')}>Draw & scoring <KitIcon name="arrow"/></button>
    <button className="live-secondary" disabled={busy} onClick={onEdit}>Edit details</button>
    {t.status==='published'&&<a className="live-secondary" href={publicHref} target="_blank" rel="noreferrer">Public page ↗</a>}
    <button className="live-secondary" onClick={()=>{void navigator.clipboard?.writeText(`${location.origin}${publicHref}`);setCopied(true);setTimeout(()=>setCopied(false),1600)}}>{copied?'Link copied':'Copy public link'}</button>
    {t.status==='draft'&&<button className="live-danger" disabled={busy} onClick={onDelete}>Delete draft</button>}
   </div>}
   {error&&<p className="live-error" role="alert">{error}</p>}{notice&&<p className="live-notice" role="status">{notice}</p>}
-  <div className="tour-page-tabs" role="tablist" aria-label="Tournament sections">{tabs.map(([id,label])=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)}>{label}{id==='entries'&&entries.length?` (${entries.length})`:''}</button>)}</div>
-  {tab==='overview'&&<div className="tour-page-grid">
-   <section className="tour-page-card"><h2>About this tournament</h2>{t.description?<p>{t.description}</p>:<p className="live-muted">No description added yet. Add one from Edit details so players know the format, rules and what to bring.</p>}
-    <h3>Categories</h3>
-    {!cats.length?<p className="live-muted">No categories yet. Add categories from Edit details before players can enter.</p>:<div className="tour-page-table"><table><thead><tr><th>Category</th><th>Event</th><th>Format</th><th>Entries</th><th>Fee</th></tr></thead><tbody>{cats.map(c=><tr key={c.id}><th>{c.label}</th><td>{c.event_type}{c.kind?` · ${c.kind}`:''}</td><td>{c.format?fmt(c.format):fmt(t.format)}</td><td>{c.entries||0}{c.max_entries?` / ${c.max_entries}`:''}</td><td>{c.fee_paise?inr(c.fee_paise):'Free'}</td></tr>)}</tbody></table></div>}
-   </section>
-   <aside className="tour-page-card"><h2>Prizes</h2>{!prizes.length&&!cats.some(c=>c.prizes?.length)?<p className="live-muted">No prizes listed yet.</p>:<ul className="tour-page-prizes">{prizes.map((p,i)=><li key={i}><b>{POSITION[p.position]||p.position}</b><span>{prizeText(p)}</span></li>)}{cats.flatMap(c=>(c.prizes||[]).map((p,i)=><li key={c.id+i}><b>{c.label} · {POSITION[p.position]||p.position}</b><span>{prizeText(p)}</span></li>))}</ul>}
-    <h2>Organiser</h2><p className="tour-page-org-block">{t.academy_name}</p>
-    <h2>Registration</h2><p className="live-muted">{t.registration_opens?`Opens ${dateLabel(t.registration_opens)}. `:''}{t.registration_closes?`Closes ${dateLabel(t.registration_closes)}.`:'No closing date set.'}</p>
-   </aside>
-  </div>}
-  {tab==='entries'&&<section className="tour-page-card"><div className="tour-page-card-head"><h2>Entries</h2><span className="tour-page-counts">{accepted.length} accepted · {pending.length} waiting · {rejected.length} not playing</span></div>
-   {!entries.length?<p className="live-muted">No entries yet. When a player enters, their name and status appear here.</p>:
-   <div className="tour-page-table"><table><thead><tr><th>Player</th><th>Category</th><th>Entered</th><th>Status</th>{canManage&&pending.length>0&&<th>Decision</th>}</tr></thead><tbody>{entries.map(e=><tr key={e.id}><th>{e.participant_name||e.player_name}{e.seed?<small>Seed {e.seed}</small>:null}</th><td>{catName(e.category_id)}</td><td>{dateLabel(e.created_at)}</td><td><span className={'ui-chip '+(e.status==='accepted'?'green':e.status==='submitted'?'amber':'red')}>{e.status}</span></td>{canManage&&pending.length>0&&<td className="tour-page-decide">{e.status==='submitted'&&<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'rejected'});await load();setNotice('Entry declined.')})}>Decline</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'accepted'});await load();setNotice('Entry accepted.')})}>Accept</button></>}</td>}</tr>)}</tbody></table></div>}
-  </section>}
-  {tab==='draw'&&<section className="tour-page-card tour-page-draw"><DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage}/></section>}
+  <TournamentWorkspace t={t} role={role} cats={cats} entries={entries} prizes={prizes} canManage={canManage} onEdit={onEdit} reload={load}/>
  </div>;
 }

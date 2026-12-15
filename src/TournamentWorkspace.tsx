@@ -1,0 +1,226 @@
+import {useEffect,useMemo,useState} from 'react';
+import {api} from './LiveWorkspace';
+import {dateLabel} from './format-date';
+import {DrawPanel} from './DrawPanel';
+import './tournament-workspace.css';
+
+/* The ten-section tournament workspace. Tab order follows the reference the
+   organiser walked through: Home, Participants, Schedule, Standings, All
+   Results, Statistics, Gallery, Streams, Finances, Settings. Every panel reads
+   live data from the routes that already exist; a panel whose records are not
+   built yet says so instead of inventing rows. */
+
+type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;entries?:number;format?:string|null;prizes?:Prize[]};
+type Prize={position:string;kind:string;amount_paise:number|null;note:string|null};
+type Entry={id:string;status:string;player_name:string;participant_name?:string;category_id:string|null;seed:number|null;created_at:string};
+type T={id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on?:string|null;academy_name:string;entry_fee_paise?:number;description?:string;registration_opens?:string|null;registration_closes?:string|null;entry_scope?:'open'|'club'};
+type GameSet={a:number;b:number};
+type Match={id:string;round:number;position:number;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;score_a:number|null;score_b:number|null;sets:GameSet[]|null;result_type:string|null;status:string;scheduled_at:string|null;court:string;group_label?:string|null};
+type Standing={player_id:string;name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number};
+type Results={format:string;complete:boolean;champion?:string|null;standings?:Standing[];groups?:{group:string;rows:Standing[]}[]|null;rounds?:{round:number;matches:Match[]}[]};
+
+const fmt=(f:string)=>f.replaceAll('_',' ');
+const inr=(p:number)=>'₹'+(p/100).toLocaleString('en-IN');
+const fmtWhen=(iso:string)=>new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const toLocalInput=(iso:string)=>{const d=new Date(iso);const p=(n:number)=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const roundName=(r:number,total:number)=>{const left=total-r+1;if(left===1)return 'Final';if(left===2)return 'Semi-finals';if(left===3)return 'Quarter-finals';return `Round ${r}`};
+const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
+const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
+
+const TABS=[['home','Home'],['participants','Participants'],['schedule','Schedule'],['standings','Standings'],['results','All Results'],['statistics','Statistics'],['gallery','Gallery'],['streams','Streams'],['finances','Finances'],['settings','Settings']] as const;
+type TabId=typeof TABS[number][0];
+
+function Empty({title,copy}:{title:string;copy:string}){return <div className="tour-ws-empty"><b>{title}</b><p>{copy}</p></div>}
+
+/* A fixture row: time and table are editable in place by whoever runs the event. */
+function FixtureRow({m,rounds,canManage,busy,save}:{m:Match;rounds:number;canManage:boolean;busy:boolean;save:(id:string,body:{scheduled_at:string|null;court:string})=>void}){
+ const [open,setOpen]=useState(false);
+ const [at,setAt]=useState(m.scheduled_at?toLocalInput(m.scheduled_at):'');
+ const [court,setCourt]=useState(m.court||'');
+ const done=m.status==='completed';
+ const score=done?(m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`):'';
+ return <div className="tour-ws-fixture">
+  <div className="tour-ws-fixture-main">
+   <span className="tour-ws-fixture-when">{m.scheduled_at?fmtWhen(m.scheduled_at):'Time not set'}</span>
+   <span className="tour-ws-fixture-court">{m.court||'Table not set'}</span>
+   <span className="tour-ws-fixture-players">{m.player_a_name||'Winner of earlier match'} <em>v</em> {m.player_b_name||'Winner of earlier match'}</span>
+   <span className={'ui-chip '+(done?'green':m.status==='bye'?'amber':'')}>{done?score||'Completed':m.status==='bye'?'Bye':'Scheduled'}</span>
+   {done&&m.winner_name?<span className="tour-ws-fixture-winner">{m.winner_name} won</span>:null}
+   {canManage&&!done&&m.status!=='bye'?<button type="button" className="live-secondary" disabled={busy} onClick={()=>setOpen(v=>!v)}>{open?'Close':'Set time'}</button>:null}
+  </div>
+  {open&&canManage?<div className="draw-score-row tour-ws-fixture-edit">
+   <input type="datetime-local" aria-label="Match time" value={at} onChange={e=>setAt(e.target.value)}/>
+   <input type="text" aria-label="Table or court" maxLength={60} placeholder="Table 1" value={court} onChange={e=>setCourt(e.target.value)}/>
+   <button type="button" className="button primary" disabled={busy} onClick={()=>{save(m.id,{scheduled_at:at?new Date(at).toISOString():null,court});setOpen(false)}}>Save fixture</button>
+  </div>:null}
+ </div>;
+}
+
+export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit,reload}:{t:T;role:string;cats:Cat[];entries:Entry[];prizes:Prize[];canManage:boolean;onEdit:()=>void;reload:()=>Promise<void>}){
+ const [tab,setTab]=useState<TabId>('home');
+ const [cat,setCat]=useState<string>('');
+ const [draw,setDraw]=useState<{matches:Match[];draw:{format:string;category_label?:string|null}}|null>(null);
+ const [results,setResults]=useState<Results|null>(null);
+ const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted');
+ const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
+
+ async function run(fn:()=>Promise<void>,ok?:string){setBusy(true);setError('');setNotice('');try{await fn();if(ok)setNotice(ok)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+
+ useEffect(()=>{
+  let live=true;
+  const q=cat?`?category_id=${cat}`:'';
+  setDraw(null);setResults(null);
+  void (async()=>{
+   try{const d=await api('/tournaments/'+t.id+'/draw'+q) as {matches:Match[];draw:{format:string;category_label?:string|null}};if(live)setDraw(d)}catch{/* no draw yet is a normal state */}
+   try{const r=await api('/tournaments/'+t.id+'/results'+q) as Results;if(live)setResults(r)}catch{/* no results yet is a normal state */}
+  })();
+  return ()=>{live=false};
+ },[t.id,cat]);
+
+ const matches=draw?.matches||[];
+ const isRR=(draw?.draw.format||results?.format||t.format)==='round_robin';
+ const roundLabel=(r:number)=>isRR?`Round ${r}`:roundName(r,totalRounds);
+ const totalRounds=matches.length?Math.max(...matches.map(m=>m.round)):0;
+ const completed=matches.filter(m=>m.status==='completed');
+ const next=machesNext(matches);
+ const allResults=useMemo(()=>{
+  const rounds=results?.rounds||[];
+  const flat=rounds.flatMap(r=>r.matches.filter(m=>m.status==='completed').map(m=>({...m,round:r.round})));
+  return flat.sort((a,b)=>b.round-a.round||a.position-b.position);
+ },[results]);
+
+ const stats=useMemo(()=>{
+  const rows=new Map<string,{name:string;played:number;won:number;lost:number;pointsFor:number;pointsAgainst:number;setsFor:number;setsAgainst:number}>();
+  const bump=(name:string)=>rows.get(name)||rows.set(name,{name,played:0,won:0,lost:0,pointsFor:0,pointsAgainst:0,setsFor:0,setsAgainst:0}).get(name)!;
+  for(const m of allResults){
+   if(!m.player_a_name||!m.player_b_name)continue;
+   const a=bump(m.player_a_name),b=bump(m.player_b_name);
+   a.played++;b.played++;
+   const sa=m.sets?.length?m.sets.reduce((n,s)=>n+s.a,0):(m.score_a??0);
+   const sb=m.sets?.length?m.sets.reduce((n,s)=>n+s.b,0):(m.score_b??0);
+   a.pointsFor+=sa;a.pointsAgainst+=sb;b.pointsFor+=sb;b.pointsAgainst+=sa;
+   a.setsFor+=(m.sets||[]).filter(s=>s.a>s.b).length;b.setsFor+=(m.sets||[]).filter(s=>s.b>s.a).length;
+   if(m.winner_name===m.player_a_name){a.won++;b.lost++}else if(m.winner_name===m.player_b_name){b.won++;a.lost++}
+  }
+  return [...rows.values()].sort((x,y)=>y.won-x.won||(y.pointsFor-y.pointsAgainst)-(x.pointsFor-x.pointsAgainst)||x.name.localeCompare(y.name));
+ },[allResults]);
+
+ const fees=useMemo(()=>{
+  let due=0;
+  for(const e of accepted){const c=cats.find(c=>c.id===e.category_id);due+=c?.fee_paise||t.entry_fee_paise||0}
+  return due;
+ },[accepted,cats,t.entry_fee_paise]);
+ const prizeCash=[...prizes,...cats.flatMap(c=>c.prizes||[])].filter(p=>p.kind==='cash').reduce((n,p)=>n+(p.amount_paise||0),0);
+
+ async function saveFixture(id:string,body:{scheduled_at:string|null;court:string}){
+  await run(async()=>{await api('/matches/'+id+'/schedule','PATCH',body);const q=cat?`?category_id=${cat}`:'';const d=await api('/tournaments/'+t.id+'/draw'+q) as {matches:Match[];draw:{format:string}};setDraw(d)},'Fixture saved. Players are notified.');
+ }
+
+ return <div className="tour-ws">
+  <div className="tour-page-tabs tour-ws-tabs" role="tablist" aria-label="Tournament sections">
+   {TABS.map(([id,label])=><button key={id} role="tab" aria-selected={tab===id} onClick={()=>setTab(id)}>{label}{id==='participants'&&entries.length?` (${entries.length})`:''}</button>)}
+  </div>
+  {cats.length>1&&['schedule','standings','results','statistics'].includes(tab)?<div className="tour-ws-cats" role="group" aria-label="Category">
+   <button type="button" className={'ui-chip'+(cat===''?' green':'')} aria-pressed={cat===''} onClick={()=>setCat('')}>All categories</button>
+   {cats.map(c=><button type="button" key={c.id} className={'ui-chip'+(cat===c.id?' green':'')} aria-pressed={cat===c.id} onClick={()=>setCat(c.id)}>{c.label}</button>)}
+  </div>:null}
+  {error?<p className="live-error" role="alert">{error}</p>:null}{notice?<p className="live-notice" role="status">{notice}</p>:null}
+
+  {tab==='home'?<div className="tour-ws-home">
+   <section className="tour-page-card"><h2>About this tournament</h2>
+    {t.description?<p>{t.description}</p>:<p className="live-muted">No description yet. Add one from Settings → Information so players know the format, rules and what to bring.</p>}
+    <h3>Categories</h3>
+    {!cats.length?<p className="live-muted">No categories yet. Add them from Settings → Categories before players can enter.</p>:
+     <div className="tour-page-table"><table><thead><tr><th>Category</th><th>Event</th><th>Format</th><th>Entries</th><th>Fee</th></tr></thead><tbody>{cats.map(c=><tr key={c.id}><th>{c.label}</th><td>{c.event_type}{c.kind?` · ${c.kind}`:''}</td><td>{c.format?fmt(c.format):fmt(t.format)}</td><td>{c.entries||0}{c.max_entries?` / ${c.max_entries}`:''}</td><td>{c.fee_paise?inr(c.fee_paise):'Free'}</td></tr>)}</tbody></table></div>}
+   </section>
+   <aside className="tour-page-card"><h2>Next up</h2>
+    {next?<div className="tour-ws-next"><b>{next.player_a_name||'TBD'} <em>v</em> {next.player_b_name||'TBD'}</b><span>{next.scheduled_at?fmtWhen(next.scheduled_at):'Time not set'}{next.court?` · ${next.court}`:''}</span><small>{roundLabel(next.round)}</small></div>:
+     <p className="live-muted">{matches.length?'Every fixture has been played.':'No fixtures yet. Accept entries, then draw the matches from the Draw & scoring panel.'}</p>}
+    <h2>Progress</h2>
+    <dl className="tour-ws-facts"><div><dt>Fixtures</dt><dd>{matches.length}</dd></div><div><dt>Played</dt><dd>{completed.length}</dd></div><div><dt>Entries</dt><dd>{accepted.length} accepted · {pending.length} waiting</dd></div><div><dt>Champion</dt><dd>{results?.champion||'Not decided'}</dd></div></dl>
+    <h2>Organiser</h2><p className="tour-page-org-block">{t.academy_name}</p>
+   </aside>
+  </div>:null}
+
+  {tab==='participants'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Participants</h2><span className="tour-page-counts">{accepted.length} accepted · {pending.length} waiting · {entries.filter(e=>e.status==='rejected'||e.status==='withdrawn').length} not playing</span></div>
+   {!entries.length?<Empty title="No entries yet" copy="When a player enters, their name, category and status appear here. Entry details are filled from the player's profile."/>:
+    <div className="tour-page-table"><table><thead><tr><th>Player</th><th>Category</th><th>Entered</th><th>Status</th>{canManage&&pending.length>0?<th>Decision</th>:null}</tr></thead><tbody>{entries.map(e=><tr key={e.id}><th>{e.participant_name||e.player_name}{e.seed?<small>Seed {e.seed}</small>:null}</th><td>{catName(e.category_id)}</td><td>{dateLabel(e.created_at)}</td><td><span className={'ui-chip '+(e.status==='accepted'?'green':e.status==='submitted'?'amber':'red')}>{e.status}</span></td>{canManage&&pending.length>0?<td className="tour-page-decide">{e.status==='submitted'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'rejected'});await reload()},'Entry declined.')}>Decline</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'accepted'});await reload()},'Entry accepted.')}>Accept</button></>:null}</td>:null}</tr>)}</tbody></table></div>}
+  </section>:null}
+
+  {tab==='schedule'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Schedule</h2><span className="tour-page-counts">{matches.length} fixtures · {completed.length} played</span></div>
+   {!matches.length?<Empty title="No fixtures yet" copy="The schedule appears once the draw is generated. Accept the entries, then generate the draw from the Draw & scoring panel."/>:
+    [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b).map(r=><div key={r} className="tour-ws-round">
+     <h3>{roundLabel(r)}<small>{matches.filter(m=>m.round===r).length} fixtures</small></h3>
+     {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)}/>)}
+    </div>)}
+   {canManage?<div className="tour-ws-draw"><h3>Draw &amp; scoring<small>The bracket, the score entry and the fixtures for this event</small></h3>
+    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage}/>
+   </div>:null}
+  </section>:null}
+
+  {tab==='standings'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Standings</h2><span className="tour-page-counts">{results?.format?fmt(results.format):'No draw yet'}</span></div>
+   {!results?<Empty title="No standings yet" copy="Standings are calculated from played matches. Generate the draw, then record results."/>:
+    results.format==='round_robin'?
+     <StandingTable rows={results.standings||[]}/>
+    :results.format==='groups_elimination'?
+     <div className="tour-ws-groups">{(results.groups||[]).map(g=><div key={g.group}><h3>Group {g.group}</h3><StandingTable rows={g.rows}/></div>)}</div>
+    :<div className="tour-ws-knockout"><p className="live-muted">A knockout event has no table. The bracket decides who advances; the winner is the champion.</p>{results.champion?<p className="tour-ws-champion">Champion: <b>{results.champion}</b></p>:null}</div>}
+  </section>:null}
+
+  {tab==='results'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>All results</h2><span className="tour-page-counts">{allResults.length} played</span></div>
+   {!allResults.length?<Empty title="No results recorded" copy="Every completed match appears here with its score, in reverse round order."/>:
+    <div className="tour-page-table"><table><thead><tr><th>Round</th><th>Match</th><th>Score</th><th>Winner</th></tr></thead><tbody>{allResults.map((m,i)=><tr key={i}><td>{roundLabel(m.round)}</td><td>{m.player_a_name||'—'} v {m.player_b_name||'—'}</td><td>{m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`}</td><th>{m.winner_name||'—'}{m.result_type&&m.result_type!=='played'?<small>{m.result_type}</small>:null}</th></tr>)}</tbody></table></div>}
+  </section>:null}
+
+  {tab==='statistics'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Statistics</h2><span className="tour-page-counts">read from {allResults.length} played matches</span></div>
+   {!stats.length?<Empty title="Nothing to count yet" copy="Statistics are built from recorded results: matches played, won and lost, and points for and against."/>:
+    <div className="tour-page-table"><table><thead><tr><th>Player</th><th>P</th><th>W</th><th>L</th><th>Points for</th><th>Points against</th><th>Diff</th></tr></thead><tbody>{stats.map(s=><tr key={s.name}><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.lost}</td><td>{s.pointsFor}</td><td>{s.pointsAgainst}</td><td>{s.pointsFor-s.pointsAgainst>0?'+':''}{s.pointsFor-s.pointsAgainst}</td></tr>)}</tbody></table></div>}
+  </section>:null}
+
+  {tab==='gallery'?<section className="tour-page-card"><h2>Gallery</h2><Empty title="No photos yet" copy="Tournament photos will live here: upload them per event and choose which ones show on the public page."/></section>:null}
+  {tab==='streams'?<section className="tour-page-card"><h2>Streams</h2><Empty title="No streams yet" copy="A stream link per table or per court, with the live one pinned to the top of the public page."/></section>:null}
+
+  {tab==='finances'?<section className="tour-page-card"><h2>Finances</h2>
+   <dl className="tour-ws-facts">
+    <div><dt>Entry fees due</dt><dd>{inr(fees)}</dd></div>
+    <div><dt>From</dt><dd>{accepted.length} accepted entries</dd></div>
+    <div><dt>Prizes promised</dt><dd>{prizeCash?inr(prizeCash):'None in cash'}</dd></div>
+   </dl>
+   <Empty title="No ledger yet" copy="Payments run in test mode today. The fee ledger, refunds and prize payouts arrive with the finances records; nothing here is recorded as paid."/>
+  </section>:null}
+
+  {tab==='settings'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Settings</h2><span className="tour-page-counts">one hub for everything this event owns</span></div>
+   <div className="tour-ws-settings">
+    <SettingsCard title="Information" note="Name, dates, venue, description and the public page" state="Open" action={canManage?{label:'Edit details',run:onEdit}:undefined}/>
+    <SettingsCard title="Categories" note={cats.length?`${cats.length} categories, each with its own event type and fee`:'No categories yet'} state={cats.length?'Open':'Empty'}/>
+    <SettingsCard title="Venues" note="Venues and their courts, with the table count the schedule uses" state="Stage 2"/>
+    <SettingsCard title="Payments" note={t.entry_fee_paise?`Entry fee ${inr(t.entry_fee_paise)}, test mode`:'Free entry'} state="Open"/>
+    <SettingsCard title="Roles" note="Co-organisers and umpires per table" state="Stage 3"/>
+    <SettingsCard title="Branding" note="Event colours and logo on the public page" state="Not built"/>
+    <SettingsCard title="Sponsors" note="Sponsor logos and their placement" state="Not built"/>
+    <SettingsCard title="Plan and payments" note="This tournament is free to run; academy plans live in the partner workspace" state="Open"/>
+    <SettingsCard title="More options" note="Registration rules, entry limits, seed tiebreaks" state="Stage 4"/>
+   </div>
+  </section>:null}
+ </div>;
+}
+
+function machesNext(matches:Match[]):Match|null{
+ const open=matches.filter(m=>m.status==='scheduled'&&m.player_a_name&&m.player_b_name);
+ if(!open.length)return null;
+ return open.sort((a,b)=>(a.scheduled_at?Date.parse(a.scheduled_at):Infinity)-(b.scheduled_at?Date.parse(b.scheduled_at):Infinity)||a.round-b.round||a.position-b.position)[0];
+}
+
+function StandingTable({rows}:{rows:Standing[]}){
+ if(!rows.length)return <p className="live-muted">No played matches in this group yet.</p>;
+ return <div className="tour-page-table"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th><th>For</th><th>Against</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.player_id}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td><b>{r.points}</b></td><td>{r.points_for}</td><td>{r.points_against}</td></tr>)}</tbody></table></div>;
+}
+
+function SettingsCard({title,note,state,action}:{title:string;note:string;state:string;action?:{label:string;run:()=>void}}){
+ const done=state==='Open'||state==='Empty';
+ return <div className={'tour-ws-setting'+(done?'':' is-pending')}>
+  <div><b>{title}</b><span>{note}</span></div>
+  <div className="tour-ws-setting-side">{action?<button type="button" className="live-secondary" onClick={action.run}>{action.label}</button>:<span className={'ui-chip '+(done?'green':'amber')}>{state}</span>}</div>
+ </div>;
+}
