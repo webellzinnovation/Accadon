@@ -455,3 +455,23 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
  .ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .ap .ap-renewal>span{white-space:normal!important}
 }
+
+/* ---------- consistency sweep: radius, secondary buttons, cards, chips ---------- */
+:root{--rm-pill:var(--rm-radius)}
+.button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
+.ap-row-actions>*,.workspace-primary,.ap-sheet button,.app-dialog button{
+ border-radius:var(--rm-radius)!important;
+}
+.button:not(.primary),.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,
+.ap-row-actions .live-secondary{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
+}
+.ap .ap-figures article,.ap-figures article{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:var(--rm-shadow-soft)!important;
+}
+/* one accent: state chips are neutral pale, attention is an outline, lime stays for the action */
+.ap .ap-renewal>span,.ap .ap-paid,.ap .ap-neutral,.ap .ap-unpaid{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
+}
+.ap .ap-renewal>span{border:2px solid var(--rm-ink)!important}
