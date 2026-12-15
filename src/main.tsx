@@ -17,6 +17,8 @@ import './styles.css';
 import './app-theme.css';
 import './kit-tokens.css';
 import './kit-workspace.css';
+import './concept-dashboard.css';
+import './academy-dashboard.css';
 import './glass-theme.css';
 import './dark-theme.css';
 import './overview-concept.css';

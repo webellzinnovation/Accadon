@@ -768,6 +768,45 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const packageInput=z.object({name:z.string().trim().min(2).max(120),day_type:z.enum(['weekdays','weekend','all']),weekly_sessions:z.number().int().min(1).max(14),monthly_sessions:z.number().int().min(1).max(62),preferred_slot:z.enum(['morning','evening','mixed']).default('mixed'),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).default(''),academy_id:z.uuid().optional()});
  const packagePatch=z.object({name:z.string().trim().min(2).max(120).optional(),day_type:z.enum(['weekdays','weekend','all']).optional(),weekly_sessions:z.number().int().min(1).max(14).optional(),monthly_sessions:z.number().int().min(1).max(62).optional(),preferred_slot:z.enum(['morning','evening','mixed']).optional(),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).optional(),active:z.boolean().optional()});
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
+ router.get('/academy/dashboard',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+  const one=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
+  const today=new Date().toISOString().slice(0,10);
+  const scope='($1::uuid IS NULL OR academy_id=$1)';
+  const players=await one(`SELECT pp.id,pp.display_name,pp.photo_url,m.status AS membership_status,ppp.renewal_date,ppp.payment_status,pk.name AS package_name,pk.monthly_sessions,
+    (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present' AND r.session_date>=COALESCE(ppp.start_date,CURRENT_DATE-30)) AS sessions_used,
+    (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed
+   FROM player_profiles pp
+   JOIN academy_memberships m ON m.profile_id=pp.id AND (${scope.replace('academy_id','m.academy_id')}) AND m.status='active'
+   LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
+   LEFT JOIN academy_packages pk ON pk.id=ppp.package_id
+   ORDER BY pp.display_name LIMIT 200`,[acad]);
+  const rows=players.map((p2:Record<string,unknown>)=>{
+   const renewal=p2.renewal_date?String(p2.renewal_date).slice(0,10):null;
+   const due=renewal?Math.round((new Date(renewal+'T00:00:00').getTime()-new Date(today+'T00:00:00').getTime())/86400000):null;
+   const monthly=Number(p2.monthly_sessions||0),used=Number(p2.sessions_used||0);
+   return {id:p2.id,name:p2.display_name,photo_url:p2.photo_url||null,package_name:p2.package_name||null,
+    sessions_left:monthly?Math.max(0,monthly-used):null,renewal_date:renewal,days_to_renewal:due,
+    paid:p2.payment_status==='paid',assessed:!!p2.last_assessed};
+  });
+  const money=await one(`SELECT to_char(date_trunc('month',paid_at),'YYYY-MM') AS month,sum(amount_paise)::int AS paise FROM payments WHERE status='paid' AND paid_at>now()-interval '6 months' AND (${scope.replace('academy_id','academy_id')}) GROUP BY 1 ORDER BY 1`,[acad]);
+  const unpaid=await one(`SELECT COALESCE(sum(amount_paise),0)::int AS paise,count(*)::int AS n FROM payments WHERE status<>'paid' AND (${scope})`,[acad]);
+  const attendance=await one(`SELECT count(*)::int AS marked, count(*) FILTER (WHERE status='present')::int AS present FROM attendance_records WHERE session_date=$2 AND (${scope})`,[acad,today]);
+  const batches=await one(`SELECT b.id,b.name,b.sport,b.schedule_label,b.venue,u.display_name AS coach_name,
+    (SELECT count(*)::int FROM batch_members bm WHERE bm.batch_id=b.id) AS members,
+    (SELECT count(*)::int FROM attendance_records r WHERE r.batch_id=b.id AND r.session_date=$2 AND r.status='present') AS present_today
+   FROM batches b LEFT JOIN app_users u ON u.id=b.coach_id WHERE (${scope.replace('academy_id','b.academy_id')}) ORDER BY b.created_at DESC LIMIT 12`,[acad]);
+  const totals={players:rows.length,
+   expiring:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal>=0&&r.days_to_renewal<=7).length,
+   overdue:rows.filter((r:{days_to_renewal:number|null})=>r.days_to_renewal!==null&&r.days_to_renewal<0).length,
+   unpaid:rows.filter((r:{paid:boolean})=>!r.paid).length,
+   unassessed:rows.filter((r:{assessed:boolean})=>!r.assessed).length,
+   present_today:attendance[0]?.present||0,marked_today:attendance[0]?.marked||0};
+  type PlayerRow={name:string;paid:boolean;days_to_renewal:number|null;assessed:boolean;renewal_date:string|null};
+  const needs=(rows as PlayerRow[]).filter(r=>!r.paid||(r.days_to_renewal!==null&&r.days_to_renewal<=7)||!r.assessed)
+   .map(r=>({name:r.name,reason:!r.paid?'Payment unpaid':(r.days_to_renewal!==null&&r.days_to_renewal<0)?'Renewal overdue':(r.days_to_renewal!==null&&r.days_to_renewal<=7)?'Renews in '+r.days_to_renewal+' days':'Never assessed',renewal_date:r.renewal_date}))
+   .slice(0,8);
+  res.json({totals,money:{months:money.map((m:{month:string})=>m.month),paise:money.map((m:{paise:number})=>m.paise||0),unpaid_paise:unpaid[0]?.paise||0,unpaid_count:unpaid[0]?.n||0},batches,players:rows,needs});
+ }catch(e){next(e)}});
  router.get('/packages',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);res.json({packages:(await pool!.query('SELECT p.*,(SELECT count(*)::int FROM player_packages pp WHERE pp.package_id=p.id AND pp.status=$2) AS subscribers FROM academy_packages p WHERE ($1::uuid IS NULL OR p.academy_id=$1) ORDER BY p.created_at DESC LIMIT 200',[a.role==='superadmin'?null:a.academy_id,'active'])).rows})}catch(e){next(e)}});
  router.post('/packages',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const i=packageInput.parse(req.body);const academyId=a.role==='superadmin'?i.academy_id:a.academy_id;if(!academyId)throw new HttpError(422,'Select an academy.');const id=randomUUID();await transaction(pool!,async c=>{await c.query('INSERT INTO academy_packages(id,academy_id,name,day_type,weekly_sessions,monthly_sessions,preferred_slot,price_paise,description) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[id,academyId,i.name,i.day_type,i.weekly_sessions,i.monthly_sessions,i.preferred_slot,i.price_paise??null,i.description]);await audit(c,a,'package_created',id,academyId)});res.status(201).json({id})}catch(e){next(e)}});
  router.patch('/packages/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);const i=packagePatch.parse(req.body);const p=(await pool!.query('SELECT * FROM academy_packages WHERE id=$1',[id])).rows[0];if(!p)throw new HttpError(404,'Package not found.');if(a.role==='academy_admin'&&p.academy_id!==a.academy_id)throw new HttpError(403,'This package is outside your academy.');await transaction(pool!,async c=>{await c.query('UPDATE academy_packages SET name=COALESCE($2,name),day_type=COALESCE($3,day_type),weekly_sessions=COALESCE($4,weekly_sessions),monthly_sessions=COALESCE($5,monthly_sessions),preferred_slot=COALESCE($6,preferred_slot),price_paise=CASE WHEN $7::boolean THEN $8 ELSE price_paise END,description=COALESCE($9,description),active=COALESCE($10,active) WHERE id=$1',[id,i.name??null,i.day_type??null,i.weekly_sessions??null,i.monthly_sessions??null,i.preferred_slot??null,i.price_paise!==undefined,i.price_paise??null,i.description??null,i.active??null]);await audit(c,a,'package_updated',id,p.academy_id)});res.json({saved:true})}catch(e){next(e)}});

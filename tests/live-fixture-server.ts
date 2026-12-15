@@ -55,6 +55,14 @@ await query("INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) V
 const co2=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'coach@example.test','Kavya Coach',$2,'coach',$3)",[co2,h,dAcad]);
 const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Hall A')",[bt,dAcad,co2]);
 await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT gen_random_uuid(),$1,id,$2 FROM academy_memberships WHERE academy_id=$3 AND sport='table_tennis'",[bt,dAdm,dAcad]);
+// Active members on packages so the academy dashboard shows real rows.
+await query("UPDATE academy_memberships SET status='active',accepted_at=now() WHERE academy_id=$1 AND status='requested'",[dAcad]);
+{const pk=randomUUID();await query("INSERT INTO academy_packages(id,academy_id,name,day_type,weekly_sessions,monthly_sessions,preferred_slot,price_paise,description) VALUES($1,$2,'Weekday Foundation','weekdays',3,12,'morning',350000,'Three weekday sessions a month')",[pk,dAcad]);
+ const mems=(await query("SELECT id,profile_id FROM academy_memberships WHERE academy_id=$1 AND status='active'",[dAcad])).rows as {id:string;profile_id:string}[];
+ for(const [i,m] of mems.entries())await query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE-24,CURRENT_DATE+$5::int,$6,$7,$8)",[randomUUID(),dAcad,m.id,pk,6-i*4,350000,i%3?'paid':'pending',dAdm]);
+ const ent=(await query("SELECT e.id,e.tournament_id,e.player_id FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id WHERE t.academy_id=$1 LIMIT 1",[dAcad])).rows[0] as {id:string;tournament_id:string;player_id:string}|undefined;
+ if(ent){for(const back of [10,40,70])await query("INSERT INTO payments(id,academy_id,tournament_id,entry_id,account_id,amount_paise,currency,status,paid_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,350000,'INR','paid',now()-($5||' days')::interval)",[dAcad,ent.tournament_id,ent.id,ent.player_id,String(back)]);
+  await query("INSERT INTO payments(id,academy_id,tournament_id,entry_id,account_id,amount_paise,currency,status) VALUES(gen_random_uuid(),$1,$2,$3,$4,350000,'INR','created')",[dAcad,ent.tournament_id,ent.id,ent.player_id])}}
 // A coach who also umpires: the umpire page must appear whatever the base role.
 await query("INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) VALUES($1,$2,'umpire',$3)",[rrT,co2,t2]);
 }
