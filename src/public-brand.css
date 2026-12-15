@@ -1,0 +1,18 @@
+/* The event's own colours and sponsors on the public page. Falls back to the
+   Accadon palette when the organiser has not set any. */
+.pub-t2{--pub-brand:#7b46f8;--pub-accent:#fb6400}
+.pub-t2 .pub-hero h1{color:inherit}
+.pub-brand-logo{width:72px;height:72px;object-fit:contain;border-radius:14px;background:#fff;padding:8px;margin:0 0 10px;box-shadow:0 2px 10px rgba(15,23,42,.12)}
+.pub-t2 .pub-status{background:var(--pub-brand);color:#fff;border-color:transparent}
+.pub-t2 .pub-hero-cta .button.primary{background:var(--pub-accent);border-color:var(--pub-accent)}
+.pub-t2 .tour-detail-tabs button[aria-selected=true]{color:var(--pub-brand);border-bottom-color:var(--pub-brand)}
+.pub-t2 .pub-bar{border-top:3px solid var(--pub-brand)}
+.pub-sponsors{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;margin:12px 0}
+.pub-sponsors-label{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b}
+.pub-sponsors ul{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0;padding:0}
+.pub-sponsors li a,.pub-sponsors li span{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#1e293b}
+.pub-sponsors img{height:34px;width:auto;max-width:140px;object-fit:contain}
+.pub-sponsors b{font-size:14px;font-weight:700;color:#1e293b}
+.pub-sponsors.is-footer{background:#f8fafc}
+.pub-sponsors.is-court{border-style:dashed;border-color:var(--pub-brand)}
+@media(max-width:650px){.pub-sponsors{padding:10px 12px}.pub-sponsors img{height:28px}}

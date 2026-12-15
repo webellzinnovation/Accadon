@@ -1,3 +1,5 @@
+import './public-brand.css';
+import {SponsorStrip} from './SponsorStrip';
 import {useEffect,useState} from 'react';
 import {dateLabel as dLabel,dateRangeLabel} from './format-date';
 import {setPublicPage} from './theme';
@@ -9,7 +11,7 @@ type PStanding={name:string;played:number;won:number;drawn:number;lost:number;po
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
 type PPrize={position:string;kind:string;amount_paise:number|null;image:string|null;note:string};
 type PCat={id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null;format?:string|null;prizes?:PPrize[]};
-type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null};categories:PCat[];tournament_prizes?:PPrize[];category_draws?:{category_id:string;format:string;groups:PData['groups'];matches:PData['matches'];standings:PData['standings'];champion:PData['champion']}[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null;brand_primary:string;brand_accent:string;brand_logo:string|null};sponsors:{id:string;name:string;url:string;logo:string|null;placement:'header'|'footer'|'court'}[];categories:PCat[];tournament_prizes?:PPrize[];category_draws?:{category_id:string;format:string;groups:PData['groups'];matches:PData['matches'];standings:PData['standings'];champion:PData['champion']}[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
 const fmt=(f:string)=>f.replaceAll('_',' ');
@@ -135,11 +137,13 @@ export function PublicTournament({id}:{id:string}){
  const chipText=t.status==='completed'?'Completed':live?'Live now':regOpen(t)?'Open for entries':'Published';
  const dateText=dateRangeLabel(t.starts_on,t.ends_on);
  const catLabel=(id:string)=>data.categories.find(c=>c.id===id)?.label||'Category';
- return <main className="simple-page pub-t pub-t2">
+ const brand=t.brand_primary||undefined, accent=t.brand_accent||undefined;
+ return <main className="simple-page pub-t pub-t2" style={{['--pub-brand' as string]:brand,['--pub-accent' as string]:accent} as React.CSSProperties}>
   <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>
   <header className="pub-hero">
    <div className="pub-hero-main">
     <div className="pub-hero-top"><span className={`pub-status ${chipCls}`}>{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</div>
+    {t.brand_logo?<img className="pub-brand-logo" src={t.brand_logo} alt=""/>:null}
     <h1>{t.name}</h1>
     <ul className="pub-facts">
      <li><KitIcon name="target"/>{sportName(t.sport)}</li>
@@ -156,6 +160,7 @@ export function PublicTournament({id}:{id:string}){
     <button type="button" className="button pub-share" onClick={share}>{copied?'Link copied':'Share'}</button>
    </div>
   </header>
+  <SponsorStrip sponsors={data.sponsors||[]} where="header"/>
   <div className="pub-bar">
    {cds.length>0&&<div className="pub-cats" role="tablist" aria-label="Categories">{data.drawn&&<button role="tab" aria-selected={activeCat===''} onClick={()=>setCat('')}>All</button>}{cds.map(c=><button key={c.category_id} role="tab" aria-selected={activeCat===c.category_id} onClick={()=>setCat(c.category_id)}>{catLabel(c.category_id)}</button>)}</div>}
    <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{TAB_LABEL[x]}</button>)}</div>
@@ -168,6 +173,8 @@ export function PublicTournament({id}:{id:string}){
     {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>}
    </div>:<PubPanel data={view} tab={tab}/>}
   </section>
+  <SponsorStrip sponsors={data.sponsors||[]} where="court"/>
+  <SponsorStrip sponsors={data.sponsors||[]} where="footer"/>
   <p className="pub-t-foot">Public tournament page by Accadon. Entries and scoring are managed by the organizer; contact the academy for corrections.</p>
   <a className="button primary" href={import.meta.env.BASE_URL}>Run your own tournament <KitIcon name="arrow"/></a>
  </main>;
