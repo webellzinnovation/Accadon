@@ -45,7 +45,7 @@
 .ap-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center}
 .ap-toggle{display:flex;border:1px solid var(--surface-line);border-radius:var(--radius-input);overflow:hidden}
 .ap-toggle button{border:0;background:var(--surface-card);padding:0 var(--space-3);min-height:var(--control-sm);font-size:var(--text-muted);font-weight:600;color:var(--ink-muted);cursor:pointer}
-.ap-toggle button[aria-pressed=true]{background:var(--brand-deep);color:var(--palette-fff)}
+.ap-toggle button[aria-pressed=true]{background:var(--ink-strong);color:var(--palette-fff)}
 .ap-toggle b{margin-left:var(--space-1)}
 .ap-status{margin:0;font-size:var(--text-muted);color:var(--ink-muted)}
 .ap-filters{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:end;background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);padding:var(--space-3)}
@@ -75,9 +75,9 @@
 .ap-figures strong{font-family:var(--font-head);font-size:var(--text-h2);color:var(--ink-strong);font-variant-numeric:tabular-nums}
 .ap-figures span{font-size:var(--text-label);color:var(--ink-faint);line-height:1.35}
 .ap-tabs{display:flex;gap:var(--space-1);flex-wrap:wrap}
-.ap-tabs button{border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-input);min-height:var(--control-sm);padding:0 var(--space-3);font-size:var(--text-muted);font-weight:600;color:var(--ink-muted);cursor:pointer}
-.ap-tabs button[aria-selected=true],.ap-tabs button[aria-pressed=true]{background:var(--brand-deep);color:var(--palette-fff);border-color:var(--brand-deep)}
-.ap-tabs b{margin-left:var(--space-1)}
+.ap-tabs button{border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-input);min-height:var(--control-sm);padding:0 var(--space-3);font-size:var(--text-muted);font-weight:600;color:var(--ink-strong);cursor:pointer}
+.ap-tabs button[aria-selected=true],.ap-tabs button[aria-pressed=true]{background:var(--ink-strong);color:var(--palette-fff);border-color:var(--ink-strong)}
+.ap-tabs b{margin-left:var(--space-1);color:inherit}
 .ap-tabs-small button{min-height:var(--control-sm);font-size:var(--text-label)}
 .ap-table{overflow-x:auto;background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card)}
 .ap-table table{width:100%;border-collapse:collapse;font-size:var(--text-small)}

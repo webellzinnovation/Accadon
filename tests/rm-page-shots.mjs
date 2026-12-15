@@ -28,7 +28,10 @@ try{
      const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')continue;
      const t=(el.textContent||'').trim();
      if(el.children.length===0&&t&&cs.whiteSpace!=='normal'){const lh=parseFloat(cs.lineHeight),r=el.getBoundingClientRect(),mh=parseFloat(cs.minHeight)||0;if(lh>0&&r.height>lh*1.6&&r.height>mh+1)out.push('WRAP '+t.slice(0,32));}
-     if(el.scrollWidth>el.clientWidth+1&&el.clientWidth>0&&cs.overflowX==='visible'&&cs.overflowX!=='clip')out.push('OVER '+String(el.className).slice(0,28)+' '+t.slice(0,24));
+     if(el.scrollWidth>el.clientWidth+1&&el.clientWidth>0&&cs.overflowX!=='hidden'&&cs.overflowX!=='clip'){
+      const ell=cs.textOverflow==='ellipsis';
+      out.push((ell?'ELLIPSIS ':'OVER ')+String(el.className).slice(0,24)+' '+t.slice(0,22)+' '+el.scrollWidth+'/'+el.clientWidth);
+     }
     }
     return out.slice(0,8);
    });

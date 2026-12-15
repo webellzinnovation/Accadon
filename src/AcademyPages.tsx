@@ -229,9 +229,9 @@ export function AssessmentsPage(){
      <Avatar name={r.name} gender={r.gender} size={28}/>
      <div className="ap-row-main">
       <p className="ap-row-name"><b>{r.name}</b></p>
-      <p className="ap-row-sub">{r.level}{r.rating?' · '+r.rating+'/5':''} · {r.last_assessed?'last assessed '+dateOr(r.last_assessed,''):'no assessment recorded yet'}{r.last_coach?' · coach '+r.last_coach:''}</p>
+      <p className="ap-row-sub">{r.level}{r.rating?' · '+r.rating+'/5':''} · {r.last_assessed?'last assessed '+dateOr(r.last_assessed,''):'no rating yet'}{r.last_coach?' · coach '+r.last_coach:''}</p>
       <p className="ap-row-sub">{r.logs} log{r.logs===1?'':'s'} · {r.next_focus||'No focus recorded'}</p>
-      <p className="ap-row-sub ap-row-state-inline">{r.unlocked?'Reviews open for weekly reviews':'Weekly reviews open at Intermediate'}</p>
+      <p className="ap-row-sub ap-row-state-inline">{r.unlocked?'Reviews open':'Reviews at Intermediate'}</p>
      </div>
      <span className={'ap-row-state '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
      <button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>
@@ -252,6 +252,14 @@ export function AssessmentsPage(){
 }
 
 /* ---------------- Subscriptions ---------------- */
+/* One honest short line per cycle: never a negative count, never an arrow range. */
+const cycleLine=(r:{renewal_date:string|null;days_to_renewal:number|null;sessions_left:number|null;monthly_sessions:number|null;package_name:string|null})=>{
+ if(!r.package_name)return 'Add a package to start their cycle';
+ const d=r.days_to_renewal;
+ const when=d===null?'Renewal date not set':d<0?Math.abs(d)+' days overdue':d===0?'Renews today':d+' days to renewal';
+ const left=r.sessions_left===null?'sessions not tracked':r.sessions_left+' of '+(r.monthly_sessions??0)+' sessions left';
+ return when+' · '+left;
+};
 export function SubscriptionsPage(){
  type Row={id:string;name:string;package_name:string|null;monthly_sessions:number|null;sessions_left:number|null;start_date:string|null;renewal_date:string|null;days_to_renewal:number|null;fee_paise:number|null;paid:boolean};
  type Pack={id:string;name:string;day_type:string;weekly_sessions:number;monthly_sessions:number;price_paise:number|null;subscribers:number};
@@ -283,11 +291,12 @@ export function SubscriptionsPage(){
      <ul>{rows.map(r=><li key={r.id} className="ap-list-row">
       <Avatar name={r.name} size={28}/>
       <div className="ap-row-main">
-       <p className="ap-row-name"><b>{r.name}</b><small>{r.package_name||'No package'}</small></p>
-       <p className="ap-row-sub">{dateOr(r.start_date,'Cycle start not set')} → {dateOr(r.renewal_date,'renewal not set')}{r.days_to_renewal!==null?' · '+(r.days_to_renewal<0?Math.abs(r.days_to_renewal)+' days overdue':r.days_to_renewal===0?'renews today':r.days_to_renewal+' days to renewal'):''}</p>
-       <p className="ap-row-sub">{r.sessions_left===null?'Sessions not tracked':r.sessions_left+' of '+(r.monthly_sessions??0)+' left'}</p>
+       <p className="ap-row-name"><b>{r.name}</b></p>
+       <p className="ap-row-sub">{r.package_name||'No package'}</p>
+       <p className="ap-row-sub">{cycleLine(r)}</p>
       </div>
-      <div className="ap-row-end"><b>{r.fee_paise===null?'—':rupees(r.fee_paise)}</b><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></div>
+      {r.package_name?<div className="ap-row-end"><b>{r.fee_paise===null?'No fee set':rupees(r.fee_paise)}</b><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></div>
+       :<div className="ap-row-end"><span className="ap-neutral">No package</span></div>}
      </li>)}</ul>
     </div>}
   </>:<>
@@ -327,6 +336,7 @@ export function MyAccountPage({onSignOut}:{onSignOut:()=>void}){
   <PageHead title={<>My <em className="ap-em">account</em></>} sub="Your sign-in, the academy behind this workspace, and the plan it runs on"/>
   {flash&&<p className="ap-flash" role="status">{flash}</p>}
   <div className="ap-acct">
+   <div className="ap-acct-side">
    <article className="ap-acct-card">
     <header><h2>Profile</h2><span className="ap-count">Signed in</span></header>
     <div className="ap-acct-who"><Avatar name={me.user.display_name} size={64}/><div><b>{me.user.display_name}</b><small>{ROLE_LABEL[me.user.role]||me.user.role}</small></div></div>
@@ -339,12 +349,6 @@ export function MyAccountPage({onSignOut}:{onSignOut:()=>void}){
      <button className="button primary" disabled={saving}>{saving?'Saving…':'Save name'}</button>
     </form>
    </article>
-   <article className="ap-acct-card">
-    <header><h2>Session</h2></header>
-    <p className="ap-acct-empty">Signed in as {me.user.email}. Signing out ends this session on this device only.</p>
-    <button type="button" className="live-secondary ap-acct-signout" onClick={onSignOut}>Sign out</button>
-   </article>
-   <div className="ap-acct-side">
     <article className="ap-acct-card">
      <header><h2>Academy</h2><span className={ac?.published?'ap-paid':'ap-neutral'}>{ac?(ac.published?'Live':'Not published'):'None'}</span></header>
      <dl className="ap-acct-facts">
@@ -352,6 +356,12 @@ export function MyAccountPage({onSignOut}:{onSignOut:()=>void}){
       <div><dt>City</dt><dd>{ac?.city||'Not set'}</dd></div>
       <div><dt>Setup</dt><dd>{ac?.onboarding_step?ac.onboarding_step.replace(/_/g,' '):'Complete'}</dd></div>
      </dl>
+    </article>
+   </div>
+   <div className="ap-acct-side">
+    <article className="ap-acct-card">
+     <header><h2>Session</h2><span className="ap-neutral">{ROLE_LABEL[me.user.role]||me.user.role}</span></header>
+     <div className="ap-acct-line"><span>Signed in as <b>{me.user.email}</b>. Signing out ends this session on this device only.</span><button type="button" className="live-secondary ap-acct-signout" onClick={onSignOut}>Sign out</button></div>
     </article>
     <article className="ap-acct-card">
      <header><h2>Plan</h2>{plan?.subscription?<span className="ap-paid">{plan.subscription.status==='active'?'Active':plan.subscription.status}</span>:<span className="ap-neutral">Not set</span>}</header>

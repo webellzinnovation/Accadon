@@ -1243,3 +1243,14 @@ dialog.app-dialog[data-scroll-end="more"]{
  .ap .ap-figures article strong{font-size:18px!important}
  .ap .ap-row-name b{font-size:14px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
+/* the session card closes on one line: the paragraph and its control share the line */
+.ap .ap-acct-line{margin:0!important;font-size:13px!important;line-height:1.45!important;color:var(--ur-grey)!important;display:block!important}
+.ap .ap-acct-line b{color:var(--ur-black)!important;font-weight:700!important;overflow-wrap:anywhere!important}
+.ap .ap-acct-line .ap-acct-signout{margin-left:var(--ur-md)!important;display:inline-flex!important;align-items:center!important;vertical-align:middle!important}
+/* five figure cards stay one consistent grid: no card stretches to fill a row */
+.ap .ap-figures article:nth-child(5){grid-column:auto!important}
+@media (max-width:899px){.ap .ap-figures{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:650px){.ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.ap .ap-acct-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-lg)!important;flex-wrap:wrap!important}
+.ap .ap-acct-line>span{flex:1 1 220px!important;min-width:0!important}
+.ap .ap-acct-line .ap-acct-signout{margin-left:auto!important;flex:0 0 auto!important}
