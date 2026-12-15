@@ -93,6 +93,8 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  },[t.id,cat,reloadTick]);
 
  const matches=draw?.matches||[];
+ /* whose path this is: the entrant's own name, or the children's when a family entered */
+ const ownNames=[...new Set(entries.map(e=>e.participant_name||e.player_name).filter(Boolean))] as string[];
  const isRR=(draw?.draw.format||results?.format||t.format)==='round_robin';
  const roundLabel=(r:number)=>isRR?`Round ${r}`:roundName(r,totalRounds);
  const totalRounds=matches.length?Math.max(...matches.map(m=>m.round)):0;
@@ -173,7 +175,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
      <h3>{roundLabel(r)}<small>{matches.filter(m=>m.round===r).length} fixtures</small></h3>
      {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
     </div>)}
-   <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':'Your matches only: round, opponent, court and time, and the result once it is played'}</small></h3>
+   <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':ownNames.length===1?`${ownNames[0]}'s path`:ownNames.length>1?'Your family\'s path':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':ownNames.length>1?ownNames.join(' · ')+' — only their matches: round, opponent, court and time, and the result once it is played':'Only your matches: round, opponent, court and time, and the result once it is played'}</small></h3>
     <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage} onChanged={()=>setReloadTick(n=>n+1)}/>
    </div>
   </section>:null}
