@@ -612,6 +612,9 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .live-shell:not(.console-shell) .live-record>p+p:not(.live-muted){margin-top:0}
 @media(max-width:650px){.console-shell .console-user-list .live-record>.live-record-actions{flex-basis:100%;margin:6px 0 0}}
 
+.draw-bye{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:10px 0;border-bottom:1px solid rgba(17,17,17,.12);font-family:var(--ur-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ur-grey)}
+.draw-bye b{font-family:var(--ur-sans);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ur-black);font-weight:700}
+.draw-bye small{margin-left:auto;font-size:10px;color:var(--ur-grey)}
 /* Tournament page on the roam language: ivory page, white cards with a 2px black
    border, black display titles, cobalt only for the italic word and a real action. */
 .tour-page{display:grid;gap:var(--ur-lg)}

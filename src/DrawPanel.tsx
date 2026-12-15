@@ -49,6 +49,8 @@ function ScoreEditor({m,busy,run}:{m:Match;busy:boolean;run:(fn:()=>Promise<unkn
 /* Bracket tree card for the console: same look as the public bracket, plus
    Result / Fixture actions for managers on scheduled matches. */
 function AdminBracketCard({m,label,canManage,dock,setDock}:{m:Match;label:string;canManage:boolean;dock:{id:string;mode:'result'|'fixture'}|null;setDock:(d:{id:string;mode:'result'|'fixture'}|null)=>void}){
+ /* a bye is not a match: no opponent, no result, no fixture to set. One quiet line. */
+ if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye <small>{label}</small></div>;
  const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
  const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
  const status=m.status==='bye'?'Bye':m.status==='completed'?(m.result_type==='walkover'?'Walkover':m.result_type==='retired'?'Retired':'Completed'):'Scheduled';

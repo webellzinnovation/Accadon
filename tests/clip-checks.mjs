@@ -30,6 +30,15 @@ try{
   totals.clipped+=out.clipped.length;totals.ellipsis+=out.ell.length;totals.separators+=out.seps.length;
   console.log(label,'clipped',out.clipped.length,JSON.stringify(out.clipped.slice(0,3)),'ellipsis',out.ell.length,JSON.stringify(out.ell.slice(0,3)),'separators',out.seps.length,JSON.stringify(out.seps.slice(0,3)));
  };
+ {const g=await signIn('academy_admin',768);
+  await g.goto('http://127.0.0.1:5173/app');await g.waitForTimeout(2200);
+  const t=await g.evaluate(async()=>{const r=await fetch('/api/live/tournaments');const j=await r.json();return (j.tournaments||[]).find(x=>x.name==='Winter Round Robin')});
+  const rows=await g.evaluate(async id=>{const r=await fetch(`/api/live/tournaments/${id}/draw`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   if(!r.ok)return {status:r.status,body:(await r.text()).slice(0,120)};
+   const d=await fetch(`/api/live/tournaments/${id}/draw`);const j=await d.json();return {status:200,matches:(j.matches||[]).length}},t.id);
+  if(!rows.matches)throw new Error('setup draw failed '+JSON.stringify(rows));
+  console.log('SETUP draw rows',rows.matches);
+  await g.context().close()}
  for(const width of [390,768]){
   const p=await signIn('academy_admin');await p.setViewportSize({width,height:width<500?844:1024});
   for(const page of ['signin-as','academy/dashboard','academy/players','academy/subscriptions','academy/assessments','academy/account']){

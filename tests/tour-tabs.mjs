@@ -31,17 +31,14 @@ try{
   totals.clipped+=out.clipped.length;totals.ellipsis+=out.ell.length;totals.separators+=out.seps.length;totals.pages++;
   console.log(label,'clipped',out.clipped.length,JSON.stringify(out.clipped.slice(0,3)),'ellipsis',out.ell.length,JSON.stringify(out.ell.slice(0,3)),'separators',out.seps.length,JSON.stringify(out.seps.slice(0,3)),'h1',JSON.stringify(out.head.slice(0,60)));
  };
- // generate the draw once so the bracket, the fixture list and the score panel have real rows
  {const g=await signIn('academy_admin',768);
   await g.goto('http://127.0.0.1:5173/app');await g.waitForTimeout(2200);
   const t=await g.evaluate(async()=>{const r=await fetch('/api/live/tournaments');const j=await r.json();return (j.tournaments||[]).find(x=>x.name==='Winter Round Robin')});
-  await g.goto('http://127.0.0.1:5173/app#/app/tournaments/'+t.id);await g.waitForTimeout(2400);
-  await g.locator('.tour-ws-tabs [role=tab]').filter({hasText:/^Schedule/}).first().click();await g.waitForTimeout(1500);
-  g.once('dialog',d=>d.accept());
-  const gen=g.locator('.tour-ws-draw button',{hasText:/Generate draw/i}).first();
-  if(await gen.count()){await gen.click();await g.waitForTimeout(3200)}
-  const n=await g.evaluate(()=>document.querySelectorAll('.tour-ws-fixture').length);
-  console.log('SETUP fixtures after generate',n);
+  const rows=await g.evaluate(async id=>{const r=await fetch(`/api/live/tournaments/${id}/draw`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   if(!r.ok)return {status:r.status,body:(await r.text()).slice(0,120)};
+   const d=await fetch(`/api/live/tournaments/${id}/draw`);const j=await d.json();return {status:200,matches:(j.matches||[]).length}},t.id);
+  if(!rows.matches)throw new Error('setup draw failed '+JSON.stringify(rows));
+  console.log('SETUP draw rows',rows.matches);
   await g.context().close()}
  for(const width of [390,768]){
   for(const role of ['academy_admin','player','family']){
