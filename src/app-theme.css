@@ -654,7 +654,21 @@ html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-trans
 .tour-page-org-block{margin:0 0 var(--ur-xl);font-weight:700}
 .tour-page-draw .draw-panel>.live-list-heading{display:none}
 @media(max-width:1000px){.tour-page-hero{grid-template-columns:1fr}.tour-page-hero-stats{border-left:0;padding-left:0;grid-template-columns:1fr 1fr;border-top:2px solid var(--ur-black);padding-top:var(--ur-md)}.tour-page-grid{grid-template-columns:1fr}}
-@media(max-width:650px){.tour-page-hero h1{font-size:26px}.tour-page-facts{grid-template-columns:1fr 1fr}.tour-page-tabs{overflow-x:auto}}
+@media(max-width:650px){.tour-page-hero h1{font-size:26px}.tour-page-facts{grid-template-columns:1fr 1fr}.tour-page-tabs{overflow-x:auto}
+ /* a data table on a phone wraps instead of scrolling sideways: no column may be cut */
+ .tour-page-table{overflow-x:visible}
+ .tour-page-table table{table-layout:fixed;width:100%}
+ .tour-page-table th,.tour-page-table td{white-space:normal;overflow-wrap:anywhere;padding:8px 6px;font-size:12.5px}
+ .tour-page-table thead th{font-size:9px;letter-spacing:.08em}
+ .tour-page-table tbody th{font-size:13px}
+ /* the entry list becomes rows on a phone: name as the title, each value under it with its column name */
+ .tour-page-table table.is-stacked thead{display:none}
+ .tour-page-table table.is-stacked,.tour-page-table table.is-stacked tbody{display:block;width:100%}
+ .tour-page-table table.is-stacked tr{display:block;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.12)}
+ .tour-page-table table.is-stacked th,.tour-page-table table.is-stacked td{display:block;border:0;padding:2px 0;white-space:normal;font-size:13px}
+ .tour-page-table table.is-stacked tbody th{font-size:15px;font-weight:800}
+ .tour-page-table table.is-stacked td::before{content:attr(data-label) " ";font-family:var(--ur-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ur-grey)}
+ .tour-page-table table.is-stacked .tour-page-decide{display:flex;gap:var(--ur-sm);padding-top:8px}}
 
 /* A tournament page carries its own title, so the workspace heading steps aside. */
 .live-main-tournament .live-page-heading{display:none}

@@ -1,0 +1,12 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFileSync,readdirSync} from 'node:fs';
+const db=new PGlite();
+const files=readdirSync('db/migrations').filter(f=>f.endsWith('.sql')).sort();
+for(const f of files)await db.exec(readFileSync('db/migrations/'+f,'utf8'));
+const q=async(sql)=>{try{const r=await db.query(sql);return r.rows}catch(e){return [{error:String(e).slice(0,120)}]}};
+console.log('MIGRATIONS APPLIED',files.length);
+console.log('A_FKS_TO_APP_USERS',JSON.stringify(await q(`SELECT conrelid::regclass::text AS tbl, conname, (SELECT string_agg(a.attname,',') FROM unnest(con.conkey) k JOIN pg_attribute a ON a.attrelid=con.conrelid AND a.attnum=k) AS cols FROM pg_constraint con WHERE contype='f' AND confrelid='app_users'::regclass ORDER BY 1,2`)));
+console.log('B_FKS_ON_TOURNAMENT_TABLES',JSON.stringify(await q(`SELECT conrelid::regclass::text AS tbl, conname, confrelid::regclass::text AS refs, (SELECT string_agg(a.attname,',') FROM unnest(con.conkey) k JOIN pg_attribute a ON a.attrelid=con.conrelid AND a.attnum=k) AS cols FROM pg_constraint con WHERE contype='f' AND conrelid IN ('tournament_draws'::regclass,'tournament_matches'::regclass,'tournament_entries'::regclass) ORDER BY 1,2`)));
+console.log('C_TRIGGERS',JSON.stringify(await q(`SELECT event_object_table AS tbl, trigger_name FROM information_schema.triggers WHERE event_object_table IN ('tournament_draws','tournament_matches','tournament_entries')`)));
+console.log('D_CHECKS_ON_MATCHES',JSON.stringify(await q(`SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conrelid='tournament_matches'::regclass AND contype='c'`)));
+console.log('E_TABLES_LIKE_SEED_STANDING',JSON.stringify(await q(`SELECT tablename FROM pg_tables WHERE schemaname='public' AND (tablename LIKE '%seed%' OR tablename LIKE '%standing%' OR tablename LIKE '%draw%')`)));
