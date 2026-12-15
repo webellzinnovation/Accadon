@@ -745,3 +745,6 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  .ap .ap-actions{grid-template-columns:minmax(0,1fr)!important}
  .ap .ap-actions>*{grid-column:1/-1!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important}
 }
+
+/* the sheet's one action is the width of the sheet on a phone */
+@media (max-width:430px){.app-dialog .button.primary,.app-dialog .workspace-primary{width:100%!important}}
