@@ -38,16 +38,18 @@ async function main(){
   const host=document.createElement('div');host.id='planted-host';host.style.cssText='background:#ffffff;padding:8px';
   host.innerHTML='<div id="plant-child" style="color:#9998A6;font-size:12px">PLANTCHILD <span>&middot;</span> LABEL</div>'
    +'<div style="background-image:linear-gradient(#ffffff,#ffffff);padding:4px"><div id="plant-gradient" style="color:#9998A6;font-size:12px">PLANTGRADIENT</div></div>'
-   +'<div style="background:#ffffff;padding:4px"><div id="plant-alpha" style="color:rgba(17,17,17,0.45);font-size:12px">PLANTALPHA</div></div>';
+   +'<div style="background:#ffffff;padding:4px"><div id="plant-alpha" style="color:rgba(17,17,17,0.45);font-size:12px">PLANTALPHA</div></div>'
+   +'<div style="background-color:#ffffff;background-image:linear-gradient(rgba(153,152,166,0.18) 6px,transparent 6px);background-size:100% 12px;padding:4px"><div id="plant-stop" style="color:#9998A6;font-size:12px">PLANTSTOP</div></div>'
+   +'<div style="background-color:#ffffff;background-image:linear-gradient(rgba(153,152,166,0.6) 1px,transparent 1px);background-size:100% 2px;padding:4px"><div id="plant-hairline" style="color:#9998A6;font-size:12px">PLANTHAIRLINE</div></div>';
   document.body.appendChild(host);
   const r=el=>{const b=el.getBoundingClientRect();return {top:Math.round(b.top),h:Math.round(b.height)}};
-  return {child:r(document.getElementById('plant-child')),gradient:r(document.getElementById('plant-gradient')),alpha:r(document.getElementById('plant-alpha'))}});
+  return {child:r(document.getElementById('plant-child')),gradient:r(document.getElementById('plant-gradient')),alpha:r(document.getElementById('plant-alpha')),stop:r(document.getElementById('plant-stop')),hairline:r(document.getElementById('plant-hairline'))}});
  const oldRun=await p.evaluate(OLD);
  const newRun=await p.evaluate(MEASURE);
  const has=(run,k)=>run.all.some(w=>String(w.t).startsWith(k));
  console.log('PLANTED',JSON.stringify({positions:planted,
-  old:{fails:oldRun.fails,caught:{child:has(oldRun,'PLANTCHILD'),gradient:has(oldRun,'PLANTGRADIENT'),alpha:has(oldRun,'PLANTALPHA')}},
-  now:{fails:newRun.fails,caught:{child:has(newRun,'PLANTCHILD'),gradient:has(newRun,'PLANTGRADIENT'),alpha:has(newRun,'PLANTALPHA')}}}));
+  old:{fails:oldRun.fails,caught:{child:has(oldRun,'PLANTCHILD'),gradient:has(oldRun,'PLANTGRADIENT'),alpha:has(oldRun,'PLANTALPHA'),stop:has(oldRun,'PLANTSTOP'),hairline:has(oldRun,'PLANTHAIRLINE')}},
+  now:{fails:newRun.fails,caught:{child:has(newRun,'PLANTCHILD'),gradient:has(newRun,'PLANTGRADIENT'),alpha:has(newRun,'PLANTALPHA'),stop:has(newRun,'PLANTSTOP'),hairline:has(newRun,'PLANTHAIRLINE')},pairs:newRun.all.filter(w=>/^PLANT/.test(String(w.t))).map(w=>({t:w.t,fg:w.fg,bg:w.bg,from:w.bgFrom,ratio:w.ratio}))}}));
  await p.evaluate(y=>window.scrollTo(0,y),Math.max(0,planted.child.top-120));await p.waitForTimeout(400);await p.screenshot({path:'/downloads/planted-390.png'});
 }
 try{await main()}catch(e){console.error('FAILED',String(e).slice(0,200))}finally{try{v&&v.kill()}catch{};try{server.kill()}catch{};try{b&&await b.close()}catch{}}
