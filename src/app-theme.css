@@ -760,3 +760,8 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 /* The bye note carries its round on the same line, not pushed right where it wraps
    and reads as a second heading. */
 .draw-bye small{margin-left:0;font-size:10px;color:#111111}
+
+/* An inverted control keeps its own ink all the way down. The count inside the
+   selected tab was black on the black pill, 1:1. */
+.ap-tabs button[aria-selected=true] :is(b,strong,small,span),
+.ap-toggle button[aria-pressed=true] :is(b,strong,small,span){color:#fff}
