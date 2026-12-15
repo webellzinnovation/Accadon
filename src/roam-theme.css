@@ -1115,3 +1115,131 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 /* the accordion rows carry the same two-tone as every other head */
 .dx-acc-row button em.dx-em{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:inherit!important;font-size:1em!important;letter-spacing:0!important}
+
+/* ============================================================
+   ACADEMY PAGES: the dashboard's rules, carried to Players,
+   Assessments, Subscriptions and My account.
+   Two-tone heads, one accent per figure card, one card per
+   group of rows with inset hairlines, one trailing control.
+   ============================================================ */
+/* ---------- page head: condensed caps with the serif italic word ---------- */
+.ap .ap-head h1{
+ font-family:var(--ur-display)!important;font-weight:800!important;text-transform:uppercase!important;
+ font-size:34px!important;line-height:1.02!important;letter-spacing:-.01em!important;color:var(--ur-black)!important;margin:0!important;
+}
+.ap .ap-head h1 em.ap-em{
+ font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;
+ text-transform:none!important;letter-spacing:0!important;font-size:1em!important;color:var(--ur-black)!important;
+}
+.ap .ap-head p{margin:var(--ur-xs) 0 0!important;font-size:13px!important;line-height:1.35!important;color:var(--ur-grey)!important}
+
+/* ---------- figure cards: mono label, display numeral, one accent shape each ---------- */
+.ap .ap-figures{gap:var(--ur-lg)!important}
+.ap .ap-figures article{
+ position:relative!important;overflow:hidden!important;
+ background:var(--ur-white)!important;border:0!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:var(--ur-lg)!important;gap:var(--ur-xs)!important;
+}
+.ap .ap-figures article small{
+ font-family:var(--ur-mono)!important;font-size:11px!important;line-height:1.2!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:var(--ur-grey)!important;font-weight:400!important;
+}
+.ap .ap-figures article strong{
+ font-family:var(--ur-display)!important;font-size:32px!important;line-height:1!important;font-weight:800!important;
+ letter-spacing:-.02em!important;color:var(--ur-black)!important;font-variant-numeric:tabular-nums!important;
+}
+.ap .ap-figures article span{
+ font-family:var(--ur-mono)!important;font-size:11px!important;line-height:1.3!important;letter-spacing:.02em!important;
+ color:var(--ur-grey)!important;margin-top:2px!important;
+}
+/* the accent enters the top-right corner and is clipped by the card */
+.ap .ap-figures article::after{
+ content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;border-radius:50%;pointer-events:none;
+ background:var(--ur-cobalt);
+}
+.ap .ap-figures article:nth-child(1)::after{background:var(--ur-cobalt)}
+.ap .ap-figures article:nth-child(2)::after{background:var(--ur-mint)}
+.ap .ap-figures article:nth-child(3)::after{background:var(--ur-cyan)}
+.ap .ap-figures article:nth-child(4)::after{background:var(--ur-yellow)}
+.ap .ap-figures article:nth-child(5)::after{background:var(--ur-cobalt)}
+.ap .ap-figures article:nth-child(5){grid-column:span 1}
+
+/* ---------- one card per group of rows, hairline between rows, no columns ---------- */
+.ap .ap-list>ul{padding:0 var(--ur-xl)!important}
+.ap .ap-list-row{gap:var(--ur-md)!important}
+.ap .ap-list-row .ap-row-main{flex:1 1 auto!important;min-width:0!important}
+.ap .ap-row-sub{font-size:12px!important}
+/* the row's right side: a value and a state, never a second control */
+.ap .ap-row-end{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;flex:0 0 auto!important}
+.ap .ap-row-end b{font-family:var(--ur-display)!important;font-size:15px!important;font-weight:800!important;color:var(--ur-black)!important;white-space:nowrap!important}
+.ap .ap-row-end .ap-count,.ap .ap-row-end .ap-paid,.ap .ap-row-end .ap-unpaid{margin:0!important;white-space:nowrap!important}
+.ap .ap-list-row>.ap-paid,.ap .ap-list-row>.ap-neutral{flex:0 0 auto!important;white-space:nowrap!important}
+.ap .ap-list-row>.ap-icon-btn{flex:0 0 auto!important;margin-left:0!important}
+
+/* ---------- my account ---------- */
+.ap .ap-acct{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:var(--ur-xl)!important;align-items:start!important}
+.ap .ap-acct>.ap-acct-card{display:flex!important;flex-direction:column!important;gap:var(--ur-xl)!important}
+.ap .ap-acct>.ap-acct-card>*{margin:0!important}
+.ap .ap-acct-side{display:flex!important;flex-direction:column!important;gap:var(--ur-xl)!important;min-width:0!important}
+.ap .ap-acct-card{
+ background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;box-shadow:var(--ur-shadow-soft)!important;
+ padding:20px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-md)!important;min-width:0!important;
+}
+.ap .ap-acct-card header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-md)!important;margin:0!important}
+.ap .ap-acct-card header h2{
+ margin:0!important;font-family:var(--ur-display)!important;font-size:15px!important;font-weight:800!important;
+ text-transform:uppercase!important;letter-spacing:.02em!important;color:var(--ur-black)!important;
+}
+.ap .ap-acct-who{display:flex!important;align-items:center!important;gap:var(--ur-lg)!important}
+.ap .ap-acct-who b{display:block!important;font-family:var(--ur-sans)!important;font-size:17px!important;font-weight:700!important;color:var(--ur-black)!important}
+.ap .ap-acct-who small{display:block!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--ur-grey)!important;margin-top:2px!important}
+.ap .ap-acct-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ur-md) var(--ur-lg)!important;margin:0!important}
+.ap .ap-acct-facts>div{min-width:0!important;border-top:1px solid rgba(17,17,17,.10)!important;padding-top:var(--ur-sm)!important}
+.ap .ap-acct-facts dt{font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--ur-grey)!important}
+.ap .ap-acct-facts dd{margin:2px 0 0!important;font-size:13px!important;line-height:1.3!important;color:var(--ur-black)!important;overflow-wrap:anywhere!important}
+.ap .ap-acct-form{display:flex!important;align-items:flex-end!important;gap:var(--ur-md)!important;margin:0!important;flex-wrap:wrap!important}
+.ap .ap-acct-form label{flex:1 1 220px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-xs)!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--ur-grey)!important}
+.ap .ap-acct-form input{
+ min-height:44px!important;border:1.5px solid var(--ur-black)!important;border-radius:var(--ur-r-input)!important;
+ background:var(--ur-white)!important;padding:0 var(--ur-lg)!important;font-family:var(--ur-sans)!important;
+ font-size:14px!important;color:var(--ur-black)!important;text-transform:none!important;letter-spacing:0!important;
+}
+.ap .ap-acct-form .button{min-height:44px!important}
+.ap .ap-acct-plan{margin:0!important}
+.ap .ap-acct-plan b{display:block!important;font-family:var(--ur-display)!important;font-size:22px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;color:var(--ur-black)!important}
+.ap .ap-acct-plan small{display:block!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.04em!important;color:var(--ur-grey)!important;margin-top:2px!important}
+.ap .ap-acct-empty{margin:0!important;font-size:13px!important;line-height:1.4!important;color:var(--ur-grey)!important}
+.ap .ap-acct-signout{align-self:flex-start!important;min-height:44px!important}
+.ap .ap-flash{
+ margin:0!important;background:var(--ur-mint)!important;color:var(--ur-black)!important;
+ border-radius:var(--ur-r-btn)!important;padding:var(--ur-sm) var(--ur-lg)!important;
+ font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+}
+@media (max-width:899px){
+ .ap .ap-acct{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-acct-facts{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-head h1{font-size:28px!important}
+ .ap .ap-list>ul{padding:0 var(--ur-lg)!important}
+ .ap .ap-row-end b{font-size:14px!important}
+}
+/* phone: every value stays on one line, at the size the narrow card can hold */
+@media (max-width:650px){
+ .ap .ap-figures article strong{font-size:24px!important}
+ .ap .ap-figures article span{font-size:10px!important}
+ .ap .ap-row-end b{font-size:13px!important}
+ .ap .ap-actions>*{white-space:nowrap!important}
+ .ap .ap-row-sub{font-size:11.5px!important}
+ .ap .ap-acct-facts{grid-template-columns:minmax(0,1fr)!important}
+}
+/* the state lives in the row on a desktop and inside the row's own text on a phone */
+.ap .ap-row-state-inline{display:none!important}
+@media (max-width:650px){
+ .ap .ap-row-state{display:none!important}
+ .ap .ap-row-state-inline{display:block!important;color:var(--ur-black)!important;font-family:var(--ur-mono)!important;letter-spacing:.04em!important;text-transform:uppercase!important;font-size:10px!important}
+ .ap .ap-figures article strong{font-size:20px!important}
+}
+@media (max-width:650px){
+ .ap .ap-figures article{padding:var(--ur-md)!important}
+ .ap .ap-figures article strong{font-size:18px!important}
+ .ap .ap-row-name b{font-size:14px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}

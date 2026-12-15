@@ -1,14 +1,14 @@
 import {useEffect,useState} from 'react';
 import {AppShell} from './AppShell';
 import {NotificationBell} from './NotificationBell';
-import {PlayersPage,AssessmentsPage,SubscriptionsPage} from './AcademyPages';
+import {PlayersPage,AssessmentsPage,SubscriptionsPage,MyAccountPage} from './AcademyPages';
 import {AcademyDashboard} from './AcademyDashboard';
 import {api} from './LiveWorkspace';
 
 /* Direct routes for the three academy-owner pages, so each has its own URL and
    the same single shell. The workspace keeps its own menu; these exist so a page
    can be opened and judged on its own. */
-const PAGES={dashboard:{label:'Dashboard',el:<AcademyDashboard/>},players:{label:'Players',el:<PlayersPage/>},assessments:{label:'Assessments',el:<AssessmentsPage/>},subscriptions:{label:'Subscriptions',el:<SubscriptionsPage/>}} as const;
+const PAGES={dashboard:{label:'Dashboard',el:<AcademyDashboard/>},players:{label:'Players',el:<PlayersPage/>},assessments:{label:'Assessments',el:<AssessmentsPage/>},subscriptions:{label:'Subscriptions',el:<SubscriptionsPage/>},account:{label:'My account',el:null}} as const;
 type PageId=keyof typeof PAGES;
 const ITEMS=[{id:'dashboard',label:'Dashboard'},{id:'players',label:'Players'},{id:'assessments',label:'Assessments'},{id:'subscriptions',label:'Subscriptions'},{id:'account',label:'My account'}];
 
@@ -18,9 +18,9 @@ export function AcademyStandalone({page}:{page:PageId}){
  if(error)return <main className="simple-page"><p className="live-error" role="alert">{error}</p></main>;
  if(!user)return <main className="simple-page"><p role="status" className="live-muted">Opening…</p></main>;
  return <AppShell brand={user.academy_name||'Academy'} role="Academy admin" items={ITEMS} active={page}
-  onSelect={id=>{if(id!=='account')window.location.assign(import.meta.env.BASE_URL+'academy/'+id)}}
+  onSelect={id=>{window.location.assign(import.meta.env.BASE_URL+'academy/'+id)}}
   user={{name:user.display_name,email:user.email}} onSignOut={()=>{void api('/logout','POST',{}).then(()=>window.location.assign(import.meta.env.BASE_URL+'signin-as'))}}
   notifications={<NotificationBell/>}>
-  {PAGES[page].el}
+  {page==='account'?<MyAccountPage onSignOut={()=>{void api('/logout','POST',{}).then(()=>window.location.assign(import.meta.env.BASE_URL+'signin-as'))}}/>:PAGES[page].el}
  </AppShell>;
 }

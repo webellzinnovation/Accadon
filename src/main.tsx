@@ -108,6 +108,7 @@ function App() {
   else if (route==='/academy/players') content = <AcademyStandalone page="players"/>;
   else if (route==='/academy/assessments') content = <AcademyStandalone page="assessments"/>;
   else if (route==='/academy/subscriptions') content = <AcademyStandalone page="subscriptions"/>;
+  else if (route==='/academy/account') content = <AcademyStandalone page="account"/>;
   else if (route.startsWith('/t/')) content = <PublicTournament id={route.slice(3)}/>;
   else if (route.startsWith('/sites/')) content = <SitePage slug={route.slice('/sites/'.length)}/>;
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;

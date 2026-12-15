@@ -26,7 +26,7 @@ const dateOf=(d:string|null|undefined):string|null=>{
 const dateOr=(d:string|null|undefined,fallback:string)=>dateOf(d)||fallback;
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
 
-function PageHead({title,sub,actions}:{title:string;sub:string;actions?:React.ReactNode}){
+function PageHead({title,sub,actions}:{title:React.ReactNode;sub:string;actions?:React.ReactNode}){
  return <header className="ap-head"><div><h1>{title}</h1><p>{sub}</p></div>{actions&&<div className="ap-actions">{actions}</div>}</header>;
 }
 
@@ -215,23 +215,28 @@ export function AssessmentsPage(){
  if(!d)return <p className="live-muted" role="status">Reading assessments…</p>;
  const rows=d.rows.filter(r=>only==='all'?true:only==='week'?!!r.last_assessed&&(Date.now()-new Date(r.last_assessed).getTime())<7*86400000:r.rating===null);
  return <div className="ap">
-  <PageHead title="Assessments" sub="Skills, levels and what each player works on next"
+  <PageHead title={<>Assessment <em className="ap-em">log</em></>} sub="Skills, levels and what each player works on next"
    actions={<><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button><button type="button" className="live-secondary" onClick={()=>setOnly(only==='week'?'all':'week')}>{only==='week'?'All players':'Player history · this week'}</button><button type="button" className="live-secondary" onClick={()=>setOnly(only==='never'?'all':'never')}>{only==='never'?'All players':'Weekly reviews · never assessed'}</button><button type="button" className="live-secondary" onClick={()=>setLevels(true)}>Customize level skills</button></>}/>
   <section className="ap-figures">
-   <article><small>Assessment logs</small><strong>{d.totals.logs}</strong><span>Every rating recorded, newest first on the player page</span></article>
+   <article><small>Assessment logs</small><strong>{d.totals.logs}</strong><span>Every rating recorded</span></article>
    <article><small>Players assessed</small><strong>{d.totals.assessed}</strong><span>Of {d.rows.length} active players</span></article>
-   <article><small>Never assessed</small><strong>{d.totals.never}</strong><span>Add a first assessment from Daily assess</span></article>
-   <article><small>This week</small><strong>{d.totals.this_week}</strong><span>Ratings recorded in the last 7 days</span></article>
+   <article><small>Never assessed</small><strong>{d.totals.never}</strong><span>No first rating yet</span></article>
+   <article><small>This week</small><strong>{d.totals.this_week}</strong><span>In the last 7 days</span></article>
   </section>
   {!rows.length?<div className="ap-empty"><h3>No assessment recorded yet</h3><p>Use Daily assess to record a rating, strengths and the next focus for a player.</p></div>:
-   <ul className="ap-rows">{rows.map(r=><li key={r.id}>
-    <Avatar name={r.name} gender={r.gender} size={28}/>
-    <div className="ap-identity"><b>{r.name}</b><small>{r.level}{r.rating?' · '+r.rating+'/5':''}</small></div>
-    <div className="ap-contact"><small>{r.last_assessed?'Last assessed '+dateOr(r.last_assessed,''):'No assessment recorded yet'}</small><small className="ap-muted">{r.last_coach?'Coach '+r.last_coach:''}</small></div>
-    <div className="ap-package"><small>{r.logs} log{r.logs===1?'':'s'}</small><small className="ap-muted">{r.next_focus||'No focus recorded'}</small></div>
-    <div className="ap-renewal"><span className={r.unlocked?'ap-paid':'ap-neutral'}>{r.unlocked?'Open for weekly reviews':'Reviews open at Intermediate'}</span></div>
-    <div className="ap-row-actions"><button type="button" className="live-secondary" onClick={()=>setAssessFor(r)}>Assess</button><button type="button" className="live-secondary">History</button></div>
-   </li>)}</ul>}
+   <div className="ap-list">
+    <ul>{rows.map(r=><li key={r.id} className="ap-list-row">
+     <Avatar name={r.name} gender={r.gender} size={28}/>
+     <div className="ap-row-main">
+      <p className="ap-row-name"><b>{r.name}</b></p>
+      <p className="ap-row-sub">{r.level}{r.rating?' · '+r.rating+'/5':''} · {r.last_assessed?'last assessed '+dateOr(r.last_assessed,''):'no assessment recorded yet'}{r.last_coach?' · coach '+r.last_coach:''}</p>
+      <p className="ap-row-sub">{r.logs} log{r.logs===1?'':'s'} · {r.next_focus||'No focus recorded'}</p>
+      <p className="ap-row-sub ap-row-state-inline">{r.unlocked?'Reviews open for weekly reviews':'Weekly reviews open at Intermediate'}</p>
+     </div>
+     <span className={'ap-row-state '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
+     <button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>
+    </li>)}</ul>
+   </div>}
   <footer className="ap-foot"><span>{d.totals.logs} logs · {d.totals.assessed} of {d.rows.length} players assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
   {assessFor&&<AppDialog title={'Assess '+assessFor.name} onClose={()=>setAssessFor(null)}>
    <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const before=assessFor,rating=Number(f.get('rating'));void (async()=>{try{await api('/assessments','POST',{profile_id:before.id,rating,strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load();if(before.logs===0)celebrate('first_assessment');else if(before.rating!==null&&before.rating<3&&rating>=3)celebrate('level_up')}catch(err){setError((err as Error).message)}})()}}>
@@ -257,28 +262,109 @@ export function SubscriptionsPage(){
  if(!d)return <p className="live-muted" role="status">Reading subscriptions…</p>;
  const rows=d.rows.filter(r=>filter==='all'?true:filter==='unpaid'?!r.paid:filter==='due'?r.days_to_renewal!==null&&r.days_to_renewal<=7:r.sessions_left===0);
  return <div className="ap">
-  <PageHead title="Subscriptions" sub="Every player's package, cycle and payment state"/>
+  <PageHead title={<>Subscription <em className="ap-em">cycles</em></>} sub="Every player's package, cycle and payment state"/>
   <div className="ap-tabs" role="tablist">
    <button type="button" role="tab" aria-selected={tab==='subs'} onClick={()=>setTab('subs')}>Player subscriptions <b>{d.totals.active}</b></button>
    <button type="button" role="tab" aria-selected={tab==='packs'} onClick={()=>setTab('packs')}>Packages <b>{d.packages.length}</b></button>
   </div>
   <section className="ap-figures">
    <article><small>Active</small><strong>{d.totals.active}</strong><span>Players on a package now</span></article>
-   <article><small>No sessions left</small><strong>{d.totals.none_left}</strong><span>Renew or extend their package</span></article>
+   <article><small>No sessions left</small><strong>{d.totals.none_left}</strong><span>Renew or extend</span></article>
    <article><small>Due within 7 days</small><strong>{d.totals.due}</strong><span>Renewal date is close</span></article>
-   <article><small>Unpaid</small><strong>{d.totals.unpaid}</strong><span>Marked pending on their package</span></article>
-   <article><small>Cycle value</small><strong>{rupees(d.totals.cycle_value)}</strong><span>Sum of active package fees</span></article>
+   <article><small>Unpaid</small><strong>{d.totals.unpaid}</strong><span>Pending payment</span></article>
+   <article><small>Cycle value</small><strong>{rupees(d.totals.cycle_value)}</strong><span>Active fees</span></article>
   </section>
   {tab==='subs'?<>
    <div className="ap-tabs ap-tabs-small" role="group" aria-label="Filter">
     {([['all','All'],['unpaid','Unpaid'],['due','Due'],['none','No sessions left']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
    </div>
    {!rows.length?<div className="ap-empty"><h3>Nothing in this filter</h3><p>Choose All to see every subscription, or set a package on a player from Players.</p></div>:
-    <div className="ap-table"><table><thead><tr><th>Player</th><th>Package</th><th>Cycle</th><th>Sessions left</th><th>Value</th><th>Paid</th></tr></thead>
-     <tbody>{rows.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.package_name||'No package'}</td><td>{dateOr(r.start_date,'Cycle start not set')} → {dateOr(r.renewal_date,'renewal not set')}</td><td>{r.sessions_left===null?'—':r.sessions_left+' of '+r.monthly_sessions}</td><td>{r.fee_paise===null?'—':rupees(r.fee_paise)}</td><td><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></td></tr>)}</tbody></table></div>}
+    <div className="ap-list">
+     <ul>{rows.map(r=><li key={r.id} className="ap-list-row">
+      <Avatar name={r.name} size={28}/>
+      <div className="ap-row-main">
+       <p className="ap-row-name"><b>{r.name}</b><small>{r.package_name||'No package'}</small></p>
+       <p className="ap-row-sub">{dateOr(r.start_date,'Cycle start not set')} → {dateOr(r.renewal_date,'renewal not set')}{r.days_to_renewal!==null?' · '+(r.days_to_renewal<0?Math.abs(r.days_to_renewal)+' days overdue':r.days_to_renewal===0?'renews today':r.days_to_renewal+' days to renewal'):''}</p>
+       <p className="ap-row-sub">{r.sessions_left===null?'Sessions not tracked':r.sessions_left+' of '+(r.monthly_sessions??0)+' left'}</p>
+      </div>
+      <div className="ap-row-end"><b>{r.fee_paise===null?'—':rupees(r.fee_paise)}</b><span className={r.paid?'ap-paid':'ap-unpaid'}>{r.paid?'Paid':'Unpaid'}</span></div>
+     </li>)}</ul>
+    </div>}
   </>:<>
    {!d.packages.length?<div className="ap-empty"><h3>No packages yet</h3><p>Create a package in Settings → Venues and packages, then assign it to a player.</p></div>:
-    <ul className="ap-packs">{d.packages.map(p=><li key={p.id}><b>{p.name}</b><small>{p.day_type} · {p.weekly_sessions} a week · {p.monthly_sessions} a month</small><strong>{p.price_paise===null?'Price not set':rupees(p.price_paise)}</strong><span className="ap-count">{p.subscribers} subscribed</span></li>)}</ul>}
+    <div className="ap-list">
+     <ul>{d.packages.map(p=><li key={p.id} className="ap-list-row">
+      <div className="ap-row-main">
+       <p className="ap-row-name"><b>{p.name}</b><small>{p.day_type}</small></p>
+       <p className="ap-row-sub">{p.weekly_sessions} a week · {p.monthly_sessions} a month · {p.subscribers} subscribed</p>
+      </div>
+      <div className="ap-row-end"><b>{p.price_paise===null?'Price not set':rupees(p.price_paise)}</b><span className="ap-count">per month</span></div>
+     </li>)}</ul>
+    </div>}
   </>}
  <footer className="ap-foot"><span>{d.totals.active} on a package · {d.totals.none_left} with no sessions left</span><span>{d.totals.unpaid} unpaid · cycle value {rupees(d.totals.cycle_value)}</span></footer> </div>;
+}
+
+/* ---------------- My account ---------------- */
+/* The academy admin's own page: who they are signed in as, the academy behind the
+   workspace, and the plan the academy runs on. Every field is read from the API;
+   the one editable thing is the display name, and it saves to the database. */
+type Me={user:{display_name:string;email:string;role:string};academy:{name:string;city:string|null;published:boolean;onboarding_step:string|null}|null};
+type Plan={subscription:{plan_name:string;monthly_price_inr:number|null;status:string;started_at:string|null}|null;used_tournaments:number;used_students:number};
+const ROLE_LABEL:Record<string,string>={academy_admin:'Academy admin',coach:'Coach',assistant_coach:'Assistant coach',player:'Player',family:'Parent',superadmin:'Platform admin',organizer:'Organiser'};
+
+export function MyAccountPage({onSignOut}:{onSignOut:()=>void}){
+ const [me,setMe]=useState<Me|null>(null),[plan,setPlan]=useState<Plan|null>(null);
+ const [error,setError]=useState(''),[flash,setFlash]=useState(''),[saving,setSaving]=useState(false);
+ useEffect(()=>{void (async()=>{try{
+  const m=await api('/me') as Me;setMe(m);
+  try{setPlan(await api('/partner/subscription') as Plan)}catch{setPlan(null)}
+ }catch(e){setError((e as Error).message)}})()},[]);
+ if(error)return <p className="live-error" role="alert">{error}</p>;
+ if(!me)return <p className="live-muted" role="status">Reading your account…</p>;
+ const ac=me.academy;
+ return <div className="ap">
+  <PageHead title={<>My <em className="ap-em">account</em></>} sub="Your sign-in, the academy behind this workspace, and the plan it runs on"/>
+  {flash&&<p className="ap-flash" role="status">{flash}</p>}
+  <div className="ap-acct">
+   <article className="ap-acct-card">
+    <header><h2>Profile</h2><span className="ap-count">Signed in</span></header>
+    <div className="ap-acct-who"><Avatar name={me.user.display_name} size={64}/><div><b>{me.user.display_name}</b><small>{ROLE_LABEL[me.user.role]||me.user.role}</small></div></div>
+    <dl className="ap-acct-facts">
+     <div><dt>Email</dt><dd>{me.user.email}</dd></div>
+     <div><dt>Sign-in</dt><dd>Google account</dd></div>
+    </dl>
+    <form className="ap-acct-form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const name=String(f.get('display_name')||'').trim();if(name.length<2){setFlash('');setError('A display name needs at least two characters.');return}setSaving(true);void (async()=>{try{await api('/me','PATCH',{display_name:name});setMe({...me,user:{...me.user,display_name:name}});setError('');setFlash('Name saved.')}catch(err){setError((err as Error).message)}finally{setSaving(false)}})()}}>
+     <label>Display name<input name="display_name" defaultValue={me.user.display_name} maxLength={100} required/></label>
+     <button className="button primary" disabled={saving}>{saving?'Saving…':'Save name'}</button>
+    </form>
+   </article>
+   <article className="ap-acct-card">
+    <header><h2>Session</h2></header>
+    <p className="ap-acct-empty">Signed in as {me.user.email}. Signing out ends this session on this device only.</p>
+    <button type="button" className="live-secondary ap-acct-signout" onClick={onSignOut}>Sign out</button>
+   </article>
+   <div className="ap-acct-side">
+    <article className="ap-acct-card">
+     <header><h2>Academy</h2><span className={ac?.published?'ap-paid':'ap-neutral'}>{ac?(ac.published?'Live':'Not published'):'None'}</span></header>
+     <dl className="ap-acct-facts">
+      <div><dt>Name</dt><dd>{ac?.name||'Not set'}</dd></div>
+      <div><dt>City</dt><dd>{ac?.city||'Not set'}</dd></div>
+      <div><dt>Setup</dt><dd>{ac?.onboarding_step?ac.onboarding_step.replace(/_/g,' '):'Complete'}</dd></div>
+     </dl>
+    </article>
+    <article className="ap-acct-card">
+     <header><h2>Plan</h2>{plan?.subscription?<span className="ap-paid">{plan.subscription.status==='active'?'Active':plan.subscription.status}</span>:<span className="ap-neutral">Not set</span>}</header>
+     {plan?.subscription?<>
+      <p className="ap-acct-plan"><b>{plan.subscription.plan_name}</b><small>{plan.subscription.monthly_price_inr===null?'Price not set':rupees(Math.round(plan.subscription.monthly_price_inr*100))+' a month'}</small></p>
+      <dl className="ap-acct-facts">
+       <div><dt>Started</dt><dd>{dateOr(plan.subscription.started_at,'Not recorded')}</dd></div>
+       <div><dt>Tournaments</dt><dd>{plan.used_tournaments} run</dd></div>
+       <div><dt>Students</dt><dd>{plan.used_students} active</dd></div>
+      </dl>
+     </>:<p className="ap-acct-empty">No plan is attached to this academy yet. Plans are set from Settings, and billing stays in test mode until it is switched on.</p>}
+    </article>
+   </div>
+  </div>
+ </div>;
 }
