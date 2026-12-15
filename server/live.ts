@@ -399,6 +399,27 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
  const staffAllows=async(c:pg.PoolClient,userId:string,tournamentId:string,court:string)=>{
   const r=await c.query(`SELECT 1 FROM tournament_staff s LEFT JOIN venue_courts vc ON vc.id=s.court_id WHERE s.tournament_id=$1 AND s.user_id=$2 AND (s.role='co_organiser' OR (s.role='umpire' AND (s.court_id IS NULL OR vc.name=$3))) LIMIT 1`,[tournamentId,userId,court||'']);
   return (r.rowCount??0)>0};
+ // The umpire's own desk: the events this account helps run, and the fixtures
+ // that are ready to score there. A fixture is ready when both players are known
+ // and it has not been played, so the list is exactly what is waiting.
+ router.get('/me/officiating',async(req,res,next)=>{try{const a=res.locals.actor as Actor;
+  const staff=(await pool!.query(`SELECT s.id,s.role,s.court_id,c.name AS court_name,v.name AS venue_name,s.tournament_id,t.name AS tournament_name,t.sport,t.status AS tournament_status,t.starts_on
+   FROM tournament_staff s JOIN tournaments t ON t.id=s.tournament_id
+   LEFT JOIN venue_courts c ON c.id=s.court_id LEFT JOIN tournament_venues v ON v.id=c.venue_id
+   WHERE s.user_id=$1 ORDER BY t.starts_on NULLS LAST,t.name`,[a.id])).rows;
+  const out=[];
+  for(const s of staff){
+   const rows=(await pool!.query(`SELECT m.id,m.round,m.position,m.court,m.scheduled_at,m.status,d.format,
+     pa.display_name AS player_a_name,pb.display_name AS player_b_name
+    FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id
+    LEFT JOIN app_users pa ON pa.id=m.player_a LEFT JOIN app_users pb ON pb.id=m.player_b
+    WHERE d.tournament_id=$1 AND d.status='active' AND m.status='scheduled' AND m.player_a IS NOT NULL AND m.player_b IS NOT NULL
+    ORDER BY m.round,m.position`,[s.tournament_id])).rows;
+   const mine=s.role==='umpire'&&s.court_name?rows.filter(m=>m.court===s.court_name):rows;
+   out.push({...s,ready:mine.length,matches:mine});
+  }
+  res.json({officiating:out});
+ }catch(e){next(e)}});
  // Venues and their courts: a tournament's own rooms and the tables inside them.
  const venueInput=z.object({name:z.string().trim().min(1).max(120),address:z.string().trim().max(300).default('')});
  const courtInput=z.object({name:z.string().trim().min(1).max(60),kind:z.enum(['table','court','pitch','ground']).default('table')});
