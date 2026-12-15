@@ -1260,3 +1260,25 @@ dialog.app-dialog[data-scroll-end="more"]{
 @media (max-width:650px){
  .ap .ap-row-state-inline{justify-self:start!important;width:auto!important;max-width:100%!important;white-space:nowrap!important}
 }
+
+/* ---------- the dock's create sheet: same cards, same two type roles ---------- */
+.cr-backdrop{position:fixed;inset:0;z-index:120;background:rgba(17,17,17,.28);display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg)}
+@media (min-width:900px){.cr-backdrop{align-items:center}}
+.cr-sheet{
+ background:var(--ur-white);border-radius:var(--ur-r-card);box-shadow:var(--ur-shadow);
+ width:min(440px,100%);max-height:80vh;overflow:auto;padding:20px;
+}
+.cr-sheet header{display:flex;align-items:center;justify-content:space-between;gap:var(--ur-md);margin:0 0 var(--ur-sm)}
+.cr-sheet h2{margin:0;font-family:var(--ur-display);font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--ur-black)}
+.cr-sheet .cr-sub{margin:0 0 var(--ur-lg);font-size:13px;line-height:1.4;color:var(--ur-grey)}
+.cr-sheet ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cr-sheet li+li{border-top:1px solid rgba(17,17,17,.10)}
+.cr-sheet li>button{
+ display:flex;align-items:center;gap:var(--ur-md);width:100%;text-align:left;
+ background:transparent;border:0;border-radius:var(--ur-r-btn);padding:var(--ur-md) var(--ur-sm);cursor:pointer;color:var(--ur-black);
+}
+.cr-sheet li>button:hover{background:var(--ur-ivory)}
+.cr-sheet li>button>span{flex:1 1 auto;min-width:0}
+.cr-sheet li b{display:block;font-family:var(--ur-sans);font-size:15px;font-weight:700;color:var(--ur-black)}
+.cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;color:var(--ur-grey);margin-top:2px}
+.cr-sheet li svg{flex:0 0 auto;width:18px;height:18px;color:var(--ur-black)}

@@ -6,6 +6,7 @@ import {KitSelect,KitFormSelect} from './KitPickers';
 import {DateFormField} from './AppDateInput';
 import {Avatar} from './ProfileAvatar';
 import {Flash,celebrate} from './KitFeedback';
+import {wantsCreate} from './CreateActions';
 
 /* Three academy-owner pages built to EliteSpin's structure, section for section,
    in Accadon's kit: Players (list), Assessments (skills), Subscriptions. */
@@ -74,7 +75,7 @@ export function PlayersPage(){
  const [filtersOpen,setFiltersOpen]=useState(false);
  const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null),[adding,setAdding]=useState(false),[formError,setFormError]=useState(''),[detail,setDetail]=useState<Detail|null>(null);
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
- useEffect(()=>{void load()},[]);
+ useEffect(()=>{void load();if(wantsCreate())setAdding(true)},[]);
  useEffect(()=>{if(!sheet){setDetail(null);return}void (async()=>{try{setDetail(await api('/academy/players/'+sheet.id) as Detail)}catch(e){setFormError((e as Error).message)}})()},[sheet]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
  if(!d)return <div className="ap" aria-busy="true"><p className="live-muted" role="status">Reading the players…</p><div className="ap-tiles">{[0,1,2].map(i=><div key={i} className="ap-skeleton" aria-hidden="true"/>)}</div></div>;
@@ -209,8 +210,10 @@ export function AssessmentsPage(){
  type Row={id:string;name:string;gender:string|null;rating:number|null;level:string;logs:number;last_assessed:string|null;next_focus:string;last_coach:string|null;unlocked:boolean};
  const [d,setD]=useState<{rows:Row[];totals:{logs:number;assessed:number;never:number;this_week:number}}|null>(null);
  const [error,setError]=useState(''),[only,setOnly]=useState<'all'|'week'|'never'>('all'),[levels,setLevels]=useState(false),[assessFor,setAssessFor]=useState<Row|null>(null);
+ const [asked,setAsked]=useState(false);
  const load=async()=>{try{setD(await api('/academy/assessments') as typeof d)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
+ useEffect(()=>{if(!d||asked)return;setAsked(true);if(wantsCreate())setAssessFor(d.rows[0]||null)},[d,asked]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
  if(!d)return <p className="live-muted" role="status">Reading assessments…</p>;
  const rows=d.rows.filter(r=>only==='all'?true:only==='week'?!!r.last_assessed&&(Date.now()-new Date(r.last_assessed).getTime())<7*86400000:r.rating===null);
@@ -239,7 +242,7 @@ export function AssessmentsPage(){
    </div>}
   <footer className="ap-foot"><span>{d.totals.logs} logs · {d.totals.assessed} of {d.rows.length} players assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
   {assessFor&&<AppDialog title={'Assess '+assessFor.name} onClose={()=>setAssessFor(null)}>
-   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const before=assessFor,rating=Number(f.get('rating'));void (async()=>{try{await api('/assessments','POST',{profile_id:before.id,rating,strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load();if(before.logs===0)celebrate('first_assessment');else if(before.rating!==null&&before.rating<3&&rating>=3)celebrate('level_up')}catch(err){setError((err as Error).message)}})()}}>
+   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const before=assessFor,rating=Number(f.get('rating'));void (async()=>{try{await api('/assessments','POST',{profile_id:before.id,rating,assessed_on:new Date().toISOString().slice(0,10),strengths:String(f.get('strengths')||''),focus:String(f.get('focus')||'')});setAssessFor(null);await load();if(before.logs===0)celebrate('first_assessment');else if(before.rating!==null&&before.rating<3&&rating>=3)celebrate('level_up')}catch(err){setError((err as Error).message)}})()}}>
     <label>Rating (1-5)<select name="rating" defaultValue={String(assessFor.rating||3)}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} · {n>=4?'Advanced':n>=3?'Intermediate':'Beginner'}</option>)}</select></label>
     <label>Strengths<textarea name="strengths" rows={2} maxLength={400}/></label>
     <label>Next focus<textarea name="focus" rows={2} maxLength={400}/></label>
@@ -264,8 +267,9 @@ export function SubscriptionsPage(){
  type Row={id:string;name:string;package_name:string|null;monthly_sessions:number|null;sessions_left:number|null;start_date:string|null;renewal_date:string|null;days_to_renewal:number|null;fee_paise:number|null;paid:boolean};
  type Pack={id:string;name:string;day_type:string;weekly_sessions:number;monthly_sessions:number;price_paise:number|null;subscribers:number};
  const [d,setD]=useState<{rows:Row[];packages:Pack[];totals:{active:number;none_left:number;due:number;unpaid:number;cycle_value:number}}|null>(null);
- const [error,setError]=useState(''),[tab,setTab]=useState<'subs'|'packs'>('subs'),[filter,setFilter]=useState<'all'|'unpaid'|'due'|'none'>('all');
- useEffect(()=>{void (async()=>{try{setD(await api('/academy/subscriptions') as typeof d)}catch(e){setError((e as Error).message)}})()},[]);
+ const [error,setError]=useState(''),[tab,setTab]=useState<'subs'|'packs'>('subs'),[filter,setFilter]=useState<'all'|'unpaid'|'due'|'none'>('all'),[newPlan,setNewPlan]=useState(false),[savingPlan,setSavingPlan]=useState(false);
+ const load=async()=>{try{setD(await api('/academy/subscriptions') as typeof d)}catch(e){setError((e as Error).message)}};
+ useEffect(()=>{void (async()=>{await load();if(wantsCreate()){setNewPlan(true);setTab('packs')}})()},[]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
  if(!d)return <p className="live-muted" role="status">Reading subscriptions…</p>;
  const rows=d.rows.filter(r=>filter==='all'?true:filter==='unpaid'?!r.paid:filter==='due'?r.days_to_renewal!==null&&r.days_to_renewal<=7:r.sessions_left===0);
@@ -282,6 +286,7 @@ export function SubscriptionsPage(){
    <article><small>Unpaid</small><strong>{d.totals.unpaid}</strong><span>Pending payment</span></article>
    <article><small>Cycle value</small><strong>{rupees(d.totals.cycle_value)}</strong><span>Active fees</span></article>
   </section>
+  {tab==='packs'&&<div className="ap-tabs ap-tabs-small"><button type="button" className="button primary" onClick={()=>setNewPlan(true)}>+ New plan</button></div>}
   {tab==='subs'?<>
    <div className="ap-tabs ap-tabs-small" role="group" aria-label="Filter">
     {([['all','All'],['unpaid','Unpaid'],['due','Due'],['none','No sessions left']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}
@@ -311,6 +316,21 @@ export function SubscriptionsPage(){
      </li>)}</ul>
     </div>}
   </>}
+ {newPlan&&<AppDialog title="New plan" onClose={()=>setNewPlan(false)}>
+   <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);setSavingPlan(true);void (async()=>{try{
+    const rupeesIn=Number(f.get('price')||0);
+    await api('/packages','POST',{name:String(f.get('name')||'').trim(),day_type:String(f.get('day_type')||'all'),weekly_sessions:Number(f.get('weekly_sessions')||1),monthly_sessions:Number(f.get('monthly_sessions')||1),preferred_slot:String(f.get('preferred_slot')||'mixed'),price_paise:rupeesIn>0?Math.round(rupeesIn*100):null,description:String(f.get('description')||'')});
+    setNewPlan(false);setTab('packs');await load()}catch(err){setError((err as Error).message)}finally{setSavingPlan(false)}})()}}>
+    <label>Plan name<input name="name" required minLength={2} maxLength={120} placeholder="Elite monthly"/></label>
+    <KitFormSelect label="Which days" name="day_type" defaultValue="all" options={[{value:'weekdays',label:'Weekdays'},{value:'weekend',label:'Weekend'},{value:'all',label:'All week'}]}/>
+    <label>Sessions a week<input name="weekly_sessions" type="number" min={1} max={14} defaultValue={3} required/></label>
+    <label>Sessions a month<input name="monthly_sessions" type="number" min={1} max={62} defaultValue={12} required/></label>
+    <KitFormSelect label="Preferred slot" name="preferred_slot" defaultValue="mixed" options={[{value:'morning',label:'Morning'},{value:'evening',label:'Evening'},{value:'mixed',label:'Mixed'}]}/>
+    <label>Monthly fee (₹)<input name="price" type="number" min={0} step="1" placeholder="5500"/></label>
+    <label>Note<textarea name="description" rows={2} maxLength={500}/></label>
+    <div className="live-form-actions"><button className="button primary" disabled={savingPlan}>{savingPlan?'Saving…':'Create plan'}</button><button type="button" className="live-secondary" onClick={()=>setNewPlan(false)}>Cancel</button></div>
+   </form>
+  </AppDialog>}
  <footer className="ap-foot"><span>{d.totals.active} on a package · {d.totals.none_left} with no sessions left</span><span>{d.totals.unpaid} unpaid · cycle value {rupees(d.totals.cycle_value)}</span></footer> </div>;
 }
 

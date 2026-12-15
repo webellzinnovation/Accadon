@@ -20,7 +20,7 @@ export function AcademyStandalone({page}:{page:PageId}){
  return <AppShell brand={user.academy_name||'Academy'} role="Academy admin" items={ITEMS} active={page}
   onSelect={id=>{window.location.assign(import.meta.env.BASE_URL+'academy/'+id)}}
   user={{name:user.display_name,email:user.email}} onSignOut={()=>{void api('/logout','POST',{}).then(()=>window.location.assign(import.meta.env.BASE_URL+'signin-as'))}}
-  notifications={<NotificationBell/>}>
+  notifications={<NotificationBell/>} create>
   {page==='account'?<MyAccountPage onSignOut={()=>{void api('/logout','POST',{}).then(()=>window.location.assign(import.meta.env.BASE_URL+'signin-as'))}}/>:PAGES[page].el}
  </AppShell>;
 }

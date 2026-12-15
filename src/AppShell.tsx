@@ -2,6 +2,7 @@ import {useState,type ReactNode} from 'react';
 import {Brand} from './Brand';
 import {KitIcon} from './KitIcon';
 import {CelebrationHost} from './KitFeedback';
+import {CREATE_ACTIONS,createForRoute,createHref,type CreateAction} from './CreateActions';
 
 /* ONE shell for every signed-in role, built to the reference: a horizontal top
    bar with the brand at the left, one nav with an active pill, and settings and
@@ -17,10 +18,15 @@ const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join(''
 const DOCK_LABEL:Record<string,string>={dashboard:'home',players:'players',assessments:'assess',subscriptions:'plans',staff:'staff',settings:'settings',batches:'batches',tournaments:'events',account:'account','my account':'account'};
 const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||label;
 
-export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush}:{
+export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
- user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean}){
- const [drawer,setDrawer]=useState(false),[more,setMore]=useState(false),[account,setAccount]=useState(false);
+ user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean;create?:boolean}){
+ const [drawer,setDrawer]=useState(false),[more,setMore]=useState(false),[account,setAccount]=useState(false),[createOpen,setCreateOpen]=useState(false);
+ /* the plus: one create action for this page, or the short list when the page has none */
+ const here=typeof window!=='undefined'?window.location.pathname:'';
+ const direct=create?createForRoute(here):undefined;
+ const openCreate=()=>{if(!create){setDrawer(v=>!v);return}if(direct){window.location.assign(createHref(direct));return}setCreateOpen(true)};
+ const goCreate=(a:CreateAction)=>{setCreateOpen(false);window.location.assign(createHref(a))};
  const inline=items.slice(0,6),overflow=items.slice(6);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell">
@@ -45,9 +51,16 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
   </header>
   <nav className="rm-dock" aria-label={role+' shortcuts'}>
    {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
-   <button type="button" className="rm-dock-centre" aria-label="Open menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}><KitIcon name="plus"/></button>
+   <button type="button" className="rm-dock-centre" aria-label={create?'Create':'Open menu'} aria-expanded={create?createOpen:drawer} aria-controls={create?undefined:'tb-drawer'} aria-haspopup={create?'dialog':undefined} title={create?(direct?direct.label:'Create'):'Open menu'} onClick={openCreate}><KitIcon name="plus"/></button>
    {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
   </nav>
+  {createOpen&&create&&<div className="cr-backdrop" onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
+   <div className="cr-sheet" role="dialog" aria-label="Create" aria-modal="true">
+    <header><h2>Create</h2><button type="button" className="app-circle-button" aria-label="Close create sheet" onClick={()=>setCreateOpen(false)}><KitIcon name="close"/></button></header>
+    <p className="cr-sub">Pick what to add. Each one opens its own form on its own page.</p>
+    <ul>{CREATE_ACTIONS.map(a=><li key={a.id}><button type="button" onClick={()=>goCreate(a)}><span><b>{a.label}</b><small>{a.hint}</small></span><KitIcon name="arrow"/></button></li>)}</ul>
+   </div>
+  </div>}
   {drawer&&<nav id="tb-drawer" className="tb-drawer" aria-label={role+' navigation'}>
    {items.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
    <button type="button" onClick={onSignOut}>Sign out</button>
