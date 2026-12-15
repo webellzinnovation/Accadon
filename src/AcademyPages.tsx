@@ -43,7 +43,8 @@ const DAY_CHIPS=['Any',...WEEKDAYS];
 
 function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
- const pct=total?Math.min(100,Math.round((used/total)*100)):0;
+ const done=p.sessions_left!==null&&p.sessions_left!==undefined?total-p.sessions_left:used;
+ const pct=total?Math.max(0,Math.min(100,Math.round((done/total)*100))):0;
  const meta=[p.code,p.category,p.level,p.assess_logs?(p.assess_logs===1?'1 assessment log':p.assess_logs+' assessment logs'):'No assessments yet'].join(' · ');
  const rhythm=[p.days.length?p.days.join(', '):'No training days set',p.timing].filter(Boolean).join(' · ');
  return <li className={'ap-tile'+(p.paused?' is-paused':'')}>

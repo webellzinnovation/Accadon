@@ -748,3 +748,44 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 
 /* the sheet's one action is the width of the sheet on a phone */
 @media (max-width:430px){.app-dialog .button.primary,.app-dialog .workspace-primary{width:100%!important}}
+
+/* ---------- the four faults from the 1280/768 review ---------- */
+/* 1: at tablet width the header is two rows, title then controls */
+@media (min-width:431px) and (max-width:900px){
+ .ap-head{flex-direction:column!important;align-items:stretch!important;gap:var(--ur-lg)!important}
+ .ap-head>div:first-child{width:100%!important}
+ .ap-head .ap-actions{width:100%!important;justify-content:flex-start!important}
+}
+/* 2: one segmented control, one selected treatment: pale ivory pill vs black pill */
+.ap-toggle{
+ display:inline-flex!important;align-items:center!important;gap:var(--ur-xs)!important;
+ background:var(--ur-white)!important;border:1px solid rgba(17,17,17,.12)!important;
+ padding:var(--ur-xs)!important;border-radius:var(--ur-r-btn)!important;
+}
+.ap .ap-toggle button{background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:0!important;min-height:36px!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--ur-black)!important;color:var(--ur-white)!important}
+/* 3: the paused badge sits inside the card's padding, clear of the corner curve */
+.ap .ap-tile.is-paused::after{top:var(--ur-xl)!important;right:var(--ur-xl)!important}
+.ap .ap-tile{overflow:visible!important}
+/* 4: a visible track, and a fill that is never invisible when there is progress */
+.ap .ap-progress{
+ background:var(--ur-ivory)!important;box-shadow:inset 0 0 0 1px rgba(17,17,17,.10)!important;
+ height:8px!important;border-radius:var(--ur-r-btn)!important;overflow:hidden!important;
+}
+.ap .ap-progress span{background:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;min-width:var(--ur-sm)!important;display:block!important;height:100%!important}
+.ap .ap-progress.is-empty span{min-width:0!important;background:transparent!important}
+/* 5: the filter row keeps the shown count on the same line, aligned to the controls */
+.ap .ap-filters{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:var(--ur-lg)!important}
+.ap .ap-filters>*{flex:0 0 auto!important}
+.ap .ap-count{margin-left:auto!important;align-self:flex-end!important}
+
+/* the unselected segment is a pale ivory pill you can actually see */
+.ap .ap-toggle button[aria-pressed=false]{background:var(--ur-ivory)!important;box-shadow:inset 0 0 0 1px rgba(17,17,17,.10)!important}
+/* tablet: controls size to their content instead of stretching */
+@media (min-width:431px) and (max-width:900px){
+ .ap-head .ap-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--ur-md)!important}
+ .ap-head .ap-actions>*{width:auto!important;flex:0 0 auto!important}
+}
+/* the filter card's own rows carry no extra margins */
+.ap .ap-days,.ap .ap-filters,.ap .ap-search{margin-top:0!important;margin-bottom:0!important}
+.ap .ap-count{align-self:center!important}
