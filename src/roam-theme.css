@@ -915,3 +915,23 @@ dialog.app-dialog[data-scroll-end="more"]{
  .app-dialog .ap-sheet>.ap-group{height:100%!important}
  .app-dialog .ap-sheet>.ap-group>.ap-sheet-facts{flex:1 1 auto!important}
 }
+
+/* ---------- PACKAGE at desktop width: 2x2 cells, label above value, rules between the cells ---------- */
+@media (min-width:900px){
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:var(--ur-xl)!important;row-gap:0!important;
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div{padding:var(--ur-lg) 0!important}
+ /* the rule under the top row runs to the middle of the gutter so the two cells make one line */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(1)::after{right:calc(-1 * var(--ur-xl) / 2)!important}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::after{left:calc(-1 * var(--ur-xl) / 2)!important}
+ /* no trailing rule after the bottom row */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(3)::after{display:none!important}
+ /* the rule between the two columns sits in the gutter, clear of the card's top and bottom edges */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(even)::before{
+  content:'';position:absolute;left:calc(-1 * var(--ur-xl) / 2);width:1px;background:rgba(17,17,17,.10);
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::before{top:var(--ur-lg);bottom:0}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(4)::before{top:0;bottom:var(--ur-lg)}
+}
