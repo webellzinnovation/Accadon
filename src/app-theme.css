@@ -813,8 +813,8 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 .tph-meta>span{white-space:nowrap}
 .tph-meta>span+span::before{content:'·';margin:0 8px;color:rgba(17,17,17,.45)}
 
-/* the vertical rule stops at the table's closing rule instead of overshooting it */
-.tph-facts{border-bottom:1px solid rgba(17,17,17,.18)}
+/* one rule at the foot of the facts table: the figure block opens with it, so the
+   table does not close with a second line 17px above it */
 .tph-facts>div:nth-last-child(-n+2){border-bottom:0}
 
 /* the match card: the rule sits between the players only, the actions get clear of
@@ -825,3 +825,7 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 .wttx-match .wttx-row:last-child{border-bottom:0}
 .wttx-match .draw-match-actions{margin:var(--ur-md) 0 var(--ur-sm)}
 .wttx-match .wttx-sched{margin-top:0;padding-bottom:var(--ur-xs)}
+
+/* the state sits at the right of the first row, where the score will sit once the
+   match is played, so the row is never half empty */
+.wttx-match .wttx-state{font-family:var(--ur-mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#111111;white-space:nowrap}
