@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
+import {VenuesPanel} from './VenuesPanel';
 import './tournament-workspace.css';
 
 /* The ten-section tournament workspace. Tab order follows the reference the
@@ -33,7 +34,7 @@ type TabId=typeof TABS[number][0];
 function Empty({title,copy}:{title:string;copy:string}){return <div className="tour-ws-empty"><b>{title}</b><p>{copy}</p></div>}
 
 /* A fixture row: time and table are editable in place by whoever runs the event. */
-function FixtureRow({m,rounds,canManage,busy,save}:{m:Match;rounds:number;canManage:boolean;busy:boolean;save:(id:string,body:{scheduled_at:string|null;court:string})=>void}){
+function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number;canManage:boolean;busy:boolean;save:(id:string,body:{scheduled_at:string|null;court:string})=>void;courts:string[]}){
  const [open,setOpen]=useState(false);
  const [at,setAt]=useState(m.scheduled_at?toLocalInput(m.scheduled_at):'');
  const [court,setCourt]=useState(m.court||'');
@@ -50,7 +51,7 @@ function FixtureRow({m,rounds,canManage,busy,save}:{m:Match;rounds:number;canMan
   </div>
   {open&&canManage?<div className="draw-score-row tour-ws-fixture-edit">
    <input type="datetime-local" aria-label="Match time" value={at} onChange={e=>setAt(e.target.value)}/>
-   <input type="text" aria-label="Table or court" maxLength={60} placeholder="Table 1" value={court} onChange={e=>setCourt(e.target.value)}/>
+   <input type="text" aria-label="Table or court" maxLength={60} placeholder="Table 1" list="tour-ws-courts" value={court} onChange={e=>setCourt(e.target.value)}/>
    <button type="button" className="button primary" disabled={busy} onClick={()=>{save(m.id,{scheduled_at:at?new Date(at).toISOString():null,court});setOpen(false)}}>Save fixture</button>
   </div>:null}
  </div>;
@@ -62,6 +63,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const [draw,setDraw]=useState<{matches:Match[];draw:{format:string;category_label?:string|null}}|null>(null);
  const [results,setResults]=useState<Results|null>(null);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const [courts,setCourts]=useState<string[]>([]);
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
 
@@ -152,11 +154,12 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     <div className="tour-page-table"><table><thead><tr><th>Player</th><th>Category</th><th>Entered</th><th>Status</th>{canManage&&pending.length>0?<th>Decision</th>:null}</tr></thead><tbody>{entries.map(e=><tr key={e.id}><th>{e.participant_name||e.player_name}{e.seed?<small>Seed {e.seed}</small>:null}</th><td>{catName(e.category_id)}</td><td>{dateLabel(e.created_at)}</td><td><span className={'ui-chip '+(e.status==='accepted'?'green':e.status==='submitted'?'amber':'red')}>{e.status}</span></td>{canManage&&pending.length>0?<td className="tour-page-decide">{e.status==='submitted'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'rejected'});await reload()},'Entry declined.')}>Decline</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'accepted'});await reload()},'Entry accepted.')}>Accept</button></>:null}</td>:null}</tr>)}</tbody></table></div>}
   </section>:null}
 
+  <datalist id="tour-ws-courts">{courts.map(c=><option key={c} value={c}/>)}</datalist>
   {tab==='schedule'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Schedule</h2><span className="tour-page-counts">{matches.length} fixtures · {completed.length} played</span></div>
    {!matches.length?<Empty title="No fixtures yet" copy="The schedule appears once the draw is generated. Accept the entries, then generate the draw from the Draw & scoring panel."/>:
     [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b).map(r=><div key={r} className="tour-ws-round">
      <h3>{roundLabel(r)}<small>{matches.filter(m=>m.round===r).length} fixtures</small></h3>
-     {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)}/>)}
+     {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
     </div>)}
    {canManage?<div className="tour-ws-draw"><h3>Draw &amp; scoring<small>The bracket, the score entry and the fixtures for this event</small></h3>
     <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage}/>
@@ -198,7 +201,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
    <div className="tour-ws-settings">
     <SettingsCard title="Information" note="Name, dates, venue, description and the public page" state="Open" action={canManage?{label:'Edit details',run:onEdit}:undefined}/>
     <SettingsCard title="Categories" note={cats.length?`${cats.length} categories, each with its own event type and fee`:'No categories yet'} state={cats.length?'Open':'Empty'}/>
-    <SettingsCard title="Venues" note="Venues and their courts, with the table count the schedule uses" state="Stage 2"/>
+    <SettingsCard title="Venues" note={courts.length?`${courts.length} courts across this event's venues`:'Venues and their courts, with the table count the schedule uses'} state={courts.length?'Open':'Empty'}/>
     <SettingsCard title="Payments" note={t.entry_fee_paise?`Entry fee ${inr(t.entry_fee_paise)}, test mode`:'Free entry'} state="Open"/>
     <SettingsCard title="Roles" note="Co-organisers and umpires per table" state="Stage 3"/>
     <SettingsCard title="Branding" note="Event colours and logo on the public page" state="Not built"/>
@@ -206,6 +209,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     <SettingsCard title="Plan and payments" note="This tournament is free to run; academy plans live in the partner workspace" state="Open"/>
     <SettingsCard title="More options" note="Registration rules, entry limits, seed tiebreaks" state="Stage 4"/>
    </div>
+   <VenuesPanel tournamentId={t.id} canManage={canManage} onCourts={setCourts}/>
   </section>:null}
  </div>;
 }

@@ -47,3 +47,23 @@
 .tour-ws-draw h3 small{font-size:12px;font-weight:600;color:#94a3b8}
 @media(max-width:1000px){.tour-ws-home{grid-template-columns:1fr}.tour-ws-settings{grid-template-columns:1fr}.tour-ws-groups{grid-template-columns:1fr}}
 @media(max-width:650px){.tour-ws-facts{grid-template-columns:1fr 1fr}.tour-ws-fixture-when{min-width:0}.tour-ws-fixture-court{min-width:0}}
+
+/* Venues and courts inside Settings: records, not free text. */
+.tour-ws-venues{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:16px}
+.tour-ws-tables{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
+.tour-ws-tables label{font-size:13px;font-weight:600;color:#74528d}
+.tour-ws-tables input{width:96px!important;flex:0 0 96px}
+.tour-ws-tables small{flex:1 1 240px;font-size:13px}
+.tour-ws-venue{border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#fff}
+.tour-ws-venue-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}
+.tour-ws-venue-head b{font-size:15px;color:#1e293b}
+.tour-ws-venue-head span{font-size:13px;color:#475569;flex:1 1 200px}
+.tour-ws-courts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tour-ws-courts .ui-chip{display:inline-flex;align-items:center;gap:6px}
+.tour-ws-court-x{border:0;background:none;color:#be123c;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+.tour-ws-court-add,.tour-ws-venue-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tour-ws-court-add input{flex:1 1 160px}
+.tour-ws-court-add select{flex:0 0 110px}
+.tour-ws-venue-add{margin-top:8px;padding-top:12px;border-top:1px dashed #d6bee9}
+.tour-ws-venue-add input{flex:1 1 180px}
+@media(max-width:650px){.tour-ws-court-add select{flex:1 1 110px}}
