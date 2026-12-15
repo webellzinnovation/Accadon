@@ -765,3 +765,8 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
    selected tab was black on the black pill, 1:1. */
 .ap-tabs button[aria-selected=true] :is(b,strong,small,span),
 .ap-toggle button[aria-pressed=true] :is(b,strong,small,span){color:#fff}
+
+/* A section heading takes the h2 step, a page title takes the h1 step. The event
+   hero title is the page's title, and the public event page's title is its own. */
+@media(max-width:650px){.tour-page-hero h1{font-size:34px}}
+.pub-t h1{font-size:34px}
