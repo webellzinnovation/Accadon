@@ -334,3 +334,45 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .ap .ap-toggle{gap:6px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
 .ap .ap-toggle button{background:var(--rm-fill)!important;border:2px solid transparent!important}
 .ap .ap-toggle button[aria-pressed=true]{background:var(--rm-card)!important;border-color:var(--rm-ink)!important}
+
+/* ---------- root fix 2: the gradients behind the form controls ---------- */
+.ap input,.ap select,.ap textarea,
+.tb-shell input,.tb-shell select,.tb-shell textarea,
+.kit-select-trigger,.kit-date-trigger,
+.kit-fields input:not([type=checkbox]):not([type=radio]),.kit-fields textarea{
+ background-image:none!important;
+}
+.ap input,.ap select,.ap textarea,.kit-select-trigger,.kit-date-trigger{
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ background-color:var(--rm-card)!important;color:var(--rm-ink)!important;box-shadow:none!important;
+}
+/* day picker: the selected day was white text on white */
+.ap .ap-days button{background:var(--rm-fill)!important;border:2px solid transparent!important;border-radius:var(--rm-radius)!important;color:var(--rm-ink)!important}
+.ap .ap-days button[aria-pressed=true]{background:var(--rm-card)!important;border-color:var(--rm-ink)!important;color:var(--rm-ink)!important}
+/* paused player: a real state, said deliberately instead of a peach glow */
+.ap .ap-tile.is-paused,.ap .ap-list-row.is-paused{box-shadow:var(--rm-shadow-soft)!important}
+.ap .ap-tile.is-paused{position:relative}
+.ap .ap-tile.is-paused::after{
+ content:'paused';position:absolute;top:14px;right:14px;
+ background:var(--rm-lav-pale);color:var(--rm-ink);border-radius:999px;padding:3px 9px;
+ font-family:var(--rm-display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:10px;
+}
+/* the last two lavender leaks: gradients on the search field and the shown-count chip */
+.ap .ap-search,.ap .ap-search input,.ap .ap-search input[type=search],
+.ap .ap-count,.ap .ap-counts,.ap .ui-chip,.ap [class*=count]{
+ background-image:none!important;background-color:var(--rm-card)!important;
+}
+.ap .ap-count,.ap [class*=count]{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
+.ap .ui-chip{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
+.ap .ap-progress.is-empty span{background-image:repeating-linear-gradient(135deg,#e9e6db 0 4px,#f4f2ea 4px 8px)!important}
+
+/* ---------- root fix 3: beat the !important gradient in app-theme.css:74 ---------- */
+:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:var(--rm-card)!important;background-image:none!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ color:var(--rm-ink)!important;box-shadow:none!important;
+}
+:is(.live-shell) :is(input,select,textarea):focus{
+ background:var(--rm-card)!important;background-image:none!important;
+ outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important;
+}
