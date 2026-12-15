@@ -63,6 +63,9 @@ function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
 /* Compact bracket card for the public draw: two dense rows with avatar
    slots, winner score in bold orange, status line under the card. */
 function PubBracketCard({m,label}:{m:PMatch;label:string}){
+ /* the bracket is a second renderer, so the bye rule has to live here too: a bye
+    is one quiet line, not a card with an opponent called Bye and a score dash */
+ if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye <small>{label}</small></div>;
  const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
  const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
  return <>

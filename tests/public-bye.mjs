@@ -21,10 +21,12 @@ async function main(){
  const out=await q.evaluate(()=>{
   const byes=[...document.querySelectorAll('.draw-bye')].map(e=>({text:e.textContent.replace(/\s+/g,' ').trim().slice(0,70),chips:e.querySelectorAll('.draw-chip').length}));
   const body=document.body.textContent;
+  const cardsWithBye=[...document.querySelectorAll('.competition-match')].filter(c=>/Bye/.test(c.textContent)).length;
+  const byeRows=[...document.querySelectorAll('.wttx-row')].filter(r=>/^Bye$/i.test((r.querySelector('.p b')||{}).textContent||'')).length;
   const byeAsOpponent=[...document.querySelectorAll('.draw-match-rows span')].filter(s=>/^Bye$/i.test(s.textContent.trim())).length;
   const yellowChips=[...document.querySelectorAll('.draw-chip,.ui-chip')].filter(e=>/^Bye$/i.test(e.textContent.trim())).length;
   const dashes=[...document.querySelectorAll('.draw-match-rows b')].filter(e=>/^—$/.test(e.textContent.trim())).length;
-  return {byeLines:byes,byeAsOpponentName:byeAsOpponent,byeChips:yellowChips,scoreDashes:dashes,privacyEmail:/[\\w.]+@[\\w.]+\\.[a-z]{2,}/i.test(body),privacyPhone:/\\+?\\d{10,}/.test(body)}});
+  return {byeLines:byes,cardsStillShowingBye:cardsWithBye,byeAsOpponentRows:byeRows,byeAsOpponentName:byeAsOpponent,byeChips:yellowChips,scoreDashes:dashes,privacyEmail:/[\\w.]+@[\\w.]+\\.[a-z]{2,}/i.test(body),privacyPhone:/\\+?\\d{10,}/.test(body)}});
  console.log('PUBLICBYE',JSON.stringify(out));
  const el=await q.locator('.draw-bye').first();
  if(await el.count()){await el.scrollIntoViewIfNeeded();await q.waitForTimeout(400)}
