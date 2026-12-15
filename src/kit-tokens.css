@@ -14,7 +14,7 @@
  --action:#111111;--action-ink:#ffffff;--brand-orange:#111111;--lime:#D7FF35;--lime-ink:#111111;
  --brand-purple:#111111;--brand-deep:#111111;--brand-tint:#F7F5F0;
  /* Colour — semantic */
- --ok-bg:#ecfdf5;--ok-ink:#047857;--pending-bg:#fffbeb;--pending-ink:#b45309;--danger-bg:#fff1f2;--danger-ink:#be123c;
+ --ok-bg:#B6F5B9;--ok-ink:#111111;--pending-bg:#F9E99C;--pending-ink:#111111;--danger-bg:#EA87ED;--danger-ink:#111111;
  /* Type — kit scale. Body 17/1.6, muted 14, eyebrow 12 caps. */
  --font-head:'Space Grotesk','Noto Sans',system-ui,sans-serif;
  --font-body:'Archivo','Noto Sans',system-ui,sans-serif;
@@ -49,14 +49,14 @@
    restyled. */
 :root{
 --palette-6b30d8:#6b30d8;
---palette-29154d:#29154d;
---palette-302044:#302044;
---palette-6c517f:#6c517f;
+--palette-29154d:#111111;
+--palette-302044:#111111;
+--palette-6c517f:#9998A6;
 --palette-806394:#806394;
---palette-eee2ff:#eee2ff;
---palette-f7f2ff:#f7f2ff;
---palette-e9ddf7:#e9ddf7;
---palette-d6c1ed:#d6c1ed;
+--palette-eee2ff:#F7F5F0;
+--palette-f7f2ff:#F7F5F0;
+--palette-e9ddf7:#F7F5F0;
+--palette-d6c1ed:#9998A6;
 --palette-e6f3e8:#e6f3e8;
 --palette-4c7b5b:#4c7b5b;
 --palette-f9e6e9:#f9e6e9;
@@ -129,7 +129,7 @@
 --palette-61417d:#61417d;
 --palette-8f6fae:#8f6fae;
 --palette-c9b8dc:#c9b8dc;
---palette-a3e635:#a3e635;
+--palette-a3e635:#D7FF35;
 --palette-74528d:#74528d;
 --palette-fecdd3:#fecdd3;
 --palette-fff1ed:#fff1ed;
@@ -138,9 +138,9 @@
 --palette-f0f7e8:#f0f7e8;
 --palette-bfd3aa:#bfd3aa;
 --palette-3a612b:#3a612b;
---palette-475569:#475569;
+--palette-475569:#9998A6;
 --palette-a7f3d0:#a7f3d0;
---palette-fde68a:#fde68a;
+--palette-fde68a:#111111;
 --palette-ff9d8a:#ff9d8a;
 --palette-f0e7fb:#f0e7fb;
 --palette-7a2d12:#7a2d12;
@@ -161,7 +161,7 @@
 --palette-7a4a12:#7a4a12;
 --palette-1e293b:#1e293b;
 --palette-ede9fe:#ede9fe;
---palette-cbd5e1:#cbd5e1;
+--palette-cbd5e1:#9998A6;
 --palette-b38bcf:#b38bcf;
 --palette-a57bc8:#a57bc8;
 --palette-9a6cbd:#9a6cbd;
@@ -170,11 +170,11 @@
 --palette-8054aa:#8054aa;
 --palette-e2d2ef:#e2d2ef;
 --palette-62437d:#62437d;
---palette-eef2f7:#eef2f7;
---palette-166534:#166534;
---palette-f0fdf4:#f0fdf4;
---palette-bbf7d0:#bbf7d0;
---palette-92400e:#92400e;
+--palette-eef2f7:#F7F5F0;
+--palette-166534:#111111;
+--palette-f0fdf4:#B6F5B9;
+--palette-bbf7d0:#111111;
+--palette-92400e:#111111;
 --palette-5b21b6:#5b21b6;
 --palette-c9b5df:#c9b5df;
 --palette-fbf8fe:#fbf8fe;

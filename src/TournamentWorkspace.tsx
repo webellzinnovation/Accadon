@@ -103,6 +103,9 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
  const allResults=useMemo(()=>{
   /* A round robin answers the results route with standings only, so the played
      matches come from the draw there and from the rounds list otherwise. */
+  /* every role reads the event-wide played list from the results route */
+  const playedRows=(results as {played?:{round:number;position:number;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string|null}[]}|null)?.played;
+  if(playedRows)return [...playedRows].sort((a,b)=>b.round-a.round||a.position-b.position);
   const rounds=results?.rounds||[];
   const flat=rounds.length
    ? rounds.flatMap(r=>r.matches.filter(m=>m.status==='completed').map(m=>({...m,round:r.round})))

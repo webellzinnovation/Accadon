@@ -62,8 +62,8 @@ async function main(){
   if(requireCards&&!out.cards)throw new Error('EMPTY SCHEDULE at '+label);
   if(label.endsWith('Participants')&&!out.rows)throw new Error('EMPTY PARTICIPANTS at '+label);
   if(label.endsWith('Standings')&&!out.rows&&out.cardLen<20)throw new Error('EMPTY STANDINGS at '+label);
-  if(label.endsWith('All Results')&&label.includes('academy_admin')&&!out.rows)throw new Error('EMPTY RESULTS at '+label);
-  if(label.endsWith('All Results')&&!out.rows&&out.cardLen<20)throw new Error('BLANK RESULTS at '+label);
+  if(label.endsWith('All Results')&&!out.rows)throw new Error('EMPTY RESULTS at '+label);
+
   console.log(label,'cards',out.cards,'rows',out.rows,'clipped',out.clipped,'ellipsis',out.ell,'separators',out.seps,'past-card',out.overflowing,'inputs',out.inputsInPanel,'rounds',JSON.stringify(out.rounds));
   return out};
  const W=(process.env.ONLY_WIDTH?[Number(process.env.ONLY_WIDTH)]:[390,768]);

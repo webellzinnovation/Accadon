@@ -753,9 +753,11 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const draw=(await pool!.query("SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND category_id IS NOT DISTINCT FROM $2",[id,resCat??null])).rows[0];
   if(!draw)throw new HttpError(404,'No results yet - a draw has not been generated for this tournament.');
   const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  // every completed match in the event, for every role: the tab says all results
+  const played=matches.filter(m=>m.status==='completed').map(m=>({id:m.id,round:m.round,position:m.position,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name,score_a:m.score_a,score_b:m.score_b,sets:m.sets,result_type:m.result_type}));
   if(draw.format==='round_robin'){
    const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
-   res.json({format:draw.format,standings:roundRobinStandings(matches).map(r=>({...r,name:names[r.player_id]||'Unknown player'})),complete:matches.every(m=>m.status!=='scheduled')});return}
+   res.json({format:draw.format,standings:roundRobinStandings(matches).map(r=>({...r,name:names[r.player_id]||'Unknown player'})),played,complete:matches.every(m=>m.status!=='scheduled')});return}
   const final=matches.filter(m=>!matches.some(n=>n.round===m.round+1));
   const champion=final.find(m=>m.status==='completed')?.winner_name||null;
   let groups:null|{group:string;rows:unknown[]}[]=null;
