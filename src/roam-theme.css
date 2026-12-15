@@ -1233,9 +1233,11 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 /* the state lives in the row on a desktop and inside the row's own text on a phone */
 .ap .ap-row-state-inline{display:none!important}
+/* the coach segment only leaves the line when the line truly cannot hold it, and it takes its separator with it */
+@media (max-width:650px){.ap .ap-row-seg-coach{display:none!important}}
 @media (max-width:650px){
  .ap .ap-row-state{display:none!important}
- .ap .ap-row-state-inline{display:block!important;color:var(--ur-black)!important;font-family:var(--ur-mono)!important;letter-spacing:.04em!important;text-transform:uppercase!important;font-size:10px!important}
+ .ap .ap-row-state-inline{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;margin-top:var(--ur-xs)!important}
  .ap .ap-figures article strong{font-size:20px!important}
 }
 @media (max-width:650px){
@@ -1254,3 +1256,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 .ap .ap-acct-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-lg)!important;flex-wrap:wrap!important}
 .ap .ap-acct-line>span{flex:1 1 220px!important;min-width:0!important}
 .ap .ap-acct-line .ap-acct-signout{margin-left:auto!important;flex:0 0 auto!important}
+/* the phone chip is the same pill as the desktop one, sized to its own words */
+@media (max-width:650px){
+ .ap .ap-row-state-inline{justify-self:start!important;width:auto!important;max-width:100%!important;white-space:nowrap!important}
+}

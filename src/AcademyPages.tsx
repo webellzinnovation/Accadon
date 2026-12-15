@@ -229,9 +229,9 @@ export function AssessmentsPage(){
      <Avatar name={r.name} gender={r.gender} size={28}/>
      <div className="ap-row-main">
       <p className="ap-row-name"><b>{r.name}</b></p>
-      <p className="ap-row-sub">{r.level}{r.rating?' · '+r.rating+'/5':''} · {r.last_assessed?'last assessed '+dateOr(r.last_assessed,''):'no rating yet'}{r.last_coach?' · coach '+r.last_coach:''}</p>
+      <p className="ap-row-sub"><span>{r.level}{r.rating?' · '+r.rating+'/5':''}</span><span>{r.last_assessed?' · assessed '+dateOr(r.last_assessed,''):' · no rating yet'}</span><span className="ap-row-seg-coach">{r.last_coach?' · coach '+r.last_coach:''}</span></p>
       <p className="ap-row-sub">{r.logs} log{r.logs===1?'':'s'} · {r.next_focus||'No focus recorded'}</p>
-      <p className="ap-row-sub ap-row-state-inline">{r.unlocked?'Reviews open':'Reviews at Intermediate'}</p>
+      <span className={'ap-row-state-inline '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
      </div>
      <span className={'ap-row-state '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
      <button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>
