@@ -448,3 +448,10 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
 .ap .ap-row-actions .live-secondary,.ap .ap-row-actions .button{border-radius:var(--rm-radius)!important;min-height:44px!important}
 .ap .ap-renewal>span{white-space:nowrap!important;border-radius:999px!important}
 .ap .ap-rows>li{gap:var(--rm-s4)!important}
+/* tablet: two tidy columns instead of a ragged row */
+@media (min-width:431px) and (max-width:900px){
+ .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
+ .ap .ap-actions>*{width:100%!important}
+ .ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ap .ap-renewal>span{white-space:normal!important}
+}
