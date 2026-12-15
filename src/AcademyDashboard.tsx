@@ -14,7 +14,9 @@ type Data={totals:{players:number;expiring:number;overdue:number;unpaid:number;u
  money:{months:string[];paise:number[];unpaid_paise:number;unpaid_count:number};batches:Batch[];players:Row[];needs:Need[]};
 
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
-const rupeesShort=(p:number)=>p>=10000000?'₹'+Math.round(p/10000000)+'Cr':p>=100000?'₹'+Math.round(p/100000)+'L':p>=1000?'₹'+Math.round(p/1000)+'k':'₹'+Math.round(p/100);
+/* Amounts are stored in paise. Convert once, then abbreviate the rupees, so the
+   bar labels and the total above them can never disagree by a factor of a hundred. */
+const rupeesShort=(paise:number)=>{const r=paise/100;return r>=10000000?'₹'+(r/10000000).toFixed(1)+'Cr':r>=100000?'₹'+(r/100000).toFixed(1)+'L':r>=1000?'₹'+(r/1000).toFixed(1)+'k':'₹'+Math.round(r)};
 const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'A';
 const monthName=(m:string)=>{const [y,mm]=m.split('-');return new Date(Number(y),Number(mm)-1,1).toLocaleDateString(undefined,{month:'short'})};
 const pctOf=(n:number,total:number)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
