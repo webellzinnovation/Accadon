@@ -655,7 +655,7 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 .tour-page-hero-stats{display:grid;gap:var(--ur-md);align-content:start;border-left:2px solid var(--ur-black);padding-left:var(--ur-xl)}
 .tour-page-hero-stats div{display:grid;gap:2px}
 .tour-page-hero-stats small{font-family:var(--ur-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#111111;font-weight:700}
-.tour-page-hero-stats strong{font-family:var(--ur-display);font-size:30px;line-height:1.05;color:var(--ur-black)}
+.tour-page-hero-stats strong{font-family:var(--ur-display);font-size:24px;line-height:1.05;color:var(--ur-black)}
 .tour-page-hero-stats span{font-size:14px;color:#111111}
 .tour-page-actions{display:flex;flex-wrap:wrap;gap:var(--ur-sm)}
 .tour-page-tabs{display:flex;gap:var(--ur-sm);border-bottom:2px solid var(--ur-black);position:sticky;top:0;background:var(--ur-ivory);z-index:2}
@@ -768,5 +768,7 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 
 /* A section heading takes the h2 step, a page title takes the h1 step. The event
    hero title is the page's title, and the public event page's title is its own. */
-@media(max-width:650px){.tour-page-hero h1{font-size:34px}}
-.pub-t h1{font-size:34px}
+/* A page title takes the h1 step at tablet and above; on a phone it takes the h2
+   step, because 34 wraps a two-word event name onto two lines at 390 and 320. */
+.tour-page-hero h1,.pub-t h1{font-size:24px}
+@media(min-width:768px){.tour-page-hero h1,.pub-t h1{font-size:34px}}
