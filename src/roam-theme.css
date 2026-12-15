@@ -837,38 +837,63 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  font-family:var(--ur-sans)!important;font-size:14px!important;color:var(--ur-grey)!important;
  margin:var(--ur-xs) 0 0!important;line-height:1.35!important;
 }
-/* the players list is one card of rows, not a card per player */
-.ap .ap-list-head{padding:0 var(--ur-xl) var(--ur-sm)!important;margin:0!important}
+/* the players list is one card of rows, not a card per player, and it has no columns at any width:
+   tile, bold name with the code beside it, grey subtitle lines, one trailing control */
+.ap .ap-list-head{display:none!important}
 .ap .ap-list>ul{
  background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;
  box-shadow:var(--ur-shadow-soft)!important;padding:0 var(--ur-xl)!important;margin:0!important;
  list-style:none!important;
 }
 .ap .ap-list-row{
+ display:flex!important;grid-template-columns:none!important;align-items:center!important;
+ gap:var(--ur-lg)!important;min-height:72px!important;
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
- position:relative!important;padding:var(--ur-lg) 0!important;margin:0!important;
+ position:relative!important;padding:var(--ur-md) 0!important;margin:0!important;
 }
 .ap .ap-list-row::after{content:'';position:absolute;left:56px;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10)}
 .ap .ap-list-row:last-child::after{display:none}
 .ap .ap-list-row:hover{background:var(--ur-ivory)!important}
+.ap .ap-list-row>.ap-icon-btn{flex:0 0 auto!important;margin-left:auto!important}
+/* the row's own text: no underline, no border, no clamped column */
+.ap .ap-row-main{display:grid!important;gap:2px!important;min-width:0!important;flex:1 1 auto!important}
+.ap .ap-row-name{
+ display:flex!important;align-items:baseline!important;gap:var(--ur-sm)!important;
+ margin:0!important;padding:0!important;border:0!important;background:none!important;min-width:0!important;
+}
+.ap .ap-row-name b{
+ font-family:var(--ur-sans)!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important;
+ color:var(--ur-black)!important;border:0!important;background:none!important;padding:0!important;
+ text-decoration:none!important;box-shadow:none!important;white-space:nowrap!important;
+}
+.ap .ap-row-name small{
+ font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:var(--ur-grey)!important;
+ border:0!important;background:none!important;padding:0!important;text-decoration:none!important;box-shadow:none!important;
+}
+.ap .ap-row-sub{
+ margin:0!important;padding:0!important;border:0!important;
+ font-family:var(--ur-sans)!important;font-size:13px!important;line-height:1.35!important;
+ color:var(--ur-grey)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
 /* state pills: mint with dark text when a thing is on */
 .ap .ap-paid{background:var(--ur-mint)!important;color:var(--ur-black)!important;border:0!important;padding:var(--ur-xs) var(--ur-md)!important}
-
-/* list rows: one trailing control, equal row heights, no ragged wrapping */
-.ap .ap-list-row{min-height:72px!important;align-items:center!important;column-gap:var(--ur-xl)!important}
-.ap .ap-list-row .ap-cell{min-width:0!important;overflow:hidden!important}
-.ap .ap-list-row .ap-cell b,.ap .ap-list-row .ap-cell small{
- white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;
-}
-.ap .ap-list-row .ap-cell-actions .ap-icon-btn+.ap-icon-btn{display:none!important}
-.ap .ap-list-row .ap-row-phone-actions .ap-icon-btn+.ap-icon-btn{display:none!important}
 @media (max-width:430px){
  .ap .ap-list-row::after{left:0!important}
  .ap .ap-list>ul{padding:0 var(--ur-lg)!important}
- .ap .ap-list-head{display:none!important}
 }
 
-/* the cell's label stays hidden as the table intends; only the value is clamped */
-.ap .ap-list-row .ap-cell b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
-.ap .ap-list-row .ap-cell small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
-.ap .ap-list-row .ap-cell>small:first-child{display:none!important}
+/* ---------- sheet: reference proportions on a desktop, and an edge that never slices a card ---------- */
+@media (min-width:900px){
+ dialog.app-dialog:has(.ap-sheet){width:min(560px,calc(100vw - 28px))!important}
+}
+dialog.app-dialog:has(.ap-sheet){padding-bottom:var(--ur-xl)!important}
+/* there is more below: fade the last 40px so the edge reads as scrollable, not as the end of the sheet */
+dialog.app-dialog[data-scroll-end="more"]{
+ -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),rgba(0,0,0,.10) 100%);
+ mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),rgba(0,0,0,.10) 100%);
+}
+/* the middle of the package line drops on a phone so one row height holds at every width */
+@media (max-width:480px){.ap .ap-row-sub-x{display:none!important}}
+/* on a phone the timing joins the sheet instead of wrapping the row to a second line */
+@media (max-width:480px){.ap .ap-row-sub-t{display:none!important}}

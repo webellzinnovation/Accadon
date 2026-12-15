@@ -140,24 +140,14 @@ export function PlayersPage(){
    <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} onOpen={setSheet}/>)}</ul>
    :
    <div className="ap-list">
-    <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
     <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
-     <div className="ap-cell ap-cell-player"><Avatar name={p.name} gender={p.gender} size={28}/><div><b>{p.name}</b><small>{p.code}</small></div></div>
-     <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
-     <div className="ap-cell ap-cell-level"><small>Level</small><b title={p.level}>{p.level}</b></div>
-     <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
-     <div className="ap-cell ap-cell-contact"><small>Contact</small><b className="ap-nowrap" title={p.phone||''}>{p.phone||'No phone'}</b><small className="ap-nowrap ap-muted" title={p.email||''}>{p.email||'No email'}</small></div>
-     <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):'Sessions not tracked'}</small></div>
-     <div className="ap-cell"><small>Renewal</small><b title={dateOr(p.renewal_date,'Not set')}>{dateOr(p.renewal_date,'Not set')}</b></div>
-     <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
-     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
-     <div className="ap-row-phone">
-      <div className="ap-row-phone-top"><Avatar name={p.name} gender={p.gender} size={26}/><b>{p.name}</b><small>{p.code}</small>
-       <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
-      </div>
-      <p className="ap-row-phone-line">{p.package_name?p.package_name+(p.monthly_sessions?' · '+p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):''):'No package yet · sessions not tracked'}</p>
-      <p className="ap-row-phone-line">{p.days.length?p.days.join(', '):'No training days set'}{p.timing?' · '+p.timing:''}</p>
+     <Avatar name={p.name} gender={p.gender} size={28}/>
+     <div className="ap-row-main">
+      <p className="ap-row-name"><b>{p.name}</b><small>{p.code}</small></p>
+      <p className="ap-row-sub">{p.package_name||'No package yet'}{p.monthly_sessions?<span className="ap-row-sub-x">{' · '+p.sessions_used+' of '+p.monthly_sessions+' used'}</span>:' · sessions not tracked'}{p.package_name&&p.monthly_sessions&&p.sessions_left!==null?' · '+p.sessions_left+' left':''}</p>
+      <p className="ap-row-sub">{p.days.length?p.days.join(', '):'No training days set'}{p.timing?<span className="ap-row-sub-t">{' · '+p.timing}</span>:''}</p>
      </div>
+     <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button>
     </li>)}</ul>
    </div>}
   {adding&&<AppDialog title="Add a player" onClose={()=>setAdding(false)}>
