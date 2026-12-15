@@ -81,7 +81,7 @@
 .app-topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control-lg);padding:0 var(--space-5);border-bottom:1px solid var(--surface-line);background:var(--surface-card)}
 .app-topbar-title{font-size:var(--text-muted);color:var(--ink-muted)}
 .app-topbar-actions{display:flex;align-items:center;gap:var(--space-3)}
-.app-content{padding:var(--space-5);min-width:0}
+.app-content{padding:var(--space-5);min-width:0;background:var(--surface-page)}
 @media (max-width:650px){
  :root{--shell-width:1fr}
  .app-shell{grid-template-columns:minmax(0,1fr)}

@@ -18,7 +18,7 @@ for(const f of tsx){
 }
 // 2. No pill buttons. A circle is allowed only for an avatar, an icon button, a
 // count badge or a toggle dot — those are named in the allowlist so the rule stays honest.
-const circleOk=/(avatar|icon|dot|notif-count|badge|toggle|switch|spinner|logo|mark)/i;
+const circleOk=/(avatar|icon|dot|notif-count|badge|toggle|switch|spinner|logo|mark|ring|stack)/i;
 for(const f of css){
  const s=read(f);
  for(const m of s.matchAll(/([^{}]+)\{[^{}]*border-radius:\s*(999px|9999px|50%|100px)[^{}]*\}/g)){

@@ -7,7 +7,7 @@
  /* Colour — shell */
  --shell-header:#ebdfff;--shell-sidebar:#231139;--shell-footer:#30194a;--shell-active:#3b2059;
  /* Colour — content */
- --surface-base:#f8fafc;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
+ --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
  --ink-strong:#0f172a;--ink-body:#334155;--ink-muted:#64748b;--ink-faint:#94a3b8;
  /* Colour — action and accent */
  --action:#fb6400;--action-ink:#ffffff;--brand-orange:#fe8616;--lime:#bdf522;--lime-ink:#4d7c0f;

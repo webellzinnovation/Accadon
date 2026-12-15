@@ -64,7 +64,7 @@ export function AcademyDashboard(){
   <div className="dx-grid">
    <div className="dx-col">
     <article className="dx-profile">
-     <div className="dx-profile-photo" aria-hidden="true"><span>{initials(who||academy)}</span></div>
+     <div className="dx-profile-photo" aria-hidden="true"><span className="dx-avatar">{initials(who||academy)}</span></div>
      <div className="dx-profile-foot"><b>{who||academy}</b><small>Academy admin · {academy}</small><span className="dx-pill">{rupees(d.money.paise.slice(-1)[0]||0)} this month</span></div>
     </article>
     <article className="dx-accordion">
