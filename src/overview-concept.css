@@ -1,14 +1,14 @@
 /* Concept: workspace Overview re-structured on the two dashboard reels (2026-12-09).
    Accadon tokens only. Gap/padding values come from the kit scale (2 4 6 8 10 12 14 16 22). */
 .ov-page{--ov-card:var(--palette-fff);--ov-line:var(--palette-d6c1ed);--ov-ink:var(--palette-302044);--ov-muted:var(--palette-6c517f);--ov-soft:var(--palette-806394);--ov-tint:var(--palette-e9ddf7);
- --ov-purple:var(--palette-6b30d8);--ov-orange:var(--action);--ov-shadow:0 10px 30px rgba(41,21,77,.08);--ov-ease:cubic-bezier(.22,1,.36,1);
+ --ov-purple:var(--palette-6b30d8);--ov-orange:var(--action);--ov-shadow:0 10px 30px rgba(17,17,17,.07);--ov-ease:cubic-bezier(.22,1,.36,1);
  min-height:100vh;padding:16px;color:var(--ov-ink);
  background:radial-gradient(900px 520px at 10% -10%,var(--palette-efe2ff) 0,transparent 60%),radial-gradient(760px 460px at 100% 100%,var(--palette-e9daf9) 0,transparent 55%),var(--palette-faf6ff)}
 .ov-shell{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;max-width:1560px;margin:0 auto;align-items:start}
 
 /* rail */
 .ov-rail{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:12px;width:76px;height:calc(100vh - 32px);padding:14px 0;transition:width .28s var(--ov-ease),padding .28s var(--ov-ease);
- border-radius:26px;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px rgba(41,21,77,.24);
+ border-radius:26px;border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(17,17,17,.18),0 18px 40px rgba(17,17,17,.24);
  background:radial-gradient(ellipse at 10% 0,var(--palette-8b5cf6) 0,transparent 55%),radial-gradient(ellipse at 92% 96%,var(--palette-7c3aed) 0,transparent 55%),linear-gradient(160deg,var(--palette-5b21b6),var(--palette-4c1d95))}
 .ov-rail-brand{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
 .ov-rail-brand img{width:34px;height:34px;display:block;flex:none}
@@ -86,7 +86,7 @@
 .ov-progress{position:relative;height:12px;border-radius:var(--radius-input);background:var(--ov-tint)}
 .ov-progress-fill{position:absolute;top:0;bottom:0;left:0;border-radius:var(--radius-input);transform-origin:left;
  background:linear-gradient(90deg,var(--palette-6d28d9),var(--palette-a855f7));animation:ovGrow .9s var(--ov-ease) both}
-.ov-progress-dot{position:absolute;top:50%;width:18px;height:18px;margin-left:-9px;transform:translateY(-50%);border-radius:50%;background:var(--palette-fff);border:3px solid var(--ov-purple);box-shadow:0 4px 10px rgba(41,21,77,.2)}
+.ov-progress-dot{position:absolute;top:50%;width:18px;height:18px;margin-left:-9px;transform:translateY(-50%);border-radius:50%;background:var(--palette-fff);border:3px solid var(--ov-purple);box-shadow:0 4px 10px rgba(17,17,17,.2)}
 .ov-progress-scale{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;font-weight:700;color:var(--ov-muted)}
 .ov-hero-side{display:flex;flex-direction:column;gap:12px;padding-left:22px;border-left:1px dashed var(--ov-line)}
 .ov-hero-count{margin:0;font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-.3px}
@@ -132,7 +132,7 @@
 .ov-day b{font-size:15px;font-weight:800}
 .ov-day i{width:5px;height:5px;border-radius:var(--radius-chip);background:var(--ov-orange)}
 .ov-day i.off{background:transparent}
-.ov-day.today{border-color:transparent;color:var(--palette-fff);background:linear-gradient(160deg,var(--brand-purple),var(--palette-5b21b6));box-shadow:0 8px 18px rgba(91,33,182,.3)}
+.ov-day.today{border-color:transparent;color:var(--palette-fff);background:linear-gradient(160deg,var(--brand-purple),var(--palette-5b21b6));box-shadow:0 8px 18px rgba(17,17,17,.3)}
 .ov-day.today small{color:rgba(255,255,255,.82)}
 .ov-day.today i{background:var(--palette-fff)}
 
@@ -155,7 +155,7 @@
 /* accent card - the one filled card on the page */
 .ov-accent{display:flex;align-items:center;gap:22px;padding:22px;border:1px solid transparent;border-radius:22px;color:var(--palette-fff);
  background:radial-gradient(120% 150% at 0 0,rgba(123,70,248,.55) 0,transparent 58%),linear-gradient(120deg,var(--palette-3b1a6b),var(--palette-29154d));
- box-shadow:0 18px 40px rgba(41,21,77,.24)}
+ box-shadow:0 18px 40px rgba(17,17,17,.24)}
 .ov-accent h2{margin:0 0 6px;font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:-.4px}
 .ov-accent p{margin:0;max-width:52ch;font-size:14px;color:rgba(255,255,255,.82)}
 .ov-accent :is(.button,.live-secondary){margin-left:auto;flex:none}

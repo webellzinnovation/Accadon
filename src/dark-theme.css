@@ -20,14 +20,14 @@ body.glass-on .live-shell.glass-theme .eyebrow{color:var(--dg-neon)}
 /* cards */
 body.glass-on .live-shell.glass-theme :is(.live-metrics article,.live-record,.live-form-card,.live-empty,.live-stage-note,.live-wide-form){background:var(--dg-glass);border:1px solid var(--dg-edge);border-radius:20px;color:var(--dg-ink);backdrop-filter:blur(20px) saturate(200%);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease),transform .3s var(--dg-ease)}
 body.glass-on .live-shell.glass-theme .live-metrics article{border-top:1px solid var(--dg-edge)}
-body.glass-on .live-shell.glass-theme .live-record:hover{border-color:rgba(255,122,26,.55);box-shadow:0 0 0 1px rgba(255,122,26,.25),0 12px 40px rgba(255,122,26,.12);transform:translateY(-2px)}
+body.glass-on .live-shell.glass-theme .live-record:hover{border-color:rgba(255,122,26,.55);box-shadow:0 0 0 1px rgba(17,17,17,.25),0 12px 40px rgba(17,17,17,.12);transform:translateY(-2px)}
 body.glass-on .live-shell.glass-theme :is(.live-metrics small,.live-metrics span,.live-record dt,.live-record>p,.live-record>small,.live-muted,.live-record-top small,.live-empty p){color:var(--dg-mute)}
 body.glass-on .live-shell.glass-theme .live-record dd,body.glass-on .live-shell.glass-theme .live-record dl>div{color:var(--dg-ink);border-color:var(--dg-edge)}
 /* controls */
 body.glass-on .live-shell.glass-theme :is(.live-secondary,.live-danger){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease)}
-body.glass-on .live-shell.glass-theme :is(.live-secondary,.live-danger):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(255,122,26,.3)}
+body.glass-on .live-shell.glass-theme :is(.live-secondary,.live-danger):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(17,17,17,.3)}
 body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary){background:var(--dg-neon);color:var(--palette-1b0d00);border-color:var(--dg-neon)}
-body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(255,122,26,.5)}
+body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(17,17,17,.5)}
 body.glass-on .live-shell.glass-theme :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink);color-scheme:dark}
 body.glass-on .live-shell.glass-theme .live-sidebar nav button[aria-current=page] span{color:var(--dg-neon)}
 body.glass-on .live-shell.glass-theme .ui-chip{background:rgba(255,255,255,.08);border-color:var(--dg-edge);color:var(--dg-ink)}
@@ -47,7 +47,7 @@ body.pub-dark .pub-t :is(.pub-card,.pub-hero,.pub-panel,.pub-t-info,.pub-t-reg,.
 body.pub-dark .pub-t .eyebrow{color:var(--dg-neon)}
 body.pub-dark .pub-t :is(.button.primary){background:var(--dg-neon);color:var(--palette-1b0d00);border-color:var(--dg-neon)}
 body.pub-dark .pub-t :is(.button.pub-share,.secondary-link){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink)}
-body.pub-dark .pub-t :is(.button.pub-share,.secondary-link):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(255,122,26,.3)}
+body.pub-dark .pub-t :is(.button.pub-share,.secondary-link):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(17,17,17,.3)}
 body.pub-dark .pub-t .tour-detail-tabs button{background:transparent;color:var(--dg-mute);border-color:var(--dg-edge)}
 body.pub-dark .pub-t .tour-detail-tabs button[aria-selected=true],body.pub-dark .pub-t .tour-detail-tabs button[aria-current=true]{background:rgba(255,255,255,.14);color:var(--dg-ink)}
 body.pub-dark .pub-t table :is(th,td){border-color:var(--dg-edge)}
@@ -62,7 +62,7 @@ body.pub-dark footer :is(p,a,small,span){color:var(--dg-mute)}
 body.pub-dark .pub-panel :is(.pub-t-info,.pub-t-reg,.pub-card){background:none;border:0;border-radius:0;backdrop-filter:none}
 body.glass-on .header :is(.menu-toggle,button){color:var(--palette-fff);border-color:var(--dg-edge)}
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid var(--app-line);border-radius:12px;background:var(--app-tint);color:var(--app-ink);cursor:pointer;transition:border-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1)}
-.theme-toggle:hover{border-color:var(--brand-orange);box-shadow:0 0 14px rgba(254,134,22,.35)}
+.theme-toggle:hover{border-color:var(--brand-orange);box-shadow:0 0 14px rgba(17,17,17,.35)}
 body.glass-on .theme-toggle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:var(--palette-fff)}
 .header nav .theme-toggle{margin-left:12px}
 html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
@@ -102,13 +102,13 @@ body.glass-on .live-shell.console-shell .live-page-heading p,body.glass-on .live
 body.glass-on .live-shell.console-shell .eyebrow{color:var(--dg-neon)}
 body.glass-on .live-shell.console-shell :is(.live-metrics article,.live-record,.live-form-card,.live-empty,.live-stage-note,.live-wide-form){background:var(--dg-glass);border:1px solid var(--dg-edge);border-radius:20px;color:var(--dg-ink);backdrop-filter:blur(20px) saturate(200%);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease),transform .3s var(--dg-ease)}
 body.glass-on .live-shell.console-shell .live-metrics article{border-top:1px solid var(--dg-edge)}
-body.glass-on .live-shell.console-shell .live-record:hover{border-color:rgba(255,122,26,.55);box-shadow:0 0 0 1px rgba(255,122,26,.25),0 12px 40px rgba(255,122,26,.12);transform:translateY(-2px)}
+body.glass-on .live-shell.console-shell .live-record:hover{border-color:rgba(255,122,26,.55);box-shadow:0 0 0 1px rgba(17,17,17,.25),0 12px 40px rgba(17,17,17,.12);transform:translateY(-2px)}
 body.glass-on .live-shell.console-shell :is(.live-metrics small,.live-metrics span,.live-record dt,.live-record>p,.live-record>small,.live-muted,.live-record-top small,.live-empty p){color:var(--dg-mute)}
 body.glass-on .live-shell.console-shell .live-record dd,body.glass-on .live-shell.console-shell .live-record dl>div{color:var(--dg-ink);border-color:var(--dg-edge)}
 body.glass-on .live-shell.console-shell :is(.live-secondary,.live-danger){background:var(--dg-glass);border:1px solid var(--dg-edge);color:var(--dg-ink);transition:border-color .3s var(--dg-ease),box-shadow .3s var(--dg-ease)}
-body.glass-on .live-shell.console-shell :is(.live-secondary,.live-danger):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(255,122,26,.3)}
+body.glass-on .live-shell.console-shell :is(.live-secondary,.live-danger):hover{border-color:var(--dg-neon);box-shadow:0 0 18px rgba(17,17,17,.3)}
 body.glass-on .live-shell.console-shell :is(.button.primary,.workspace-primary){background:var(--dg-neon);color:var(--palette-1b0d00);border-color:var(--dg-neon)}
-body.glass-on .live-shell.console-shell :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(255,122,26,.5)}
+body.glass-on .live-shell.console-shell :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(17,17,17,.5)}
 body.glass-on .live-shell.console-shell :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink);color-scheme:dark}
 body.glass-on .live-shell.console-shell .ui-chip{background:rgba(255,255,255,.08);border-color:var(--dg-edge);color:var(--dg-ink)}
 body.glass-on .live-shell.console-shell .ui-chip.green{color:var(--palette-7dffb0)}
