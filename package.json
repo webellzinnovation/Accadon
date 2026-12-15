@@ -23,7 +23,8 @@
     "test:home": "tsx tests/home-visual.ts",
     "test:tournaments": "tsx tests/tournaments-visual.ts",
     "test:officials": "tsx tests/officials-visual.ts",
-    "test:organizer": "tsx tests/organizer-visual.ts"
+    "test:organizer": "tsx tests/organizer-visual.ts",
+    "design:check": "node tests/design-rules.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

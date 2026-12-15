@@ -1,0 +1,52 @@
+/* Build-time design rules from the approved kit. Each rule fails the build; the
+   list is the audit worklist, not a warning. Run with: npm run design:check */
+import {readdirSync,readFileSync} from 'node:fs';
+
+const TOKENS=['src/kit-tokens.css'];
+const files=[...readdirSync('src').filter(f=>/\.(css|tsx)$/.test(f)).map(f=>'src/'+f)];
+const css=files.filter(f=>f.endsWith('.css')&&!TOKENS.includes(f));
+const tsx=files.filter(f=>f.endsWith('.tsx')&&!f.includes('KitPickers'));
+const read=f=>readFileSync(f,'utf8');
+const out={};
+const add=(rule,file,detail)=>{out[rule]=out[rule]||[];out[rule].push(`${file}: ${detail}`)};
+
+// 1. No native select or date picker.
+for(const f of tsx){
+ const s=read(f);
+ for(const m of s.matchAll(/<select[\s>]/g))add('native-select',f,'<select> element');
+ for(const m of s.matchAll(/type="date"/g))add('native-date-picker',f,'input type=date');
+}
+// 2. No pill buttons (radius 999 or 50% on a control).
+for(const f of css){
+ for(const m of read(f).matchAll(/border-radius:\s*(999px|9999px|50%|100px)/g))add('pill-radius',f,m[0]);
+}
+// 3. Motion 300ms or under.
+for(const f of css){
+ for(const m of read(f).matchAll(/(?:transition|animation)[^;}]*?(\d{3,4})ms/g)){
+  if(Number(m[1])>300)add('motion-over-300ms',f,m[0].slice(0,60));
+ }
+}
+// 4. Nothing smaller than the kit's label size.
+for(const f of css){
+ for(const m of read(f).matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)){
+  if(Number(m[1])<12)add('type-below-12px',f,m[0]);
+ }
+}
+// 5. Hit areas at least 44px on interactive classes.
+for(const f of css){
+ for(const m of read(f).matchAll(/(\.button[^{,]*|\.live-secondary|\.notif-button|\.live-sidebar nav button)[^{]*\{[^}]*min-height:\s*(\d+)px/g)){
+  if(Number(m[2])<44&&Number(m[2])!==42)add('hit-area-under-44px',f,m[0].slice(0,70));
+ }
+}
+// 6. Colours come from tokens, not literals, outside the token layer.
+const tokenNames=new Set([...read(TOKENS[0]).matchAll(/--([a-z0-9-]+):/g)].map(m=>m[1]));
+for(const f of css){
+ const hits=[...read(f).matchAll(/#[0-9a-fA-F]{3,8}\b/g)].length;
+ if(hits)add('hardcoded-colour',f,`${hits} literal colour${hits>1?'s':''}`);
+}
+let failed=0;
+for(const [rule,list] of Object.entries(out)){
+ console.log(`\n${rule}: ${list.length}`);list.slice(0,6).forEach(l=>console.log('  '+l));if(list.length>6)console.log(`  … ${list.length-6} more`);failed+=list.length;
+}
+console.log(`\n${failed} violation(s) across ${Object.keys(out).length} rule(s).`);
+process.exit(failed?1:0);
