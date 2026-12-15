@@ -92,19 +92,19 @@ export function AcademyDashboard(){
   </section>
 
   <section className="dx-stats">
-   <article className="is-mint"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small>
-    <em className="dx-stat-note" title={(t.joined_this_month||0)+' joined in '+new Date().toLocaleDateString(undefined,{month:'long'})}>{t.joined_this_month?t.joined_this_month+' joined in '+new Date().toLocaleDateString(undefined,{month:'short'}):'No new joins'}</em></div></div>
+   <article className="is-mint"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small><span className="dx-wide-only">Players</span><span className="dx-narrow-only">Players</span></small>
+    <em className="dx-stat-note" title={(t.joined_this_month||0)+' joined in '+new Date().toLocaleDateString(undefined,{month:'long'})}><span className="dx-wide-only">{t.joined_this_month?t.joined_this_month+' joined in '+new Date().toLocaleDateString(undefined,{month:'short'}):'No new joins'}</span><span className="dx-narrow-only">{(t.joined_this_month||0)+' new'}</span></em></div></div>
     {joinCounts.length>1&&<div className="dx-stat-viz dx-spark">
      <svg viewBox="0 0 88 26" width="88" height="26" aria-hidden="true">
       <polyline points={joinPoints} fill="none" stroke="var(--ur-mint)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
      </svg>
      <span className="dx-spark-ends"><small>{monthName(joinMonths[0])}</small><small>{monthName(joinMonths[joinMonths.length-1])}</small></span>
     </div>}</article>
-   <article className="is-cyan"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small>
+   <article className="is-cyan"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small><span className="dx-wide-only">{d.batches.length===1?'Batch':'Batches'}</span><span className="dx-narrow-only">{d.batches.length===1?'Batch':'Batches'}</span></small>
     <em className="dx-stat-note" title={d.batches.map(b=>b.name+' · '+(b.schedule_label||'no schedule')).join(' / ')}>{daysRunning(d.batches.map(b=>b.schedule_label||''))||'No schedule set'}</em></div></div>
     <div className="dx-stat-viz dx-weekstrip" aria-label="Days the batches run">{weekStrip(d.batches.map(b=>b.schedule_label||''))}</div></article>
-   <article className="is-yellow"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small>
-    <em className="dx-stat-note" title={d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' outstanding':'Nothing outstanding'}>{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise)+' owed':'Nothing owed'}</em></div></div>
+   <article className="is-yellow"><div className="dx-stat-main"><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small><span className="dx-wide-only">{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</span><span className="dx-narrow-only">Pending</span></small>
+    <em className="dx-stat-note" title={d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' outstanding':'Nothing outstanding'}><span className="dx-wide-only">{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise)+' owed':'Nothing owed'}</span><span className="dx-narrow-only">{d.money.unpaid_paise?rupeesShort(d.money.unpaid_paise):'Nil'}</span></em></div></div>
     {(d.money.paid_paise||0)+(d.money.unpaid_paise||0)>0&&<div className="dx-stat-viz dx-split" title={rupees(d.money.paid_paise||0)+' paid · '+rupees(d.money.unpaid_paise||0)+' pending'}>
      <span><i className="is-paid" style={{width:Math.round(((d.money.paid_paise||0)/((d.money.paid_paise||0)+(d.money.unpaid_paise||1)))*100)+'%'}}/><i className="is-due" style={{width:Math.max(2,100-Math.round(((d.money.paid_paise||0)/((d.money.paid_paise||0)+(d.money.unpaid_paise||1)))*100))+'%'}}/></span>
      <small className="dx-split-legend">paid · pending</small>
@@ -119,7 +119,7 @@ export function AcademyDashboard(){
     </article>
     <article className="dx-accordion">
      {rows.map(r=><div key={r.id} className={'dx-acc-row'+(open===r.id?' is-open':'')}>
-      <button type="button" aria-expanded={open===r.id} onClick={()=>setOpen(open===r.id?'':r.id)}><span>{r.label}</span><b>{r.value}</b><KitIcon name="down"/></button>
+      <button type="button" aria-expanded={open===r.id} onClick={()=>setOpen(open===r.id?'':r.id)}><span>{r.label.split(' ').slice(0,-1).join(' ')}{r.label.includes(' ')?' ':''}<em className="dx-em">{r.label.split(' ').slice(-1)[0]}</em></span><b>{r.value}</b><KitIcon name="down"/></button>
       {open===r.id&&<p>{r.note}</p>}
      </div>)}
     </article>

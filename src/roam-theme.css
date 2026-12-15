@@ -1095,3 +1095,14 @@ dialog.app-dialog[data-scroll-end="more"]{
 @media (max-width:650px){
  .dx .dx-stats small{letter-spacing:.06em!important;font-size:10px!important;line-height:1.2!important}
 }
+
+/* figure tiles: short honest forms on the phone, never a wrapped label or value */
+.dx-narrow-only{display:none}
+@media (max-width:650px){
+ .dx-wide-only{display:none!important}
+ .dx-narrow-only{display:inline!important}
+ .dx .dx-stats small,.dx .dx-stats .dx-stat-note{white-space:nowrap!important}
+ .dx-stats article::after{width:28px!important;height:28px!important;right:-10px!important;top:-10px!important}
+}
+/* the accordion rows carry the same two-tone as every other head */
+.dx-acc-row button em.dx-em{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:inherit!important;font-size:1em!important;letter-spacing:0!important}
