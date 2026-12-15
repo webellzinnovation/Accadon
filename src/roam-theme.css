@@ -853,7 +853,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 }
 .ap .ap-list-row::after{content:'';position:absolute;left:56px;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10)}
 .ap .ap-list-row:last-child::after{display:none}
-.ap .ap-list-row:hover{background:var(--ur-ivory)!important}
+@media (hover:hover) and (pointer:fine){.ap .ap-list-row:hover{background:var(--ur-ivory)!important}}
 .ap .ap-list-row>.ap-icon-btn{flex:0 0 auto!important;margin-left:auto!important}
 /* the row's own text: no underline, no border, no clamped column */
 .ap .ap-row-main{display:grid!important;gap:2px!important;min-width:0!important;flex:1 1 auto!important}
@@ -1262,12 +1262,33 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 
 /* ---------- the dock's create sheet: same cards, same two type roles ---------- */
-.cr-backdrop{position:fixed;inset:0;z-index:120;background:rgba(17,17,17,.28);display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg)}
+.cr-backdrop{
+ position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg);
+ background:rgba(17,17,17,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ transition:background 220ms ease,backdrop-filter 220ms ease;
+}
 @media (min-width:900px){.cr-backdrop{align-items:center}}
 .cr-sheet{
  background:var(--ur-white)!important;border:2.5px solid var(--ur-black)!important;border-radius:var(--ur-r-card)!important;
  box-shadow:var(--ur-shadow);color:var(--ur-black)!important;
  width:min(440px,100%);max-height:80vh;overflow:auto;padding:20px;
+ transition:transform 260ms cubic-bezier(.22,.9,.24,1);
+ will-change:transform;
+}
+.cr-sheet.is-dragging{transition:none}
+.cr-sheet::before{
+ content:'';display:block;width:44px;height:4px;border-radius:999px;background:rgba(17,17,17,.16);
+ margin:-6px auto 12px;
+}
+/* the page settles back under an overlay, and comes forward again when it closes */
+.app-content{transition:transform 280ms cubic-bezier(.22,.9,.24,1)}
+body:has(.cr-backdrop) .app-content,
+body:has(dialog[open]) .app-content{transform:scale(.986) translateY(-4px)}
+@media (prefers-reduced-motion:reduce){
+ .app-content{transition:none}
+ body:has(.cr-backdrop) .app-content,body:has(dialog[open]) .app-content{transform:none}
+ .cr-sheet{transition:none}
+ .cr-backdrop{transition:opacity 180ms ease}
 }
 .cr-sheet header{display:flex;align-items:center;justify-content:space-between;gap:var(--ur-md);margin:0 0 var(--ur-sm)}
 .cr-sheet h2{margin:0;font-family:var(--ur-display);font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--ur-black)}
@@ -1278,7 +1299,7 @@ dialog.app-dialog[data-scroll-end="more"]{
  display:flex;align-items:center;gap:var(--ur-md);width:100%;text-align:left;
  background:transparent;border:0;border-radius:var(--ur-r-btn);padding:var(--ur-md) var(--ur-sm);cursor:pointer;color:var(--ur-black);
 }
-.cr-sheet li>button:hover{background:var(--ur-ivory)}
+@media (hover:hover) and (pointer:fine){.cr-sheet li>button:hover{background:var(--ur-ivory)}}
 .cr-sheet li>button>span{flex:1 1 auto;min-width:0}
 .cr-sheet li b{display:block;font-family:var(--ur-sans);font-size:15px;font-weight:700;color:var(--ur-black)}
 .cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;color:var(--ur-grey);margin-top:2px}

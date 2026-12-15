@@ -1,4 +1,4 @@
-import {useState,type ReactNode} from 'react';
+import {useState,useRef,useEffect,type ReactNode} from 'react';
 import {Brand} from './Brand';
 import {KitIcon} from './KitIcon';
 import {CelebrationHost} from './KitFeedback';
@@ -27,6 +27,16 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  const direct=create?createForRoute(here):undefined;
  const openCreate=()=>{if(!create){setDrawer(v=>!v);return}if(direct){window.location.assign(createHref(direct));return}setCreateOpen(true)};
  const goCreate=(a:CreateAction)=>{setCreateOpen(false);window.location.assign(createHref(a))};
+ /* the sheet drags down under the finger; past a threshold it dismisses, short of it springs back */
+ const [dragY,setDragY]=useState(0);
+ const drag=useRef<{start:number;on:boolean}|null>(null);
+ const onDown=(e:React.PointerEvent)=>{drag.current={start:e.clientY,on:true};(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)};
+ const onMove=(e:React.PointerEvent)=>{if(!drag.current?.on)return;setDragY(Math.max(0,e.clientY-drag.current.start))};
+ const endDrag=()=>{if(!drag.current)return;const moved=dragY;drag.current.on=false;if(moved>120){setCreateOpen(false)}setDragY(0)};
+ const dragProgress=Math.min(1,dragY/160);
+ /* Escape and the back button both close the sheet, and the blur is derived from
+    the sheet being present, so it cannot be left behind by either route. */
+ useEffect(()=>{if(!createOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setCreateOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[createOpen]);
  const inline=items.slice(0,6),overflow=items.slice(6);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell">
@@ -54,8 +64,10 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
    <button type="button" className="rm-dock-centre" aria-label={create?'Create':'Open menu'} aria-expanded={create?createOpen:drawer} aria-controls={create?undefined:'tb-drawer'} aria-haspopup={create?'dialog':undefined} title={create?(direct?direct.label:'Create'):'Open menu'} onClick={openCreate}><KitIcon name="plus"/></button>
    {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
   </nav>
-  {createOpen&&create&&<div className="cr-backdrop" onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
-   <div className="cr-sheet" role="dialog" aria-label="Create" aria-modal="true">
+  {createOpen&&create&&<div className="cr-backdrop" style={{background:`rgba(17,17,17,${0.22-0.14*dragProgress})`,backdropFilter:`blur(${(6-3.4*dragProgress).toFixed(2)}px)`}} onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
+   <div className={'cr-sheet'+(dragY>0?' is-dragging':'')} role="dialog" aria-label="Create" aria-modal="true"
+    style={{transform:`translateY(${dragY}px)`}}
+    onPointerDown={onDown} onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
     <header><h2>Create</h2><button type="button" className="app-circle-button" aria-label="Close create sheet" onClick={()=>setCreateOpen(false)}><KitIcon name="close"/></button></header>
     <p className="cr-sub">Pick what to add. Each one opens its own form on its own page.</p>
     <ul>{CREATE_ACTIONS.map(a=><li key={a.id}><button type="button" onClick={()=>goCreate(a)}><span><b>{a.label}</b><small>{a.hint}</small></span><KitIcon name="arrow"/></button></li>)}</ul>
