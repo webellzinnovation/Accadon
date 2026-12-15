@@ -475,3 +475,12 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
  background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
 }
 .ap .ap-renewal>span{border:2px solid var(--rm-ink)!important}
+/* chips: only the state that needs attention is outlined */
+.ap .ap-renewal>span{border:0!important}
+.ap .ap-renewal>span.ap-neutral{border:2px solid var(--rm-ink)!important}
+.ap .ap-renewal>span.ap-paid{background:var(--rm-fill)!important;color:var(--rm-ink)!important}
+/* phone: actions two per row so content starts higher */
+@media (max-width:430px){
+ .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
+ .ap .ap-actions>*{width:100%!important}
+}
