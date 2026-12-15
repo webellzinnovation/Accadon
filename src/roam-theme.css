@@ -411,7 +411,7 @@ dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
  box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
 }
 dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
-.app-dialog .app-circle-button{background:var(--rm-fill)!important;border:0!important;color:var(--rm-ink)!important;border-radius:50%!important;box-shadow:none!important}
+.app-dialog .app-circle-button,.cr-sheet .app-circle-button{background:var(--ur-white)!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;box-shadow:none!important}
 .app-dialog-heading{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--rm-ink)}
 
 /* ---------- labels: the kit select label was old purple ---------- */
