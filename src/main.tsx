@@ -1,5 +1,6 @@
 import {KitIcon} from './KitIcon';
 import {DesignSystem} from './DesignSystem';
+import {KitV2} from './KitV2';
 import './design-system.css';
 import {Brand} from './Brand';
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,8 @@ import './kit-tokens.css';
 import './kit-workspace.css';
 import './kit-motion.css';
 import './academy-dashboard-v2.css';
+import './shell-topbar.css';
+import './kit-v2.css';
 import './concept-dashboard.css';
 import './academy-dashboard.css';
 import './glass-theme.css';
@@ -87,6 +90,7 @@ function App() {
   let content;
   if (route === '/') content = <main id="main"><Landing/></main>;
   else if (route === '/design-system') content = <DesignSystem/>;
+  else if (route === '/design/kit-v2') content = <KitV2/>;
   else if (route === '/overview-concept') content = <OverviewConcept/>;
   else if (route === '/tournaments') content = <TournamentsPage/>;
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
@@ -99,6 +103,7 @@ function App() {
   else if (route==='/partner/onboarding') content = <PartnerOnboarding/>;
   else if (route==='/live-preview') content = <LiveWorkspace/>;
   else if (route==='/signin-as') content = <SignInAs/>;
+  else if (route==='/academy/dashboard') content = <AcademyStandalone page="dashboard"/>;
   else if (route==='/academy/players') content = <AcademyStandalone page="players"/>;
   else if (route==='/academy/assessments') content = <AcademyStandalone page="assessments"/>;
   else if (route==='/academy/subscriptions') content = <AcademyStandalone page="subscriptions"/>;

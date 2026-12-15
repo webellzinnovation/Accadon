@@ -3,10 +3,10 @@ import {api} from './LiveWorkspace';
 import {KitIcon} from './KitIcon';
 
 /* Academy dashboard, built to the reference layout: a welcome line, a row of
-   progress meters, three icon figures, then three columns of mixed-height cards
-   and a week strip. The reference's own purple and navy are close to the kit's,
-   so the kit's tokens are used rather than a second palette. Every number here
-   comes from the academy's own records; nothing is a sample figure. */
+   meters, three icon figures, then three columns of mixed-height cards and a
+   week strip. The reference's purple and navy are close to the kit's, so the
+   kit's tokens are used rather than a second palette. Every number comes from
+   the academy's own records. */
 type Row={id:string;name:string;photo_url:string|null;package_name:string|null;sessions_left:number|null;renewal_date:string|null;days_to_renewal:number|null;paid:boolean;assessed:boolean};
 type Batch={id:string;name:string;sport:string;schedule_label:string;venue:string;coach_name:string|null;members:number;present_today:number};
 type Need={name:string;reason:string;renewal_date:string|null};
@@ -14,9 +14,32 @@ type Data={totals:{players:number;expiring:number;overdue:number;unpaid:number;u
  money:{months:string[];paise:number[];unpaid_paise:number;unpaid_count:number};batches:Batch[];players:Row[];needs:Need[]};
 
 const rupees=(p:number)=>'₹'+Math.round(p/100).toLocaleString('en-IN');
-const initials=(n:string)=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const rupeesShort=(p:number)=>p>=10000000?'₹'+Math.round(p/10000000)+'Cr':p>=100000?'₹'+Math.round(p/100000)+'L':p>=1000?'₹'+Math.round(p/1000)+'k':'₹'+Math.round(p/100);
+const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'A';
 const monthName=(m:string)=>{const [y,mm]=m.split('-');return new Date(Number(y),Number(mm)-1,1).toLocaleDateString(undefined,{month:'short'})};
 const pctOf=(n:number,total:number)=>total?Math.max(0,Math.min(100,Math.round(n/total*100))):0;
+const plural=(n:number,one:string,many:string)=>n+' '+(n===1?one:many);
+/* Every profile has a portrait in the demo. A real upload replaces it; until
+   then the image is served from the repo, never hotlinked. */
+const PORTRAITS=['owner','coach','parent','player'];
+const portraitFor=(seed:string)=>'/portraits/portrait-'+PORTRAITS[Math.abs([...seed].reduce((a,c)=>a+c.charCodeAt(0),0))%PORTRAITS.length]+'.jpg';
+
+function Avatar({name,photo,size}:{name:string;photo?:string|null;size?:number}){
+ const [failed,setFailed]=useState(false);
+ const src=photo||portraitFor(name);
+ const px=size||40;
+ return <span className="dx-avatar" style={{width:px,height:px,flexBasis:px}}>
+  {failed?initials(name):<img src={src} alt="" onError={()=>setFailed(true)}/>}
+ </span>;
+}
+
+function Meter({label,pct}:{label:string;pct:number}){
+ return <div className="dx-chip">
+  <small>{label}</small>
+  <div className="dx-meter" role="img" aria-label={label+' '+pct+'%'}><span style={{width:Math.max(pct,0)+'%'}}/></div>
+  <b>{pct}%</b>
+ </div>;
+}
 
 export function AcademyDashboard(){
  const [d,setD]=useState<Data|null>(null),[error,setError]=useState(''),[academy,setAcademy]=useState(''),[who,setWho]=useState('');
@@ -35,37 +58,36 @@ export function AcademyDashboard(){
  const lastBars=d.money.paise.slice(-7),labels=d.money.months.slice(-7);
  const peak=Math.max(1,...lastBars);
  const rows=[
-  {id:'renewals',label:'Renewals due',value:renewals,note:t.overdue?t.overdue+' overdue':'Nothing overdue'},
+  {id:'renewals',label:'Renewals due',value:renewals,note:t.overdue?plural(t.overdue,'renewal','renewals')+' overdue':'Nothing overdue'},
   {id:'unpaid',label:'Unpaid fees',value:t.unpaid,note:d.money.unpaid_paise?rupees(d.money.unpaid_paise)+' pending':'Nothing pending'},
   {id:'unassessed',label:'Never assessed',value:t.unassessed,note:'Starting point not recorded'},
-  {id:'today',label:'Sessions today',value:t.present_today,note:t.marked_today+' marked'}
+  {id:'today',label:'Sessions today',value:t.present_today,note:plural(t.marked_today,'player','players')+' marked'}
  ];
+ const severity=(reason:string)=>reason.startsWith('Payment')||reason.includes('overdue')?'is-danger':reason.startsWith('Never')?'is-pending':'is-ok';
  return <div className="dx">
   <header className="dx-welcome">
-   <h1>Welcome in, {academy}</h1>
-   <p>{new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · {t.players} players on the roster</p>
+   <h1>Welcome back</h1>
+   <p>{academy} · {new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · {plural(t.players,'player','players')} on the roster</p>
   </header>
 
-  <section className="dx-chips" aria-label="This month at a glance">
-   {[{label:'Attendance today',pct:attendance,filled:true},{label:'Fees collected',pct:readiness,filled:true},{label:'Assessed',pct:assessed,striped:true},{label:'Renewals due',pct:pctOf(renewals,t.players)}].map(c=>
-    <div key={c.label} className="dx-chip">
-     <small>{c.label}</small>
-     <div className={'dx-meter'+(c.filled?' is-filled':'')+(c.striped?' is-striped':'')} role="img" aria-label={c.label+' '+c.pct+'%'}><span style={{width:c.pct+'%'}}/></div>
-     <b>{c.pct}%</b>
-    </div>)}
+  <section className="dx-chips" aria-label="At a glance">
+   <Meter label="Attendance today" pct={attendance}/>
+   <Meter label="Fees collected" pct={readiness}/>
+   <Meter label="Assessed" pct={assessed}/>
+   <Meter label="Renewals due" pct={pctOf(renewals,t.players)}/>
   </section>
 
   <section className="dx-stats">
    <article><span className="dx-stat-icon"><KitIcon name="people"/></span><div><b>{t.players}</b><small>Players</small></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>Batches</small></div></article>
-   <article><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>Fees pending</small></div></article>
+   <article><span className="dx-stat-icon"><KitIcon name="calendar"/></span><div><b>{d.batches.length}</b><small>{d.batches.length===1?'Batch':'Batches'}</small></div></article>
+   <article><span className="dx-stat-icon"><KitIcon name="target"/></span><div><b>{d.money.unpaid_count}</b><small>{d.money.unpaid_count===1?'Fee pending':'Fees pending'}</small></div></article>
   </section>
 
   <div className="dx-grid">
    <div className="dx-col">
     <article className="dx-profile">
-     <div className="dx-profile-photo" aria-hidden="true"><span className="dx-avatar">{initials(who||academy)}</span></div>
-     <div className="dx-profile-foot"><b>{who||academy}</b><small>Academy admin · {academy}</small><span className="dx-pill">{rupees(d.money.paise.slice(-1)[0]||0)} this month</span></div>
+     <div className="dx-profile-photo"><Avatar name={who||academy} size={96}/></div>
+     <div className="dx-profile-foot"><b>{who||academy}</b><small>Academy admin · {academy}</small><span className="dx-pill">{rupees(lastBars.slice(-1)[0]||0)} this month</span></div>
     </article>
     <article className="dx-accordion">
      {rows.map(r=><div key={r.id} className={'dx-acc-row'+(open===r.id?' is-open':'')}>
@@ -79,7 +101,7 @@ export function AcademyDashboard(){
     <article className="dx-card">
      <header><h2>Fees collected</h2><span className="dx-open"><KitIcon name="arrow"/></span></header>
      <div className="dx-big"><b>{rupees(lastBars.slice(-1)[0]||0)}</b><span className="dx-delta">This month</span></div>
-     <div className="dx-bars">{lastBars.map((v,i)=><span key={i} title={labels[i]+': '+rupees(v)}><i style={{height:Math.max(6,Math.round(v/peak*100))+'%'}}/></span>)}</div>
+     <div className="dx-bars">{lastBars.map((v,i)=><span key={i} title={labels[i]+': '+rupees(v)}><em>{rupeesShort(v)}</em><i style={{height:Math.max(8,Math.round(v/peak*100))+'%'}}/></span>)}</div>
      <div className="dx-bar-labels">{labels.map((m,i)=><small key={i}>{monthName(m)}</small>)}</div>
     </article>
     <article className="dx-card dx-ring-card">
@@ -92,21 +114,20 @@ export function AcademyDashboard(){
     <article className="dx-card">
      <header><h2>Roster readiness</h2><b className="dx-pct">{readiness}%</b></header>
      <div className="dx-segments">
-      <div><small>Paid</small><i style={{width:pctOf(t.players-t.unpaid,t.players)+'%'}}/></div>
-      <div><small>Renewing</small><i style={{width:pctOf(t.expiring,t.players)+'%'}}/></div>
-      <div><small>Overdue</small><i style={{width:pctOf(t.overdue,t.players)+'%'}}/></div>
+      {[{label:'Paid',n:t.players-t.unpaid,cls:'is-paid'},{label:'Renewing soon',n:t.expiring,cls:'is-renew'},{label:'Overdue',n:t.overdue,cls:'is-over'}].map(r=>
+       <div key={r.label}><div className="dx-seg-head"><small>{r.label}</small><b>{r.n}</b></div><div className={'dx-seg-track '+r.cls}><i style={{width:pctOf(r.n,t.players)+'%'}}/></div></div>)}
      </div>
     </article>
     <article className="dx-navy">
      <header><h2>Needs attention</h2><b>{d.needs.length}</b></header>
-     <ul>{d.needs.map((n,i)=><li key={i}><span className="dx-navy-dot"><KitIcon name="check"/></span><div><b>{n.name}</b><small>{n.reason}</small></div></li>)}
-      {!d.needs.length&&<li><span className="dx-navy-dot"><KitIcon name="check"/></span><div><b>Nothing needs attention</b><small>Every player is paid, renewed and assessed</small></div></li>}</ul>
+     <ul>{d.needs.map((n,i)=><li key={i}><span className={'dx-navy-dot '+severity(n.reason)}><KitIcon name={severity(n.reason)==='is-danger'?'alert':'clock'}/></span><div><b>{n.name}</b><small>{n.reason}</small></div></li>)}
+      {!d.needs.length&&<li><span className="dx-navy-dot is-ok"><KitIcon name="check"/></span><div><b>Nothing needs attention</b><small>Every player is paid, renewed and assessed</small></div></li>}</ul>
     </article>
    </div>
   </div>
 
   <section className="dx-week">
-   <header><h2>This week</h2><small>{d.batches.length} batches on the timetable</small></header>
+   <header><h2>This week</h2><small>{plural(d.batches.length,'batch','batches')} on the timetable</small></header>
    <div className="dx-week-grid">
     {d.batches.slice(0,6).map(b=><article key={b.id} className="dx-event">
      <div><b>{b.name}</b><small>{b.schedule_label||'No time set'} · {b.venue||'No venue'} · {b.coach_name||'No coach'}</small></div>

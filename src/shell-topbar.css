@@ -1,0 +1,57 @@
+/* The shell, built to the reference: a horizontal top bar on the very light page,
+   brand at the left, one nav with an active pill, settings and the account at the
+   right. No sidebar. Roles with more sections than fit use More, and narrow
+   screens use the drawer. */
+.tb-shell{display:flex;flex-direction:column;min-height:100vh;background:var(--surface-page)}
+.tb-bar{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) var(--space-4);background:var(--surface-card);border-bottom:1px solid var(--surface-line);position:sticky;top:0;z-index:40;min-height:64px}
+.tb-brand{display:flex;align-items:center;gap:var(--space-2);min-width:0;flex:0 1 auto}
+.tb-mark{display:flex;align-items:center}
+.tb-brand-text{display:flex;flex-direction:column;min-width:0}
+.tb-brand-text b{font-size:var(--text-small);color:var(--ink-strong);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.tb-brand-text small{font-size:var(--text-label);color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.tb-nav{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;overflow:hidden}
+.tb-nav>button,.tb-more>button{border:0;background:none;font-family:inherit;font-size:var(--text-muted);font-weight:600;color:var(--ink-muted);padding:var(--space-2) var(--space-3);border-radius:var(--radius-control);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:40px}
+.tb-nav>button:hover,.tb-more>button:hover{background:var(--surface-row);color:var(--ink-strong)}
+.tb-nav>button[aria-current=page],.tb-more>button[aria-expanded=true]{background:var(--brand-purple);color:var(--palette-fff)}
+.tb-more{position:relative}
+.tb-more>button .kit-icon-art{width:13px;height:13px}
+.tb-more-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:200px;background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);box-shadow:var(--shadow-pop);padding:var(--space-1);display:flex;flex-direction:column;z-index:50}
+.tb-more-menu button{border:0;background:none;font-family:inherit;font-size:var(--text-muted);font-weight:600;color:var(--ink-body);text-align:left;padding:var(--space-2) var(--space-3);border-radius:var(--radius-control);cursor:pointer;min-height:40px}
+.tb-more-menu button:hover{background:var(--surface-row)}
+.tb-more-menu button[aria-current=page]{color:var(--brand-deep);background:var(--brand-tint)}
+.tb-right{display:flex;align-items:center;gap:var(--space-2);flex:0 0 auto}
+.tb-live{display:inline-flex;align-items:center}
+.tb-icon{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-control);color:var(--ink-muted);cursor:pointer}
+.tb-icon:hover{border-color:var(--brand-purple);color:var(--brand-deep)}
+.tb-icon .kit-icon-art{width:17px;height:17px}
+.tb-account{position:relative}
+.tb-account-btn{display:inline-flex;align-items:center;gap:var(--space-2);border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-control);padding:3px var(--space-2) 3px 3px;cursor:pointer;font-family:inherit;min-height:40px}
+.tb-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:var(--brand-tint);color:var(--brand-deep);display:inline-flex;align-items:center;justify-content:center;font-size:var(--text-label);font-weight:700}
+.tb-account-name{font-size:var(--text-label);font-weight:600;color:var(--ink-body);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-account-menu{right:0;left:auto}
+.tb-account-menu small{padding:var(--space-1) var(--space-3);font-size:var(--text-label);color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.tb-menu{display:none;border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-control);min-height:40px;padding:0 var(--space-3);font-family:inherit;font-size:var(--text-label);font-weight:700;color:var(--ink-body);cursor:pointer}
+.tb-drawer{display:none}
+.tb-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.tb-main .app-content{flex:1 1 auto}
+@media (max-width:1180px){
+ .tb-nav>button:nth-child(n+5){display:none}
+ .tb-account-name{display:none}
+}
+@media (max-width:900px){
+ .tb-nav{display:none}
+ .tb-menu{display:inline-flex;align-items:center;justify-content:center}
+ .tb-drawer{display:flex;flex-direction:column;gap:2px;padding:var(--space-2) var(--space-3);background:var(--surface-card);border-bottom:1px solid var(--surface-line)}
+ .tb-drawer button{border:0;background:none;font-family:inherit;font-size:var(--text-muted);font-weight:600;color:var(--ink-body);text-align:left;padding:var(--space-2) var(--space-3);border-radius:var(--radius-control);min-height:44px;cursor:pointer}
+ .tb-drawer button[aria-current=page]{background:var(--brand-purple);color:var(--palette-fff)}
+ .tb-bar{padding:var(--space-2) var(--space-3);gap:var(--space-2);min-height:60px}
+ .tb-brand-text small{display:none}
+}
+@media (max-width:650px){
+ .tb-live{display:none}
+ .tb-account-btn{padding:3px}
+ .tb-brand-text{display:none}
+ .tb-icon{width:36px;height:36px}
+ .tb-avatar{width:28px;height:28px;flex-basis:28px}
+ .tb-bar{gap:var(--space-1)}
+}

@@ -15,7 +15,7 @@ await query("INSERT INTO academy_websites(academy_id,template_id,slug,published,
 }
 if(process.env.FIXTURE_DRAWS==='1'){
 const dAcad=randomUUID(),dAdm=randomUUID(),rrT=randomUUID(),seT=randomUUID();
-await query("INSERT INTO academies(id,name,city) VALUES($1,'Draws Test Academy','Pune')",[dAcad]);
+await query("INSERT INTO academies(id,name,city) VALUES($1,'Smash Point Academy','Pune')",[dAcad]);
 await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'draws-admin@example.test','Draws Admin',$2,'academy_admin',$3)",[dAdm,await hashPassword('Browser-test-only-password'),dAcad]);
 {const pa=randomUUID(),pu=randomUUID();await query("INSERT INTO academies(id,name,city,approval_status) VALUES($1,'Pending Academy','Chennai','pending')",[pa]);await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'pending-admin@example.test','Pending Admin',$2,'academy_admin',$3)",[pu,await hashPassword('Browser-test-only-password'),pa])}
 await query("INSERT INTO academy_subscriptions(id,academy_id,plan_id,status) VALUES($1,$2,'professional','active')",[randomUUID(),dAcad]);
@@ -54,6 +54,10 @@ await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Vi
 await query("INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) VALUES($1,$2,'umpire',$3)",[rrT,um,t1]);
 const co2=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'coach@example.test','Kavya Coach',$2,'coach',$3)",[co2,h,dAcad]);
 const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Hall A')",[bt,dAcad,co2]);
+const bt2=randomUUID(),bt3=randomUUID();
+await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-11 Badminton','badminton',$3,'Tue/Thu 6-7 PM','Hall B'),($4,$2,'Elite Squad','table_tennis',$3,'Mon to Fri 6:30-7:30 AM','Hall A')",[bt2,dAcad,co2,bt3]);
+await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT gen_random_uuid(),$1,id,$2 FROM academy_memberships WHERE academy_id=$3 AND sport='badminton'",[bt2,dAdm,dAcad]);
+await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT gen_random_uuid(),$1,id,$2 FROM academy_memberships WHERE academy_id=$3 AND sport='table_tennis' AND id IN (SELECT id FROM academy_memberships WHERE academy_id=$3 AND sport='table_tennis' ORDER BY created_at LIMIT 12)",[bt3,dAdm,dAcad]);
 await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELECT gen_random_uuid(),$1,id,$2 FROM academy_memberships WHERE academy_id=$3 AND sport='table_tennis'",[bt,dAdm,dAcad]);
  // A realistic academy: 30 players, three packages, four parents with two children
  // each, mixed paid and unpaid, renewals due, some never assessed, payments on record.
@@ -77,6 +81,7 @@ await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELEC
    const offset=i%7===0?-3:i%5===0?4:20+(i%10);
    if(i%13!==5)await query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE-24,CURRENT_DATE+$5::int,$6,$7,$8)",[randomUUID(),dAcad,mem,pk.id,offset,350000+(i%3)*100000,i%4===0?'pending':'paid',dAdm]);
    const used=i%13===5?0:Math.min(pk.monthly,(i*3)%(pk.monthly+1));
+   await query("INSERT INTO attendance_records(id,academy_id,batch_id,session_date,slot,profile_id,status,marked_by) VALUES(gen_random_uuid(),$1,$2,CURRENT_DATE,'morning',$3,$4,$5) ON CONFLICT DO NOTHING",[dAcad,bt,pr,i%6===0?'absent':'present',dAdm]);
    for(let k=0;k<used;k++)await query("INSERT INTO attendance_records(id,academy_id,batch_id,session_date,slot,profile_id,status,marked_by) VALUES(gen_random_uuid(),$1,$2,CURRENT_DATE-$3::int,$4,$5,'present',$6)",[dAcad,bt,1+((k*2)%40),k%2?'evening':'morning',pr,dAdm]);
    if(i%5!==0){const n=1+(i%3);for(let k=0;k<n;k++)await query("INSERT INTO assessments(id,academy_id,profile_id,coach_id,assessed_on,rating,strengths,focus) VALUES(gen_random_uuid(),$1,$2,$3,CURRENT_DATE-$4::int,$5,$6,$7)",[dAcad,pr,dAdm,3+k*14,1+((i+k)%5),'Forehand loop and footwork','Serve variation under pressure'])}
   }
@@ -88,8 +93,8 @@ await query("INSERT INTO batch_members(id,batch_id,membership_id,added_by) SELEC
    for(const child of [kids[g*2],kids[g*2+1]])if(child)await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[u,child]);
   }
   const ent=(await query("SELECT e.id,e.tournament_id,e.player_id FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id WHERE t.academy_id=$1 LIMIT 1",[dAcad])).rows[0] as {id:string;tournament_id:string;player_id:string}|undefined;
-  if(ent)for(const [back,status] of [[10,'paid'],[40,'paid'],[70,'paid'],[5,'created']] as [number,string][])
-   await query("INSERT INTO payments(id,academy_id,tournament_id,entry_id,account_id,amount_paise,currency,status,paid_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,350000,'INR',$5,CASE WHEN $5='paid' THEN now()-($6||' days')::interval ELSE NULL END)",[dAcad,ent.tournament_id,ent.id,ent.player_id,status,String(back)]);
+  if(ent)for(const [back,status,amount] of [[8,'paid',520000],[38,'paid',385000],[52,'paid',460000],[68,'paid',295000],[96,'paid',540000],[118,'paid',410000],[142,'paid',330000],[166,'paid',475000],[196,'paid',355000],[5,'created',350000]] as [number,string,number][])
+   await query("INSERT INTO payments(id,academy_id,tournament_id,entry_id,account_id,amount_paise,currency,status,paid_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,$7,'INR',$5,CASE WHEN $5='paid' THEN now()-($6||' days')::interval ELSE NULL END)",[dAcad,ent.tournament_id,ent.id,ent.player_id,status,String(back),amount]);
  }
 
 // A coach who also umpires: the umpire page must appear whatever the base role.

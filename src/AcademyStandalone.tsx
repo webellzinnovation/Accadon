@@ -2,14 +2,15 @@ import {useEffect,useState} from 'react';
 import {AppShell} from './AppShell';
 import {NotificationBell} from './NotificationBell';
 import {PlayersPage,AssessmentsPage,SubscriptionsPage} from './AcademyPages';
+import {AcademyDashboard} from './AcademyDashboard';
 import {api} from './LiveWorkspace';
 
 /* Direct routes for the three academy-owner pages, so each has its own URL and
    the same single shell. The workspace keeps its own menu; these exist so a page
    can be opened and judged on its own. */
-const PAGES={players:{label:'Players',el:<PlayersPage/>},assessments:{label:'Assessments',el:<AssessmentsPage/>},subscriptions:{label:'Subscriptions',el:<SubscriptionsPage/>}} as const;
+const PAGES={dashboard:{label:'Dashboard',el:<AcademyDashboard/>},players:{label:'Players',el:<PlayersPage/>},assessments:{label:'Assessments',el:<AssessmentsPage/>},subscriptions:{label:'Subscriptions',el:<SubscriptionsPage/>}} as const;
 type PageId=keyof typeof PAGES;
-const ITEMS=[{id:'players',label:'Players'},{id:'assessments',label:'Assessments'},{id:'subscriptions',label:'Subscriptions'},{id:'account',label:'My account'}];
+const ITEMS=[{id:'dashboard',label:'Dashboard'},{id:'players',label:'Players'},{id:'assessments',label:'Assessments'},{id:'subscriptions',label:'Subscriptions'},{id:'account',label:'My account'}];
 
 export function AcademyStandalone({page}:{page:PageId}){
  const [user,setUser]=useState<{display_name:string;email:string;academy_name?:string}|null>(null),[error,setError]=useState('');
