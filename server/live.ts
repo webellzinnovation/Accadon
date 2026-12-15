@@ -768,11 +768,89 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  const packageInput=z.object({name:z.string().trim().min(2).max(120),day_type:z.enum(['weekdays','weekend','all']),weekly_sessions:z.number().int().min(1).max(14),monthly_sessions:z.number().int().min(1).max(62),preferred_slot:z.enum(['morning','evening','mixed']).default('mixed'),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).default(''),academy_id:z.uuid().optional()});
  const packagePatch=z.object({name:z.string().trim().min(2).max(120).optional(),day_type:z.enum(['weekdays','weekend','all']).optional(),weekly_sessions:z.number().int().min(1).max(14).optional(),monthly_sessions:z.number().int().min(1).max(62).optional(),preferred_slot:z.enum(['morning','evening','mixed']).optional(),price_paise:z.number().int().min(0).nullable().optional(),description:z.string().trim().max(500).optional(),active:z.boolean().optional()});
  const assignPackageInput=z.object({package_id:z.uuid(),start_date:z.iso.date(),renewal_date:z.iso.date(),fee_amount_paise:z.number().int().min(0).nullable().optional(),payment_status:z.enum(['pending','paid']).default('pending'),payment_mode:z.string().trim().max(30).default(''),payment_note:z.string().trim().max(500).default('')});
+ router.get('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+  const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
+  const rows=await q(`SELECT pp.id,pp.display_name,pp.date_of_birth,m.status AS membership_status,m.sport,
+    COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.renewal_date,ppp.start_date,
+    pk.name AS package_name,pk.monthly_sessions,
+    (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present') AS sessions_used,
+    (SELECT max(a2.rating) FROM assessments a2 WHERE a2.profile_id=pp.id) AS level_rating,
+    (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed,
+    (SELECT count(*)::int FROM guardian_profile_links g WHERE g.child_profile_id=pp.id AND g.status='verified') AS guardians,
+    (SELECT count(*)::int FROM tournament_entries e WHERE e.profile_id=pp.id) AS entries
+   FROM player_profiles pp
+   JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1)
+   LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
+   LEFT JOIN academy_packages pk ON pk.id=ppp.package_id
+   ORDER BY pp.display_name LIMIT 300`,[acad]);
+  const today=new Date();
+  const players=rows.map((r:Record<string,unknown>)=>{
+   const dob=r.date_of_birth?String(r.date_of_birth).slice(0,10):null;
+   let age:number|null=null;if(dob){const d=new Date(dob+'T00:00:00');age=today.getFullYear()-d.getFullYear();const m2=today.getMonth()-d.getMonth();if(m2<0||(m2===0&&today.getDate()<d.getDate()))age--}
+   const cat=age===null?'—':age<9?'U9':age<11?'U11':age<13?'U13':age<15?'U15':age<17?'U17':age<19?'U19':'Open';
+   const rating=r.level_rating?Number(r.level_rating):null;
+   const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
+   const monthly=Number(r.monthly_sessions||0),used=Number(r.sessions_used||0);
+   const renewal=r.renewal_date?String(r.renewal_date).slice(0,10):null;
+   return {id:r.id,name:r.display_name,code:'AC-'+String(r.id).slice(0,6).toUpperCase(),dob,age,category:cat,level,rating,
+    sport:r.sport,package_name:r.package_name||null,sessions_left:monthly?Math.max(0,monthly-used):null,
+    renewal_date:renewal,paid:r.payment_status==='paid',guardians:Number(r.guardians||0),entries:Number(r.entries||0),
+    last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null};
+  });
+  const parents=await q(`SELECT count(DISTINCT g.guardian_account_id)::int AS n FROM guardian_profile_links g JOIN player_profiles pp ON pp.id=g.child_profile_id JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1) WHERE g.status='verified'`,[acad]);
+  res.json({players,counts:{players:players.length,parents:parents[0]?.n||0},packages:[...new Set(players.map(p=>p.package_name).filter(Boolean))] as string[],categories:[...new Set(players.map(p=>p.category))] as string[]});
+ }catch(e){next(e)}});
+ router.get('/academy/assessments',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','coach','assistant_coach']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+  const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
+  const players=await q(`SELECT pp.id,pp.display_name,
+    (SELECT max(a2.rating) FROM assessments a2 WHERE a2.profile_id=pp.id) AS level_rating,
+    (SELECT count(*)::int FROM assessments a2 WHERE a2.profile_id=pp.id) AS logs,
+    (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed,
+    (SELECT a3.focus FROM assessments a3 WHERE a3.profile_id=pp.id ORDER BY a3.assessed_on DESC LIMIT 1) AS next_focus,
+    (SELECT u.display_name FROM assessments a4 JOIN app_users u ON u.id=a4.coach_id WHERE a4.profile_id=pp.id ORDER BY a4.assessed_on DESC LIMIT 1) AS last_coach
+   FROM player_profiles pp JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1)
+   ORDER BY pp.display_name LIMIT 300`,[acad]);
+  const totals=await q(`SELECT count(*)::int AS logs,count(DISTINCT profile_id)::int AS assessed,
+    count(*) FILTER (WHERE assessed_on>=CURRENT_DATE-7)::int AS this_week
+   FROM assessments WHERE ($1::uuid IS NULL OR academy_id=$1)`,[acad]);
+  const rows=players.map((r:Record<string,unknown>)=>{const rating=r.level_rating?Number(r.level_rating):null;
+   const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
+   return {id:r.id,name:r.display_name,rating,level,logs:Number(r.logs||0),last_assessed:r.last_assessed?String(r.last_assessed).slice(0,10):null,
+    next_focus:r.next_focus||'',last_coach:r.last_coach||null,unlocked:rating!==null&&rating>=3}});
+  res.json({rows,totals:{logs:totals[0]?.logs||0,assessed:totals[0]?.assessed||0,never:rows.length-(totals[0]?.assessed||0),this_week:totals[0]?.this_week||0}});
+ }catch(e){next(e)}});
+ router.get('/academy/subscriptions',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
+  const q=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
+  const rows=await q(`SELECT pp.id,pp.display_name,pk.name AS package_name,pk.monthly_sessions,pk.price_paise,ppp.start_date,ppp.renewal_date,ppp.fee_amount_paise,COALESCE(ppp.payment_status,'pending') AS payment_status,ppp.status AS package_status,
+    (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present' AND r.session_date>=COALESCE(ppp.start_date,CURRENT_DATE-30)) AS used
+   FROM player_profiles pp JOIN academy_memberships m ON m.profile_id=pp.id AND m.status='active' AND ($1::uuid IS NULL OR m.academy_id=$1)
+   LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
+   LEFT JOIN academy_packages pk ON pk.id=ppp.package_id
+   ORDER BY pp.display_name LIMIT 300`,[acad]);
+  const today=new Date().toISOString().slice(0,10);
+  const list=rows.map((r:Record<string,unknown>)=>{const monthly=Number(r.monthly_sessions||0),used=Number(r.used||0);
+   const renewal=r.renewal_date?String(r.renewal_date).slice(0,10):null;
+   const days=renewal?Math.round((new Date(renewal+'T00:00:00').getTime()-new Date(today+'T00:00:00').getTime())/86400000):null;
+   return {id:r.id,name:r.display_name,package_name:r.package_name||null,monthly_sessions:monthly||null,sessions_left:monthly?Math.max(0,monthly-used):null,
+    start_date:r.start_date?String(r.start_date).slice(0,10):null,renewal_date:renewal,days_to_renewal:days,
+    fee_paise:r.fee_amount_paise===null||r.fee_amount_paise===undefined?null:Number(r.fee_amount_paise),paid:r.payment_status==='paid'}});
+  const packs=await q(`SELECT p.id,p.name,p.day_type,p.weekly_sessions,p.monthly_sessions,p.price_paise,
+    (SELECT count(*)::int FROM player_packages pp WHERE pp.package_id=p.id AND pp.status='active') AS subscribers
+   FROM academy_packages p WHERE ($1::uuid IS NULL OR p.academy_id=$1) AND p.active ORDER BY p.created_at DESC`,[acad]);
+  type SubRow={package_name:string|null;sessions_left:number|null;days_to_renewal:number|null;paid:boolean;fee_paise:number|null};
+  const L=list as SubRow[];
+  res.json({rows:list,packages:packs,totals:{
+   active:L.filter(r=>!!r.package_name).length,
+   none_left:L.filter(r=>r.sessions_left===0).length,
+   due:L.filter(r=>r.days_to_renewal!==null&&(r.days_to_renewal as number)<=7).length,
+   unpaid:L.filter(r=>!r.paid).length,
+   cycle_value:L.reduce((sum,r)=>sum+(r.fee_paise||0),0)}});
+ }catch(e){next(e)}});
  router.get('/academy/dashboard',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const acad=a.role==='superadmin'?(z.uuid().optional().parse(req.query.academy_id||undefined)??null):a.academy_id;
   const one=async(sql:string,p:unknown[]=[])=>(await pool!.query(sql,p)).rows;
   const today=new Date().toISOString().slice(0,10);
   const scope='($1::uuid IS NULL OR academy_id=$1)';
-  const players=await one(`SELECT pp.id,pp.display_name,pp.photo_url,m.status AS membership_status,ppp.renewal_date,ppp.payment_status,pk.name AS package_name,pk.monthly_sessions,
+  const players=await one(`SELECT pp.id,pp.display_name,NULL::text AS photo_url,m.status AS membership_status,ppp.renewal_date,ppp.payment_status,pk.name AS package_name,pk.monthly_sessions,
     (SELECT count(*)::int FROM attendance_records r WHERE r.profile_id=pp.id AND r.status='present' AND r.session_date>=COALESCE(ppp.start_date,CURRENT_DATE-30)) AS sessions_used,
     (SELECT max(a2.assessed_on) FROM assessments a2 WHERE a2.profile_id=pp.id) AS last_assessed
    FROM player_profiles pp

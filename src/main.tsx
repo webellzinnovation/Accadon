@@ -28,6 +28,7 @@ import {initTheme} from './theme';
 initTheme();
 import { LiveWorkspace } from './LiveWorkspace';
 import {SignInAs} from './SignInAs';
+import {AcademyStandalone} from './AcademyStandalone';
 import { PartnerRegister } from './PartnerRegister';
 import { PartnerOnboarding } from './PartnerOnboarding';
 gsap.registerPlugin(ScrollTrigger);
@@ -96,12 +97,15 @@ function App() {
   else if (route==='/partner/onboarding') content = <PartnerOnboarding/>;
   else if (route==='/live-preview') content = <LiveWorkspace/>;
   else if (route==='/signin-as') content = <SignInAs/>;
+  else if (route==='/academy/players') content = <AcademyStandalone page="players"/>;
+  else if (route==='/academy/assessments') content = <AcademyStandalone page="assessments"/>;
+  else if (route==='/academy/subscriptions') content = <AcademyStandalone page="subscriptions"/>;
   else if (route.startsWith('/t/')) content = <PublicTournament id={route.slice(3)}/>;
   else if (route.startsWith('/sites/')) content = <SitePage slug={route.slice('/sites/'.length)}/>;
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
   else content = <SimplePage><h1>Page not found.</h1><p>Use the link above to return to Accadon.</p></SimplePage>;
   if (route.startsWith('/sites/') || route === '/overview-concept') return content;
-  const appShell = ['/app','/app/login','/superadmin','/partner','/partner/register','/partner/onboarding','/live-preview','/signin-as'].includes(route) || route.startsWith('/app/tournaments/');
+  const appShell = ['/app','/app/login','/superadmin','/partner','/partner/register','/partner/onboarding','/live-preview','/signin-as'].includes(route) || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
   return <><a href="#main" className="skip-link">Skip to content</a>{!appShell&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div>{content}</div>}{!appShell&&<Footer/>}</>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

@@ -1,0 +1,20 @@
+import {chromium} from 'playwright';import {spawn} from 'node:child_process';
+const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:['ignore','pipe','inherit'],env:{...process.env,FIXTURE_DRAWS:'1',ACCADON_TEST_SIGNIN:'1'}});
+const waitReady=s=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),60000);s.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(t);res()}})});
+const v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
+await waitReady(server);for(let i=0;i<80;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await new Promise(r=>setTimeout(r,200))}}
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+p.on('pageerror',e=>console.log('PAGEERROR',e.message.slice(0,160)));
+p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,160))});
+await p.goto('http://127.0.0.1:5173/signin-as');await p.locator('.signin-as-group').first().waitFor();
+await p.evaluate(()=>fetch('/api/live/test/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'draws-admin@example.test'})}));
+const api=async(path)=>{const r=await p.evaluate(async x=>{const res=await fetch('/api/live'+x);return {s:res.status,t:(await res.text()).slice(0,200)}},path);console.log('API',path,api_s(r));function api_s(r){return r.s+' '+r.t}};
+ await api('/me');await api('/academy/dashboard');await api('/tournaments');
+ await p.goto('http://127.0.0.1:5173/app');await p.waitForTimeout(1800);
+console.log('default text:',(await p.locator('.app-content').innerText()).slice(0,120).replace(/\n/g,' | '));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.app-nav button')].find(x=>/Dashboard/.test(x.textContent||''));if(b)b.click()});
+await p.waitForTimeout(1500);
+console.log('after click:',(await p.locator('.app-content').innerText()).slice(0,200).replace(/\n/g,' | '));
+console.log('nav items:',(await p.locator('.app-nav button').allInnerTexts()).join('|'));
+await b.close();v.kill();server.kill();
