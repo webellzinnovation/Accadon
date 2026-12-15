@@ -1404,6 +1404,30 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 }
 .signin-as .signin-as-card span::after{content:"";display:block;height:3px;width:44px;background:var(--ur-lime);border-radius:2px;margin-top:6px}
 .signin-as .signin-as-card:hover:not(:disabled) span{color:var(--ur-cobalt)}
+/* the page behind a short page: html carried the old lavender surface, so any
+   page shorter than the viewport showed #F7F2FF below the content. Body is ivory
+   already; the root is now ivory too. */
+html{background:var(--ur-ivory)!important}
+/* secondary lines carry enough contrast to read on white */
+.dx-stats .dx-stat-note{color:var(--ur-grey)!important}
+/* a dock label is never cut with an ellipsis: it wraps to a second line instead */
+.rm-dock>button>span,.rm-dock>button>small{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;font-size:9px!important;text-align:center}
+/* the app workspace (player, parent, family) in the roam language: mono black
+   eyebrow, black display headlines, white cards with a 2px black border, no shadow */
+.live-shell .eyebrow{font-family:var(--ur-mono)!important;color:var(--ur-black)!important;letter-spacing:.14em!important;background:none!important}
+.live-shell :is(h1,h2,h3,h4){color:var(--ur-black)!important}
+.live-shell :is(h1,h2) em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
+.live-shell :is(article,.live-record,.live-card,.live-stat,.tour-live-card,.live-empty,.live-form-card){
+ border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-card-short)!important;
+ box-shadow:none!important;background:var(--ur-white,#fff)!important
+}
+.live-shell :is(article,.live-record,.live-card,.live-stat) b,.live-shell .live-stat b{color:var(--ur-black)!important}
+.live-shell :is(article,.live-record,.live-card) small,.live-shell :is(.live-muted,.live-hint){color:var(--ur-grey)!important}
+.live-shell .live-secondary{border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-pill)!important;background:var(--ur-ivory)!important;color:var(--ur-black)!important;box-shadow:none!important}
+.live-shell :is(.live-tabs button,[role=tab]){border-radius:var(--ur-rs-pill)!important}
+.live-shell :is(.live-tabs button[aria-selected=true],[role=tab][aria-selected=true]){background:var(--ur-black)!important;color:var(--ur-white,#fff)!important}
+/* the live-read line wraps instead of clipping: it carries a count, so it must not be cut */
+.ap .ap-sync small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
 /* chips and small pills sitting in rows */
 .ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
 .dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}

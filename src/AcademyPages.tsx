@@ -46,7 +46,8 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
  const done=p.sessions_left!==null&&p.sessions_left!==undefined?total-p.sessions_left:used;
  const pct=total?Math.max(0,Math.min(100,Math.round((done/total)*100))):0;
- const meta=[p.code,p.category,p.level,p.assess_logs?(p.assess_logs===1?'1 assessment log':p.assess_logs+' assessment logs'):'No assessments yet'].join(' · ');
+ /* build the line from the parts that exist: an empty field leaves no separator behind */
+ const meta=[p.code,p.category,p.level,p.assess_logs?(p.assess_logs===1?'1 assessment log':p.assess_logs+' assessment logs'):'No assessments yet'].filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''&&!/^[—–\-·.\s]+$/.test(String(v))).join(' · ');
  const rhythm=[p.days.length?p.days.join(', '):'No training days set',p.timing].filter(Boolean).join(' · ');
  return <li className={'ap-tile'+(p.paused?' is-paused':'')}>
   <button type="button" className="ap-tile-open" aria-label={'Open '+p.name} onClick={()=>onOpen(p)}>
@@ -162,7 +163,7 @@ export function PlayersPage(){
      <Avatar name={sheet.name} gender={sheet.gender} size={64}/>
      <div>
       <b>{sheet.name}</b>
-      <small>{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</small>
+      <small>{[sheet.code,sheet.category,sheet.level,sheet.paused?'Paused':''].filter(Boolean).join(' · ')}</small>
       <small>{sheet.parent_name?'Parent: '+sheet.parent_name:'No parent linked yet'}</small>
      </div>
      <button type="button" className="button primary" disabled={busy===sheet.id} onClick={()=>void toggle(sheet).then(()=>setSheet(null))}>{busy===sheet.id?'Working…':sheet.paused?'Resume player':'Pause player'}</button>
@@ -171,7 +172,7 @@ export function PlayersPage(){
      <section className="ap-group">
       <h4 className="ap-group-label">Profile</h4>
       <dl className="ap-sheet-facts">
-       <div><dt>Date of birth</dt><dd>{dateOr(detail.player.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
+       <div><dt>Date of birth</dt><dd>{[dateOr(detail.player.dob,'Not set'),sheet.age!==null?'Age '+sheet.age:''].filter(Boolean).join(' · ')}</dd></div>
        <div><dt>Joined</dt><dd>{dateOr(detail.player.joined,'Not recorded')}</dd></div>
        <div><dt>Sport</dt><dd>{sportLabel(detail.player.sport)}</dd></div>
       </dl>
