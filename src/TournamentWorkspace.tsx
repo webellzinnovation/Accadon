@@ -46,7 +46,7 @@ function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number
  const done=m.status==='completed';
  const score=done?(m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`):'';
  /* a bye is not a fixture: one quiet line, no opponent, no chip. */
- if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye <small>{roundName(m.round,rounds)}</small></div>;
+ if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye</div>;
  return <div className="tour-ws-fixture">
   <div className="tour-ws-fixture-main">
    <span className="tour-ws-fixture-when">{m.scheduled_at?fmtWhen(m.scheduled_at):'Time not set'}</span>

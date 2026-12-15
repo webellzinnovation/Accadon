@@ -32,7 +32,7 @@ export const MEASURE = `(()=>{
   const fg=parse(st.color);if(!fg)continue;
   const {base,stops}=bgsOf(el);
   let worst=Infinity;
-  for(const bg of [base,...stops.filter(x=>x.a>0.02)])worst=Math.min(worst,ratio(over(fg,bg),bg));
+  for(const raw of [base,...stops.filter(x=>x.a>0.02)]){const bg=raw.a<0.99?over(raw,base):raw;worst=Math.min(worst,ratio(over(fg,bg),bg))}
   const px=parseFloat(st.fontSize),bold=Number(st.fontWeight)>=700,large=px>=24||(bold&&px>=18.66);
   if(worst<(large?3:4.5))fails.push({t:own.slice(0,20),cls:(el.className&&typeof el.className==='string'?el.className.split(' ')[0]:el.tagName),ratio:Number(worst.toFixed(2))})}
  fails.sort((a,b)=>a.ratio-b.ratio);
