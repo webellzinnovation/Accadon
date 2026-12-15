@@ -1,8 +1,9 @@
 /* Ten-section tournament workspace. Panels sit on the same white cards as the
    rest of the workspace; controls keep the kit geometry (12px radius, 48px
    fields) and every gap comes from the kit scale (2,4,6,8,10,12,14,16,22). */
-.tour-ws{display:flex;flex-direction:column;gap:16px}
-.tour-ws-tabs{margin:0;scroll-snap-type:x proximity}
+.tour-ws{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tour-ws>*{min-width:0}
+.tour-ws-tabs{margin:0;scroll-snap-type:x proximity;min-width:0;overflow-x:auto}
 .tour-ws-tabs button{scroll-snap-align:start;white-space:nowrap}
 .tour-ws-cats{display:flex;flex-wrap:wrap;gap:8px}
 .tour-ws-cats .ui-chip{cursor:pointer;border:1px solid #e2e8f0;background:#fff;color:#475569;padding:8px 14px;border-radius:12px;font-weight:600}
