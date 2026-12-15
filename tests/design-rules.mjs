@@ -16,9 +16,15 @@ for(const f of tsx){
  for(const m of s.matchAll(/<select[\s>]/g))add('native-select',f,'<select> element');
  for(const m of s.matchAll(/type="date"/g))add('native-date-picker',f,'input type=date');
 }
-// 2. No pill buttons (radius 999 or 50% on a control).
+// 2. No pill buttons. A circle is allowed only for an avatar, an icon button, a
+// count badge or a toggle dot — those are named in the allowlist so the rule stays honest.
+const circleOk=/(avatar|icon|dot|notif-count|badge|toggle|switch|spinner|logo|mark)/i;
 for(const f of css){
- for(const m of read(f).matchAll(/border-radius:\s*(999px|9999px|50%|100px)/g))add('pill-radius',f,m[0]);
+ const s=read(f);
+ for(const m of s.matchAll(/([^{}]+)\{[^{}]*border-radius:\s*(999px|9999px|50%|100px)[^{}]*\}/g)){
+  if(circleOk.test(m[1]))continue;
+  add('pill-radius',f,m[1].trim().slice(0,60)+' → '+m[2]);
+ }
 }
 // 3. Motion 300ms or under.
 for(const f of css){

@@ -1,6 +1,7 @@
 import {useState,type FormEvent} from 'react';
 import {KitSelect,KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
+import {DateFormField} from './AppDateInput';
 
 export type PrizeRow={id?:string;position:string;kind:string;amount_paise?:number|null;image?:string|null;note?:string};
 export type CatRow={id?:string;event_type?:'singles'|'doubles'|'team';kind:string;label:string;gender?:string|null;min_age?:number|null;max_age?:number|null;fee_paise?:number;max_entries?:number|null;format?:string|null;entries?:number;prizes?:PrizeRow[]};
@@ -115,8 +116,8 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
     <KitFormSelect label="Sport" name="sport" defaultValue={editing?.sport||'badminton'} options={sportCatalog.map(({id,name:label})=>({value:id,label}))}/>
     <KitFormSelect label="Format" name="format" defaultValue={editing?.format||'round_robin'} options={Object.entries(formats).map(([id,label])=>({value:id,label}))}/>
     <KitFormSelect label="Status" name="status" defaultValue={editing?.status||'draft'} options={['draft','published','completed','cancelled']}/>
-    <label>Start date<input name="starts_on" type="date" defaultValue={editing?.starts_on?.slice(0,10)||''}/></label>
-    <label>End date<input name="ends_on" type="date" defaultValue={editing?.ends_on?.slice(0,10)||''}/></label>
+    <DateFormField label="Start date" name="starts_on" defaultValue={editing?.starts_on?.slice(0,10)||''}/>
+    <DateFormField label="End date" name="ends_on" defaultValue={editing?.ends_on?.slice(0,10)||''}/>
     <label>Venue<input name="venue" maxLength={200} defaultValue={editing?.venue}/></label>
    </div>
    <label className="tf-full">Description<textarea name="description" rows={3} maxLength={2000} defaultValue={editing?.description||''} placeholder="Shown on the public tournament page - rules, schedule notes, contact details."/></label>
@@ -124,8 +125,8 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
   <fieldset className="tf-section">
    <legend>Registration</legend>
    <div className="tf-grid">
-    <label>Registration opens<input name="registration_opens" type="date" defaultValue={editing?.registration_opens?.slice(0,10)||''}/></label>
-    <label>Registration closes<input name="registration_closes" type="date" defaultValue={editing?.registration_closes?.slice(0,10)||''}/></label>
+    <DateFormField label="Registration opens" name="registration_opens" defaultValue={editing?.registration_opens?.slice(0,10)||''}/>
+    <DateFormField label="Registration closes" name="registration_closes" defaultValue={editing?.registration_closes?.slice(0,10)||''}/>
     <label>Entry fee (₹, 0 = free)<input name="entry_fee" type="number" min="0" step="1" defaultValue={editing?.entry_fee_paise?editing.entry_fee_paise/100:0}/></label>
     {user.role!=='organizer'&&<KitFormSelect label="Who can enter" name="entry_scope" defaultValue={editing?.entry_scope||'open'} options={[{value:'open',label:'Open tournament - anyone can enter'},{value:'club',label:'In-club tournament - academy players only'}]}/>}
    </div>

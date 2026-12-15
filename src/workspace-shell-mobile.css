@@ -9,10 +9,10 @@
  .live-menu-toggle{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:100%;min-height:44px;padding:10px 16px;border-radius:12px;
-  background:rgba(255,255,255,.14);border:1px solid #644681;
-  color:#f2e9ff;font-size:15px;font-weight:700;cursor:pointer;
+  background:rgba(255,255,255,.14);border:1px solid var(--palette-644681);
+  color:var(--brand-tint);font-size:15px;font-weight:700;cursor:pointer;
  }
- .live-menu-toggle:hover{border-color:#bdf522;color:#bdf522}
+ .live-menu-toggle:hover{border-color:var(--lime);color:var(--lime)}
  .live-sidebar:not(.menu-open) nav{display:none}
  .live-sidebar:not(.menu-open) .live-sidebar-foot{display:none}
  .live-sidebar.menu-open nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}

@@ -11,6 +11,7 @@
 
 import {useEffect,useRef,useState} from 'react';
 import {Arena3D} from './arena3d';
+import {AppDateInput} from './AppDateInput';
 import type {SeriesRow} from './TournamentForm';
 import './wizard.css';
 
@@ -350,8 +351,8 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
          <div className="frow"><label className="fl" htmlFor="wzStatus">Status</label><select className="sel" id="wzStatus" value={status} onChange={e=>setStatus(e.target.value)}>{['draft','published','completed','cancelled'].map(o=><option key={o}>{o}</option>)}</select></div>
         </div>
         <div className="frow2">
-         <div className="frow"><label className="fl" htmlFor="wzStart">Start date</label><input className="fld" id="wzStart" type="date" value={startDate} onChange={e=>setStartDate(e.target.value)}/></div>
-         <div className="frow"><label className="fl" htmlFor="wzEnd">End date</label><input className="fld" id="wzEnd" type="date" value={endDate} onChange={e=>setEndDate(e.target.value)}/></div>
+         <div className="frow"><label className="fl" htmlFor="wzStart">Start date</label><AppDateInput className="fld" id="wzStart" value={startDate} onChange={e=>setStartDate(e.target.value)}/></div>
+         <div className="frow"><label className="fl" htmlFor="wzEnd">End date</label><AppDateInput className="fld" id="wzEnd" value={endDate} onChange={e=>setEndDate(e.target.value)}/></div>
         </div>
         <div className="frow"><label className="fl" htmlFor="wzVenue">Venue</label><input className="fld" id="wzVenue" placeholder="City Hall" value={venue} onChange={e=>setVenue(e.target.value)} maxLength={200}/></div>
         <div className="frow"><label className="fl" htmlFor="wzDesc">Description</label><textarea className="fld" id="wzDesc" placeholder="What players should know..." value={desc} onChange={e=>setDesc(e.target.value)} maxLength={2000}/></div>
@@ -359,8 +360,8 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
 
        {step===2&&<section className={'step'+animClass} data-name="Registration">
         <div className="frow2">
-         <div className="frow"><label className="fl" htmlFor="wzRegOpen">Registration opens</label><input className="fld" id="wzRegOpen" type="date" value={regOpen} onChange={e=>setRegOpen(e.target.value)}/></div>
-         <div className="frow"><label className="fl" htmlFor="wzRegClose">Registration closes</label><input className="fld" id="wzRegClose" type="date" value={regClose} onChange={e=>setRegClose(e.target.value)}/></div>
+         <div className="frow"><label className="fl" htmlFor="wzRegOpen">Registration opens</label><AppDateInput className="fld" id="wzRegOpen" value={regOpen} onChange={e=>setRegOpen(e.target.value)}/></div>
+         <div className="frow"><label className="fl" htmlFor="wzRegClose">Registration closes</label><AppDateInput className="fld" id="wzRegClose" value={regClose} onChange={e=>setRegClose(e.target.value)}/></div>
         </div>
         <div className="frow2">
          <div className="frow"><label className="fl" htmlFor="wzFee">Entry fee (₹, 0 = free)</label><input className="fld" id="wzFee" type="number" min="0" value={fee} onChange={e=>setFee(e.target.value)}/></div>

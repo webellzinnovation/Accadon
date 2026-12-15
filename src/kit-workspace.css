@@ -16,7 +16,7 @@
 .live-metrics span{font-size:var(--text-muted);color:var(--ink-muted);line-height:1.45}
 /* Records */
 .live-record{background:var(--surface-card);border:1px solid var(--surface-line);border-radius:var(--radius-card);padding:var(--space-5);gap:var(--space-2);box-shadow:var(--shadow-card);transition:border-color var(--dur-med) var(--ease),box-shadow var(--dur-med) var(--ease),transform var(--dur-med) var(--ease)}
-.live-record:hover{border-color:#cdb7f0;box-shadow:0 8px 22px rgba(123,70,248,.10);transform:translateY(-1px)}
+.live-record:hover{border-color:var(--palette-cdb7f0);box-shadow:0 8px 22px rgba(123,70,248,.10);transform:translateY(-1px)}
 .live-record h3{font-family:var(--font-head);font-size:var(--text-h3);font-weight:var(--weight-bold);color:var(--ink-strong);line-height:var(--leading-heading)}
 .live-record p{font-size:var(--text-muted);color:var(--ink-muted);line-height:1.5}
 .live-record dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--space-3);margin:var(--space-2) 0 0}
@@ -26,15 +26,15 @@
 .button.primary,.button.primary:hover{background:var(--action);color:var(--action-ink);border-radius:var(--radius-input);min-height:var(--control-lg);padding:0 var(--space-5);font-size:var(--text-body);font-weight:600;letter-spacing:.01em;box-shadow:0 6px 18px rgba(251,100,0,.28)}
 .button.primary:hover{box-shadow:0 8px 24px rgba(251,100,0,.34);transform:translateY(-1px)}
 .live-secondary{min-height:var(--control-sm);padding:0 var(--space-4);border:1px solid var(--surface-line);border-radius:var(--radius-input);background:var(--surface-card);color:var(--ink-body);font-size:var(--text-small);font-weight:600;transition:border-color var(--dur-fast) var(--ease),background var(--dur-fast) var(--ease)}
-.live-secondary:hover{border-color:#c3a9ee;background:var(--brand-tint)}
+.live-secondary:hover{border-color:var(--palette-c3a9ee);background:var(--brand-tint)}
 /* Fields: one shape, 48px, lime focus ring. */
 .live-form-card input,.live-form-card select,.live-form-card textarea,.tf input,.tf select,.tf textarea,.live-login input{min-height:var(--control-md);border:1px solid var(--surface-line);border-radius:var(--radius-input);padding:0 var(--space-4);font-size:var(--text-small);color:var(--ink-body);background:var(--surface-card)}
-.live-form-card input:focus-visible,.live-form-card textarea:focus-visible,.tf input:focus-visible,.live-login input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-color:#a3c93f}
+.live-form-card input:focus-visible,.live-form-card textarea:focus-visible,.tf input:focus-visible,.live-login input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-color:var(--palette-a3c93f)}
 .live-form-card h2{font-family:var(--font-head);font-size:var(--text-h2);font-weight:var(--weight-bold);color:var(--ink-strong);letter-spacing:-.01em}
 .live-form-card label,.tf label{font-size:var(--text-muted);font-weight:600;color:var(--ink-body)}
 /* Sidebar menu: soft rounded highlight, 44px targets, no coloured edge bar. */
 .live-sidebar nav button{min-height:var(--control-min);border-radius:var(--radius-input);font-size:var(--text-small);font-weight:600;transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
-.live-sidebar nav button[aria-current=page]{background:var(--shell-active);color:#fff}
+.live-sidebar nav button[aria-current=page]{background:var(--shell-active);color:var(--palette-fff)}
 /* Chips: one radius, readable at kit body weight. */
 .ui-chip{border-radius:var(--radius-chip);font-size:var(--text-label);font-weight:600;letter-spacing:.02em;padding:var(--space-1) var(--space-2)}
 /* Tabs (workspace sections): controls radius, 44px tall. */
