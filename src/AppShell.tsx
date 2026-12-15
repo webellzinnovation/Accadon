@@ -12,6 +12,10 @@ export type ShellItem={id:string;label:string;icon?:string};
 export type ShellUser={name:string;email:string};
 
 const initials=(n:string)=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'A';
+/* Short dock labels: four items plus the raised centre button have to read at
+   390 without truncating, so the dock never shows an ellipsis. */
+const DOCK_LABEL:Record<string,string>={dashboard:'home',players:'players',assessments:'assess',subscriptions:'plans',staff:'staff',settings:'settings',batches:'batches',tournaments:'events',account:'account','my account':'account'};
+const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||label;
 
 export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
@@ -40,9 +44,9 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
    </div>
   </header>
   <nav className="rm-dock" aria-label={role+' shortcuts'}>
-   {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{it.label}</span></button>)}
+   {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
    <button type="button" className="rm-dock-centre" aria-label="Open menu" aria-expanded={drawer} aria-controls="tb-drawer" onClick={()=>setDrawer(v=>!v)}><KitIcon name="plus"/></button>
-   {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{it.label}</span></button>)}
+   {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
   </nav>
   {drawer&&<nav id="tb-drawer" className="tb-drawer" aria-label={role+' navigation'}>
    {items.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
