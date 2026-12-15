@@ -1366,6 +1366,44 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
  .dx .dx-stats small{font-size:9px!important;letter-spacing:.04em!important}
  .dx-stats .dx-stat-note{font-size:9.5px!important}
 }
+.signin-as ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--ur-md)}
+.signin-as-card{height:100%}
+/* demo role picker, in the roam language: ivory paper, black ink, one cobalt
+   accent, no lavender anywhere */
+.signin-as{max-width:1100px;margin:0 auto;padding:var(--ur-2xl,32px) var(--ur-lg) var(--ur-4xl,48px)}
+.signin-as .eyebrow{font-family:var(--ur-mono);font-size:11px;letter-spacing:.14em;color:var(--ur-black);background:none;padding:0}
+.signin-as h1{font-family:var(--ur-display);font-size:clamp(34px,6vw,58px);line-height:1.02;color:var(--ur-black);margin:var(--ur-md) 0}
+.signin-as h1 em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
+.signin-as .signin-as-intro{font-family:var(--ur-sans);font-size:15px;line-height:1.6;color:var(--ur-grey);max-width:62ch;margin:0 0 var(--ur-lg)}
+.signin-as .signin-as-actions{margin:0 0 var(--ur-xl,24px)}
+.signin-as .signin-as-actions .live-secondary{
+ background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:2px solid var(--ur-black)!important;
+ border-radius:var(--ur-rs-pill)!important;padding:12px 22px!important;font-weight:800!important;font-family:var(--ur-sans)!important;box-shadow:none!important;
+}
+.signin-as .signin-as-group h2{
+ display:flex;align-items:center;gap:var(--ur-sm);font-family:var(--ur-display);font-size:20px;color:var(--ur-black);
+ text-transform:uppercase;letter-spacing:.04em;margin:0 0 var(--ur-md)
+}
+.signin-as .signin-as-group h2 span{
+ font-family:var(--ur-mono);font-size:12px;background:var(--ur-lime);color:var(--ur-black);
+ border-radius:var(--ur-rs-chip);padding:2px 8px;letter-spacing:0
+}
+.signin-as .signin-as-card{
+ display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;height:100%;
+ background:var(--ur-white,#fff);border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);
+ padding:var(--ur-lg);box-shadow:var(--ur-shadow-soft);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease
+}
+.signin-as .signin-as-card:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--ur-shadow)}
+.signin-as .signin-as-card:disabled{opacity:.55;cursor:not-allowed}
+.signin-as .signin-as-card b{font-family:var(--ur-display);font-size:20px;color:var(--ur-black);letter-spacing:.01em}
+.signin-as .signin-as-card small{font-family:var(--ur-sans);font-size:13px;line-height:1.45;color:var(--ur-grey)}
+.signin-as .signin-as-card .signin-as-can{background:none!important;color:var(--ur-black)!important;font-size:13px!important;font-weight:600;padding:0!important;border-radius:0!important}
+.signin-as .signin-as-card span{
+ margin-top:auto;padding-top:var(--ur-sm);font-family:var(--ur-sans);font-size:14px;font-weight:800;color:var(--ur-black);
+ display:block;text-align:left
+}
+.signin-as .signin-as-card span::after{content:"";display:block;height:3px;width:44px;background:var(--ur-lime);border-radius:2px;margin-top:6px}
+.signin-as .signin-as-card:hover:not(:disabled) span{color:var(--ur-cobalt)}
 /* chips and small pills sitting in rows */
 .ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
 .dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}

@@ -86,16 +86,34 @@ export function liveRouter(pool?:pg.Pool){
     for the one chosen. Registered only when ACCADON_TEST_SIGNIN=1 and the build
     is not production, so a production server has no such path at all. */
  if(TEST_SIGNIN){
-  router.get('/test/accounts',async(_req,res,next)=>{try{
-   const rows=(await pool!.query(`SELECT u.id,u.display_name,u.email,u.role,ac.name AS academy_name,ac.approval_status,(SELECT s.plan_id FROM academy_subscriptions s WHERE s.academy_id=u.academy_id AND s.status IN('active','trial') ORDER BY s.started_at DESC LIMIT 1) AS plan FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true ORDER BY u.role,u.display_name`)).rows;
-   const order=['academy_admin','organizer','coach','player','parent','family','assistant_coach','superadmin'];
-   const roles=[...new Set(rows.map((r:{role:string})=>r.role))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-   const staff=(await pool!.query("SELECT s.user_id,s.role AS staff_role,c.name AS court_name,t.name AS tournament_name FROM tournament_staff s JOIN tournaments t ON t.id=s.tournament_id LEFT JOIN venue_courts c ON c.id=s.court_id")).rows as {user_id:string;staff_role:string;court_name:string|null;tournament_name:string}[];
-   const withStaff=(rows as {id:string;role:string;display_name:string;email:string;academy_name:string|null}[]).map(r=>({...r,staff:staff.filter(x=>x.user_id===r.id)}));
-   res.json({roles:roles.map(role=>({role,accounts:withStaff.filter(r=>r.role===role)})),count:withStaff.length});
+  /* One seeded demo account per role, and nothing else. No account list, no
+     emails on the wire, no way to reach a real account: the demo domain is the
+     marker, so a production database has no demo user and every role reports
+     unavailable instead of offering a sign-in. */
+  const DEMO_DOMAIN='@example.test';
+  const DEMO_ROLES=[['academy_admin','Academy admin'],['coach','Coach'],['player','Player'],['parent','Parent'],['family','Family']] as const;
+  const demoAccount=async(role:string)=>{
+   if(!DEMO_ROLES.some(([r])=>r===role))return null;
+   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND u.role=$1 AND lower(u.email) LIKE '%'||$2 ORDER BY u.created_at,u.id LIMIT 1`,[role,DEMO_DOMAIN])).rows[0];
+   return row||null;
+  };
+  router.get('/test/roles',async(_req,res,next)=>{try{
+   const roles=await Promise.all(DEMO_ROLES.map(async([role,label])=>{const a=await demoAccount(role);
+    return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null}}));
+   res.json({roles});
+  }catch(e){next(e)}});
+  router.post('/test/signin-role',async(req,res,next)=>{try{
+   const i=z.object({role:z.enum(['academy_admin','coach','player','parent','family'])}).parse(req.body);
+   const user=await demoAccount(i.role);
+   if(!user)throw new HttpError(404,'No demo account is seeded for that role.');
+   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
+   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
+   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`);
+   res.json({signedIn:true,role:user.role,display_name:user.display_name});
   }catch(e){next(e)}});
   router.post('/test/signin',async(req,res,next)=>{try{
    const i=z.object({email:z.string().trim().min(3).max(254)}).parse(req.body);
+   if(!i.email.toLowerCase().endsWith(DEMO_DOMAIN))throw new HttpError(403,'Only a seeded demo account can be signed in this way.');
    const user=(await pool!.query('SELECT * FROM app_users WHERE lower(email)=lower($1) AND active=true',[i.email])).rows[0];
    if(!user)throw new HttpError(404,'No active account uses that email.');
    const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');

@@ -32,6 +32,7 @@ for(let i=0;i<7;i++){const p=randomUUID();await query("INSERT INTO app_users(id,
 const rrV=randomUUID();await query("INSERT INTO tournament_venues(id,tournament_id,name,address) VALUES($1,$2,'Hall A','Balewadi Sports Complex, Pune')",[rrV,rrT]);
 const t1=randomUUID(),t2=randomUUID();await query("INSERT INTO venue_courts(id,venue_id,name,kind,position) VALUES($1,$2,'Table 1','table',1),($3,$2,'Table 2','table',2)",[t1,rrV,t2]);
 const child=async(n:string)=>{const pr=randomUUID();await query("INSERT INTO player_profiles(id,display_name) VALUES($1,$2)",[pr,n]);return pr};
+await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'family-demo@example.test','Meera Family',$2,'family',$3)",[randomUUID(),h,dAcad]);
 const p1=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'parent-one@example.test','Nikhil Menon',$2,'parent')",[p1,h]);
 await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Nikhil Menon','Pune')",[p1]);
 const c1=await child('Ishaan Menon');
