@@ -45,7 +45,14 @@ async function main(){
      const h=hex(st[prop]);if(!h||ten.has(h))continue;
      const k=h+' on '+(el.className&&typeof el.className==='string'?el.className.split(' ')[0]:el.tagName)+' '+prop;
      off[k]=(off[k]||0)+1}
-    if(st.boxShadow&&st.boxShadow!=='none')shadows.add(st.boxShadow.slice(0,40))}
+    if(st.boxShadow&&st.boxShadow!=='none')shadows.add(st.boxShadow.slice(0,40));
+    /* gradients are not backgroundColor: read every colour stop in the image */
+    const bg=st.backgroundImage;
+    if(bg&&bg.includes('gradient')){
+     for(const mm of bg.matchAll(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}/g)){
+      const h=hex(mm[0]);if(!h||ten.has(h)){if(!h)continue;continue}
+      const k=h+' in a gradient on '+(el.className&&typeof el.className==='string'?el.className.split(' ')[0]:el.tagName);
+      off[k]=(off[k]||0)+1}}}
    const past=[];
    for(const el of document.querySelectorAll('body *')){
     const r=el.getBoundingClientRect();
