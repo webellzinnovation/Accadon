@@ -484,3 +484,6 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,.35)}
  .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
  .ap .ap-actions>*{width:100%!important}
 }
+@media (max-width:430px){
+ .ap .ap-actions>*:last-child{grid-column:1/-1!important}
+}
