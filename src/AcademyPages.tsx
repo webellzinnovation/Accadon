@@ -33,7 +33,7 @@ type Viewer={role:string;can_switch:boolean};
 const WEEKDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAY_CHIPS=['Any',...WEEKDAYS];
 
-function PlayerTile({p,busy,onToggle}:{p:Player;busy:boolean;onToggle:(p:Player)=>void}){
+function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
  const pct=total?Math.min(100,Math.round((used/total)*100)):0;
  const meta=[p.code,p.category,p.level,'Joined '+dateOr(p.joined,'not recorded')].join(' · ');
@@ -42,11 +42,7 @@ function PlayerTile({p,busy,onToggle}:{p:Player;busy:boolean;onToggle:(p:Player)
   <div className="ap-tile-top">
    <span className="ap-tile-avatar">{initials(p.name)}</span>
    <b className="ap-tile-name" title={p.name}>{p.name}</b>
-   <div className="ap-tile-tools">
-    {p.guardians>0&&<button type="button" className="ap-icon-btn" aria-label={'Add a child under '+p.name+' parent'} title="Add child"><KitIcon name="user-plus"/></button>}
-    <button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={busy?'Working…':p.paused?'Resume':'Pause'} onClick={()=>onToggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button>
-    <button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button>
-   </div>
+   <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title={'View info & history ('+p.assess_logs+')'} onClick={()=>onOpen(p)}><KitIcon name="clock"/><span className="ap-icon-count">{p.assess_logs}</span></button>
   </div>
   <div className="ap-tile-body">
   <p className="ap-tile-meta" title={meta}>{meta}</p>
@@ -57,11 +53,6 @@ function PlayerTile({p,busy,onToggle}:{p:Player;busy:boolean;onToggle:(p:Player)
   <div className="ap-progress" role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance'}><span style={{width:pct+'%'}}/></div>
   <p className="ap-tile-line" title={rhythm}><KitIcon name="calendar"/><span>{rhythm}</span></p>
   </div>
-  <div className="ap-tile-foot">
-   <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title={'View info & history ('+p.assess_logs+')'}><KitIcon name="clock"/><span className="ap-icon-count">{p.assess_logs}</span></button>
-   <button type="button" className="ap-icon-btn" aria-label={'View '+p.name+' as a player'} title="View as player"><KitIcon name="eye"/></button>
-   <button type="button" className="ap-icon-btn is-danger" aria-label={'Delete '+p.name} title="Delete"><KitIcon name="trash"/></button>
-  </div>
  </li>;
 }
 
@@ -70,7 +61,7 @@ export function PlayersPage(){
  const [d,setD]=useState<Data|null>(null);
  const [error,setError]=useState(''),[view,setView]=useState<'tiles'|'list'>('tiles');
  const [q,setQ]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState(''),[pkg,setPkg]=useState(''),[day,setDay]=useState('Any');
- const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState('');
+ const [busy,setBusy]=useState(''),[readAt,setReadAt]=useState(''),[fresh,setFresh]=useState(false),[flash,setFlash]=useState(''),[sheet,setSheet]=useState<Player|null>(null);
  const load=async()=>{try{const r=await api('/academy/players') as Data;setD(r);setReadAt(new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));setFresh(true);setTimeout(()=>setFresh(false),900)}catch(e){setError((e as Error).message)}};
  useEffect(()=>{void load()},[]);
  if(error)return <p className="live-error" role="alert">{error}</p>;
@@ -120,29 +111,51 @@ export function PlayersPage(){
   </div>
   {!rows.length?<div className="ap-empty"><h3>No players match this search</h3><p>Clear the search or a filter, or add a player to start their sessions, package and assessments.</p><button type="button" className="live-secondary" onClick={()=>{setQ('');setCategory('');setLevel('');setPkg('');setDay('Any')}}>Clear all</button></div>:
    view==='tiles'?
-   <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} busy={busy===p.id} onToggle={p2=>void toggle(p2)}/>)}</ul>
+   <ul className="ap-tiles">{rows.map(p=><PlayerTile key={p.id} p={p} onOpen={setSheet}/>)}</ul>
    :
    <div className="ap-list">
     <div className="ap-list-head" aria-hidden="true"><span>Player</span><span>Category</span><span>Level</span><span>DOB</span><span>Contact</span><span>Package</span><span>Renewal</span><span>Payment</span><span>Actions</span></div>
     <ul>{rows.map(p=><li key={p.id} className={'ap-list-row'+(p.paused?' is-paused':'')}>
      <div className="ap-cell ap-cell-player"><span className="ap-avatar">{initials(p.name)}</span><div><b>{p.name}</b><small>{p.code}</small></div></div>
      <div className="ap-cell"><small>Category</small><b>{p.category}</b></div>
-     <div className="ap-cell"><small>Level</small><b title={p.level}>{p.level}</b></div>
+     <div className="ap-cell ap-cell-level"><small>Level</small><b title={p.level}>{p.level}</b></div>
      <div className="ap-cell"><small>Date of birth</small><b>{dateOr(p.dob,'Not set')}</b><small className="ap-muted">{p.age!==null?'Age '+p.age:''}</small></div>
      <div className="ap-cell ap-cell-contact"><small>Contact</small><b className="ap-nowrap" title={p.phone||''}>{p.phone||'No phone'}</b><small className="ap-nowrap ap-muted" title={p.email||''}>{p.email||'No email'}</small></div>
      <div className="ap-cell"><small>Package</small><b className="ap-nowrap" title={p.package_name||''}>{p.package_name||'No package'}</b><small className="ap-muted">{p.monthly_sessions?p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):'Sessions not tracked'}</small></div>
      <div className="ap-cell"><small>Renewal</small><b title={dateOr(p.renewal_date,'Not set')}>{dateOr(p.renewal_date,'Not set')}</b></div>
      <div className="ap-cell"><small>Payment</small><span className={p.paid?'ap-paid':'ap-unpaid'}>{p.paid?'Paid':'Unpaid'}</span></div>
-     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history"><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button><button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy===p.id} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={p.paused?'Resume':'Pause'} onClick={()=>void toggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button></div>
+     <div className="ap-cell ap-cell-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
      <div className="ap-row-phone">
       <div className="ap-row-phone-top"><span className="ap-avatar">{initials(p.name)}</span><b>{p.name}</b><small>{p.code}</small>
-       <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history"><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit"><KitIcon name="edit"/></button><button type="button" className={'ap-icon-btn'+(p.paused?' is-ok':'')} disabled={busy===p.id} aria-label={(p.paused?'Resume ':'Pause ')+p.name} title={p.paused?'Resume':'Pause'} onClick={()=>void toggle(p)}><KitIcon name={p.paused?'play':'pause'}/></button></div>
+       <div className="ap-row-phone-actions"><button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button><button type="button" className="ap-icon-btn" aria-label={'Edit '+p.name} title="Edit" onClick={()=>setSheet(p)}><KitIcon name="edit"/></button></div>
       </div>
       <p className="ap-row-phone-line">{p.package_name?p.package_name+(p.monthly_sessions?' · '+p.sessions_used+' of '+p.monthly_sessions+' used'+(p.sessions_left!==null?' · '+p.sessions_left+' left':''):''):'No package yet · sessions not tracked'}</p>
       <p className="ap-row-phone-line">{p.days.length?p.days.join(', '):'No training days set'}{p.timing?' · '+p.timing:''}</p>
      </div>
     </li>)}</ul>
    </div>}
+  {sheet&&<AppDialog title={sheet.name} onClose={()=>setSheet(null)}>
+   <div className="ap-sheet">
+    <p className="ap-sheet-sub">{sheet.code} · {sheet.category} · {sheet.level}{sheet.paused?' · Paused':''}</p>
+    <dl className="ap-sheet-facts">
+     <div><dt>Date of birth</dt><dd>{dateOr(sheet.dob,'Not set')}{sheet.age!==null?' · Age '+sheet.age:''}</dd></div>
+     <div><dt>Joined</dt><dd>{dateOr(sheet.joined,'Not recorded')}</dd></div>
+     <div><dt>Phone</dt><dd>{sheet.phone||'Not on record'}</dd></div>
+     <div><dt>Email</dt><dd>{sheet.email||'Not on record'}</dd></div>
+     <div><dt>Package</dt><dd>{sheet.package_name||'No package'}</dd></div>
+     <div><dt>Sessions</dt><dd>{sheet.monthly_sessions?sheet.sessions_used+' of '+sheet.monthly_sessions+' used'+(sheet.sessions_left!==null?' · '+sheet.sessions_left+' left':''):'Not tracked'}</dd></div>
+     <div><dt>Renewal</dt><dd>{dateOr(sheet.renewal_date,'Not set')}</dd></div>
+     <div><dt>Payment</dt><dd>{sheet.paid?'Paid':'Unpaid'}</dd></div>
+     <div><dt>Parent</dt><dd>{sheet.parent_name||'Not linked yet'}</dd></div>
+     <div><dt>History</dt><dd>{sheet.assess_logs} assessment{sheet.assess_logs===1?'':'s'} on record</dd></div>
+    </dl>
+    <div className="live-form-actions">
+     <button type="button" className="button primary" disabled={busy===sheet.id} onClick={()=>void toggle(sheet).then(()=>setSheet(null))}>{busy===sheet.id?'Working…':sheet.paused?'Resume player':'Pause player'}</button>
+     <button type="button" className="live-secondary" onClick={()=>setSheet(null)}>Close</button>
+    </div>
+    <p className="ap-sheet-note">Set parent, add a child, view as player and delete belong on this sheet too. They are not built yet, so they are not on the card either.</p>
+   </div>
+  </AppDialog>}
   <footer className="ap-foot"><span>{d.counts.players} players · {d.counts.parents} parents linked · {paused} paused</span><span>{unpaid} unpaid · {never} never assessed</span><button type="button" className="button primary">+ Add new player</button></footer>
  </div>;
 }
