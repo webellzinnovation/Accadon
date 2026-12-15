@@ -19,6 +19,9 @@ try{
   await p.goto('http://127.0.0.1:5173/academy/account');await p.waitForTimeout(1600);
   console.log(width,'account',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.ap-acct-card')].map(a=>({h:Math.round(a.getBoundingClientRect().height),r:getComputedStyle(a).borderTopLeftRadius,inputR:a.querySelector('input')?getComputedStyle(a.querySelector('input')).borderTopLeftRadius:null,chipR:a.querySelector('.ap-paid,.ap-neutral,.ap-count')?getComputedStyle(a.querySelector('.ap-paid,.ap-neutral,.ap-count')).borderTopLeftRadius:null})))));
   await p.screenshot({path:`artifacts/ws/r-acct-${width}.png`});
+  await p.goto('http://127.0.0.1:5173/academy/players');await p.waitForTimeout(1500);
+  console.log(width,'inputs',JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select')].slice(0,8).map(i=>({tag:i.tagName.toLowerCase(),cls:String(i.className).slice(0,22),r:getComputedStyle(i).borderTopLeftRadius,h:Math.round(i.getBoundingClientRect().height)})))));
+  await p.screenshot({path:`artifacts/ws/r-inputs-${width}.png`});
   await p.close();
  }
 }finally{await b?.close();v?.kill();server.kill()}
