@@ -733,3 +733,9 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 @media (max-width:430px){
  .app-dialog .ap-sheet>button,.app-dialog .ap-sheet .ap-sheet-actions button{width:100%!important}
 }
+
+/* phone: long action labels wrap inside their pill instead of running off the page */
+@media (max-width:430px){
+ .ap .ap-actions>*{white-space:normal!important;font-size:12px!important;line-height:1.25!important;
+  padding:0 var(--ur-md)!important;min-height:44px!important;text-align:center!important;overflow-wrap:anywhere!important}
+}
