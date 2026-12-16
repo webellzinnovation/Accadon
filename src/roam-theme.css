@@ -1629,3 +1629,13 @@ html{background:var(--ur-ivory)!important}
    long word like SUBSCRIPTIONS must wrap rather than run off the page */
 .ap-head h1{font-size:34px!important;line-height:1.06;letter-spacing:-.02em;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}
 .ap-head h1 .ap-em{font-size:inherit}
+
+/* the accent belongs to the action on the screen, not to the chrome: the dock's
+   centre button is permanent, so it is ink, and lime is spent once, on the primary
+   action of the page. The summary line under a tile title goes to full ink: at 72%
+   of the grey it measured 2.03:1 on paper, well under 4.5. */
+.rm-dock-centre{background:var(--ink-strong)!important;color:var(--action-ink)!important;border:1px solid var(--ink-strong)}
+.rm-dock-centre svg,.rm-dock-centre svg *{color:var(--action-ink)!important;fill:var(--action-ink)!important;stroke:var(--action-ink)!important}
+.ap-tile>p{color:var(--ink-strong)!important;opacity:1!important}
+/* the avatar is chrome too: ink on paper, so the one lime on a screen is the action */
+.tb-avatar{background:var(--ink-strong)!important;color:var(--action-ink)!important}
