@@ -1595,3 +1595,9 @@ html{background:var(--ur-ivory)!important}
 .live-stage-note{display:block;padding:16px 18px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:transparent;margin:24px 0;font-size:14px;line-height:1.6}
 .live-stage-note b{display:block;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .live-stage-note p{margin:0;color:var(--ink-strong)}
+
+/* the console's create form sits in the same card as every other form on the kit */
+.live-form-card{background:transparent;border:1px solid var(--ink-strong);border-radius:var(--rm-r);padding:20px 18px;margin:20px 0}
+.live-form-card h2{font-size:20px;line-height:1.2;margin:0 0 14px}
+.live-form-card form{display:grid;gap:14px}
+.live-form-card label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--ink-strong)}
