@@ -998,7 +998,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 .tb-bar .notif-button:hover{background:rgba(17,17,17,.06)!important;border-color:var(--ur-black)!important}
 .tb-bar .notif-count{background:var(--ur-black)!important;color:var(--ur-white)!important}
-.tb-bar .tb-avatar{background:var(--ur-lime)!important;color:var(--ur-black)!important}
+.tb-bar .tb-avatar{background:var(--ink-strong)!important;color:var(--action-ink)!important}
 .tb-bar .tb-account-id b{color:var(--ur-black)!important}
 .tb-bar .tb-account-id small{color:#111111!important}
 /* the drawers and menus hang below the bar, so they stay light cards with dark text */
@@ -1678,3 +1678,31 @@ html{background:var(--ur-ivory)!important}
 .draw-panel :is(.kit-select-trigger,.kit-date-trigger){min-height:38px;padding:8px 10px;font-size:14px}
 
 .app-dialog form label,.app-dialog form .kit-select{display:grid;gap:6px;font-weight:600;margin:0}
+
+/* the workspace frame's remaining names, defined on the kit so the frame renders on
+   one design: card lists, the wide form, the record head, the login panel, the
+   checkbox row (already handled), the success line, the danger action, and the
+   parent sections. */
+.live-record-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.live-record{background:var(--rm-card);border:1px solid var(--ink-strong);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:18px 16px}
+.live-record h3{font-size:20px;line-height:1.2;margin:10px 0 6px}
+.live-record>p{font-size:14px;color:var(--ink-strong);opacity:1;margin:0 0 10px}
+.live-record dl{display:grid;gap:6px;margin:12px 0 0}
+.live-record dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rm-line);padding-top:6px;font-size:14px}
+.live-record dt{opacity:.72}
+.live-record dd{margin:0;text-align:right;font-weight:600}
+.live-record-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-record-top small{font-size:12px;opacity:.72}
+.live-wide-form{margin:16px 0}
+.live-login-intro{display:grid;gap:12px}
+.live-success{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:var(--rm-lime-pale);color:var(--ink-strong);font-size:14px;margin:16px 0}
+.live-danger{border:1px dashed var(--ink-strong);background:transparent;color:var(--ink-strong);border-radius:var(--rm-r);padding:0 16px;min-height:44px;cursor:pointer}
+.parent-child-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-top:1px solid var(--rm-line);padding:20px 0;flex-wrap:wrap}
+.parent-child-sections{display:grid;gap:16px}
+.parent-match-list{display:grid;gap:8px;margin:10px 0}
+.parent-match-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--rm-line);padding-top:8px;font-size:14px}
+.parent-training{margin-top:16px}
+.live-main{padding:0 16px 32px;min-width:0}
+.live-page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:24px 0}
+.live-page-heading h1{font-size:34px;line-height:1.06;letter-spacing:-.02em;margin:8px 0 6px}
+.live-page-heading p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0;max-width:60ch}
