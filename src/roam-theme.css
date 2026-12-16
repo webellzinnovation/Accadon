@@ -1445,7 +1445,7 @@ html{background:var(--ur-ivory)!important}
 .live-shell :is(h1,h2) em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
 .live-shell :is(article,.live-record,.live-card,.live-stat,.tour-live-card,.live-empty,.live-form-card){
  border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-card-short)!important;
- box-shadow:none!important;background:var(--ur-white,#fff)!important
+ box-shadow:var(--rm-shadow-soft)!important;background:var(--ur-white,#fff)!important
 }
 .live-shell :is(article,.live-record,.live-card,.live-stat) b,.live-shell .live-stat b{color:var(--ur-black)!important}
 .live-shell :is(article,.live-record,.live-card) small,.live-shell :is(.live-muted,.live-hint){color:#111111!important}
@@ -1611,4 +1611,4 @@ html{background:var(--ur-ivory)!important}
 .ap-figures article,.ap-list-row,.live-form-card,.ap-acct-card{box-shadow:var(--rm-shadow-soft)!important}
 .ap-figures article strong{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .ap-figures article small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.ui-chip,.ui-chip.green,.ui-chip.amber,.ui-chip.red{background:transparent;border:1px solid var(--ink-strong);box-shadow:none;text-decoration:none;color:var(--ink-strong)}
+
