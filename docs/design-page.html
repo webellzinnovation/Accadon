@@ -3576,47 +3576,41 @@ html{scroll-behavior:smooth}
 .td-fx-chip{display:flex;justify-content:flex-end}
 /* the stats table */
 .td-tblwrap{max-width:100%;overflow-x:auto}
-.td-stats{width:100%;border-collapse:collapse;min-width:560px}
-.td-stats th{padding:10px 12px;border-bottom:1px solid var(--rm-line);text-align:right;font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rm-ink-soft)}
-.td-stats th:first-child{text-align:left}
-.td-stats th:last-child button{white-space:nowrap}
+.td-stats-cap{margin:0 0 12px;font-family:var(--ur-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.td-stats-cap span{margin-right:8px;color:var(--rm-ink);font-weight:600}
+.td-tblwrap{overflow-x:auto;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);padding:0}
+.td-stats{width:100%;border-collapse:collapse;min-width:720px}
+.td-stats th{padding:12px 14px;border-bottom:1px solid var(--rm-ink);text-align:right;font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft);white-space:nowrap;background:var(--rm-card)}
+.td-stats th.rk,.td-stats th:nth-child(2){text-align:left}
+.td-stats td{padding:12px 14px;border-top:1px solid rgba(17,17,17,.14);text-align:right;font-family:var(--ur-mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--rm-ink)}
+.td-stats tbody tr:first-child td{border-top:0}
+.td-stats td.rk{width:46px;text-align:left;font-size:12px;color:var(--rm-ink-soft)}
+.td-stats td.nm{text-align:left;font-family:var(--ur-sans);min-width:230px}
+.td-stats td.nm b{display:block;font-size:15px;font-weight:700;line-height:1.2}
+.td-stats td.nm i{display:block;font-style:normal;font-size:12px;line-height:1.3;color:rgba(17,17,17,.6)}
+.td-stats tr.is-lead td{background:var(--ur-lime)}
+.td-stats tr.is-lead td.rk{color:var(--rm-ink);font-weight:600}
+.td-stats td.is-lead span{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--ur-lime);font-weight:700}
+.td-stats tr.is-lead td.is-lead span{background:var(--rm-ink);color:var(--ur-lime)}
+.td-stats th.is-sorted{color:var(--rm-ink)}
+.td-stats th.is-sorted button::after{content:'\2193';font-size:12px}
+.td-stats th.is-sorted[data-dir="asc"] button::after{content:'\2191'}
 .td-stats th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .td-stats th button:focus-visible{outline:2px solid var(--ur-cobalt);outline-offset:3px;border-radius:4px}
-.td-stats th.is-sorted{color:var(--rm-ink)}
-.td-stats th.is-sorted button::after{content:'\2193';font-size:11px}
-.td-stats th.is-sorted[data-dir="asc"] button::after{content:'\2191'}
-.td-stats td{padding:11px 12px;border-top:1px solid var(--rm-line);text-align:right;font-family:var(--ur-mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--rm-ink)}
-.td-stats tbody tr:first-child td{border-top:0}
-.td-stats td.nm{text-align:left;font-family:var(--ur-sans);max-width:0;width:100%}
-.td-stats td.nm b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.td-stats td.nm i{display:block;margin-top:1px;font-style:normal;font-size:11.5px;color:rgba(17,17,17,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.td-stats td.is-lead span{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--ur-lime);font-weight:700}
+.td-stats th:last-child button{white-space:nowrap}
 /* the tree is drawn end to end: a done tie in colour, one still to play in grey */
 @media (max-width:560px){
 }
+@media (min-width:900px){.td-stats-hint{display:none}}
 @media (max-width:560px){
  .td-fx-meta{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;text-wrap:pretty}
- .td-stats-hint{display:none!important}
- .td-tblwrap{overflow:visible;border:0;background:transparent;padding:0}
- .td-stats{min-width:0;display:block}
- .td-stats thead{display:none}
- .td-stats tbody{display:block}
- .td-stats tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;padding:12px 2px;border-top:1px solid var(--rm-line)}
- .td-stats tbody tr:first-child{border-top:0}
- .td-stats td{border:0;padding:0;text-align:left;font-size:12px}
- .td-stats td.nm{grid-column:1/-1;grid-row:1;width:auto;max-width:none;min-width:0}
- .td-stats td.nm i{font-size:11px}
- .td-stats td.num{margin:0;white-space:nowrap;grid-row:3}
- .td-stats td.num:nth-child(2),.td-stats td.num:nth-child(3),.td-stats td.num:nth-child(4){grid-row:2}
- .td-stats td.num::before{margin-right:4px;font-family:var(--ur-cond-label);font-stretch:88%;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
- .td-stats td.num:nth-child(2)::before{content:'P'}
- .td-stats td.num:nth-child(3)::before{content:'W'}
- .td-stats td.num:nth-child(4)::before{content:'L'}
- .td-stats td.num:nth-child(5)::before{content:'PF'}
- .td-stats td.num:nth-child(6)::before{content:'PA'}
- .td-stats td.num:nth-child(7)::before{content:'Avg'}
- .td-stats td.num:nth-child(8)::before{content:'Best'}
- .td-stats td.num.is-lead span{padding:1px 6px}
+ .td-tblwrap{overflow-x:auto;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);padding:0}
+ .td-stats{min-width:660px}
+ .td-stats th,.td-stats td{padding:11px 10px}
+ .td-stats td.rk{width:34px;padding-left:12px}
+ .td-stats td.nm{min-width:0;width:auto}
+ .td-stats td.nm b{font-size:14px}
+ .td-stats td.nm i{font-size:11.5px}
 }
 @media (max-width:899px){
  .td-groups{grid-template-columns:minmax(0,1fr)}
@@ -4007,9 +4001,9 @@ html{scroll-behavior:smooth}
      <div class="td-fixtures"><a class="td-fx is-live" href="#sc-sf1"><span class="td-fx-when"><span class="td-fx-round">Semi-final 1</span><span class="td-fx-meta">Sat 12 Jan · 14:00 · Court 2</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Aarav Menon</b><i>(Elitespin TT Academy, Bangalore, KA)</i><em>3</em></span><span class="td-fx-row"><b>Meera Iyer</b><i>(Chennai Blades TT Academy, Chennai, TN)</i><em>1</em></span></span><span class="td-fx-chip"><span class="td-live"><i></i>Live</span></span></a><a class="td-fx" href="#sc-sf2"><span class="td-fx-when"><span class="td-fx-round">Semi-final 2</span><span class="td-fx-meta">Sat 12 Jan · 14:50 · Court 3</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Kabir Shah</b><i>(Deccan TT Academy, Hyderabad, TS)</i><em>—</em></span><span class="td-fx-row"><b>Tara Pillai</b><i>(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><em>—</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--todo">To play</span></span></a><a class="td-fx" href="#sc-final"><span class="td-fx-when"><span class="td-fx-round">Final</span><span class="td-fx-meta">Sat 12 Jan · 16:30 · Court 1</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Winner SF 1</b><i></i><em>—</em></span><span class="td-fx-row"><b>Winner SF 2</b><i></i><em>—</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--todo">To play</span></span></a><a class="td-fx" href="#sc-qf1"><span class="td-fx-when"><span class="td-fx-round">Quarter-final 1</span><span class="td-fx-meta">Sat 12 Jan · 09:40 · Court 1</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Aarav Menon</b><i>(Elitespin TT Academy, Bangalore, KA)</i><em>4</em></span><span class="td-fx-row"><b>Dev Reddy</b><i>(Elitespin TT Academy, Bangalore, KA)</i><em>1</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--done"><i></i>Done</span></span></a><a class="td-fx" href="#sc-qf2"><span class="td-fx-when"><span class="td-fx-round">Quarter-final 2</span><span class="td-fx-meta">Sat 12 Jan · 09:40 · Court 2</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Riya Nair</b><i>(Coastal TT Academy, Kochi, KL)</i><em>2</em></span><span class="td-fx-row"><b>Meera Iyer</b><i>(Chennai Blades TT Academy, Chennai, TN)</i><em>4</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--done"><i></i>Done</span></span></a><a class="td-fx" href="#sc-qf3"><span class="td-fx-when"><span class="td-fx-round">Quarter-final 3</span><span class="td-fx-meta">Sat 12 Jan · 10:30 · Court 3</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Kabir Shah</b><i>(Deccan TT Academy, Hyderabad, TS)</i><em>5</em></span><span class="td-fx-row"><b>Ananya Rao</b><i>(Cauvery TT Academy, Mysuru, KA)</i><em>1</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--done"><i></i>Done</span></span></a><a class="td-fx" href="#sc-qf4"><span class="td-fx-when"><span class="td-fx-round">Quarter-final 4</span><span class="td-fx-meta">Sat 12 Jan · 10:30 · Court 1</span></span><span class="td-fx-players"><span class="td-fx-row"><b>Ishan Verma</b><i>(Coimbatore TT Academy, Coimbatore, TN)</i><em>3</em></span><span class="td-fx-row"><b>Tara Pillai</b><i>(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><em>4</em></span></span><span class="td-fx-chip"><span class="td-chip td-chip--done"><i></i>Done</span></span></a></div>
     </div>
     <div class="td-pane" data-pane="stats">
-     <p class="td-pane-lead">Tap a column head to sort. A clear leader in a column carries the lime mark.</p>
-     <p class="ds-draw-hint td-stats-hint">Swipe for PF, PA, average and best win</p>
-     <div class="td-tblwrap"><table class="td-stats"><thead><tr><th>Player</th><th data-sort="p"><button type="button">P</button></th><th data-sort="w"><button type="button">W</button></th><th data-sort="l"><button type="button">L</button></th><th data-sort="pf"><button type="button">PF</button></th><th data-sort="pa"><button type="button">PA</button></th><th data-sort="avg"><button type="button">Avg</button></th><th data-sort="best"><button type="button">Best win</button></th></tr></thead><tbody><tr data-name="Aarav Menon" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="1" data-avg="4.0" data-best="3"><td class="nm"><b>Aarav Menon</b><i>(Elitespin TT Academy, Bangalore, KA)</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">1</td><td class="num">4.0</td><td class="num">+3</td></tr><tr data-name="Kabir Shah" data-p="1" data-w="1" data-l="0" data-pf="5" data-pa="1" data-avg="5.0" data-best="4"><td class="nm"><b>Kabir Shah</b><i>(Deccan TT Academy, Hyderabad, TS)</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num is-lead"><span>5</span></td><td class="num">1</td><td class="num is-lead"><span>5.0</span></td><td class="num is-lead"><span>+4</span></td></tr><tr data-name="Meera Iyer" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="2" data-avg="4.0" data-best="2"><td class="nm"><b>Meera Iyer</b><i>(Chennai Blades TT Academy, Chennai, TN)</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">2</td><td class="num">4.0</td><td class="num">+2</td></tr><tr data-name="Tara Pillai" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="3" data-avg="4.0" data-best="1"><td class="nm"><b>Tara Pillai</b><i>(Trivandrum TT Academy, Thiruvananthapuram, KL)</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">3</td><td class="num">4.0</td><td class="num">+1</td></tr><tr data-name="Ishan Verma" data-p="1" data-w="0" data-l="1" data-pf="3" data-pa="4" data-avg="3.0" data-best="0"><td class="nm"><b>Ishan Verma</b><i>(Coimbatore TT Academy, Coimbatore, TN)</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">3</td><td class="num">4</td><td class="num">3.0</td><td class="num">—</td></tr><tr data-name="Riya Nair" data-p="1" data-w="0" data-l="1" data-pf="2" data-pa="4" data-avg="2.0" data-best="0"><td class="nm"><b>Riya Nair</b><i>(Coastal TT Academy, Kochi, KL)</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">4</td><td class="num">2.0</td><td class="num">—</td></tr><tr data-name="Dev Reddy" data-p="1" data-w="0" data-l="1" data-pf="1" data-pa="4" data-avg="1.0" data-best="0"><td class="nm"><b>Dev Reddy</b><i>(Elitespin TT Academy, Bangalore, KA)</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">4</td><td class="num">1.0</td><td class="num">—</td></tr><tr data-name="Ananya Rao" data-p="1" data-w="0" data-l="1" data-pf="1" data-pa="5" data-avg="1.0" data-best="0"><td class="nm"><b>Ananya Rao</b><i>(Cauvery TT Academy, Mysuru, KA)</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">5</td><td class="num">1.0</td><td class="num">—</td></tr></tbody></table></div>
+     <p class="td-stats-cap"><span>Stats</span> Tap a column head to sort. A clear leader in a column carries the lime mark.</p>
+     <p class="ds-draw-hint td-stats-hint">Swipe the table for points, average and best</p>
+     <div class="td-tblwrap"><table class="td-stats"><thead><tr><th class="rk">#</th><th>Player</th><th data-sort="p"><button type="button">Played</button></th><th data-sort="w"><button type="button">Won</button></th><th data-sort="l"><button type="button">Lost</button></th><th data-sort="pf"><button type="button">Points for</button></th><th data-sort="pa"><button type="button">Points against</button></th><th data-sort="avg"><button type="button">Average</button></th><th data-sort="best"><button type="button">Best</button></th></tr></thead><tbody><tr data-rank="1" data-name="Kabir Shah" data-p="1" data-w="1" data-l="0" data-pf="5" data-pa="1" data-avg="5.0" data-best="4" class="is-lead"><td class="rk">1</td><td class="nm"><b>Kabir Shah</b><i>Deccan TT Academy, Hyderabad, TS</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num is-lead"><span>5</span></td><td class="num">1</td><td class="num is-lead"><span>5.0</span></td><td class="num is-lead"><span>+4</span></td></tr><tr data-rank="2" data-name="Aarav Menon" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="1" data-avg="4.0" data-best="3"><td class="rk">2</td><td class="nm"><b>Aarav Menon</b><i>Elitespin TT Academy, Bangalore, KA</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">1</td><td class="num">4.0</td><td class="num">+3</td></tr><tr data-rank="3" data-name="Meera Iyer" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="2" data-avg="4.0" data-best="2"><td class="rk">3</td><td class="nm"><b>Meera Iyer</b><i>Chennai Blades TT Academy, Chennai, TN</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">2</td><td class="num">4.0</td><td class="num">+2</td></tr><tr data-rank="4" data-name="Tara Pillai" data-p="1" data-w="1" data-l="0" data-pf="4" data-pa="3" data-avg="4.0" data-best="1"><td class="rk">4</td><td class="nm"><b>Tara Pillai</b><i>Trivandrum TT Academy, Thiruvananthapuram, KL</i></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td class="num">3</td><td class="num">4.0</td><td class="num">+1</td></tr><tr data-rank="5" data-name="Ishan Verma" data-p="1" data-w="0" data-l="1" data-pf="3" data-pa="4" data-avg="3.0" data-best="0"><td class="rk">5</td><td class="nm"><b>Ishan Verma</b><i>Coimbatore TT Academy, Coimbatore, TN</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">3</td><td class="num">4</td><td class="num">3.0</td><td class="num">—</td></tr><tr data-rank="6" data-name="Riya Nair" data-p="1" data-w="0" data-l="1" data-pf="2" data-pa="4" data-avg="2.0" data-best="0"><td class="rk">6</td><td class="nm"><b>Riya Nair</b><i>Coastal TT Academy, Kochi, KL</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">4</td><td class="num">2.0</td><td class="num">—</td></tr><tr data-rank="7" data-name="Ananya Rao" data-p="1" data-w="0" data-l="1" data-pf="1" data-pa="5" data-avg="1.0" data-best="0"><td class="rk">7</td><td class="nm"><b>Ananya Rao</b><i>Cauvery TT Academy, Mysuru, KA</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">5</td><td class="num">1.0</td><td class="num">—</td></tr><tr data-rank="8" data-name="Dev Reddy" data-p="1" data-w="0" data-l="1" data-pf="1" data-pa="4" data-avg="1.0" data-best="0"><td class="rk">8</td><td class="nm"><b>Dev Reddy</b><i>Elitespin TT Academy, Bangalore, KA</i></td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">4</td><td class="num">1.0</td><td class="num">—</td></tr></tbody></table></div>
     </div>
    </div>
    </div>
