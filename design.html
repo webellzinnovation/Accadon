@@ -2640,6 +2640,59 @@ html{background:var(--ur-ivory)!important}
 .ds-spec b{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft);font-weight:700}
 .ds-spec span{font-size:14px;color:var(--rm-ink)}
 
+
+/* ---------------- TOURNAMENTS ----------------
+   The screens a tournament actually needs, drawn with the same tokens, the same
+   label face and the same motion set as everything else. No new colours, no new
+   radii, no new timings.
+   ----------------------------------------- */
+.ds-tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.ds-tcard{display:grid;gap:10px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
+.ds-tcard-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ds-tname{font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:20px;line-height:1.1;letter-spacing:-.01em;text-transform:uppercase;margin:0}
+.ds-tmeta{margin:0;font-size:13px;color:var(--rm-ink-soft)}
+.ds-tnum{font-family:var(--ur-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-st{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:var(--rm-pill);border:1px solid var(--rm-line);
+ font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.ds-st--draft{background:var(--rm-fill);color:var(--rm-ink-soft)}
+.ds-st--open{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-st--live{background:color-mix(in srgb,var(--ur-cobalt) 14%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-st--done{background:var(--rm-fill);border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+/* bracket */
+.ds-bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:center}
+.ds-bracket-col{display:grid;gap:12px;align-content:center}
+.ds-match{display:grid;gap:4px;padding:10px 12px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:14px}
+.ds-match-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.ds-match-row b{font-weight:700}
+.ds-match-row.is-win b{text-decoration:underline;text-underline-offset:3px}
+.ds-match-score{font-family:var(--ur-mono);font-size:12px;letter-spacing:.04em}
+.ds-match-note{margin:0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+@media (max-width:767px){.ds-bracket{grid-template-columns:1fr 1fr}.ds-bracket-col:last-child{grid-column:1 / -1}}
+/* fixtures */
+.ds-fixture{display:grid;gap:8px;padding:14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
+.ds-fixture-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ds-fixture-teams{display:grid;gap:6px}
+.ds-fixture-team{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
+.ds-fixture-score{font-family:var(--ur-mono);font-size:15px;letter-spacing:.04em}
+/* create form */
+.ds-form{display:grid;gap:12px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);max-width:520px}
+.ds-field{display:grid;gap:6px}
+.ds-field label{font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-field input,.ds-field .ds-trigger{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--rm-ink);border-radius:18px;background:var(--rm-card);color:var(--rm-ink);font-size:14px;font-family:var(--ur-sans)}
+.ds-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.ds-steps li{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--rm-pill);border:1px solid var(--rm-line);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-steps li.is-now{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-confirm{display:grid;gap:8px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);max-width:420px}
+.ds-confirm b{font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:-.01em}
+/* entry and check-in */
+.ds-entries{display:grid;gap:0;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
+.ds-entry{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--rm-line);transition:background-color 160ms var(--ds-ease)}
+.ds-entry:first-child{border-top:0}
+.ds-entry-name{flex:1 1 auto;min-width:0}
+.ds-entry-name b{display:block;font-size:15px;font-weight:700}
+.ds-entry-name small{display:block;font-size:13px;color:var(--rm-ink-soft);margin-top:2px}
+
 /* ---------------- MOTION ----------------
    One set for everything on the page that opens or closes: the accordion rows,
    the dropdown reveal, the plus menu, the sheet, the dialog and its scrim. The
@@ -2982,6 +3035,7 @@ html{scroll-behavior:smooth}
   <a href="#cards">Cards and rows</a>
   <a href="#rows">List rows</a>
   <a href="#table">Table</a>
+  <a href="#tournaments">Tournaments</a>
   <a href="#chips">Chips</a>
   <a href="#empty">Empty</a>
   <a href="#notice">Notice card</a>
@@ -3081,6 +3135,114 @@ html{scroll-behavior:smooth}
  <div class="ap-list-row"><div class="ap-row-main"><div class="ap-row-name">SpinCity Table Tennis Academy</div><div class="ap-row-sub">Indiranagar · Starter · 18 active</div></div><div class="ap-row-end"><button class="live-secondary">Open</button></div></div></div>
  <div class="ap-tiles"><article class="ap-tile"><h3>Professional · ₹3999/mo</h3><p>Unlimited students · Website · Custom domain</p><div class="live-record-actions"><button class="live-secondary">Edit plan</button></div></article></div></div></section>
  <section class="ds-block" id="rows"><header class="ds-block-head"><h2>List rows</h2><p class="ds-rule"><b>Rule:</b> One white card holds the group. Each row is a 42px tinted tile, a title with its sub-line, and one end: a chevron that opens something, or a toggle that changes something. A hairline separates rows and never touches the edge.</p></header><div class="ds-demo"><div class="ds-trows"><div class="ds-disclose"><input class="ds-acc-in ds-row-open" type="checkbox" id="ds-row-open-1" aria-label="Open this row"><label class="ds-trow" for="ds-row-open-1"><span class="ds-trow-tile ds-trow-tile--lime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="ds-trow-txt"><b>ground and venue</b><small>set once, used everywhere</small></span><span class="ds-trow-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6 6.5-6 6.5"/></svg></span></label><div class="ds-acc-panel"><div class="ds-acc-clip"><div class="ds-trow-body">Ground and venue are set once for the academy and reused on every fixture and every tournament you create.</div></div></div></div><label class="ds-trow"><span class="ds-trow-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span><span class="ds-trow-txt"><b>match alerts</b><small>a push when a fixture starts</small></span><span class="ds-toggle-sw"><input type="checkbox" checked aria-label="Match alerts"><i></i></span></label><div class="ds-disclose"><input class="ds-acc-in ds-row-open" type="checkbox" id="ds-row-open-2" aria-label="Open this row"><label class="ds-trow" for="ds-row-open-2"><span class="ds-trow-tile ds-trow-tile--peach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg></span><span class="ds-trow-txt"><b>who can see it</b><small>members and their players</small></span><span class="ds-trow-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6 6.5-6 6.5"/></svg></span></label><div class="ds-acc-panel"><div class="ds-acc-clip"><div class="ds-trow-body">Members and their players can see it. Nothing outside the academy does.</div></div></div></div><label class="ds-trow"><span class="ds-trow-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v6c0 4.4-3 7.2-7 8.5-4-1.3-7-4.1-7-8.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ds-trow-txt"><b>score approval</b><small>an umpire confirms a result</small></span><span class="ds-toggle-sw"><input type="checkbox" aria-label="Score approval"><i></i></span></label></div></div></section>
+ <section class="ds-block" id="table"><header class="ds-block-head"><h2>Table</h2><p class="ds-rule"><b>Rule:</b> A table is for numbers that must line up, so it sits in one card with the head in condensed caps on the fill, hairlines only between rows, and every number right-aligned on tabular figures so the digits share an edge. A plan is a chip, and the row that matters is the only lime one. Below 390 the plan moves under the academy name and the number keeps the right edge.</p></header><div class="ds-demo"><div class="ds-table-card"><table class="ds-table"><colgroup><col><col class="ds-col-plan"><col class="ds-num"></colgroup><thead><tr><th scope="col">Academy</th><th scope="col" class="ds-col-plan">Plan</th><th scope="col" class="ds-num">Students</th></tr></thead><tbody><tr><td><span class="ds-cell-name">CreaseLine</span><span class="ds-chip ds-chip--lime ds-plan-inline">Developing</span></td><td class="ds-col-plan"><span class="ds-chip ds-chip--lime">Developing</span></td><td class="ds-num">42</td></tr><tr><td><span class="ds-cell-name">SpinCity</span><span class="ds-chip ds-plan-inline">Starter</span></td><td class="ds-col-plan"><span class="ds-chip">Starter</span></td><td class="ds-num">18</td></tr></tbody></table></div></div></section>
+ 
+ <section class="ds-block" id="tournaments"><header class="ds-block-head"><h2>Tournaments</h2><p class="ds-rule"><b>Rule:</b> A tournament is a status, a name, a date and a count, and every screen hangs off those four. Status is a chip with its word, one action per card, and the detail screen is the draw or the table plus the fixtures that feed it. Everything here uses the shell, the tokens, the label face and the 240ms set; nothing adds a colour, a radius or a timing of its own.</p></header>
+  <div class="ds-demo">
+   <div class="ds-demo-label">Tournaments list · status, name, date and venue, entry count, one action</div>
+   <div class="ds-tcards">
+    <article class="ds-tcard"><div class="ds-tcard-head"><h3 class="ds-tname">Winter cup</h3><span class="ds-st ds-st--open">Open</span></div><p class="ds-tmeta">12 Jan 2027 · Northgate courts</p><div class="ds-tcard-head"><span class="ds-tnum">18 of 24 entries</span><button class="ds-pill ds-pill--line" type="button" style="min-height:40px;padding:0 18px">Enter a team</button></div></article>
+    <article class="ds-tcard"><div class="ds-tcard-head"><h3 class="ds-tname">Academy league</h3><span class="ds-st ds-st--live">Running</span></div><p class="ds-tmeta">Round 3 of 6 · Riverside</p><div class="ds-tcard-head"><span class="ds-tnum">12 academies</span><button class="ds-pill ds-pill--line" type="button" style="min-height:40px;padding:0 18px">Open the draw</button></div></article>
+    <article class="ds-tcard"><div class="ds-tcard-head"><h3 class="ds-tname">Summer shield</h3><span class="ds-st ds-st--done">Done</span></div><p class="ds-tmeta">2 Dec 2026 · Hillcrest</p><div class="ds-tcard-head"><span class="ds-tnum">16 of 16 entries</span><button class="ds-pill ds-pill--line" type="button" style="min-height:40px;padding:0 18px">See the results</button></div></article>
+    <article class="ds-tcard"><div class="ds-tcard-head"><h3 class="ds-tname">Spring sevens</h3><span class="ds-st ds-st--draft">Draft</span></div><p class="ds-tmeta">Not published yet · venue to set</p><div class="ds-tcard-head"><span class="ds-tnum">0 entries</span><button class="ds-pill ds-pill--line" type="button" style="min-height:40px;padding:0 18px">Finish setting up</button></div></article>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Card</b><span>white, ink border, card radius, 16px padding, 10px gap</span></li>
+    <li><b>Status</b><span>one chip with its word and a 6px dot: draft soft, open lime, running cobalt wash, done ink outline</span></li>
+    <li><b>Name</b><span>condensed 800 at 20px, caps</span></li>
+    <li><b>Meta</b><span>date and venue on one line at 13px, entries in mono caps</span></li>
+    <li><b>Action</b><span>one outlined pill per card, 40px tall</span></li>
+    <li><b>Grid</b><span>one column under 768, auto-fit from 768 up</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Tournament detail · knockout draw</div>
+   <div class="ds-tcard" style="gap:16px">
+    <div class="ds-tcard-head"><h3 class="ds-tname">Winter cup</h3><span class="ds-st ds-st--live">Running</span></div>
+    <p class="ds-tmeta">Quarter-finals done · semi-finals on court 2 · final at 16:30</p>
+    <div class="ds-bracket">
+     <div class="ds-bracket-col">
+      <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></div>
+      <div class="ds-match"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></div>
+      <div class="ds-match"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></div>
+      <div class="ds-match"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></div>
+     </div>
+     <div class="ds-bracket-col">
+      <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></div>
+      <div class="ds-match"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></div>
+     </div>
+     <div class="ds-bracket-col">
+      <div class="ds-match"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></div>
+     </div>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Columns</b><span>three at 768 up, two under 768 with the final on its own row</span></li>
+    <li><b>Match card</b><span>white, ink border, 14px radius, 10px padding, two team rows and a mono note</span></li>
+    <li><b>Winner</b><span>the winning name is underlined, never coloured; the score is mono</span></li>
+    <li><b>States</b><span>done, on court and to be played live in the mono note, not in a colour</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">League standings · the same table rules as students</div>
+   <div class="ds-table-card"><table class="ds-table"><colgroup><col class="ds-col-plan"><col class="ds-col-num"></colgroup><thead><tr><th scope="col">Academy</th><th scope="col" style="text-align:right">Points</th></tr></thead><tbody><tr><td><span class="ds-cell-name">Northgate</span></td><td class="ds-num">18</td></tr><tr><td><span class="ds-cell-name">Riverside</span></td><td class="ds-num">15</td></tr><tr><td><span class="ds-cell-name">St. Anne's</span></td><td class="ds-num">11</td></tr><tr><td><span class="ds-cell-name">Hillcrest</span></td><td class="ds-num">7</td></tr></tbody></table></div>
+   <ul class="ds-spec">
+    <li><b>Table</b><span>the card, the condensed head row, hairlines inside only</span></li>
+    <li><b>Number</b><span>right-aligned on tabular figures so the digits share an edge</span></li>
+    <li><b>Width</b><span>two columns breathe at 320; a third folds under the name</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Fixture list · what feeds the draw</div>
+   <div class="ds-demo-grid">
+    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 09:00 · Court 1</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Riverside</span><span class="ds-fixture-score">14</span></div></div></div>
+    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 10:30 · Court 2</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Elmwood</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Kingsway</span><span class="ds-fixture-score">9</span></div></div></div>
+    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 14:00 · Court 2</span><span class="ds-st ds-st--live">On court</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>Hillcrest</span><span class="ds-fixture-score">—</span></div></div></div>
+    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 16:30 · Court 1</span><span class="ds-st ds-st--open">Next</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Final</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>TBC</span><span class="ds-fixture-score">—</span></div></div></div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Row</b><span>a card per fixture: mono day, time and court, the status chip, two team lines with the score on the right</span></li>
+    <li><b>Score</b><span>mono, so 21 and 9 sit on the same edge</span></li>
+    <li><b>Action</b><span>the whole card opens the fixture sheet, on the shared press scale</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Create a tournament · order, fields, confirmation</div>
+   <div class="ds-demo-grid">
+    <div class="ds-form">
+     <ol class="ds-steps"><li class="is-now">1 · Basics</li><li>2 · Format</li><li>3 · Entries</li><li>4 · Publish</li></ol>
+     <div class="ds-field"><label for="ds-t-name">Tournament name</label><input id="ds-t-name" value="Winter cup"></div>
+     <div class="ds-field"><label for="ds-t-date">Date</label><span class="ds-trigger" role="button" tabindex="0" aria-expanded="false"><span class="ds-trigger-val">12 Jan 2027</span></span></div>
+     <div class="ds-field"><label for="ds-t-venue">Venue</label><input id="ds-t-venue" value="Northgate courts"></div>
+     <div class="ds-field"><label for="ds-t-format">Format</label><span class="ds-trigger" role="button" tabindex="0" aria-expanded="false"><span class="ds-trigger-val">Knockout · 16 teams</span></span></div>
+     <button class="ds-pill ds-pill--ink" type="button">create the tournament<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <div class="ds-confirm">
+     <span class="ds-st ds-st--open">Published</span>
+     <b>Winter cup is live</b>
+     <p class="ds-tmeta">12 Jan 2027 · Northgate courts · knockout, 16 teams. Entries are open, and the draw appears when entries close.</p>
+     <button class="ds-pill ds-pill--line" type="button" style="min-height:44px">share the entry link</button>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Order</b><span>Basics, Format, Entries, Publish; the current step is the only lime chip</span></li>
+    <li><b>Field</b><span>a condensed caps label over an 18px-radius input, 44px tall</span></li>
+    <li><b>Submit</b><span>the ink pill with the lime arrow chip, full width of the form</span></li>
+    <li><b>Confirmation</b><span>the same card with the status chip and the facts repeated back, one next action</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Player entry and check-in · what the desk taps on the day</div>
+   <div class="ds-entries">
+    <div class="ds-entry"><span class="ds-entry-name"><b>Aarav Menon</b><small>Northgate · entry confirmed</small></span><span class="ds-toggle-sw"><input type="checkbox" checked aria-label="Check in Aarav Menon"><i></i></span></div>
+    <div class="ds-entry"><span class="ds-entry-name"><b>Ishaan Rao</b><small>Northgate · entry confirmed</small></span><span class="ds-toggle-sw"><input type="checkbox" checked aria-label="Check in Ishaan Rao"><i></i></span></div>
+    <div class="ds-entry"><span class="ds-entry-name"><b>Meera Nair</b><small>Riverside · entry confirmed</small></span><span class="ds-toggle-sw"><input type="checkbox" aria-label="Check in Meera Nair"><i></i></span></div>
+    <div class="ds-entry"><span class="ds-entry-name"><b>Kabir Shah</b><small>Hillcrest · waiting list</small></span><span class="ds-toggle-sw"><input type="checkbox" aria-label="Check in Kabir Shah"><i></i></span></div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Row</b><span>name and academy, the toggle on the right, hairline between rows</span></li>
+    <li><b>Check-in</b><span>the shared toggle: knob 24px over 240ms, track grey to lime</span></li>
+    <li><b>Tap</b><span>the whole row is the target, not the switch</span></li>
+    <li><b>State</b><span>checked in is the lime track; the waiting list is the sub-line, not a colour</span></li>
+   </ul>
+  </div>
+ </section>
+
  <section class="ds-block" id="chips"><header class="ds-block-head"><h2>Chips and status</h2><p class="ds-rule"><b>Rule:</b> A chip always carries its word, so colour is never the only signal. Green is live or paid, amber is pending, red is stopped.</p></header><div class="ds-demo"><div class="ds-row"><span class="ui-chip green">Live</span><span class="ui-chip amber">Pending approval</span><span class="ui-chip red">Switched off</span><span class="ui-chip">Draft</span></div></div></section>
  <section class="ds-block" id="empty"><header class="ds-block-head"><h2>Empty state</h2><p class="ds-rule"><b>Rule:</b> An empty section says so in the design language. It never renders a bare gap.</p></header><div class="ds-demo"><div class="ap-empty"><h3>No academies yet</h3><p>Create one above, or approve a registration from the partner portal.</p></div></div></section>
  <section class="ds-block" id="notice"><header class="ds-block-head"><h2>Notice card</h2><p class="ds-rule"><b>Rule:</b> A safety notice is the only card with a film-strip edge, and the strip is what marks it as different. Inside: the two-line heading, the mono chip that says what runs on its own, plain copy, one action, and the policy links in cobalt underneath.</p></header><div class="ds-demo"><div class="ds-notice"><h3>what leaves<em>the app</em></h3><span class="ds-chip-auto">on its own</span><p>Results, player names and match times go to the academies you enter. Nothing else does.</p><p>Scores you have not approved stay private. Notes and drafts never leave the device.</p><button class="ds-pill ds-pill--ink" type="button">pause sharing<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button><div class="ds-notice-links"><a href="#notice">data and privacy</a><a href="#notice">read the full policy</a></div></div></div></section>
