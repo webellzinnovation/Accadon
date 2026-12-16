@@ -3482,12 +3482,43 @@ html{scroll-behavior:smooth}
 /* the panel's cards: white, 16 radius, hairline, soft shadow, roomy */
 .td-panel .ds-match{padding:16px;gap:8px;border:1px solid var(--rm-line);border-radius:16px;box-shadow:var(--rm-shadow-soft)}
 .td-panel .ds-match.is-live{outline:2px solid var(--ur-lime);outline-offset:0;box-shadow:var(--rm-shadow-soft)}
+/* the draw reads at a glance: a status mark, the name, the academy under it, the score
+   at the right edge. The side that went through sits on a lit row with an accent edge,
+   the side that lost drops back to grey. */
+.td-panel .ds-match{gap:6px;grid-template-columns:minmax(0,1fr)}
+.td-panel .ds-match>*{min-width:0}
+.td-panel .ds-match-row{grid-template-columns:16px minmax(0,1fr) auto;gap:1px 8px;padding:5px 8px;margin:0 -8px;border-radius:9px}
+.td-panel .ds-match-row b{grid-column:2;grid-row:1}
+.td-panel .ds-match-row .ds-loc{grid-column:2;grid-row:2}
+.td-panel .ds-match-row .ds-match-score{grid-column:3;grid-row:1}
+.td-panel .ds-match-row .ds-seed{grid-column:2;grid-row:2}
+.td-panel .ds-match-row.is-win{background:color-mix(in srgb,var(--ur-lime) 26%,var(--rm-card));box-shadow:inset 4px 0 0 var(--ur-lime)}
+.td-panel .ds-match-row.is-win b::before{content:none}
+.td-panel .ds-match.is-done .ds-match-row.is-win::before{content:'\2713';grid-column:1;grid-row:1;display:grid;place-items:center;width:15px;height:15px;border:1px solid var(--rm-ink);border-radius:5px;font-size:10px;line-height:1;color:var(--rm-ink);align-self:center}
+.td-panel .ds-match-row.is-win .ds-loc{color:rgba(17,17,17,.72)}
+.td-panel .ds-match.is-done .ds-match-row:not(.is-win) b{color:var(--rm-ink-soft);font-weight:500}
+.td-panel .ds-match.is-done .ds-match-row:not(.is-win) .ds-match-score{color:var(--rm-ink-soft);font-weight:500}
+.td-panel .ds-match.is-done .ds-match-row:not(.is-win) .ds-loc{color:rgba(17,17,17,.42)}
+/* the footer: date, time and court on the left, the tie's state on the right */
+.td-panel .ds-match-note{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.td-panel .ds-match-note .ds-nl{min-width:0;flex:1 1 auto}
+.td-panel .ds-into{display:none}
+.td-chip{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.td-chip i{width:6px;height:6px;border-radius:50%;background:var(--ds-win)}
+.td-chip--done{padding:0}
+.td-chip--todo{height:22px;padding:0 9px;border:1px solid var(--rm-line);border-radius:var(--rm-pill);background:transparent}
 .td-panel .ds-match.is-final{position:relative}
-.td-panel .ds-match.is-final::before{content:'';position:absolute;left:50%;top:-42px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:var(--ur-lime) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3.5h8V8a4 4 0 0 1-8 0V3.5Z'/%3E%3Cpath d='M8 5H5.5v1.2a3 3 0 0 0 3 3M16 5h2.5v1.2a3 3 0 0 1-3 3'/%3E%3Cpath d='M12 12v3.5M8.5 19.5h7M9.5 15.5h5l1 4h-7l1-4Z'/%3E%3C/svg%3E") center/15px 15px no-repeat;border:1px solid var(--rm-ink);pointer-events:none}
+.td-panel .ds-match.is-final::before{content:'';position:absolute;left:50%;top:-60px;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:var(--ur-lime) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3.5h8V8a4 4 0 0 1-8 0V3.5Z'/%3E%3Cpath d='M8 5H5.5v1.2a3 3 0 0 0 3 3M16 5h2.5v1.2a3 3 0 0 1-3 3'/%3E%3Cpath d='M12 12v3.5M8.5 19.5h7M9.5 15.5h5l1 4h-7l1-4Z'/%3E%3C/svg%3E") center/24px 24px no-repeat;border:1px solid var(--rm-ink);pointer-events:none}
 .td-panel .ds-match-note{margin-top:4px}
 .td-panel .ds-match-note .ds-nl:first-child{padding-left:19px;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b675e' stroke-width='1.9' stroke-linecap='round'%3E%3Crect x='3.5' y='5.5' width='17' height='15' rx='3'/%3E%3Cpath d='M3.5 10h17M8.5 3.5v3.5M15.5 3.5v3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left center;background-size:13px 13px}
 .td-panel .ds-match-note .ds-nl--row{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:visible;white-space:nowrap}
 .td-panel .ds-match-note .ds-nl--row>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* under 390 the date and the state chip cannot share one line, so the chip drops below it */
+@media (max-width:389px){
+ .td-panel .ds-match-note{flex-wrap:wrap;row-gap:5px}
+ .td-panel .ds-match-note .ds-nl:first-child{flex:1 1 100%;padding-left:0;background-image:none}
+ .td-panel .ds-match-note .td-chip,.td-panel .ds-match-note .td-live{margin-left:auto}
+}
 @media (max-width:1199px){.td-panel .ds-nl--row{flex-wrap:wrap;white-space:normal}.td-panel .ds-nl--row>span:first-child{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.td-live{margin-top:2px;margin-left:auto}}
 .td-live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:var(--rm-pill);background:color-mix(in srgb,var(--ur-lime) 30%,var(--rm-card));color:var(--rm-ink);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;flex:0 0 auto}
 .td-live i{width:6px;height:6px;border-radius:50%;background:var(--ds-win)}
@@ -3721,13 +3752,13 @@ html{scroll-behavior:smooth}
    <div class="ds-demo-label" style="margin-top:24px">Byes · a team that advances without playing</div>
    <div class="ds-draw-scroll"><div class="ds-bracket ds-bracket--demo"><svg class="ds-wires" aria-hidden="true" focusable="false"></svg>
     <div class="ds-bracket-col">
-     <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div>
+     <div class="ds-match is-done"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div>
       <div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></div>
-     <div class="ds-match"><div class="ds-match-row is-win"><b>Kingsway</b><span class="ds-match-score">—</span></div>
+     <div class="ds-match is-done"><div class="ds-match-row is-win"><b>Kingsway</b><span class="ds-match-score">—</span></div>
       <div class="ds-match-row"><b>Bye</b><span class="ds-match-score">—</span></div><p class="ds-match-note">QF 2 · bye, Kingsway advances</p></div>
     </div>
     <div class="ds-bracket-col">
-     <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div>
+     <div class="ds-match is-done"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div>
       <div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></div>
     </div>
    </div></div>
@@ -3869,7 +3900,7 @@ html{scroll-behavior:smooth}
    <div class="td-panel">
     <div class="td-panel-top"><details class="td-dd-wrap"><summary class="td-dd">Knockout Draw <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></summary><div class="td-dd-menu"><button type="button" class="is-on">Knockout draw</button><button type="button">Group stage</button><button type="button">Full bracket</button></div></details></div>
     <p class="ds-draw-hint">Swipe to see the full draw</p>
-    <div class="ds-draw-scroll"><div class="td-heads"><p class="td-colhead">Quarter-finals</p><p class="td-colhead">Semi-finals</p><p class="td-colhead td-colhead--final">Final<span class="td-trophy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7"/></svg></span></p></div><div class="ds-bracket"><svg class="ds-wires" aria-hidden="true" focusable="false"></svg><div class="ds-bracket-col"><div class="ds-pair is-path"><a class="ds-match ds-match--link" href="#sc-qf1"><div class="ds-match-row is-win"><b>Aarav Menon</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">4</span></div><div class="ds-match-row"><b>Dev Reddy</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40 · Court 1</span><span class="ds-nl">Done · <span class="ds-mcentre">match centre</span></span></p><p class="ds-into">into semi-final 1</p></a><a class="ds-match ds-match--link" href="#sc-qf2"><div class="ds-match-row"><b>Riya Nair</b><i class="ds-loc">(Coastal TT Academy, Kochi, KL)</i><span class="ds-match-score">2</span></div><div class="ds-match-row is-win"><b>Meera Iyer</b><i class="ds-loc">(Chennai Blades TT Academy, Chennai, TN)</i><span class="ds-match-score">4</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40 · Court 2</span><span class="ds-nl">Done · <span class="ds-mcentre">match centre</span></span></p><p class="ds-into">into semi-final 1</p></a></div><div class="ds-pair is-path"><a class="ds-match ds-match--link" href="#sc-qf3"><div class="ds-match-row is-win"><b>Kabir Shah</b><i class="ds-loc">(Deccan TT Academy, Hyderabad, TS)</i><span class="ds-match-score">5</span></div><div class="ds-match-row"><b>Ananya Rao</b><i class="ds-loc">(Cauvery TT Academy, Mysuru, KA)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 10:30 · Court 3</span><span class="ds-nl">Done · <span class="ds-mcentre">match centre</span></span></p><p class="ds-into">into semi-final 2</p></a><a class="ds-match ds-match--link" href="#sc-qf4"><div class="ds-match-row"><b>Ishan Verma</b><i class="ds-loc">(Coimbatore TT Academy, Coimbatore, TN)</i><span class="ds-match-score">3</span></div><div class="ds-match-row is-win"><b>Tara Pillai</b><i class="ds-loc">(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><span class="ds-match-score">4</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 10:30 · Court 1</span><span class="ds-nl">Done · <span class="ds-mcentre">match centre</span></span></p><p class="ds-into">into semi-final 2</p></a></div></div><div class="ds-bracket-col"><div class="ds-pair"><a class="ds-match ds-match--link is-live" href="#sc-sf1"><div class="ds-match-row is-win"><b>Aarav Menon</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">3</span></div><div class="ds-match-row"><b>Meera Iyer</b><i class="ds-loc">(Chennai Blades TT Academy, Chennai, TN)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 14:00 · Court 2</span><span class="ds-nl ds-nl--row"><span>On court · <span class="ds-mcentre">match centre</span></span><span class="td-live"><i></i>Live</span></span></p><p class="ds-into">into the final</p></a><a class="ds-match ds-match--link" href="#sc-sf2"><div class="ds-match-row"><b>Kabir Shah</b><i class="ds-loc">(Deccan TT Academy, Hyderabad, TS)</i><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Tara Pillai</b><i class="ds-loc">(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><span class="ds-match-score">—</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 14:50 · Court 3</span><span class="ds-nl">To play · <span class="ds-mcentre">match centre</span></span></p><p class="ds-into">into the final</p></a></div></div><div class="ds-bracket-col"><a class="ds-match ds-match--link is-final" href="#sc-final"><div class="ds-match-row"><b>Winner SF 1</b><i class="ds-seed"></i><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><i class="ds-seed"></i><span class="ds-match-score">—</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 16:30 · Court 1</span><span class="ds-nl">To play · <span class="ds-mcentre">match centre</span></span></p></a></div></div></div></div>
+    <div class="ds-draw-scroll"><div class="td-heads"><p class="td-colhead">Quarter-finals</p><p class="td-colhead">Semi-finals</p><p class="td-colhead td-colhead--final">Final<span class="td-trophy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7"/></svg></span></p></div><div class="ds-bracket"><svg class="ds-wires" aria-hidden="true" focusable="false"></svg><div class="ds-bracket-col"><div class="ds-pair is-path"><a class="ds-match ds-match--link is-done" href="#sc-qf1"><div class="ds-match-row is-win"><b>Aarav Menon</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">4</span></div><div class="ds-match-row"><b>Dev Reddy</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40 · Court 1</span><span class="td-chip td-chip--done"><i></i>Done</span></p><p class="ds-into">into semi-final 1<span class="ds-mcentre">match centre</span></p></a><a class="ds-match ds-match--link is-done" href="#sc-qf2"><div class="ds-match-row"><b>Riya Nair</b><i class="ds-loc">(Coastal TT Academy, Kochi, KL)</i><span class="ds-match-score">2</span></div><div class="ds-match-row is-win"><b>Meera Iyer</b><i class="ds-loc">(Chennai Blades TT Academy, Chennai, TN)</i><span class="ds-match-score">4</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40 · Court 2</span><span class="td-chip td-chip--done"><i></i>Done</span></p><p class="ds-into">into semi-final 1<span class="ds-mcentre">match centre</span></p></a></div><div class="ds-pair is-path"><a class="ds-match ds-match--link is-done" href="#sc-qf3"><div class="ds-match-row is-win"><b>Kabir Shah</b><i class="ds-loc">(Deccan TT Academy, Hyderabad, TS)</i><span class="ds-match-score">5</span></div><div class="ds-match-row"><b>Ananya Rao</b><i class="ds-loc">(Cauvery TT Academy, Mysuru, KA)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 10:30 · Court 3</span><span class="td-chip td-chip--done"><i></i>Done</span></p><p class="ds-into">into semi-final 2<span class="ds-mcentre">match centre</span></p></a><a class="ds-match ds-match--link is-done" href="#sc-qf4"><div class="ds-match-row"><b>Ishan Verma</b><i class="ds-loc">(Coimbatore TT Academy, Coimbatore, TN)</i><span class="ds-match-score">3</span></div><div class="ds-match-row is-win"><b>Tara Pillai</b><i class="ds-loc">(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><span class="ds-match-score">4</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 10:30 · Court 1</span><span class="td-chip td-chip--done"><i></i>Done</span></p><p class="ds-into">into semi-final 2<span class="ds-mcentre">match centre</span></p></a></div></div><div class="ds-bracket-col"><div class="ds-pair"><a class="ds-match ds-match--link is-live" href="#sc-sf1"><div class="ds-match-row"><b>Aarav Menon</b><i class="ds-loc">(Elitespin TT Academy, Bangalore, KA)</i><span class="ds-match-score">3</span></div><div class="ds-match-row"><b>Meera Iyer</b><i class="ds-loc">(Chennai Blades TT Academy, Chennai, TN)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 14:00 · Court 2</span><span class="td-live"><i></i>Live</span></p><p class="ds-into">into the final<span class="ds-mcentre">match centre</span></p></a><a class="ds-match ds-match--link" href="#sc-sf2"><div class="ds-match-row"><b>Kabir Shah</b><i class="ds-loc">(Deccan TT Academy, Hyderabad, TS)</i><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Tara Pillai</b><i class="ds-loc">(Trivandrum TT Academy, Thiruvananthapuram, KL)</i><span class="ds-match-score">—</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 14:50 · Court 3</span><span class="td-chip td-chip--todo">To play</span></p><p class="ds-into">into the final<span class="ds-mcentre">match centre</span></p></a></div></div><div class="ds-bracket-col"><a class="ds-match ds-match--link is-final" href="#sc-final"><div class="ds-match-row"><b>Winner SF 1</b><i class="ds-loc"></i><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><i class="ds-loc"></i><span class="ds-match-score">—</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 16:30 · Court 1</span><span class="td-chip td-chip--todo">To play</span></p></a></div></div></div></div>
    </div>
   </div>
  </section>
@@ -4257,15 +4288,21 @@ html{scroll-behavior:smooth}
         var pcy=pR.top+pR.height/2-B.top;
         /* one path per child card: it leaves that card's right edge and lands on
            the parent card's edge, so both ends of every path sit on a card */
+        /* the tree grows only as results land: a tie that has not finished
+           draws nothing beyond itself */
+        var ys=[];
+        if(cards[0].classList.contains('is-done')) ys.push(y1);
+        if(cards[1].classList.contains('is-done')) ys.push(y2);
+        if(!ys.length) continue;
         if(beside){
           var busX=(cr.right+pr.left)/2-B.left;
-          [y1,y2].forEach(function(y){
+          ys.forEach(function(y){
             line(svg,'M'+x0+' '+snap(y)+'H'+snap(busX)+'V'+snap(pcy)+'H'+(pR.left-B.left));
           });
         }else{
           var busX2=(cr.right+pr.left)/2-B.left;
           var cx=(pR.left+pR.right)/2-B.left;
-          [y1,y2].forEach(function(y){
+          ys.forEach(function(y){
             line(svg,'M'+x0+' '+snap(y)+'H'+snap(busX2)+'V'+snap(midY)+'H'+snap(cx)+'V'+(pR.top-B.top));
           });
         }
