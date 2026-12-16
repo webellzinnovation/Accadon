@@ -510,3 +510,122 @@ html[data-design="kit"] .score-switcher button[aria-pressed="true"] b,html[data-
  html[data-design="kit"] .board-broadcast-bar .button{margin-left:auto}
  html[data-design="kit"] .board-rail-controls{flex-wrap:wrap;gap:8px}
 }
+
+/* ---------- the shell frame ----------
+   The reference is a horizontal top bar with the nav in it, and the dock on a
+   phone. roam-theme still carried the old two-column sidebar grid, so the band
+   was being squeezed into a 225px column and the nav vanished inside it, with
+   the dock landing in the rail slot underneath. One column, band on top. */
+html[data-design="kit"] .tb-shell.app-shell{display:block;min-height:100dvh}
+html[data-design="kit"] .tb-band{position:sticky;top:0;z-index:60;background:var(--roam-paper)}
+html[data-design="kit"] .tb-main{display:block;min-width:0}
+html[data-design="kit"] .tb-bar{gap:var(--rm-s4);padding:10px 14px;border:1px solid var(--roam-ink);border-radius:var(--rm-r);background:var(--roam-card);box-shadow:var(--rm-shadow-soft);margin:12px var(--rm-pad-x) 0;min-height:60px;flex-wrap:nowrap}
+html[data-design="kit"] .tb-nav{flex:1 1 auto;min-width:0;overflow:visible;gap:2px}
+html[data-design="kit"] .tb-right{flex:0 0 auto;margin-left:auto;gap:8px}
+html[data-design="kit"] .tb-account-btn{padding:4px 8px 4px 4px;border-radius:var(--rm-r-pill)}
+html[data-design="kit"] .tb-account-id{display:grid;line-height:1.15}
+html[data-design="kit"] .tb-account-id b{font-size:13px}
+html[data-design="kit"] .tb-account-id small{font-size:11px;color:var(--roam-soft)}
+@media(max-width:900px){html[data-design="kit"] .tb-account-id{display:none}}
+@media(max-width:760px){html[data-design="kit"] .tb-nav{display:none}}
+
+/* ---------- workspace furniture ----------
+   The signed-in pages were laid out by app-theme.css, which only matches under
+   [data-design="legacy"], so the moment a workspace surface is marked kit its
+   furniture collapsed: the figure band became three full-width stacked cards and
+   the card actions became a column of buttons. The layout lives here now, once,
+   for every role's pages. */
+html[data-design="kit"] .live-metrics{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ margin:0 0 var(--rk-s6);border:1px solid var(--rk-ink);border-radius:var(--rk-r);
+ background:var(--rk-card);overflow:hidden}
+html[data-design="kit"] .live-metrics article{
+ display:grid;gap:var(--rk-s2);align-content:start;padding:var(--rk-s4) var(--rk-s5);
+ background:transparent;border:0;border-right:1px solid var(--rk-hair);border-radius:0;box-shadow:none}
+html[data-design="kit"] .live-metrics article:last-child{border-right:0}
+html[data-design="kit"] .live-metrics small{
+ font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .live-metrics strong{
+ margin:0;font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em;
+ color:var(--rk-ink);font-variant-numeric:tabular-nums}
+html[data-design="kit"] .live-metrics strong.is-text{font-family:var(--rk-cond);font-size:24px;letter-spacing:0}
+html[data-design="kit"] .live-metrics span{font-size:12px;line-height:1.45;color:var(--rk-soft);max-width:34ch}
+@media(max-width:760px){
+ html[data-design="kit"] .live-metrics{grid-template-columns:1fr 1fr}
+ html[data-design="kit"] .live-metrics article{padding:var(--rk-s3) var(--rk-s4);border-bottom:1px solid var(--rk-hair)}
+ html[data-design="kit"] .live-metrics article:nth-child(2n){border-right:0}
+ html[data-design="kit"] .live-metrics article:nth-last-child(-n+2){border-bottom:0}
+ html[data-design="kit"] .live-metrics strong{font-size:28px}
+}
+/* one heading row: the title on the left, the one action on the right */
+html[data-design="kit"] .live-list-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s4);margin:var(--rk-s6) 0 var(--rk-s4);flex-wrap:wrap}
+html[data-design="kit"] .live-list-heading h2{
+ margin:0;font-family:var(--rk-cond);font-size:24px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
+/* cards sit three up, and their actions are one row, never a stack */
+html[data-design="kit"] .live-record-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--rk-s4)}
+html[data-design="kit"] .live-record{
+ display:grid;gap:var(--rk-s3);align-content:start;padding:var(--rk-s4);background:var(--rk-card);
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r);box-shadow:var(--rm-shadow-soft)}
+html[data-design="kit"] .live-record h3{margin:0;font-family:var(--rk-cond);font-size:20px;font-weight:800;text-transform:uppercase;line-height:1.1}
+html[data-design="kit"] .live-record>p{margin:0;font-size:13px;color:var(--rk-soft)}
+html[data-design="kit"] .live-record dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--rk-s2) var(--rk-s4);margin:0}
+html[data-design="kit"] .live-record dl>div{display:grid;gap:2px;min-width:0}
+html[data-design="kit"] .live-record dt{font-family:var(--rk-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .live-record dd{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+html[data-design="kit"] .live-record-actions{display:flex;flex-wrap:wrap;gap:var(--rk-s2);align-items:center;margin-top:auto}
+html[data-design="kit"] .live-record-actions :is(button,a.live-secondary,.live-secondary){
+ flex:0 0 auto;width:auto;min-height:36px;padding:6px 12px;font-size:13px;border-radius:var(--rk-r-pill)}
+@media(max-width:520px){
+ html[data-design="kit"] .live-record-grid{grid-template-columns:1fr}
+ html[data-design="kit"] .live-record-actions :is(button,a.live-secondary){flex:1 1 auto;justify-content:center}
+}
+html[data-design="kit"] .live-empty{
+ display:grid;gap:var(--rk-s2);justify-items:start;padding:var(--rk-s6) var(--rk-s5);
+ border:1px dashed var(--rk-line);border-radius:var(--rk-r);background:transparent}
+html[data-design="kit"] .live-empty h3{margin:0;font-family:var(--rk-cond);font-size:20px;font-weight:800;text-transform:uppercase}
+html[data-design="kit"] .live-empty p{margin:0;font-size:14px;color:var(--rk-soft);max-width:60ch}
+
+/* phone top bar: the brand, the bell, the account and the menu. The settings and
+   the theme toggle are desktop affordances and were colliding with the wordmark
+   at 412, so they step out below 760 and the wordmark keeps its room. */
+@media(max-width:760px){
+ html[data-design="kit"] .tb-bar{gap:8px;padding:8px 10px;margin:10px 12px 0;min-height:56px}
+ html[data-design="kit"] .tb-right :is(.tb-icon,[aria-label="Settings"]){display:none}
+ html[data-design="kit"] .tb-brand{flex:0 0 auto;min-width:0}
+ html[data-design="kit"] .tb-brand .accadon-brand{font-size:20px}
+}
+/* the figure band the console and the academy pages share: however many figures
+   there are, they fill the row and share it, never leave an empty fifth cell */
+html[data-design="kit"] .ap-figures{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r);background:var(--rk-card);overflow:hidden;margin:0 0 var(--rk-s5)}
+html[data-design="kit"] .ap-figures article{background:transparent;border:0;border-right:1px solid var(--rk-hair);border-radius:0;box-shadow:none;padding:var(--rk-s4) var(--rk-s5);gap:var(--rk-s2)}
+html[data-design="kit"] .ap-figures article:last-child{border-right:0}
+html[data-design="kit"] .ap-figures small{font-family:var(--rk-label);font-size:12px;letter-spacing:.1em;color:var(--rk-soft)}
+html[data-design="kit"] .ap-figures article strong{font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em}
+html[data-design="kit"] .ap-figures article span{font-size:12px;line-height:1.45;color:var(--rk-soft)}
+@media(max-width:760px){
+ html[data-design="kit"] .ap-figures{grid-template-columns:1fr 1fr}
+ html[data-design="kit"] .ap-figures article{padding:var(--rk-s3) var(--rk-s4);border-bottom:1px solid var(--rk-hair)}
+ html[data-design="kit"] .ap-figures article:nth-child(2n){border-right:0}
+ html[data-design="kit"] .ap-figures article strong{font-size:26px}
+}
+
+/* ---------- the dashboard panel ----------
+   A dashboard is a band of figures and then the work itself, side by side in
+   panels that carry a head row and hairline rows. Used by every role's dashboard. */
+html[data-design="kit"] .rk-dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--rk-s4);margin:0 0 var(--rk-s5)}
+html[data-design="kit"] .rk-panel{border:1px solid var(--rk-ink);border-radius:var(--rk-r);background:var(--rk-card);overflow:hidden;box-shadow:var(--rm-shadow-soft)}
+html[data-design="kit"] .rk-panel>header{display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s3);padding:12px var(--rk-s4);border-bottom:1px solid var(--rk-ink)}
+html[data-design="kit"] .rk-panel>header h3{margin:0;font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+html[data-design="kit"] .rk-panel>header span{font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .rk-panel>header button{all:unset;cursor:pointer;font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--rk-ink);padding-bottom:1px}
+html[data-design="kit"] .rk-panel ul{list-style:none;margin:0;padding:0}
+html[data-design="kit"] .rk-panel li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--rk-s3);padding:11px var(--rk-s4);border-top:1px solid var(--rk-hair);align-items:baseline}
+html[data-design="kit"] .rk-panel li:first-child{border-top:0}
+html[data-design="kit"] .rk-panel li b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design="kit"] .rk-panel li small{grid-column:1;font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .rk-panel li em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft);text-align:right}
+html[data-design="kit"] .rk-panel li.is-lead{background:var(--rk-lime)}
+html[data-design="kit"] .rk-panel li.is-lead small,html[data-design="kit"] .rk-panel li.is-lead em{color:var(--rk-ink)}
+html[data-design="kit"] .rk-panel .rk-empty{padding:var(--rk-s4);font-size:13px;color:var(--rk-soft)}
