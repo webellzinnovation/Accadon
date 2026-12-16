@@ -720,3 +720,14 @@
 --palette-243d2910:#243d2910;
 --palette-304b290d:#304b290d;
 }
+
+/* Colour — the roam language. Paper, ink, one lime, one cobalt, one hairline.
+   Values live here and nowhere else: a page that needs a colour names a token. */
+:root{
+ --roam-paper:#f7f5ef;--roam-card:#ffffff;--roam-fill:#f1efe6;--roam-line:#e7e4d9;
+ --roam-ink:#111111;--roam-soft:#6b675e;--roam-lime:#d7ff35;--roam-cobalt:#2f5bff;
+ --roam-pink:#ffe3d3;--roam-danger:#b00020;--roam-chip-red:#ffd0d0;
+ --roam-hair:rgba(17,17,17,.14);--roam-grid:rgba(153,152,166,.18);
+ --roam-on-ink-soft:rgba(255,255,255,.72);--roam-placeholder:rgba(17,17,17,.38);
+ --roam-scrim:rgba(17,17,17,.55);
+}
