@@ -2774,6 +2774,45 @@ html{background:var(--ur-ivory)!important}
 
 
 
+
+/* ---------- umpire board ----------
+   Built to the idea of a physical table scoreboard: a games digit at each end, the
+   sets and the serve in the middle, the team names in caps, and the toss and the
+   sides written on the board rather than hidden in a menu. Ink panel, lime for the
+   live numbers and the serving side, our type scale and radii, the 240ms set. */
+.ds-ub{display:grid;gap:12px;box-sizing:border-box;max-width:460px;padding:14px;background:var(--rm-ink);border:1px solid var(--rm-ink);border-radius:var(--rm-r);color:var(--rm-card)}
+.ds-ub-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ds-ub-head .ds-st{white-space:nowrap}
+.ds-ub-head .ds-tnum{font-family:var(--ur-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:rgba(247,245,240,.62)}
+.ds-ub-board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 10px;border:1px solid rgba(215,255,53,.45);border-radius:20px}
+.ds-ub-end{display:grid;gap:2px;justify-items:center;min-width:0}
+.ds-ub-name{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(247,245,240,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ds-ub-games{font-family:var(--ur-cond);font-size:44px;line-height:.9;letter-spacing:.01em;color:var(--rm-card);font-variant-numeric:tabular-nums}
+.ds-ub-end.is-serve .ds-ub-games,.ds-ub-end.is-serve .ds-ub-name{color:var(--ur-lime)}
+.ds-ub-mid{display:grid;gap:6px;justify-items:center}
+.ds-ub-lab{font-family:var(--ur-cond-label);font-stretch:88%;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,245,240,.55)}
+.ds-ub-sets{display:flex;align-items:baseline;gap:6px;font-family:var(--ur-mono);font-size:15px;color:var(--rm-card)}
+.ds-ub-sets b{font-weight:500}
+.ds-ub-dots{display:flex;gap:5px}
+.ds-ub-dots i{width:5px;height:5px;border-radius:50%;background:rgba(247,245,240,.35)}
+.ds-ub-dots i:first-child{background:var(--ur-lime)}
+.ds-ub-serv{display:flex;align-items:center;gap:4px}
+.ds-ub-arrow{color:var(--ur-lime);font-size:11px;line-height:1}
+.ds-ub-strip{display:grid;gap:6px;padding:10px 0 0;border-top:1px solid rgba(247,245,240,.16)}
+.ds-ub-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(247,245,240,.8)}
+.ds-ub-line b{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--rm-card)}
+.ds-ub-line b.is-serve{color:var(--ur-lime)}
+.ds-ub-steps{display:grid;gap:10px;box-sizing:border-box;max-width:460px;padding:14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
+.ds-ub-step{display:grid;gap:8px}
+.ds-ub-stephead{display:flex;align-items:center;gap:8px}
+.ds-ub-num{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ur-lime);color:var(--rm-ink);font-family:var(--ur-mono);font-size:11px;font-weight:600}
+.ds-ub-steplab{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-ub-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds-ub-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--rm-line);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ds-ub-opt.is-picked{border-color:var(--rm-ink);background:var(--ur-lime)}
+.ds-ub-opt span{font-family:var(--ur-mono);font-size:10px;letter-spacing:.06em}
+@media (max-width:420px){.ds-ub-games{font-size:38px}.ds-ub-board{gap:6px;padding:10px 8px}.ds-ub-opts{grid-template-columns:1fr}}
+
 /* ---------- group block: results matrix + standings ----------
    The matrix is the umpire ink panel doing the reference's job: lime rules, lime
    ticks, the self-play diagonal struck out. Only the leader carries lime in the
@@ -3390,14 +3429,14 @@ html{scroll-behavior:smooth}
    <div class="ds-gblock">
     <div class="ds-gmatrix" role="group" aria-label="Group results matrix">
      <table class="ds-mx">
-      <thead><tr><th scope="col">Team</th><th scope="col">Northgate</th><th scope="col">Hillcrest</th><th scope="col">Elmwood</th><th scope="col">Riverside</th><th scope="col">Oakfield</th><th scope="col">Bayview</th></tr></thead>
-      <tbody><tr><th scope="row">Northgate</th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Hillcrest</th><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Elmwood</th><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Riverside</th><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Oakfield</th><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Bayview</th><td></td><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td></tr></tbody>
+      <thead><tr><th scope="col">Player</th><th scope="col">Aarav Menon</th><th scope="col">Riya Nair</th><th scope="col">Kabir Shah</th><th scope="col">Meera Iyer</th><th scope="col">Dev Reddy</th><th scope="col">Ananya Rao</th></tr></thead>
+      <tbody><tr><th scope="row">Aarav Menon</th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Riya Nair</th><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Kabir Shah</th><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Meera Iyer</th><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Dev Reddy</th><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Ananya Rao</th><td></td><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td></tr></tbody>
      </table>
      <p class="ds-gnote">Scroll the matrix sideways for the other teams.</p>
     </div>
     <div class="ds-gstand">
-     <div class="ds-gs-head"><span>Team</span><span>W-L</span><span>Pts</span><span>Win %</span><span></span></div>
-     <div class="ds-gs-row is-lead"><span class="ds-gs-name">Northgate</span><span class="ds-gs-wl">5-0</span><span class="ds-gs-pts">15</span><span class="ds-gs-bar"><i style="--p:100%;--i:0"></i></span><span class="ds-gs-pct">100%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Hillcrest</span><span class="ds-gs-wl">4-1</span><span class="ds-gs-pts">12</span><span class="ds-gs-bar"><i style="--p:80%;--i:1"></i></span><span class="ds-gs-pct">80%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Elmwood</span><span class="ds-gs-wl">3-2</span><span class="ds-gs-pts">9</span><span class="ds-gs-bar"><i style="--p:60%;--i:2"></i></span><span class="ds-gs-pct">60%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Riverside</span><span class="ds-gs-wl">2-3</span><span class="ds-gs-pts">6</span><span class="ds-gs-bar"><i style="--p:40%;--i:3"></i></span><span class="ds-gs-pct">40%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Oakfield</span><span class="ds-gs-wl">1-4</span><span class="ds-gs-pts">3</span><span class="ds-gs-bar"><i style="--p:20%;--i:4"></i></span><span class="ds-gs-pct">20%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Bayview</span><span class="ds-gs-wl">0-5</span><span class="ds-gs-pts">0</span><span class="ds-gs-bar"><i style="--p:0%;--i:5"></i></span><span class="ds-gs-pct">0%</span></div>
+     <div class="ds-gs-head"><span>Player</span><span>W-L</span><span>Pts</span><span>Win %</span><span></span></div>
+     <div class="ds-gs-row is-lead"><span class="ds-gs-name">Aarav Menon</span><span class="ds-gs-wl">5-0</span><span class="ds-gs-pts">15</span><span class="ds-gs-bar"><i style="--p:100%;--i:0"></i></span><span class="ds-gs-pct">100%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Riya Nair</span><span class="ds-gs-wl">4-1</span><span class="ds-gs-pts">12</span><span class="ds-gs-bar"><i style="--p:80%;--i:1"></i></span><span class="ds-gs-pct">80%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Kabir Shah</span><span class="ds-gs-wl">3-2</span><span class="ds-gs-pts">9</span><span class="ds-gs-bar"><i style="--p:60%;--i:2"></i></span><span class="ds-gs-pct">60%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Meera Iyer</span><span class="ds-gs-wl">2-3</span><span class="ds-gs-pts">6</span><span class="ds-gs-bar"><i style="--p:40%;--i:3"></i></span><span class="ds-gs-pct">40%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Dev Reddy</span><span class="ds-gs-wl">1-4</span><span class="ds-gs-pts">3</span><span class="ds-gs-bar"><i style="--p:20%;--i:4"></i></span><span class="ds-gs-pct">20%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Ananya Rao</span><span class="ds-gs-wl">0-5</span><span class="ds-gs-pts">0</span><span class="ds-gs-bar"><i style="--p:0%;--i:5"></i></span><span class="ds-gs-pct">0%</span></div>
     </div>
    </div>
    <ul class="ds-spec">
@@ -3597,12 +3636,42 @@ html{scroll-behavior:smooth}
     <li><b>Note</b><span>games won and time on court in mono caps</span></li>
    </ul>
 
-   <div class="ds-demo-label" style="margin-top:24px">Umpire · the layout used at the table</div>
-   <div class="ds-umpire">
-    <div class="ds-umpire-score"><span>Northgate <em>21 · 18 · 11</em></span><span>Hillcrest <em>18 · 21 · 9</em></span></div>
+   <div class="ds-demo-label" style="margin-top:24px">Umpire · the board at the table, with the toss and the sides on it</div>
+   <div class="ds-ub-steps">
+    <div class="ds-ub-step">
+     <div class="ds-ub-stephead"><span class="ds-ub-num">1</span><span class="ds-ub-steplab">who won the toss</span></div>
+     <div class="ds-ub-opts">
+      <span class="ds-ub-opt is-picked">Aarav Menon <span>won it</span></span>
+      <span class="ds-ub-opt">Kabir Shah <span>won it</span></span>
+     </div>
+    </div>
+    <div class="ds-ub-step">
+     <div class="ds-ub-stephead"><span class="ds-ub-num">2</span><span class="ds-ub-steplab">sides, and who serves first</span></div>
+     <div class="ds-ub-opts">
+      <span class="ds-ub-opt is-picked">Aarav Menon left <span>serves</span></span>
+      <span class="ds-ub-opt">Kabir Shah left <span>serves</span></span>
+     </div>
+    </div>
+   </div>
+   <div class="ds-ub" style="margin-top:12px">
+    <div class="ds-ub-head"><span class="ds-tnum">Court 2 · semi-final 1 · best of three</span><span class="ds-st ds-st--live">On court</span></div>
+    <div class="ds-ub-board">
+     <div class="ds-ub-end is-serve"><span class="ds-ub-name">Aarav Menon</span><span class="ds-ub-games">1</span></div>
+     <div class="ds-ub-mid">
+      <span class="ds-ub-lab">sets</span>
+      <div class="ds-ub-sets"><b>1</b><span>–</span><b>0</b></div>
+      <div class="ds-ub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="ds-ub-serv"><span class="ds-ub-arrow">&#9664;</span><span class="ds-ub-lab">serving</span></div>
+     </div>
+     <div class="ds-ub-end"><span class="ds-ub-games">0</span><span class="ds-ub-name">Kabir Shah</span></div>
+    </div>
+    <div class="ds-ub-strip">
+     <div class="ds-ub-line"><span class="ds-ub-lab">toss</span><b>Aarav Menon</b><span>won it, chose to serve</span></div>
+     <div class="ds-ub-line"><span class="ds-ub-lab">sides</span><b class="is-serve">Aarav Menon left</b><b>Kabir Shah right</b></div>
+    </div>
     <div class="ds-umpire-row">
-     <button class="ds-umpire-btn is-point" type="button">+ point northgate</button>
-     <button class="ds-umpire-btn" type="button">+ point hillcrest</button>
+     <button class="ds-umpire-btn is-point" type="button">+ point aarav</button>
+     <button class="ds-umpire-btn" type="button">+ point kabir</button>
     </div>
     <div class="ds-umpire-row ds-umpire-row--small">
      <button class="ds-umpire-btn" type="button">undo</button>
@@ -3614,9 +3683,11 @@ html{scroll-behavior:smooth}
     </div>
    </div>
    <ul class="ds-spec">
+    <li><b>Board</b><span>the idea of the physical board: a games digit at each end, the sets and the serve in the middle, names in caps</span></li>
+    <li><b>Digits</b><span>44px condensed, tabular, the loudest thing on the panel; the serving side is lime</span></li>
+    <li><b>Toss and sides</b><span>two steps before scoring, and both written on the board: who won it and which side each team takes</span></li>
+    <li><b>Serve</b><span>the arrow points at the serving side and that side's name and digit are lime, never the whole row</span></li>
     <li><b>Size</b><span>64px point buttons and 48px secondary, one thumb wide, on the ink panel</span></li>
-    <li><b>Point</b><span>the side that is serving is the lime button; the other is outlined</span></li>
-    <li><b>Press</b><span>the shared press scale, 140ms, so a tap feels like every other tap</span></li>
     <li><b>End</b><span>game and match are secondary and sit below the point row, never beside it</span></li>
    </ul>
 
