@@ -1539,5 +1539,5 @@ html{background:var(--ur-ivory)!important}
 .demo-logins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--ur-sm)}
 /* The label step, in the build's own uppercase mono, one line each so the grid
    never goes ragged: a label that would wrap is shortened, not wrapped. */
-.demo-login{width:100%;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.live-login .demo-logins .demo-login{width:100%;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
 .tb-demo{flex:none}

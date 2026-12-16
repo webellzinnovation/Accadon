@@ -12,7 +12,7 @@ import {api} from './LiveWorkspace';
    nothing here, and neither does the organiser, who signs in on the partner
    page. No address is ever sent to the browser; the server finds each account
    by role on the reserved demo domain. */
-const SHARED_DEMO_ROLES=['academy_admin','club_admin','coach','parent','player','organizer','umpire'];
+const SHARED_DEMO_ROLES=['academy_admin','club_admin','coach','parent','player','organizer','club_organiser','umpire'];
 type DemoRole={role:string;label:string;available:boolean;display_name:string|null};
 
 export function DemoLogins({onDone,onError}:{onDone:()=>Promise<void>|void;onError:(m:string)=>void}){

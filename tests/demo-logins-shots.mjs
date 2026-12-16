@@ -38,7 +38,7 @@ async function main(){
  v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore',env:{...process.env,ACCADON_TEST_SIGNIN:'1'}});
  await waitReady(f1);
  for(let i=0;i<100;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await sleep(200)}}
- const c=await b.newContext({viewport:{width:390,height:900}});const p=await c.newPage();
+ const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();
  const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));
  await p.goto('http://127.0.0.1:5173/app');await p.locator('.demo-logins').first().waitFor({timeout:20000});
  /* The eyebrow and headline animate through scrambled glyphs. Wait until both
@@ -68,7 +68,8 @@ async function main(){
  });
  const contrast=await p.evaluate(MEASURE);
  const radii=await p.evaluate(()=>{const out=[];for(const el of document.querySelectorAll('.demo-logins *,.demo-logins')){const st=getComputedStyle(el);out.push({cls:(el.className||el.tagName).toString().split(' ')[0],r:st.borderTopLeftRadius,h:Math.round(el.getBoundingClientRect().height)})}return out});
- await p.screenshot({path:'/downloads/demo-logins-390.png',fullPage:true});
+ await p.locator('.demo-logins').first().scrollIntoViewIfNeeded();await p.waitForTimeout(400);
+ await p.screenshot({path:'/downloads/demo-logins-390.png'});
  await p.locator('.demo-logins button').filter({hasText:/^Academy$/}).first().click();
  await p.locator('.live-page-heading').first().waitFor({timeout:20000});
  await sleep(1200);
@@ -80,11 +81,10 @@ async function main(){
    pageOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
    signedIn:!!document.querySelector('.live-page-heading')}});
  const contrast2=await p.evaluate(MEASURE);
- await p.screenshot({path:'/downloads/demo-marker-390.png',fullPage:true});
- /* the umpire desk is empty until the event has a draw, so draw it first */
- await p.evaluate(async()=>{const r=await fetch('/api/live/tournaments');const j=await r.json();
-  const t=(j.tournaments||[]).find(x=>x.name==='Winter Round Robin');
-  if(t)await fetch('/api/live/tournaments/'+t.id+'/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});});
+ await p.screenshot({path:'/downloads/demo-marker-390.png'});
+ /* the fixture seeds the umpire's draw with matches on their own court, so the
+    harness must not regenerate it: a generated draw carries no court, and a
+    court official only sees matches assigned to their court. */
  /* the two roles added for his walk-through must actually reach their surface */
  await p.evaluate(()=>fetch('/api/live/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
  await p.goto('http://127.0.0.1:5173/app');await p.locator('.demo-logins').first().waitFor({timeout:20000});
@@ -124,7 +124,8 @@ async function main(){
    viewportH:window.innerHeight,
    docOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
  });
- await p.screenshot({path:'/downloads/demo-umpire-390.png',fullPage:true});
+ await p.locator('.off-desk').first().scrollIntoViewIfNeeded().catch(()=>{});await p.waitForTimeout(400);
+ await p.screenshot({path:'/downloads/demo-umpire-390.png'});
  const who=await p.evaluate(async()=>{const r=await fetch('/api/live/me');const j=await r.json();return {email:j.user?.email,role:j.user?.role}});
  /* ---- PROD half ---- */
  try{v.kill()}catch{}
@@ -133,12 +134,12 @@ async function main(){
  f2=startFixture({NODE_ENV:'production',ACCADON_TEST_SIGNIN:'1'});
  await waitReady(f2);
  prod=startProdServer();await sleep(400);
- const c2=await b.newContext({viewport:{width:390,height:900}});const q=await c2.newPage();
+ const c2=await b.newContext({viewport:{width:390,height:844}});const q=await c2.newPage();
  await q.goto('http://127.0.0.1:5174/app');await sleep(2500);
  const prodPage=await q.evaluate(()=>({demoBlocks:document.querySelectorAll('.demo-logins').length,
   demoButtons:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/Academy admin|Club admin|^Coach$|^Parent$|^Player$/.test(t)),
   hasDemoText:/Demo only/.test(document.body.innerText),signInForm:!!document.querySelector('input[name=password]')}));
- await q.screenshot({path:'/downloads/demo-prod-390.png',fullPage:true});
+ await q.screenshot({path:'/downloads/demo-prod-390.png'});
  const routes=await q.evaluate(async()=>{
   const a=await fetch('/api/live/test/roles');const b1=await fetch('/api/live/test/signin-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'academy_admin'})});
   return {roles:a.status,signin:b1.status}});

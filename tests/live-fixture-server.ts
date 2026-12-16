@@ -57,6 +57,22 @@ await query("INSERT INTO tournament_staff(tournament_id,user_id,role) VALUES($1,
 const um=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'umpire@example.test','Vikram Umpire',$2,'parent')",[um,h]);
 await query("INSERT INTO parent_profiles(account_id,name,location) VALUES($1,'Vikram Umpire','Pune')",[um]);
 await query("INSERT INTO tournament_staff(tournament_id,user_id,role,court_id) VALUES($1,$2,'umpire',$3)",[rrT,um,t1]);
+// The umpire's desk needs work to show: a live draw on the round robin with two
+// matches scheduled on the court this umpire is assigned to. Matches only reach
+// a court official once a court name is set on them, which scheduling does.
+const rrDraw=randomUUID();
+await query("INSERT INTO tournament_draws(id,tournament_id,format,status,created_by) VALUES($1,$2,'round_robin','active',$3)",[rrDraw,rrT,dAdm]);
+{const rows=(await query("SELECT COALESCE(e.profile_id,e.player_id) AS pid FROM tournament_entries e WHERE e.tournament_id=$1 AND e.status='accepted' ORDER BY e.created_at LIMIT 4",[rrT])).rows as {pid:string}[];
+ for(let i=0;i+1<rows.length;i+=2)await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,status,court,scheduled_at) VALUES($1,$2,1,$3,$4,$5,'scheduled','Table 1',now()+interval '20 minutes')",[randomUUID(),rrDraw,i/2+1,rows[i].pid,rows[i+1].pid]);}
+// A second organiser who runs a club's events. The schema will not let one
+// account be an organiser and belong to an academy (app_users_scope_check, from
+// migration 008), so the club lives on the tournament: this organiser owns a
+// club-scoped event inside a named academy, alongside their open series.
+const rcAcad=randomUUID();
+await query("INSERT INTO academies(id,name,city,published,approval_status) VALUES($1,'Riverside Racquets','Pune',true,'approved')",[rcAcad]);
+const rcOrg=randomUUID();
+await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'club-organiser@example.test','Riverside Desk',$2,'organizer',NULL)",[rcOrg,h]);
+await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on,entry_scope) VALUES($1,$2,$3,'Riverside Club Cup','table_tennis','single_elimination','published','Riverside Hall','2026-12-20','club')",[randomUUID(),rcAcad,rcOrg]);
 const co2=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'coach@example.test','Kavya Coach',$2,'coach',$3)",[co2,h,dAcad]);
 const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,name,sport,coach_id,schedule_label,venue) VALUES($1,$2,'U-13 Table Tennis','table_tennis',$3,'Mon/Wed 5-6 PM','Hall A')",[bt,dAcad,co2]);
 const bt2=randomUUID(),bt3=randomUUID();

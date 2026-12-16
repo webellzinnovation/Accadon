@@ -109,6 +109,7 @@ export function liveRouter(pool?:pg.Pool){
    ['parent','Parent','parent-one@example.test'],
    ['player','Player','draws-p1@example.test'],
    ['organizer','Organiser','organiser@example.test'],
+   ['club_organiser','Club desk','club-organiser@example.test'],
    ['umpire','Umpire','umpire@example.test'],
    ['family','Family','family-demo@example.test']
   ] as const;
