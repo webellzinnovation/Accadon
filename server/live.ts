@@ -85,6 +85,16 @@ export function liveRouter(pool?:pg.Pool){
     browser, never written to a response, never logged, and it is compared in
     constant time. With no code set the route refuses rather than half-working. */
  const RECOVERY_CODE=process.env.ACCADON_RECOVERY_CODE||'';
+ /* Member IDs: off unless the academy turns them on, and the prefix follows the
+    role rather than naming any academy. The field is always in the response so
+    the client never has to guess; it is null when the academy shows no IDs. */
+ const ROLE_PREFIX:Record<string,string>={player:'PL',coach:'CL',assistant_coach:'CL',academy_admin:'AD',family:'PA',parent:'PA',organizer:'OR',superadmin:'SA'};
+ const memberIdsFor=async(academyId:string|null)=>{
+  if(!academyId)return {enabled:false,prefix:''};
+  const r=(await pool!.query('SELECT member_ids_enabled,member_id_prefix FROM academies WHERE id=$1',[academyId])).rows[0];
+  return {enabled:!!r?.member_ids_enabled,prefix:String(r?.member_id_prefix||'')};
+ };
+ const memberIdPrefix=(academyPrefix:string,role:string)=>((academyPrefix||ROLE_PREFIX[role]||'MB').toUpperCase().slice(0,4));
  router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null,test_signin:TEST_SIGNIN,recovery:!!RECOVERY_CODE})});
  /* Test-only: a picker of every account on this database, and a real sign-in
     for the one chosen. Registered only when ACCADON_TEST_SIGNIN=1 and the build
@@ -885,6 +895,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    LEFT JOIN player_packages ppp ON ppp.membership_id=m.id AND ppp.status='active'
    LEFT JOIN academy_packages pk ON pk.id=ppp.package_id
    ORDER BY pp.display_name LIMIT 300`,[acad]);
+  const ids=await memberIdsFor(a.academy_id);
   const today=new Date();
   const players=rows.map((r:Record<string,unknown>)=>{
    const dob=dstr(r.date_of_birth);
@@ -894,7 +905,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    const level=rating===null?'Not assessed':rating>=4?'Advanced':rating>=3?'Intermediate':'Beginner';
    const monthly=Number(r.monthly_sessions||0),used=Number(r.sessions_used||0);
    const renewal=dstr(r.renewal_date);
-   return {id:r.id,name:r.display_name,gender:r.gender||null,code:r.player_code?String(r.player_code):'No code yet',phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
+   return {id:r.id,name:r.display_name,gender:r.gender||null,code:ids.enabled&&r.player_code?String(r.player_code):null,phone:r.phone?String(r.phone):'',email:r.email?String(r.email):'',dob,age,category:cat,level,rating,
     sport:r.sport,package_name:r.package_name||null,monthly_sessions:monthly||null,weekly_sessions:r.weekly_sessions?Number(r.weekly_sessions):null,
     sessions_used:used,sessions_left:monthly?Math.max(0,monthly-used):null,
     days:trainingDays(r.day_type?String(r.day_type):null,r.weekly_sessions?Number(r.weekly_sessions):0),
@@ -918,8 +929,14 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
   const id=randomUUID(),mem=randomUUID();
   /* The next code follows the highest code already on record, so a roster that
      was seeded or imported outside the counter can never collide with it. */
-  const nextNo=Number((await pool!.query("SELECT COALESCE(max(NULLIF(regexp_replace(player_code,'\\D','','g'),''))::int,100)+1 AS n FROM player_profiles WHERE player_code LIKE 'ESTT-%'")).rows[0].n);
-  const code='ESTT-'+String(nextNo).padStart(3,'0');
+  const ids=await memberIdsFor(a.academy_id);
+  const prefix=memberIdPrefix(ids.prefix,'player');
+  let code:string|null=null;
+  if(ids.enabled){
+   /* the next number follows the highest already on record for this prefix */
+   const nextNo=Number((await pool!.query("SELECT COALESCE(max(NULLIF(regexp_replace(player_code,'\\D','','g'),''))::int,100)+1 AS n FROM player_profiles WHERE player_code LIKE $1",[prefix+'-%'])).rows[0].n);
+   code=prefix+'-'+String(nextNo).padStart(3,'0');
+  }
   await transaction(pool!,async c=>{
    await c.query('INSERT INTO player_profiles(id,display_name,date_of_birth,phone,email,player_code,gender) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,i.name,i.date_of_birth||null,i.phone,i.email,code,i.gender||null]);
    await c.query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,$4,'active',$5,now())",[mem,a.academy_id,id,i.sport,a.id]);
@@ -961,7 +978,8 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
   const att=(await pool!.query("SELECT count(*)::int AS marked, count(*) FILTER (WHERE status='present')::int AS present FROM attendance_records WHERE profile_id=$1",[id])).rows[0];
   const logs=(await pool!.query("SELECT a.assessed_on,a.rating,a.focus,a.strengths,u.display_name AS coach FROM assessments a LEFT JOIN app_users u ON u.id=a.coach_id WHERE a.profile_id=$1 ORDER BY a.assessed_on DESC LIMIT 6",[id])).rows;
   const parents=(await pool!.query("SELECT u.display_name,u.email,g.relationship FROM guardian_profile_links g JOIN app_users u ON u.id=g.guardian_account_id WHERE g.child_profile_id=$1 AND g.status='verified'",[id])).rows;
-  res.json({player:{id:p.id,name:p.display_name,dob:dstr(p.date_of_birth),gender:p.gender||null,phone:p.phone||'',email:p.email||'',code:p.player_code||null,sport:p.sport,joined:dstr(p.accepted_at),paused:!!p.paused_at,
+  const idsD=await memberIdsFor(a.academy_id);
+  res.json({player:{id:p.id,name:p.display_name,dob:dstr(p.date_of_birth),gender:p.gender||null,phone:p.phone||'',email:p.email||'',code:idsD.enabled?(p.player_code||null):null,sport:p.sport,joined:dstr(p.accepted_at),paused:!!p.paused_at,
     package_name:p.package_name||null,monthly_sessions:p.monthly_sessions?Number(p.monthly_sessions):null,
     fee_paise:p.fee_amount_paise?Number(p.fee_amount_paise):(p.price_paise?Number(p.price_paise):null),
     start_date:dstr(p.start_date),renewal_date:dstr(p.renewal_date),paid:p.payment_status==='paid'},
