@@ -67,7 +67,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.98;color:var(--rm-ink);
 }
 .rm-script{font-family:var(--rm-script);font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;color:var(--rm-blue);font-size:1.12em;line-height:.9;white-space:nowrap}
-.rm-eyebrow{font-family:var(--rm-display);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.rm-eyebrow{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rm-ink-soft)}
 
 /* ---------- buttons ---------- */
 .button.primary,.workspace-primary,.live-secondary,.ap-mini,.ap-filters-toggle,.ap-tile-open{
@@ -98,12 +98,12 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 /* icon tiles: pale, no outline */
 .dx-stats article>span,.dx-stat-icon{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-r-inner);display:inline-flex;align-items:center;justify-content:center;color:var(--rm-ink)}
 .dx-stats b{font-size:28px}
-.dx-stats small{text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:700;color:var(--rm-ink-soft)}
+.dx-stats small{text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;color:var(--rm-ink-soft)}
 .dx-open{background:var(--rm-lav-pale);border:0;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--rm-ink)}
 
 /* meters: pale track, lime fill, no outline */
 .dx-chip{border:0;background:none;padding:0}
-.dx-chip small{font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.dx-chip small{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .dx-meter,.ap-progress{background:var(--rm-fill);border:0;border-radius:var(--rm-pill);height:8px;box-shadow:none;overflow:hidden}
 .dx-meter span,.ap-progress span{background:var(--rm-lime);border-radius:var(--rm-pill);height:100%}
 .ap-progress.is-empty span{background:repeating-linear-gradient(135deg,rgba(153,152,166,.18) 0 4px,#F7F5F0 4px 8px)}
@@ -111,7 +111,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 
 /* chips and status pills: pale fills, no outline */
 .ui-chip,.dx-pill,.ap-count,.ap-paid,.ap-unpaid,.ap-neutral{
- font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+ font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
  border:0;border-radius:var(--rm-pill);background:var(--rm-lime-pale);color:var(--rm-ink);padding:3px 9px;
 }
 .ui-chip.green{background:var(--rm-lime-pale);color:var(--rm-ink)}
@@ -120,7 +120,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .ap-unpaid{background:rgba(217,45,32,.10)}
 .ap-paid{background:var(--rm-lime-pale)}
 .ap-count{background:var(--rm-fill)}
-.dx-delta{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;color:var(--rm-ink)}
+.dx-delta{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;color:var(--rm-ink)}
 .dx-navy header b{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:900;font-size:12px;padding:3px 10px;color:var(--rm-ink)}
 
 /* inputs keep the black outline - the reference does that */
@@ -130,7 +130,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .tb-shell input:focus,.tb-shell select:focus,.ap input:focus{outline:none;box-shadow:0 0 0 3px var(--rm-lime)}
 
 /* labels */
-.ap-sync b,.ap-days-label,.ap-list-head span{font-family:var(--rm-display);text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--rm-ink-soft)}
+.ap-sync b,.ap-days-label,.ap-list-head span{font-family:var(--rm-display);text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--rm-ink-soft)}
 .ap-days button{border:0;border-radius:var(--rm-pill);background:var(--rm-fill);font-family:var(--rm-display);font-weight:700;text-transform:lowercase;color:var(--rm-ink)}
 .ap-days button[aria-pressed=true]{background:var(--rm-card);border:2px solid var(--rm-ink)}
 
@@ -138,7 +138,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-big b{font-family:var(--rm-display);font-weight:900;font-size:34px;letter-spacing:-.02em;color:var(--rm-ink)}
 .dx-bars{border-bottom:1px dashed #9998A6;padding-bottom:2px}
 .dx-bars i{background:var(--rm-lime);border:0;border-radius:var(--rm-r-inner) var(--rm-r-inner) 0 0;width:64%}
-.dx-bars em{font-family:var(--rm-display);font-size:10px;font-weight:700;color:var(--rm-ink-soft)}
+.dx-bars em{font-family:var(--rm-display);font-size:12px;font-weight:700;color:var(--rm-ink-soft)}
 .dx-ring{background:conic-gradient(var(--rm-blue) var(--pct,0%),#F7F5F0 0);box-shadow:none}
 .dx-ring>div{background:var(--rm-card)}
 .dx-ring b{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
@@ -146,7 +146,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-seg-track i{background:var(--rm-lime);border-radius:var(--rm-pill)}
 .dx-seg-track.is-renew i{background:var(--rm-blue)}
 .dx-seg-track.is-over i{background:#D92D20}
-.dx-seg-head small{font-family:var(--rm-display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.dx-seg-head small{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .dx-seg-head b,.dx-pct{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
 .dx-navy{background:var(--rm-card);color:var(--rm-ink)}
 .dx-navy h2,.dx-navy b,.dx-navy li b{color:var(--rm-ink)}
@@ -161,7 +161,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-card h2,.dx-week h2{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:16px;letter-spacing:-.01em}
 .dx-event{background:var(--rm-card);border:0;border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:var(--space-2) var(--space-3)}
 .dx-event b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:14px}
-.dx-event-count{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:700;font-size:11px;padding:3px 9px}
+.dx-event-count{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:700;font-size:12px;padding:3px 9px}
 .dx-acc-row button{font-family:var(--rm-display);font-weight:700;color:var(--rm-ink)}
 .dx-acc-row button b{font-weight:900;font-size:18px}
 .dx-acc-row.is-open{background:var(--rm-fill);border-radius:var(--rm-r-inner)}
@@ -235,7 +235,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  }
  .rm-dock>button{
   display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
-  color:#fff;opacity:.62;font-family:var(--rm-display);font-size:9px;font-weight:700;
+  color:#fff;opacity:.62;font-family:var(--rm-display);font-size:12px;font-weight:700;
   letter-spacing:.04em;text-transform:lowercase;padding:6px 4px;border-radius:var(--rm-r-inner);
   min-width:0;max-width:64px;transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1);
  }
@@ -375,8 +375,8 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .ap .ap-tile.is-paused{position:relative}
 .ap .ap-tile.is-paused::after{
  content:'paused';position:absolute;top:14px;right:14px;
- background:var(--rm-lav-pale);color:var(--rm-ink);border-radius:999px;padding:3px 9px;
- font-family:var(--rm-display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:10px;
+ background:var(--rm-lav-pale);color:var(--rm-ink);border-radius:var(--rm-r-chip);padding:3px 9px;
+ font-family:var(--rm-display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px;
 }
 /* the last two lavender leaks: gradients on the search field and the shown-count chip */
 .ap .ap-search,.ap .ap-search input,.ap .ap-search input[type=search],
@@ -445,7 +445,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
  letter-spacing:-.01em!important;color:var(--rm-ink)!important;
 }
 .app-dialog .ap-sheet-block h3{flex-wrap:wrap!important;gap:var(--rm-s2)!important}
-.app-dialog .ap-sheet-block h3 span{white-space:nowrap!important;font-size:11px!important;letter-spacing:.1em!important;color:var(--rm-ink-soft)!important}
+.app-dialog .ap-sheet-block h3 span{white-space:nowrap!important;font-size:12px!important;letter-spacing:.1em!important;color:var(--rm-ink-soft)!important}
 /* the search row had an outline and a rule under it: one line, not two */
 .ap .ap-panel>.ap-search{border-bottom:0!important;padding-bottom:0!important;margin-bottom:var(--rm-s4)!important}
 /* sheet field grid: give long values the full width on a phone */
@@ -467,7 +467,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
 @media (max-width:430px){.ap .ap-actions{display:grid!important;grid-template-columns:1fr!important;gap:var(--rm-s3)!important;justify-content:stretch!important}.ap .ap-actions>*{width:100%!important}}
 /* row actions follow the one-radius rule, and chips never crowd a column */
 .ap .ap-row-actions .live-secondary,.ap .ap-row-actions .button{border-radius:var(--rm-radius)!important;min-height:44px!important}
-.ap .ap-renewal>span{white-space:nowrap!important;border-radius:999px!important}
+.ap .ap-renewal>span{white-space:nowrap!important;border-radius:var(--rm-r-chip)!important}
 .ap .ap-rows>li{gap:var(--rm-s4)!important}
 /* tablet: two tidy columns instead of a ragged row */
 @media (min-width:431px) and (max-width:900px){
@@ -577,7 +577,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
  overflow-wrap:break-word!important;word-break:normal!important;hyphens:none!important;
  min-width:0!important;font-variant-numeric:tabular-nums;
 }
-.app-dialog .ap-sheet-facts dt{font-size:11px!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+.app-dialog .ap-sheet-facts dt{font-size:12px!important;letter-spacing:.08em!important;text-transform:uppercase!important}
 @media (max-width:430px){
  .app-dialog .ap-sheet-facts{grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;row-gap:20px!important}
  .app-dialog .ap-sheet-facts dd{font-size:14px!important;white-space:normal!important}
@@ -676,7 +676,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 .rm-script{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:var(--ur-cobalt)!important}
 .rm-eyebrow,.ap-sync b,.ap-days-label,.ap-list-head span,.ap-sheet-facts dt,.ap-count,
 .ap .ap-renewal>span,.dx-chip small,.ap .ap-identity small,.ap-filters-toggle span{
- font-family:var(--ur-mono)!important;text-transform:uppercase!important;letter-spacing:.06em!important;font-size:11px!important;
+ font-family:var(--ur-mono)!important;text-transform:uppercase!important;letter-spacing:.06em!important;font-size:12px!important;
 }
 /* radius by class */
 .button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
@@ -834,7 +834,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
    ============================================================ */
 .ap-group{display:flex!important;flex-direction:column!important;gap:var(--ur-sm)!important;margin:0!important}
 .ap-group-label{
- margin:0!important;font-family:var(--ur-mono)!important;font-size:11px!important;font-weight:500!important;
+ margin:0!important;font-family:var(--ur-mono)!important;font-size:12px!important;font-weight:500!important;
  text-transform:uppercase!important;letter-spacing:.08em!important;color:#111111!important;
  padding:0 var(--ur-xl)!important;
 }
@@ -888,7 +888,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
  text-decoration:none!important;box-shadow:none!important;white-space:nowrap!important;
 }
 .ap .ap-row-name small{
- font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;
+ font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;
  text-transform:uppercase!important;color:#111111!important;
  border:0!important;background:none!important;padding:0!important;text-decoration:none!important;box-shadow:none!important;
 }
@@ -1007,11 +1007,11 @@ dialog.app-dialog[data-scroll-end="more"]{
 /* dashboard figures: the number stays heaviest, the mono label under it, and one real line below */
 .dx-stats .dx-stat-note{
  display:block;margin-top:var(--ur-xs);font-family:var(--ur-mono);font-style:normal;
- font-size:11px;line-height:1.3;letter-spacing:.02em;color:#111111;
+ font-size:12px;line-height:1.3;letter-spacing:.02em;color:#111111;
  white-space:normal;overflow-wrap:anywhere;
 }
 @media (max-width:650px){
- .dx-stats .dx-stat-note{font-size:10px;line-height:1.25;margin-top:2px}
+ .dx-stats .dx-stat-note{font-size:12px;line-height:1.25;margin-top:2px}
 }
 
 /* ---------- dashboard: the serif italic emphasis role, and one accent per card ---------- */
@@ -1059,11 +1059,11 @@ dialog.app-dialog[data-scroll-end="more"]{
 .dx-stat-viz{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--ur-xs)}
 .dx-spark svg{display:block}
 .dx-spark-ends{display:flex;justify-content:space-between;width:88px}
-.dx-spark-ends small{font-family:var(--ur-mono);font-size:11px;color:#111111}
+.dx-spark-ends small{font-family:var(--ur-mono);font-size:12px;color:#111111}
 .dx-weekstrip{display:flex;gap:4px;align-items:center}
 .dx-weekstrip i{
  width:16px;height:22px;border-radius:6px;background:var(--ur-ivory);color:#111111;
- font-style:normal;font-family:var(--ur-mono);font-size:11px;display:flex;align-items:center;justify-content:center;
+ font-style:normal;font-family:var(--ur-mono);font-size:12px;display:flex;align-items:center;justify-content:center;
 }
 .dx-weekstrip i.is-on{background:var(--ur-cyan);color:var(--ur-black)}
 .dx-weekstrip i.is-today{box-shadow:inset 0 0 0 2px var(--ur-black)}
@@ -1072,7 +1072,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 .dx-split i{display:block;height:100%}
 .dx-split i.is-paid{background:var(--ur-mint)}
 .dx-split i.is-due{background:var(--ur-yellow)}
-.dx-split-legend{font-family:var(--ur-mono);font-size:11px;color:#111111}
+.dx-split-legend{font-family:var(--ur-mono);font-size:12px;color:#111111}
 @media (max-width:899px){.dx-stat-viz{display:none!important}}
 
 /* ---------- figure tiles: design weight, one accent shape each, icon in a bordered tile ---------- */
@@ -1125,10 +1125,10 @@ dialog.app-dialog[data-scroll-end="more"]{
  .dx .dx-stats b{font-size:24px!important}
  .dx-stat-main{gap:var(--ur-sm)!important;align-items:flex-start!important}
  .dx-stats article::after{width:36px!important;height:36px!important;right:-12px!important;top:-12px!important}
- .dx-stats .dx-stat-note{font-size:10px!important}
+ .dx-stats .dx-stat-note{font-size:12px!important}
 }
 @media (max-width:650px){
- .dx .dx-stats small{letter-spacing:.06em!important;font-size:10px!important;line-height:1.2!important}
+ .dx .dx-stats small{letter-spacing:.06em!important;font-size:12px!important;line-height:1.2!important}
 }
 
 /* figure tiles: short honest forms on the phone, never a wrapped label or value */
@@ -1167,7 +1167,7 @@ dialog.app-dialog[data-scroll-end="more"]{
  box-shadow:var(--ur-shadow-soft)!important;padding:var(--ur-lg)!important;gap:var(--ur-xs)!important;
 }
 .ap .ap-figures article small{
- font-family:var(--ur-mono)!important;font-size:11px!important;line-height:1.2!important;letter-spacing:.06em!important;
+ font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.2!important;letter-spacing:.06em!important;
  text-transform:uppercase!important;color:#111111!important;font-weight:400!important;
 }
 .ap .ap-figures article strong{
@@ -1175,7 +1175,7 @@ dialog.app-dialog[data-scroll-end="more"]{
  letter-spacing:-.02em!important;color:var(--ur-black)!important;font-variant-numeric:tabular-nums!important;
 }
 .ap .ap-figures article span{
- font-family:var(--ur-mono)!important;font-size:11px!important;line-height:1.3!important;letter-spacing:.02em!important;
+ font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.3!important;letter-spacing:.02em!important;
  color:#111111!important;margin-top:2px!important;
 }
 /* the accent enters the top-right corner and is clipped by the card */
@@ -1218,13 +1218,13 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 .ap .ap-acct-who{display:flex!important;align-items:center!important;gap:var(--ur-lg)!important}
 .ap .ap-acct-who b{display:block!important;font-family:var(--ur-sans)!important;font-size:17px!important;font-weight:700!important;color:var(--ur-black)!important}
-.ap .ap-acct-who small{display:block!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important;margin-top:2px!important}
+.ap .ap-acct-who small{display:block!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important;margin-top:2px!important}
 .ap .ap-acct-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ur-md) var(--ur-lg)!important;margin:0!important}
 .ap .ap-acct-facts>div{min-width:0!important;border-top:1px solid rgba(17,17,17,.10)!important;padding-top:var(--ur-sm)!important}
-.ap .ap-acct-facts dt{font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
+.ap .ap-acct-facts dt{font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
 .ap .ap-acct-facts dd{margin:2px 0 0!important;font-size:14px!important;line-height:1.3!important;color:var(--ur-black)!important;overflow-wrap:anywhere!important}
 .ap .ap-acct-form{display:flex!important;align-items:flex-end!important;gap:var(--ur-md)!important;margin:0!important;flex-wrap:wrap!important}
-.ap .ap-acct-form label{flex:1 1 220px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-xs)!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
+.ap .ap-acct-form label{flex:1 1 220px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-xs)!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
 .ap .ap-acct-form input{
  min-height:44px!important;border:1.5px solid var(--ur-black)!important;border-radius:var(--ur-r-input)!important;
  background:var(--ur-white)!important;padding:0 var(--ur-lg)!important;font-family:var(--ur-sans)!important;
@@ -1233,13 +1233,13 @@ dialog.app-dialog[data-scroll-end="more"]{
 .ap .ap-acct-form .button{min-height:44px!important}
 .ap .ap-acct-plan{margin:0!important}
 .ap .ap-acct-plan b{display:block!important;font-family:var(--ur-display)!important;font-size:22px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;color:var(--ur-black)!important}
-.ap .ap-acct-plan small{display:block!important;font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.04em!important;color:#111111!important;margin-top:2px!important}
+.ap .ap-acct-plan small{display:block!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.04em!important;color:#111111!important;margin-top:2px!important}
 .ap .ap-acct-empty{margin:0!important;font-size:14px!important;line-height:1.4!important;color:#111111!important}
 .ap .ap-acct-signout{align-self:flex-start!important;min-height:44px!important}
 .ap .ap-flash{
  margin:0!important;background:var(--ur-mint)!important;color:var(--ur-black)!important;
  border-radius:var(--ur-r-btn)!important;padding:var(--ur-sm) var(--ur-lg)!important;
- font-family:var(--ur-mono)!important;font-size:11px!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+ font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;
 }
 @media (max-width:899px){
  .ap .ap-acct{grid-template-columns:minmax(0,1fr)!important}
@@ -1251,7 +1251,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 /* phone: every value stays on one line, at the size the narrow card can hold */
 @media (max-width:650px){
  .ap .ap-figures article strong{font-size:24px!important}
- .ap .ap-figures article span{font-size:10px!important}
+ .ap .ap-figures article span{font-size:12px!important}
  .ap .ap-row-end b{font-size:14px!important}
  .ap .ap-actions>*{white-space:nowrap!important}
  .ap .ap-row-sub{font-size:12px!important}
@@ -1306,7 +1306,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 .cr-sheet.is-dragging{transition:none}
 .cr-sheet::before{
- content:'';display:block;width:44px;height:4px;border-radius:999px;background:rgba(17,17,17,.16);
+ content:'';display:block;width:44px;height:4px;border-radius:var(--rm-r-chip);background:rgba(17,17,17,.16);
  margin:-6px auto 12px;
 }
 /* the page settles back under an overlay, and comes forward again when it closes */
@@ -1333,7 +1333,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 @media (hover:hover) and (pointer:fine){.cr-sheet li>button:hover{background:var(--ur-ivory)}}
 .cr-sheet li>button>span{flex:1 1 auto;min-width:0}
 .cr-sheet li b{display:block;font-family:var(--ur-sans);font-size:15px;font-weight:700;color:var(--ur-black)}
-.cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;color:#111111;margin-top:2px}
+.cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:12px;letter-spacing:.04em;color:#111111;margin-top:2px}
 .cr-sheet li svg{flex:0 0 auto;width:18px;height:18px;color:var(--ur-black)}
 
 /* ============================================================
@@ -1389,7 +1389,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 .dx-stat-main .dx-stat-note{grid-area:note;min-width:0}
 @media (max-width:650px){
  .dx-stat-main{column-gap:var(--ur-sm)}
- .dx .dx-stats small{font-size:9px!important;letter-spacing:.04em!important}
+ .dx .dx-stats small{font-size:12px!important;letter-spacing:.04em!important}
  .dx-stats .dx-stat-note{font-size:9.5px!important}
 }
 .signin-as ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--ur-md)}
@@ -1397,7 +1397,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
 /* demo role picker, in the roam language: ivory paper, black ink, one cobalt
    accent, no lavender anywhere */
 .signin-as{max-width:1100px;margin:0 auto;padding:var(--ur-2xl,32px) var(--ur-lg) var(--ur-4xl,48px)}
-.signin-as .eyebrow{font-family:var(--ur-mono);font-size:11px;letter-spacing:.14em;color:var(--ur-black);background:none;padding:0}
+.signin-as .eyebrow{font-family:var(--ur-mono);font-size:12px;letter-spacing:.14em;color:var(--ur-black);background:none;padding:0}
 .signin-as h1{font-family:var(--ur-display);font-size:clamp(34px,6vw,58px);line-height:1.02;color:var(--ur-black);margin:var(--ur-md) 0}
 .signin-as h1 em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
 .signin-as .signin-as-intro{font-family:var(--ur-sans);font-size:15px;line-height:1.6;color:#111111;max-width:62ch;margin:0 0 var(--ur-lg)}
@@ -1437,7 +1437,7 @@ html{background:var(--ur-ivory)!important}
 /* secondary lines carry enough contrast to read on white */
 .dx-stats .dx-stat-note{color:#111111!important}
 /* a dock label is never cut with an ellipsis: it wraps to a second line instead */
-.rm-dock>button>span,.rm-dock>button>small{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;font-size:9px!important;text-align:center}
+.rm-dock>button>span,.rm-dock>button>small{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;font-size:12px!important;text-align:center}
 /* the app workspace (player, parent, family) in the roam language: mono black
    eyebrow, black display headlines, white cards with a 2px black border, no shadow */
 .live-shell .eyebrow{font-family:var(--ur-mono)!important;color:var(--ur-black)!important;letter-spacing:.14em!important;background:none!important}
@@ -1467,7 +1467,7 @@ html{background:var(--ur-ivory)!important}
  /* the wordmark text is dropped at 320 rather than clipped: the mark carries the brand */
  .tb-brand .accadon-brand>span{display:none}
  .tb-brand .accadon-brand{font-size:0}
- .tb-menu{padding:0 6px!important;min-width:48px!important;justify-content:center;font-size:11px!important;letter-spacing:0}
+ .tb-menu{padding:0 6px!important;min-width:48px!important;justify-content:center;font-size:12px!important;letter-spacing:0}
  .tb-brand .accadon-brand-mark{width:26px;height:26px;min-width:26px}
  .tb-icon,.tb-menu,.notif-button{width:30px!important;height:30px!important;min-width:30px!important}
 }

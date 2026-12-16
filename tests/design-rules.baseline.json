@@ -10,8 +10,8 @@
  "native-select|src/AcademyPages.tsx": 1,
  "native-select|src/TournamentWizard.tsx": 10,
  "pill-radius|src/app-theme.css": 2,
- "pill-radius|src/roam-theme.css": 9,
+ "pill-radius|src/roam-theme.css": 6,
  "type-below-12px|src/app-theme.css": 11,
- "type-below-12px|src/roam-theme.css": 39,
+ "type-below-12px|src/roam-theme.css": 3,
  "type-below-12px|src/shell-topbar.css": 2
 }
