@@ -2679,7 +2679,7 @@ html{background:var(--ur-ivory)!important}
 .ds-form{display:grid;gap:12px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);max-width:520px}
 .ds-field{display:grid;gap:6px}
 .ds-field label{font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
-.ds-field input,.ds-field .ds-trigger{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--rm-ink);border-radius:18px;background:var(--rm-card);color:var(--rm-ink);font-size:14px;font-family:var(--ur-sans)}
+.ds-field input,.ds-field .ds-trigger{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--rm-ink);border-radius:18px;background:var(--rm-card);color:var(--rm-ink);font-size:14px;font-family:var(--ur-sans)}
 .ds-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .ds-steps li{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--rm-pill);border:1px solid var(--rm-line);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .ds-steps li.is-now{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
@@ -2692,6 +2692,72 @@ html{background:var(--ur-ivory)!important}
 .ds-entry-name{flex:1 1 auto;min-width:0}
 .ds-entry-name b{display:block;font-size:15px;font-weight:700}
 .ds-entry-name small{display:block;font-size:13px;color:var(--rm-ink-soft);margin-top:2px}
+
+
+/* ---------------- LOGIN ----------------
+   One card, two fields, one action. The same card is the pop-up, so the states
+   are the same states: error under the field it belongs to, loading in the
+   button, success in the card.
+   ----------------------------------------- */
+.ds-login{display:grid;gap:12px;padding:20px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);max-width:400px}
+.ds-login h3{margin:0;font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:-.01em}
+.ds-login h3 em{font-family:var(--ur-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rm-blue);font-size:1.05em}
+.ds-login p{margin:0;font-size:13px;color:var(--rm-ink-soft)}
+.ds-login .ds-pill{width:100%}
+.ds-err{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--rm-ink)}
+.ds-err::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ur-pink);flex:0 0 auto}
+.ds-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ur-lime) 60%,transparent);border-top-color:var(--rm-ink);animation:ds-turn 720ms linear infinite}
+@keyframes ds-turn{to{transform:rotate(360deg)}}
+.ds-ok{display:flex;align-items:center;gap:8px;margin:0;font-size:13px}
+.ds-ok::before{content:'';width:16px;height:16px;border-radius:50%;background:var(--ur-lime);border:1px solid var(--rm-ink);flex:0 0 auto}
+/* ---------------- SCORES ----------------
+   The scoreboard, the umpire's controls and the change that happens when a point
+   lands. The number swaps over 240ms: the old one rises and fades, the new one
+   rises into place, and the point dot lands with it.
+   ----------------------------------------- */
+.ds-board{display:grid;gap:12px;padding:18px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
+.ds-board-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ds-board-side{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rm-line)}
+.ds-board-side:first-of-type{border-top:0}
+.ds-board-name{font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:-.01em}
+.ds-board-num{position:relative;display:grid;place-items:center;min-width:64px;height:44px;overflow:hidden}
+.ds-board-num span{position:absolute;font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:34px;line-height:1;
+ transition:transform var(--ds-t) var(--ds-ease),opacity var(--ds-t) var(--ds-ease)}
+.ds-board-num .was{opacity:0;transform:translateY(-100%)}
+.ds-board-num .now{opacity:1;transform:none}
+#ds-pt:checked ~ .ds-board .ds-board-side.is-us .ds-board-num .was{opacity:1;transform:none}
+#ds-pt:checked ~ .ds-board .ds-board-side.is-us .ds-board-num .now{opacity:0;transform:translateY(100%)}
+.ds-dot{position:absolute;right:-2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--ur-lime);border:1px solid var(--rm-ink);
+ opacity:0;transform:scale(.4);transition:opacity var(--ds-t) var(--ds-ease),transform var(--ds-t) var(--ds-ease)}
+#ds-pt:checked ~ .ds-board .ds-dot{opacity:1;transform:none}
+.ds-umpire{display:grid;gap:10px;padding:14px;background:var(--rm-ink);border-radius:var(--rm-r);color:var(--rm-card);max-width:420px}
+.ds-umpire-score{display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:20px;text-transform:uppercase}
+.ds-umpire-score em{font-family:var(--ur-mono);font-style:normal;font-size:16px;color:var(--ur-lime)}
+.ds-umpire-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.ds-umpire-score{flex-direction:column;align-items:flex-start;gap:4px;font-size:18px}}
+.ds-umpire-btn{min-height:64px;border-radius:18px;border:1px solid var(--rm-card);background:transparent;color:var(--rm-card);
+ font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:17px;letter-spacing:.01em;cursor:pointer;
+ transition:transform 140ms var(--ds-ease),background-color 160ms var(--ds-ease)}
+.ds-umpire-btn:active{transform:scale(.97)}
+.ds-umpire-btn.is-point{background:var(--ur-lime);color:var(--rm-ink);border-color:var(--ur-lime)}
+.ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;border-color:color-mix(in srgb,var(--rm-card) 45%,transparent);color:color-mix(in srgb,var(--rm-card) 85%,transparent)}
+.ds-scorecard{display:grid;gap:8px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
+.ds-scorecard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
+.ds-scorecard-row span:last-child{font-family:var(--ur-mono);font-size:14px}
+.ds-scorecard-note{margin:0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+/* the group table: rows settle in, a moved row carries its rank change */
+.ds-gtable{display:grid;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
+.ds-grow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--rm-line)}
+.ds-grow:first-child{border-top:0}
+.ds-grank{font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink-soft)}
+.ds-gname{font-size:15px;font-weight:700}
+.ds-gpts{font-family:var(--ur-mono);font-size:14px}
+.ds-gmove{font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-gtable.is-settling .ds-grow{animation:ds-settle var(--ds-t) var(--ds-ease) both}
+.ds-gtable.is-settling .ds-grow:nth-child(2){animation-delay:40ms}
+.ds-gtable.is-settling .ds-grow:nth-child(3){animation-delay:80ms}
+.ds-gtable.is-settling .ds-grow:nth-child(4){animation-delay:120ms}
+@keyframes ds-settle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------------- MOTION ----------------
    One set for everything on the page that opens or closes: the accordion rows,
@@ -3036,6 +3102,8 @@ html{scroll-behavior:smooth}
   <a href="#rows">List rows</a>
   <a href="#table">Table</a>
   <a href="#tournaments">Tournaments</a>
+  <a href="#login">Login</a>
+  <a href="#scores">Scores</a>
   <a href="#chips">Chips</a>
   <a href="#empty">Empty</a>
   <a href="#notice">Notice card</a>
@@ -3239,6 +3307,148 @@ html{scroll-behavior:smooth}
     <li><b>Check-in</b><span>the shared toggle: knob 24px over 240ms, track grey to lime</span></li>
     <li><b>Tap</b><span>the whole row is the target, not the switch</span></li>
     <li><b>State</b><span>checked in is the lime track; the waiting list is the sub-line, not a colour</span></li>
+   </ul>
+  </div>
+ </section>
+
+ 
+ <section class="ds-block" id="login"><header class="ds-block-head"><h2>Login</h2><p class="ds-rule"><b>Rule:</b> One card, two fields, one action, and the same card is the pop-up. The states live where the thing they describe lives: the error sits under the field it belongs to, loading sits inside the button, success replaces the card's own copy. Nothing new is introduced for it, and the pop-up opens and closes on the 240ms set like every other layer.</p></header>
+  <div class="ds-demo">
+   <div class="ds-demo-label">Sign in · rest, error, loading, success</div>
+   <div class="ds-demo-grid">
+    <div class="ds-login">
+     <h3>Sign in to <em>Accadon</em></h3>
+     <div class="ds-field"><label for="ds-l-email">Email</label><input id="ds-l-email" type="email" value="coach@northgate.test"></div>
+     <div class="ds-field"><label for="ds-l-pass">Password</label><input id="ds-l-pass" type="password" value="········"></div>
+     <button class="ds-pill ds-pill--ink" type="button">sign in<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button>
+     <p class="ds-tmeta">No account yet? Your academy sends the invite.</p>
+    </div>
+    <div class="ds-login">
+     <h3>Sign in to <em>Accadon</em></h3>
+     <div class="ds-field"><label for="ds-l-email2">Email</label><input id="ds-l-email2" type="email" value="coach@northgate.test"></div>
+     <div class="ds-field"><label for="ds-l-pass2">Password</label><input id="ds-l-pass2" type="password" value="········"></div>
+     <p class="ds-err">That password does not match this email.</p>
+     <button class="ds-pill ds-pill--ink" type="button">try again<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <div class="ds-login">
+     <h3>Sign in to <em>Accadon</em></h3>
+     <div class="ds-field"><label for="ds-l-email3">Email</label><input id="ds-l-email3" type="email" value="coach@northgate.test"></div>
+     <div class="ds-field"><label for="ds-l-pass3">Password</label><input id="ds-l-pass3" type="password" value="········"></div>
+     <button class="ds-pill ds-pill--ink" type="button"><span class="ds-spin" aria-hidden="true"></span>signing in</button>
+    </div>
+    <div class="ds-login">
+     <h3>You are in</h3>
+     <p class="ds-ok">Signed in as coach@northgate.test</p>
+     <button class="ds-pill ds-pill--line" type="button" style="min-height:44px">open the academy</button>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Card</b><span>white, ink border, card radius, 20px padding, 12px gap, max 400px</span></li>
+    <li><b>Title</b><span>condensed caps with one italic serif word in cobalt, as everywhere</span></li>
+    <li><b>Error</b><span>a pink dot and a sentence under the field it belongs to, in ink, not red type</span></li>
+    <li><b>Loading</b><span>the spinner sits in the button, which keeps its size</span></li>
+    <li><b>Success</b><span>the same card, the copy changes, one next action</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">The login pop-up · the same card in a layer</div>
+   <div class="ds-dock-stage">
+    <input type="checkbox" id="ds-login-open" class="ds-flow" aria-label="Open the login pop-up">
+    <label for="ds-login-open" class="ds-pill ds-pill--line" style="display:inline-flex">open the login pop-up</label>
+    <label for="ds-login-open" class="ds-create-scrim" aria-label="Close the login pop-up"></label>
+    <div class="ds-create-sheet" style="position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.97);width:min(400px,calc(100vw - 32px));padding:0;border:0;background:transparent;box-shadow:none">
+     <div class="ds-login" style="box-shadow:var(--rm-shadow)">
+      <h3>Sign in to <em>Accadon</em></h3>
+      <div class="ds-field"><label for="ds-l-email4">Email</label><input id="ds-l-email4" type="email" value="coach@northgate.test"></div>
+      <div class="ds-field"><label for="ds-l-pass4">Password</label><input id="ds-l-pass4" type="password" value="········"></div>
+      <button class="ds-pill ds-pill--ink" type="button">sign in<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button>
+     </div>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Layer</b><span>the blurred scrim, the card centred, the same 240ms open and close as the sheet</span></li>
+    <li><b>Close</b><span>tapping the scrim closes it; the card itself never moves the page</span></li>
+    <li><b>Content</b><span>exactly the card above, so there is one login to maintain</span></li>
+   </ul>
+  </div>
+ </section>
+
+ <section class="ds-block" id="scores"><header class="ds-block-head"><h2>Scores</h2><p class="ds-rule"><b>Rule:</b> Three screens, one language: the scoreboard reads at a glance, the dashboard shows the match in progress, and the umpire's layout is the only one built for a thumb. A point changes the board over 240ms: the old number rises out and the new one rises in, and the dot that marks the change lands with it. A game and a match announce themselves the same way.</p></header>
+  <div class="ds-demo">
+   <div class="ds-demo-label">Scoreboard · a point lands, tap to change it</div>
+   <input type="checkbox" id="ds-pt" class="ds-flow" aria-label="Add a point">
+   <div class="ds-board">
+    <div class="ds-board-top"><span class="ds-tnum">Winter cup · SF 1 · court 2</span><span class="ds-st ds-st--live">On court</span></div>
+    <div class="ds-board-side is-us">
+     <span class="ds-board-name">Northgate</span>
+     <span class="ds-board-num"><span class="was">20</span><span class="now">21</span><span class="ds-dot"></span></span>
+    </div>
+    <div class="ds-board-side">
+     <span class="ds-board-name">Hillcrest</span>
+     <span class="ds-board-num"><span class="now">18</span></span>
+    </div>
+    <label for="ds-pt" class="ds-pill ds-pill--line" style="min-height:44px;display:inline-flex;justify-self:start">tap to add a point</label>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Change</b><span>the old number rises out and the new one rises in, 240ms, on the page curve</span></li>
+    <li><b>Dot</b><span>an 8px lime dot lands with the number, so the change is visible without colour on the digit</span></li>
+    <li><b>Board</b><span>team name in condensed caps, the score at 34px, the round and court in mono</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Score dashboard · the match in progress</div>
+   <div class="ds-demo-grid">
+    <div class="ds-scorecard">
+     <div class="ds-tcard-head"><span class="ds-tnum">SF 1 · game 2</span><span class="ds-st ds-st--live">Live</span></div>
+     <div class="ds-scorecard-row"><span>Northgate</span><span>21 · 18 · 11</span></div>
+     <div class="ds-scorecard-row"><span>Hillcrest</span><span>18 · 21 · 9</span></div>
+     <p class="ds-scorecard-note">Games 2-1 · 14 minutes on court</p>
+    </div>
+    <div class="ds-scorecard">
+     <div class="ds-tcard-head"><span class="ds-tnum">QF 2 · court 3</span><span class="ds-st ds-st--done">Done</span></div>
+     <div class="ds-scorecard-row"><span>St. Anne's</span><span>18 · 15</span></div>
+     <div class="ds-scorecard-row"><span>Hillcrest</span><span>21 · 21</span></div>
+     <p class="ds-scorecard-note">Hillcrest in two games · 22 minutes</p>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Scorecard</b><span>one card per match, the games in mono so the columns line up</span></li>
+    <li><b>Status</b><span>the same chip set as the tournament list</span></li>
+    <li><b>Note</b><span>games won and time on court in mono caps</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Umpire · the layout used at the table</div>
+   <div class="ds-umpire">
+    <div class="ds-umpire-score"><span>Northgate <em>21 · 18 · 11</em></span><span>Hillcrest <em>18 · 21 · 9</em></span></div>
+    <div class="ds-umpire-row">
+     <button class="ds-umpire-btn is-point" type="button">+ point northgate</button>
+     <button class="ds-umpire-btn" type="button">+ point hillcrest</button>
+    </div>
+    <div class="ds-umpire-row ds-umpire-row--small">
+     <button class="ds-umpire-btn" type="button">undo</button>
+     <button class="ds-umpire-btn" type="button">end the game</button>
+    </div>
+    <div class="ds-umpire-row ds-umpire-row--small">
+     <button class="ds-umpire-btn" type="button">end the match</button>
+     <button class="ds-umpire-btn" type="button">call the desk</button>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Size</b><span>64px point buttons and 48px secondary, one thumb wide, on the ink panel</span></li>
+    <li><b>Point</b><span>the side that is serving is the lime button; the other is outlined</span></li>
+    <li><b>Press</b><span>the shared press scale, 140ms, so a tap feels like every other tap</span></li>
+    <li><b>End</b><span>game and match are secondary and sit below the point row, never beside it</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Group table · rows settle in, and a moved row carries its change</div>
+   <div class="ds-gtable is-settling">
+    <div class="ds-grow"><span class="ds-grank">1</span><span class="ds-gname">Northgate</span><span class="ds-gpts">18</span></div>
+    <div class="ds-grow"><span class="ds-grank">2</span><span class="ds-gname">Riverside <span class="ds-gmove">▲ 1</span></span><span class="ds-gpts">15</span></div>
+    <div class="ds-grow"><span class="ds-grank">3</span><span class="ds-gname">St. Anne's <span class="ds-gmove">▼ 1</span></span><span class="ds-gpts">11</span></div>
+    <div class="ds-grow"><span class="ds-grank">4</span><span class="ds-gname">Hillcrest</span><span class="ds-gpts">7</span></div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Settle</b><span>rows rise 10px and fade in over 240ms, 40ms apart, so the table lands rather than appears</span></li>
+    <li><b>Move</b><span>a position change is the row's own rank arrow, in the label face, not a colour</span></li>
+    <li><b>Rank</b><span>mono, so 1 and 12 share an edge</span></li>
    </ul>
   </div>
  </section>
