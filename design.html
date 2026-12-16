@@ -2637,31 +2637,62 @@ button:active,.ds-trigger:active{transform:translateY(1px) scale(.985)}
   html{scroll-behavior:auto}
 }
 
-/* ---------------- POPUP ----------------
-   A real popup, not a picture: the trigger opens it, the scrim and the close
-   button both shut it, and the backdrop blurs what is behind it. It is a
-   checkbox and two labels, so the page still ships no JavaScript. The honest
-   gap: a label is not a button, so a keyboard user cannot open it with Enter
-   or Space the way a native <dialog> would; pointer and touch are real.
-   --------------------------------------- */
+/* ---------------- THE CREATE FLOW ----------------
+   The dock's plus opens a sheet of create options, and choosing one opens the
+   dialog with that option's title. It is one flow, not two demos, and it is a
+   six-value radio group: none, menu, and one per option. No JavaScript.
+   Two honest consequences of doing it in CSS: a radio cannot be unchecked by
+   tapping it again, so the plus is two stacked labels, one that opens the menu
+   and one that shows an X and closes it; and a label is not a button, so
+   keyboard Enter and Space do not drive any of this.
+   ----------------------------------------------- */
+.ds-flow{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ds-dock-stage{position:relative}
+body:has(#f-menu:checked) .ds-dock-stage{z-index:61}
+body:has(#f-menu:checked),body:has(#f-academy:checked),body:has(#f-player:checked),body:has(#f-test:checked),body:has(#f-plan:checked){overflow:hidden}
+
+/* the plus: one 62px target that keeps its halo while it turns into an X */
+.ds-dock-plus{position:relative;flex:0 0 62px;width:62px;height:62px;align-self:center;transform:translateY(-26px);border-radius:50%;animation:ds-halo 2800ms ease-in-out infinite}
+.ds-plus{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--rm-lime);border:4px solid var(--rm-card);color:var(--rm-ink);cursor:pointer;transition:opacity 180ms var(--ds-ease),transform 280ms var(--ds-ease)}
+.ds-plus svg{width:26px;height:26px}
+.ds-plus-close{opacity:0;pointer-events:none;transform:rotate(-90deg) scale(.8)}
+body:has(#f-menu:checked) .ds-plus-open{opacity:0;pointer-events:none;transform:rotate(90deg) scale(.8)}
+body:has(#f-menu:checked) .ds-plus-close{opacity:1;pointer-events:auto;transform:none}
+
+/* the sheet of create options, rising from the bar */
+.ds-create-scrim{position:fixed;inset:0;z-index:2;background:rgba(17,17,17,.20);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;cursor:pointer;transition:opacity 200ms var(--ds-ease),visibility 0s var(--ds-t)}
+body:has(#f-menu:checked) .ds-create-scrim{opacity:1;visibility:visible;transition:opacity 200ms var(--ds-ease),visibility 0s}
+.ds-dock{position:relative;z-index:4}
+.ds-create-sheet{position:absolute;left:0;right:0;bottom:calc(100% + 14px);z-index:5;display:grid;gap:2px;padding:8px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow);opacity:0;visibility:hidden;transform:translateY(12px) scale(.98);transform-origin:bottom center;transition:opacity 200ms var(--ds-ease),transform var(--ds-t) var(--ds-ease),visibility 0s var(--ds-t)}
+body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transform:none;transition:opacity 200ms var(--ds-ease),transform var(--ds-t) var(--ds-ease),visibility 0s}
+.ds-create-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border-radius:14px;cursor:pointer;color:var(--rm-ink);text-transform:none!important;letter-spacing:0;transition:background-color 160ms var(--ds-ease)}
+.ds-create-row:hover{background:var(--rm-fill)}
+.ds-create-ico{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;border-radius:10px;background:var(--rm-fill);color:var(--rm-ink)}
+.ds-create-ico svg{width:17px;height:17px}
+.ds-create-label{flex:1 1 auto;font-size:15px;font-weight:600}
+.ds-create-chev{width:16px;height:16px;flex:0 0 auto;opacity:.45}
+
+/* the dialog the options open */
 .ds-pop-open{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-ink);color:var(--rm-card);font-size:14px;font-weight:600;cursor:pointer;transition:transform 140ms var(--ds-ease),box-shadow 200ms var(--ds-ease)}
 .ds-pop-open:hover{transform:translateY(-1px);box-shadow:var(--rm-shadow-soft)}
 .ds-pop-open:active{transform:translateY(1px) scale(.985)}
-.ds-pop-layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;visibility:hidden;opacity:0;transition:opacity 200ms var(--ds-ease),visibility 0s 280ms}
-#ds-pop:checked ~ .ds-pop-layer{visibility:visible;opacity:1;transition:opacity 200ms var(--ds-ease),visibility 0s}
+.ds-pop-layer{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px;visibility:hidden;opacity:0;transition:opacity 200ms var(--ds-ease),visibility 0s var(--ds-t)}
+:is(body:has(#f-academy:checked),body:has(#f-player:checked),body:has(#f-test:checked),body:has(#f-plan:checked)) .ds-pop-layer{visibility:visible;opacity:1;transition:opacity 200ms var(--ds-ease),visibility 0s}
 .ds-scrim{position:absolute;inset:0;background:rgba(17,17,17,.30);backdrop-filter:blur(10px) saturate(.92);-webkit-backdrop-filter:blur(10px) saturate(.92);cursor:pointer}
 .ds-pop-panel{position:relative;width:min(380px,calc(100% - 40px));max-height:calc(100dvh - 48px);overflow:auto;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow);padding:20px;transform:translateY(14px) scale(.97);opacity:0;transition:transform var(--ds-t) var(--ds-ease),opacity 200ms var(--ds-ease)}
-#ds-pop:checked ~ .ds-pop-layer .ds-pop-panel{transform:none;opacity:1}
+:is(body:has(#f-academy:checked),body:has(#f-player:checked),body:has(#f-test:checked),body:has(#f-plan:checked)) .ds-pop-panel{transform:none;opacity:1}
 .ds-pop-head{display:flex;align-items:flex-start;gap:12px}
 .ds-pop-head h3{margin:0;font-size:20px;line-height:1.25;flex:1 1 auto;text-transform:none;letter-spacing:0}
 .ds-pop-head p{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--rm-ink-soft)}
+.ds-pop-copy{display:none}
+:is(body:has(#f-academy:checked) #copy-academy,body:has(#f-player:checked) #copy-player,body:has(#f-test:checked) #copy-test,body:has(#f-plan:checked) #copy-plan){display:block}
 .ds-pop-close{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:-6px -6px 0 0;border:1px solid var(--rm-ink);border-radius:50%;background:var(--rm-card);color:var(--rm-ink);cursor:pointer;transition:transform 140ms var(--ds-ease),background-color 160ms var(--ds-ease)}
 .ds-pop-close:hover{background:var(--rm-fill)}
 .ds-pop-close:active{transform:scale(.94)}
 .ds-pop-close svg{width:18px;height:18px}
 .ds-pop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .ds-pop-actions>*{text-transform:none!important;letter-spacing:0;white-space:nowrap}
-body:has(#ds-pop:checked){overflow:hidden}
+@media (prefers-reduced-motion: reduce){.ds-dock-plus{animation:none;box-shadow:0 8px 20px rgba(17,17,17,.28),0 0 18px 4px rgba(215,255,53,.40)}}
 </style></head>
 <body class="tb-shell app-shell" style="display:block;background:var(--rm-page)">
 <main class="ds-wrap">
@@ -2721,24 +2752,40 @@ body:has(#ds-pop:checked){overflow:hidden}
  <section class="ds-block" id="chips"><header class="ds-block-head"><h2>Chips and status</h2><p class="ds-rule"><b>Rule:</b> A chip always carries its word, so colour is never the only signal. Green is live or paid, amber is pending, red is stopped.</p></header><div class="ds-demo"><div class="ds-row"><span class="ui-chip green">Live</span><span class="ui-chip amber">Pending approval</span><span class="ui-chip red">Switched off</span><span class="ui-chip">Draft</span></div></div></section>
  <section class="ds-block" id="empty"><header class="ds-block-head"><h2>Empty state</h2><p class="ds-rule"><b>Rule:</b> An empty section says so in the design language. It never renders a bare gap.</p></header><div class="ds-demo"><div class="ap-empty"><h3>No academies yet</h3><p>Create one above, or approve a registration from the partner portal.</p></div></div></section>
  <section class="ds-block" id="head"><header class="ds-block-head"><h2>Page head</h2><p class="ds-rule"><b>Rule:</b> One page title, one lead line, actions on the right. The title is 34 at every width; the italic accent is one word, and a one-word title stays ink.</p></header><div class="ds-demo"><header class="ap-head"><div><div class="eyebrow">SUPERADMIN / ACADEMIES</div><h1>Every <em class="ap-em">academy</em></h1><p>Every academy on the platform. Open one to edit it or manage its subscription.</p></div><div class="ap-actions"><button class="button primary">Primary</button></div></header></div></section>
- <section class="ds-block" id="dock"><header class="ds-block-head"><h2>Dock</h2><p class="ds-rule"><b>Rule:</b> Four items with an icon over a one-word label, and a raised centre action that sits proud of the pill with a white ring. The plus carries the one accent on the screen, and its halo breathes: one colour, never a status, still under reduced motion.</p></header><div class="ds-demo"><nav class="ds-dock" aria-label="Example shortcuts"><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="ds-dock-word">home</span></button><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg></span><span class="ds-dock-word">players</span></button><button class="ds-dock-centre" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="m9 13 2 2 4-4"/></svg></span><span class="ds-dock-word">tests</span></button><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 18h3"/></svg></span><span class="ds-dock-word">plans</span></button></nav></div></section>
- <section class="ds-block" id="popup"><header class="ds-block-head"><h2>Popup</h2><p class="ds-rule"><b>Rule:</b> A popup arrives on the same 280ms curve as the sheet, rising 14px and settling from 97%. The scrim blurs what is behind it instead of only dimming, the close control is a 44px target, and tapping the blurred area closes it as well.</p></header><div class="ds-demo">
- <input type="checkbox" id="ds-pop" class="ds-toggle">
- <label for="ds-pop" class="ds-pop-open" role="button" tabindex="0" aria-controls="ds-pop-panel" aria-expanded="false"><span>Open popup</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
+ <section class="ds-block" id="dock"><header class="ds-block-head"><h2>Dock</h2><p class="ds-rule"><b>Rule:</b> Four items with an icon over a one-word label, and a raised centre action that sits proud of the pill with a white ring. The plus carries the one accent on the screen and its halo breathes; tapping it turns it into an X and raises the create options above the bar.</p></header><div class="ds-demo">
+ <div class="ds-dock-stage">
+  <input type="radio" name="ds-flow" id="f-none" class="ds-flow" checked aria-label="Nothing open">
+  <input type="radio" name="ds-flow" id="f-menu" class="ds-flow" aria-label="Create options">
+  <input type="radio" name="ds-flow" id="f-academy" class="ds-flow" aria-label="New academy">
+  <input type="radio" name="ds-flow" id="f-player" class="ds-flow" aria-label="New player">
+  <input type="radio" name="ds-flow" id="f-test" class="ds-flow" aria-label="New test">
+  <input type="radio" name="ds-flow" id="f-plan" class="ds-flow" aria-label="New plan">
+  <nav class="ds-dock" aria-label="Example shortcuts"><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg></span><span class="ds-dock-word">home</span></button><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg></span><span class="ds-dock-word">players</span></button><span class="ds-dock-plus">
+   <label for="f-menu" class="ds-plus ds-plus-open" role="button" tabindex="0" aria-label="Create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></label>
+   <label for="f-none" class="ds-plus ds-plus-close" role="button" tabindex="0" aria-label="Close the create options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></label>
+  </span><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="m9 13 2 2 4-4"/></svg></span><span class="ds-dock-word">tests</span></button><button><span class="ds-dock-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3M8 18h3"/></svg></span><span class="ds-dock-word">plans</span></button></nav>
+  <label for="f-none" class="ds-create-scrim" aria-label="Close the create options"></label>
+  <div class="ds-create-sheet" role="menu" aria-label="Create"><label for="f-academy" class="ds-create-row" role="menuitem" tabindex="0"><span class="ds-create-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 8l9 4 9-4z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></span><span class="ds-create-label">New academy</span><span class="ds-create-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label><label for="f-player" class="ds-create-row" role="menuitem" tabindex="0"><span class="ds-create-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/><path d="M18 4v4M16 6h4"/></svg></span><span class="ds-create-label">New player</span><span class="ds-create-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label><label for="f-test" class="ds-create-row" role="menuitem" tabindex="0"><span class="ds-create-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v3H9z"/><path d="m9 13 2 2 4-4"/></svg></span><span class="ds-create-label">New test</span><span class="ds-create-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label><label for="f-plan" class="ds-create-row" role="menuitem" tabindex="0"><span class="ds-create-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3M13 14h3"/></svg></span><span class="ds-create-label">New plan</span><span class="ds-create-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></label></div>
+ </div>
+ <p class="ds-note" style="margin:14px 0 0">Tap the plus: it turns into an X and the create options rise from the bar. Tap one and the panel opens with that option's title. Tapping the blur or the X closes it. No JavaScript anywhere on this page.</p>
+</div></section>
+ <section class="ds-block" id="popup"><header class="ds-block-head"><h2>Popup</h2><p class="ds-rule"><b>Rule:</b> A popup arrives on the same 280ms curve as the sheet, rising 14px and settling from 97%. The scrim blurs what is behind it instead of only dimming, the close control is a 44px target, and tapping the blurred area closes it. This is the same panel the dock's plus opens: the title is whichever option you chose.</p></header><div class="ds-demo">
+ <label for="f-academy" class="ds-pop-open" role="button" tabindex="0"><span>Open the popup</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
  <div class="ds-pop-layer">
-  <label for="ds-pop" class="ds-scrim" aria-label="Close the popup"></label>
-  <div class="ds-pop-panel" id="ds-pop-panel" role="dialog" aria-modal="true" aria-labelledby="ds-pop-title">
+  <label for="f-none" class="ds-scrim" aria-label="Close the popup"></label>
+  <div class="ds-pop-panel" role="dialog" aria-modal="true" aria-label="Create">
    <div class="ds-pop-head">
     <div>
-     <h3 id="ds-pop-title">Add an academy</h3>
-     <p>Name, sport and the plan it starts on. You can change any of it later from the academy's own page.</p>
+     <div class="ds-pop-copy" id="copy-academy"><h3>Add an academy</h3><p>Name, sport and the plan it starts on. You can change any of it later from the academy's own page.</p></div>
+     <div class="ds-pop-copy" id="copy-player"><h3>Add a player</h3><p>Name, date of birth and the academy the player belongs to. Invite the family once the player is saved.</p></div>
+     <div class="ds-pop-copy" id="copy-test"><h3>New test</h3><p>Pick the squad, the test and the date. Players see it on their own screen the moment it is saved.</p></div>
+     <div class="ds-pop-copy" id="copy-plan"><h3>New plan</h3><p>Name the plan, set the price and choose what it includes. Existing subscriptions keep the plan they are on.</p></div>
     </div>
-    <label for="ds-pop" class="ds-pop-close" role="button" tabindex="0" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></label>
+    <label for="f-none" class="ds-pop-close" role="button" tabindex="0" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></label>
    </div>
-   <div class="ds-pop-actions"><label for="ds-pop" class="live-secondary" role="button" tabindex="0">Cancel</label><button class="button primary">Save</button></div>
+   <div class="ds-pop-actions"><label for="f-none" class="live-secondary" role="button" tabindex="0">Cancel</label><button class="button primary">Save</button></div>
   </div>
  </div>
- <p class="ds-note" style="margin:14px 0 0">Tap the button: the page behind it blurs and dims, the panel rises into place, and the X or the blurred area closes it. Still no JavaScript on this page.</p>
 </div></section>
  <section class="ds-block" id="scroll"><header class="ds-block-head"><h2>Scroll and motion</h2><p class="ds-rule"><b>Rule:</b> One duration and one curve: 280ms on cubic-bezier(.2,.8,.2,1). A press is faster at 140ms because a press has to feel immediate. A sheet scrolls inside itself, cards arrive as they come into view, and everything stops when the reader asks for reduced motion.</p></header><div class="ds-demo"><div class="ds-scroll"><p>Row 1 inside a scrolling region</p><p>Row 2 inside a scrolling region</p><p>Row 3 inside a scrolling region</p><p>Row 4 inside a scrolling region</p><p>Row 5 inside a scrolling region</p><p>Row 6 inside a scrolling region</p><p>Row 7 inside a scrolling region</p><p>Row 8 inside a scrolling region</p><p>Row 9 inside a scrolling region</p><p>Row 10 inside a scrolling region</p><p>Row 11 inside a scrolling region</p><p>Row 12 inside a scrolling region</p></div>
  <div class="ds-motion">This block rises 8px in 280ms when the page loads.</div>
