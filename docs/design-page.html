@@ -2759,10 +2759,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--ur-ivo
 .ds-umpire-btn:active{transform:scale(.97)}
 .ds-umpire-btn.is-point{background:var(--ur-lime);color:var(--rm-ink);border-color:var(--ur-lime)}
 .ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;font-weight:600;border-color:var(--rm-ink);color:var(--rm-ink)}
-.ds-scorecard{display:grid;gap:8px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
-.ds-scorecard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
-.ds-scorecard-row span:last-child{font-family:var(--ur-mono);font-size:14px}
-.ds-scorecard-note{margin:0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-scorecard{display:grid;gap:0;padding:14px 16px 12px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);overflow:hidden}
+.ds-scorecard .ds-tcard-head{padding-bottom:10px;border-bottom:1px solid var(--rm-ink)}
+.ds-scorecard-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0;font-size:15px;font-weight:700;color:var(--rm-ink)}
+.ds-scorecard-row + .ds-scorecard-row{border-top:1px solid var(--rm-line)}
+.ds-scorecard-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-scorecard-row span:last-child{font-family:var(--ur-mono);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ds-scorecard-row.is-lead{background:var(--ur-lime);margin:0 -16px;padding:10px 16px;border-top:0}
+.ds-scorecard-row.is-lead span:first-child{font-weight:800}
+.ds-scorecard-note{margin:10px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+@media (max-width:420px){.ds-scorecard{padding:12px 14px 10px}.ds-scorecard-row.is-lead{margin:0 -14px;padding:10px 14px}}
 /* the group table: rows settle in, a moved row carries its rank change */
 .ds-gtable{display:grid;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
 .ds-grow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--rm-line)}
@@ -2828,21 +2834,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--ur-ivo
 .ds-sc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(17,17,17,.2)}
 .ds-sc-round{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink)}
 .ds-sc-total{font-family:var(--ur-cond);font-size:24px;line-height:1;letter-spacing:.01em;color:var(--rm-ink);font-variant-numeric:tabular-nums}
-.ds-sc-grid{display:grid;grid-template-columns:14px 26px minmax(0,1fr) 22px repeat(var(--g,0),minmax(0,1fr));column-gap:8px;align-items:center}
-.ds-sc-grid--plain{grid-template-columns:14px 26px minmax(0,1fr) 22px}
-.ds-sc-prow{display:contents}
-.ds-sc-prow>*{padding:10px 0;border-bottom:1px solid rgba(17,17,17,.12)}
-.ds-sc-prow .ds-g{font-family:var(--ur-mono);font-style:normal;font-size:13px;text-align:right;color:var(--rm-ink);font-variant-numeric:tabular-nums;font-weight:600}
-.ds-sc-prow .ds-g.is-blank{color:transparent}
-.ds-sc-prow .ds-g.is-pending{color:var(--ur-cobalt)}
-.ds-sc-prow .ds-seed{font-family:var(--ur-mono);font-style:normal;font-size:11px;color:var(--rm-ink);letter-spacing:.02em}
-.ds-sc-prow .ds-flag{align-self:center;padding:0;border-bottom:0}
-.ds-sc-prow .ds-sc-tick{border-bottom:0;align-self:center}
-.ds-sc-prow:last-child{border-bottom:0}
-.ds-sc-prow b{border-bottom:1px solid rgba(17,17,17,.12);font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rm-ink)}
-.ds-sc-prow.is-win b{font-weight:800}
 .ds-sc-tick{font-family:var(--ur-mono);font-size:12px;color:var(--ur-cobalt);line-height:1}
-.ds-sc-prow.is-win .ds-flag{border-color:var(--rm-ink);color:var(--rm-ink)}
 
 .ds-sc-card .ds-flag{height:14px}
 
@@ -4109,14 +4101,14 @@ html{scroll-behavior:smooth}
    <div class="ds-demo-grid">
     <div class="ds-scorecard">
      <div class="ds-tcard-head"><span class="ds-tnum">SF 1 · game 2</span><span class="ds-st ds-st--live">Live</span></div>
-     <div class="ds-scorecard-row"><span>Northgate</span><span>21 · 18 · 11</span></div>
+     <div class="ds-scorecard-row is-lead"><span>Northgate</span><span>21 · 18 · 11</span></div>
      <div class="ds-scorecard-row"><span>Hillcrest</span><span>18 · 21 · 9</span></div>
      <p class="ds-scorecard-note">Games 2-1 · 14 minutes on court</p>
     </div>
     <div class="ds-scorecard">
      <div class="ds-tcard-head"><span class="ds-tnum">QF 2 · court 3</span><span class="ds-st ds-st--done">Done</span></div>
      <div class="ds-scorecard-row"><span>St. Anne's</span><span>18 · 15</span></div>
-     <div class="ds-scorecard-row"><span>Hillcrest</span><span>21 · 21</span></div>
+     <div class="ds-scorecard-row is-lead"><span>Hillcrest</span><span>21 · 21</span></div>
      <p class="ds-scorecard-note">Hillcrest in two games · 22 minutes</p>
     </div>
    </div>
@@ -4218,7 +4210,7 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 1 · full time</p><h3 class="ds-sc-title">Aarav Menon <i>beat</i> Dev Reddy</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · full time</p><h3 class="ds-sc-title">Quarter-final <i>1</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 1 · best of seven</p>
@@ -4228,7 +4220,7 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 2 · full time</p><h3 class="ds-sc-title">Meera Iyer <i>beat</i> Riya Nair</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · full time</p><h3 class="ds-sc-title">Quarter-final <i>2</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 2 · best of seven</p>
@@ -4238,7 +4230,7 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 3 · full time</p><h3 class="ds-sc-title">Kabir Shah <i>beat</i> Ananya Rao</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · full time</p><h3 class="ds-sc-title">Quarter-final <i>3</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 3 · best of seven</p>
@@ -4248,7 +4240,7 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 4 · full time</p><h3 class="ds-sc-title">Tara Pillai <i>beat</i> Ishan Verma</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · full time</p><h3 class="ds-sc-title">Quarter-final <i>4</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 1 · best of seven</p>
@@ -4258,7 +4250,7 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Semi-final 1 · on court now</p><h3 class="ds-sc-title">Aarav Menon <i>v</i> Meera Iyer</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · on court now</p><h3 class="ds-sc-title">Semi-final <i>1</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 14:00 · Court 2 · best of seven</p>
@@ -4268,11 +4260,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Semi-final 2 · not started</p><h3 class="ds-sc-title">Kabir Shah <i>v</i> Tara Pillai</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · not started</p><h3 class="ds-sc-title">Semi-final <i>2</i></h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 14:50 · Court 3 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 2 · court 3</span><span class="ds-sc-total">—</span></div><div class="ds-sc-prow"><b>Kabir Shah</b></div><div class="ds-sc-prow"><b>Tara Pillai</b></div><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 2 · court 3</span><span class="ds-sc-total">—</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Kabir Shah</span><span class="ds-loc2">(Deccan TT Academy, Hyderabad, TS)</span></td><td class="n">—</td></tr><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Tara Pillai</span><span class="ds-loc2">(Thiruvananthapuram TT Academy, Thiruvananthapuram, KL)</span></td><td class="n">—</td></tr></tbody></table><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -4280,11 +4272,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Final · not started</p><h3 class="ds-sc-title">Winner SF 1 <i>v</i> Winner SF 2</h3></div>
+    <div><p class="ds-sc-kicker">Winter cup · not started</p><h3 class="ds-sc-title">Final</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 16:30 · Court 1 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">final · court 1</span><span class="ds-sc-total">—</span></div><div class="ds-sc-prow"><b>Winner SF 1</b></div><div class="ds-sc-prow"><b>Winner SF 2</b></div><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">final · court 1</span><span class="ds-sc-total">—</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Winner SF 1</span></td><td class="n">—</td></tr><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Winner SF 2</span></td><td class="n">—</td></tr></tbody></table><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
