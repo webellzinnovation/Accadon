@@ -37,7 +37,12 @@ export const SURFACES:Surface[]=[
  {id:'workspace:officiating',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:progress',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:activity',component:'src/LiveWorkspace.tsx',design:'kit'},
- {id:'parent:workspace',component:'src/ParentWorkspace.tsx',design:'legacy'},
+ {id:'parent:overview',component:'src/ParentWorkspace.tsx',design:'kit'},
+ {id:'parent:profile',component:'src/ParentWorkspace.tsx',design:'kit'},
+ {id:'parent:children',component:'src/ParentWorkspace.tsx',design:'kit'},
+ {id:'parent:tournaments',component:'src/ParentWorkspace.tsx',design:'kit'},
+ {id:'parent:academies',component:'src/ParentWorkspace.tsx',design:'kit'},
+ {id:'parent:umpiring',component:'src/ParentWorkspace.tsx',design:'kit'},
  /* Public and tournament-run surfaces, converting in this order: home first,
    then the tournament list, the public tournament page, the academy site, the
    inquiry, the partner register and onboarding. The old stylesheets only match
