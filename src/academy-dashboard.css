@@ -175,7 +175,7 @@
 .ap-days{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 .ap-days-label{font-size:var(--text-label);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#111111}
 .ap-days button{min-height:var(--control-sm);padding:0 var(--space-3);border:1px solid var(--surface-line);background:var(--surface-card);border-radius:var(--radius-control);font-size:var(--text-label);font-weight:600;color:#111111;cursor:pointer}
-.ap-days button[aria-pressed=true]{background:var(--brand-deep);border-color:var(--brand-deep);color:var(--palette-fff)}
+.ap-days button[aria-pressed=true]{background:var(--brand-deep);border-color:var(--brand-deep);color:var(--rm-card)}
 .ap-toggle-view button{display:inline-flex;align-items:center;gap:6px}
 .ap-toggle-view .kit-icon-art{width:14px;height:14px}
 .ap-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:var(--space-3)}
@@ -188,8 +188,8 @@
    four sides, soft at rest and stronger on hover. It is only on a paused card,
    so an active or paid card carries no glow at all and the state means
    something. */
-.ap-tile.is-paused{box-shadow:0 0 14px 1px var(--palette-e8b96f),var(--shadow-card)}
-.ap-tile.is-paused:hover{box-shadow:0 0 22px 3px var(--palette-b87540),var(--shadow-card)}
+.ap-tile.is-paused{box-shadow:0 0 14px 1px var(--rm-lime-pale),var(--shadow-card)}
+.ap-tile.is-paused:hover{box-shadow:0 0 22px 3px var(--rm-ink),var(--shadow-card)}
 .ap-tile>*{position:relative}
 .ap-tile-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-2);align-items:center;min-width:0}
 .ap-tile-name{font-size:var(--text-small);font-weight:700;color:var(--ink-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -225,8 +225,8 @@
 .ap-list-head{letter-spacing:.04em}
 .ap-list-row{position:relative;border-bottom:1px solid var(--surface-row)}
 .ap-list-row:last-child{border-bottom:0}
-.ap-list-row.is-paused{box-shadow:0 0 14px 1px var(--palette-e8b96f)}
-.ap-list-row.is-paused:hover{box-shadow:0 0 22px 3px var(--palette-b87540)}
+.ap-list-row.is-paused{box-shadow:0 0 14px 1px var(--rm-lime-pale)}
+.ap-list-row.is-paused:hover{box-shadow:0 0 22px 3px var(--rm-ink)}
 .ap-list-row>*{position:relative}
 .ap-cell-player{display:flex;flex-direction:row;align-items:center;gap:var(--space-2);min-width:0}
 .ap-cell-player>div{min-width:0}

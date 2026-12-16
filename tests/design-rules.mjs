@@ -67,6 +67,19 @@ for(const f of tsx){
   add('chip-without-text',f,m[0].slice(0,60));
  }
 }
+// 8. The old palette may not be referenced from the kit. --palette-* is the
+//    pre-restyle colour set; a kit rule that reaches for it drags purple back in.
+for(const f of ['src/roam-theme.css','src/academy-dashboard.css','src/academy-dashboard-v2.css','src/kit-v2.css','src/kit-workspace.css','src/shell-topbar.css','src/kit-motion.css','src/design-system.css','src/app-theme.css','src/dark-theme.css','src/glass-theme.css','src/styles.css','src/wizard.css','src/public-brand.css','src/overview-concept.css','src/workspace-shell-mobile.css','src/concept-dashboard.css','src/live-index.css','src/tournament-workspace.css']){
+ const n=(read(f).match(/var\(--palette-/g)||[]).length;
+ if(n)add('old-palette-in-kit',f,`${n} var(--palette-*) reference${n>1?'s':''}`);
+}
+// 9. Focus states are outlines, so a colour scan that only reads border and
+//    background misses them: a kit outline may not be an old palette colour.
+for(const f of ['src/roam-theme.css','src/academy-dashboard.css','src/academy-dashboard-v2.css','src/kit-v2.css','src/kit-workspace.css','src/shell-topbar.css','src/kit-motion.css','src/design-system.css']){
+ for(const m of read(f).matchAll(/outline[^;{}]*:\s*([^;}]+)/g)){
+  if(/var\(--palette-|#a57bc8|#9a6cbd|#c7b6dd/i.test(m[1]))add('old-palette-outline',f,m[1].trim().slice(0,40));
+ }
+}
 /* The ratchet. tests/design-rules.baseline.json holds the violations that existed
    when the check was wired into the build, keyed rule + file with a count. The build
    fails only on violations NOT in it, so a converted page cannot drift back and

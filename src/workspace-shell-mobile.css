@@ -9,7 +9,7 @@
  .live-menu-toggle{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:100%;min-height:44px;padding:10px 16px;border-radius:12px;
-  background:rgba(255,255,255,.14);border:1px solid var(--palette-644681);
+  background:rgba(255,255,255,.14);border:1px solid var(--rm-ink-soft);
   color:var(--brand-tint);font-size:15px;font-weight:700;cursor:pointer;
  }
  .live-menu-toggle:hover{border-color:var(--lime);color:var(--lime)}

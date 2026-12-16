@@ -44,7 +44,7 @@
 .kv-stack{display:flex;align-items:center}
 .kv-stack .tb-avatar{border:2px solid var(--surface-card);margin-left:-8px}
 .kv-stack .tb-avatar:first-child{margin-left:0}
-.kv-more{background:var(--brand-deep);color:var(--palette-fff)}
+.kv-more{background:var(--brand-deep);color:var(--rm-card)}
 .kv-surfaces{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 .kv-surfaces .dx-card p{margin:var(--space-2) 0 0}
 @media (max-width:900px){.kv-two,.kv-surfaces{grid-template-columns:1fr}.kv-head{padding:var(--space-4)}}

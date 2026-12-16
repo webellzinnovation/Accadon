@@ -72,19 +72,19 @@
 .dx-seg-track i{display:block;height:100%;background:var(--brand-purple)}
 .dx-seg-track.is-renew i{background:var(--brand-deep)}
 .dx-seg-track.is-over i{background:var(--danger-ink)}
-.dx-navy{background:var(--brand-deep);border-radius:var(--radius-card);padding:var(--space-3);color:var(--palette-fff);box-shadow:var(--shadow-card);min-width:0}
+.dx-navy{background:var(--brand-deep);border-radius:var(--radius-card);padding:var(--space-3);color:var(--rm-card);box-shadow:var(--shadow-card);min-width:0}
 .dx-navy header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2)}
-.dx-navy h2{color:var(--palette-fff)}
-.dx-navy header b{font-size:var(--text-label);background:var(--palette-ffffff24);border-radius:var(--radius-chip);padding:2px var(--space-2)}
+.dx-navy h2{color:var(--rm-card)}
+.dx-navy header b{font-size:var(--text-label);background:rgba(255,255,255,.14);border-radius:var(--radius-chip);padding:2px var(--space-2)}
 .dx-navy ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
 .dx-navy li{display:flex;align-items:center;gap:var(--space-2);min-width:0}
-.dx-navy-dot{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--brand-purple);color:var(--palette-fff);display:flex;align-items:center;justify-content:center}
+.dx-navy-dot{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--brand-purple);color:var(--rm-card);display:flex;align-items:center;justify-content:center}
 .dx-navy-dot.is-danger{background:var(--danger-ink)}
 .dx-navy-dot.is-pending{background:var(--pending-ink)}
 .dx-navy-dot.is-ok{background:var(--ok-ink)}
 .dx-navy-dot .kit-icon-art{width:13px;height:13px}
-.dx-navy li b{display:block;font-size:var(--text-label);color:var(--palette-fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dx-navy li small{display:block;font-size:var(--text-label);color:var(--palette-ffffffb3)}
+.dx-navy li b{display:block;font-size:var(--text-label);color:var(--rm-card);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx-navy li small{display:block;font-size:var(--text-label);color:rgba(255,255,255,.70)}
 .dx-week header{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-2)}
 .dx-week header small{font-size:var(--text-label);color:#111111}
 .dx-week-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
