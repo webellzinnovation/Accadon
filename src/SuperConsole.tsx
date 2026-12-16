@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {AppDialog} from './AppDialog';
 import {plural} from './plural';
 import {KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
@@ -13,6 +14,39 @@ type Plan={id:string;name:string;monthly_price_inr:number;limits:{students?:numb
 type Subscription={status:string;tournaments_credit:number;started_at:string;plan_id:string;plan_name:string;monthly_price_inr:number;limits:Plan['limits']}|null;
 const views=[['dashboard','Dashboard'],['overview','Overview'],['academies','Academies'],['plans','Plans & subscriptions'],['tournaments','Tournaments'],['users','Users & roles'],['account','My account']] as const;
 const statusChip=(s:string)=>'ui-chip '+(s==='active'||s==='published'?'green':s==='cancelled'||s==='past_due'?'red':'amber');
+
+/* One form for adding a plan and for editing one, because the card knows more
+   about a plan than the old price-only prompt did: if the card can show it, the
+   form has to be able to edit it. Feature lines are a list, since the card
+   renders them as separate bullets. */
+function PlanForm({initial,onSubmit,busy}:{initial:Plan|null;onSubmit:(v:Record<string,unknown>)=>void;busy:boolean}){
+ const l=(initial?.limits||{}) as {students?:number|null;staff_seats?:number|null;website?:boolean;custom_domain?:boolean;features?:string[]};
+ const [features,setFeatures]=useState<string[]>(Array.isArray(l.features)?l.features:[]);
+ return <form className="tf plan-form" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);
+  const num=(k:string)=>{const v=String(f.get(k)||'').trim();return v===''?null:Number(v)};
+  const limits:Record<string,unknown>={students:num('students'),staff_seats:num('staff_seats'),gst_percent:18,website:f.get('website')==='on',custom_domain:f.get('custom_domain')==='on'};
+  const clean=features.map(x=>x.trim()).filter(Boolean);
+  if(clean.length||Array.isArray(l.features))limits.features=clean;
+  onSubmit({...(initial?{}:{id:String(f.get('id')||'').trim()}),name:String(f.get('name')||'').trim(),monthly_price_inr:Number(f.get('monthly_price_inr')),sort:Number(f.get('sort')||0),limits});}}>
+  <label>Plan id (stable slug)<input name="id" required pattern="[a-z0-9-]{2,40}" defaultValue={initial?.id||''} readOnly={!!initial} placeholder="academy-plus"/></label>
+  <label>Name<input name="name" required minLength={2} maxLength={60} defaultValue={initial?.name||''}/></label>
+  <label>Monthly price (INR)<input name="monthly_price_inr" type="number" min={0} required defaultValue={initial?.monthly_price_inr??0}/></label>
+  <label>Players included (blank = unlimited)<input name="students" type="number" min={1} defaultValue={l.students??''}/></label>
+  <label>Staff seats (blank = unlimited)<input name="staff_seats" type="number" min={0} defaultValue={l.staff_seats??''}/></label>
+  <label>Sort order<input name="sort" type="number" min={0} max={999} defaultValue={initial?.sort??0}/></label>
+  <label className="live-checkbox"><input type="checkbox" name="website" defaultChecked={!!l.website}/>Website builder included</label>
+  <label className="live-checkbox"><input type="checkbox" name="custom_domain" defaultChecked={!!l.custom_domain}/>Custom domain allowed</label>
+  <fieldset className="plan-features"><legend>Feature lines</legend>
+   {features.map((f,i)=><div className="plan-feature-row" key={i}>
+    <input value={f} onChange={e=>setFeatures(v=>v.map((x,j)=>j===i?e.target.value:x))} placeholder="What this plan includes" aria-label={'Feature '+(i+1)}/>
+    <button type="button" className="live-secondary" aria-label={'Remove feature '+(i+1)} onClick={()=>setFeatures(v=>v.filter((_,j)=>j!==i))}>Remove</button>
+   </div>)}
+   <button type="button" className="live-secondary" onClick={()=>setFeatures(v=>[...v,''])}>+ Add feature line</button>
+  </fieldset>
+  <div className="live-form-actions"><button className="button primary" disabled={busy}>{busy?'Saving…':(initial?'Save plan':'Create plan')}</button></div>
+ </form>;
+}
+
 export function planSummary(p:Plan){const l=p.limits||{};return [l.students==null?'Unlimited students':l.students+' students','Unlimited tournaments',l.website?'Website':'No website',l.custom_domain?'Custom domain':'No custom domain',l.staff_seats==null?'Unlimited staff':l.staff_seats+' staff seats'].join(' · ')}
 export function SubscriptionCard({sub,used,studentsUsed}:{sub:Subscription;used?:number;studentsUsed?:number}){
  if(!sub)return <p className="live-muted">No subscription yet. Assign a plan below.</p>;
@@ -24,6 +58,7 @@ export function SuperConsole({user,signOut}:{user:User;signOut:()=>Promise<void>
  const [selected,setSelected]=useState<string|null>(null),[detail,setDetail]=useState<{academy:Academy;staff:User[];counts:{tournaments:number;entries:number;members:number};subscription:Subscription;activity:{action:string;created_at:string;display_name:string}[]}|null>(null);
  const [roleFilter,setRoleFilter]=useState(''),[academyFilter,setAcademyFilter]=useState(''),[query,setQuery]=useState('');
  const [planEdit,setPlanEdit]=useState<string|null>(null);
+ const [planForm,setPlanForm]=useState<{mode:'new'}|{mode:'edit';plan:Plan}|null>(null);
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function load(){await run(async()=>{
   const [ov,acs,pls,ts]=await Promise.all([api('/console/overview'),api('/academies'),api('/console/plans'),api('/tournaments')]);
@@ -50,9 +85,15 @@ export function SuperConsole({user,signOut}:{user:User;signOut:()=>Promise<void>
  <form onSubmit={e=>{e.preventDefault();const v=formValues(e);void run(async()=>{await api(`/console/academies/${detail.academy.id}/subscription`,'PUT',{plan_id:v.plan_id,status:v.status,notes:v.notes||undefined});await load();setNotice('Subscription saved.')})}}><KitFormSelect label="Plan" name="plan_id" defaultValue={detail.subscription?.plan_id||'free'} options={plans.filter(p=>p.active).map(p=>({value:p.id,label:p.name+' · ₹'+p.monthly_price_inr+'/mo'}))}/><KitFormSelect label="Status" name="status" defaultValue={detail.subscription?.status||'trial'} options={['trial','active','past_due','cancelled']}/><label>Notes<input name="notes" maxLength={500} defaultValue=""/></label><button className="button primary" disabled={busy}>Save subscription</button></form></section></div>
  <section className="live-form-card live-wide-form"><h2>Staff</h2><div className="live-record-grid">{detail.staff.map(s=><article className="live-record" key={s.id}><span className={'ui-chip '+(s.active?'green':'red')}>{s.active?'Active':'Disabled'}</span><h3>{s.display_name}</h3><p>{s.email}</p><b>{s.role}</b></article>)}</div></section>
  <section className="live-form-card live-wide-form"><h2>Recent activity</h2>{!detail.activity.length?<p className="live-muted">No recorded actions for this academy yet.</p>:<ul className="console-activity">{detail.activity.map((e,i)=><li key={i}><b>{e.display_name}</b> {e.action.replaceAll('_',' ')} <small>{new Date(e.created_at).toLocaleString()}</small></li>)}</ul>}</section></>}
- {view==='plans'&&<><div className="live-page-heading"><div><div className="eyebrow">SUPERADMIN / PLANS</div><h1>Plans & subscriptions</h1><p>The packages academies subscribe to. Assign a plan to an academy from its detail page.</p></div></div>
- <div className="live-record-grid">{plans.map(p=><article className="live-record" key={p.id}><span className={'ui-chip '+(p.active?'green':'red')}>{p.active?'Sellable':'Hidden'}</span><h3>{p.name} · ₹{p.monthly_price_inr}/mo{p.monthly_price_inr>0?' + 18% GST':''}</h3><p>{planSummary(p)}</p><div className="live-record-actions"><button className="live-secondary" disabled={busy} onClick={()=>{const price=window.prompt(`Monthly price for ${p.name} (INR)`,String(p.monthly_price_inr));if(price===null)return;void run(async()=>{await api('/console/plans/'+p.id,'PATCH',{monthly_price_inr:Number(price)});await load();setNotice('Plan price updated.')})}}>Edit price</button><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/console/plans/'+p.id,'PATCH',{active:!p.active});await load()})}>{p.active?'Hide from new sales':'Make sellable'}</button></div></article>)}</div>
- <section className="live-form-card live-wide-form"><h2>Add a plan</h2><form onSubmit={e=>{e.preventDefault();const v=formValues(e);void run(async()=>{await api('/console/plans','POST',{id:v.id,name:v.name,monthly_price_inr:Number(v.monthly_price_inr),sort:Number(v.sort||plans.length),limits:{students:v.students===''?null:Number(v.students),gst_percent:18,website:v.website==='on',custom_domain:v.custom_domain==='on',staff_seats:v.staff_seats===''?null:Number(v.staff_seats)}});(e.target as HTMLFormElement).reset();await load();setNotice('Plan created. Assign it from an academy detail page.')})}}><label>Plan id (stable slug)<input name="id" required pattern="[a-z0-9-]{2,40}" placeholder="academy-plus"/></label><label>Name<input name="name" required minLength={2} maxLength={60}/></label><label>Monthly price (INR)<input name="monthly_price_inr" type="number" min={0} required/></label><label>Students (blank = unlimited)<input name="students" type="number" min={1}/></label><label>Staff seats (blank = unlimited)<input name="staff_seats" type="number" min={0}/></label><label>Sort order<input name="sort" type="number" min={0} max={999} defaultValue={plans.length}/></label><label className="live-checkbox"><input type="checkbox" name="website"/>Website builder included</label><label className="live-checkbox"><input type="checkbox" name="custom_domain"/>Custom domain allowed</label><button className="button primary" disabled={busy}>Create plan</button></form></section></>}
+ {view==='plans'&&<><div className="live-page-heading"><div><div className="eyebrow">SUPERADMIN / PLANS</div><h1>Plans & subscriptions</h1><p>The packages academies subscribe to. Assign a plan to an academy from its detail page.</p></div><button className="button primary" disabled={busy} onClick={()=>setPlanForm({mode:'new'})}>+ Add plan</button></div>
+ <div className="live-record-grid">{plans.map(p=><article className="live-record" key={p.id}><span className={'ui-chip '+(p.active?'green':'red')}>{p.active?'Sellable':'Hidden'}</span><h3>{p.name} · ₹{p.monthly_price_inr}/mo{p.monthly_price_inr>0?' + 18% GST':''}</h3><p>{planSummary(p)}</p>{Array.isArray((p.limits as {features?:string[]})?.features)&&((p.limits as {features?:string[]}).features||[]).length>0&&<ul className="plan-features-list">{((p.limits as {features?:string[]}).features||[]).map((f,i)=><li key={i}>{f}</li>)}</ul>}<div className="live-record-actions"><button className="live-secondary" disabled={busy} onClick={()=>setPlanForm({mode:'edit',plan:p})}>Edit plan</button><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/console/plans/'+p.id,'PATCH',{active:!p.active});await load()})}>{p.active?'Hide from new sales':'Make sellable'}</button></div></article>)}</div>
+ {planForm&&<AppDialog title={planForm.mode==='new'?'Add a plan':'Edit '+planForm.plan.name} onClose={()=>setPlanForm(null)}>
+  <PlanForm busy={busy} initial={planForm.mode==='edit'?planForm.plan:null} onSubmit={v=>void run(async()=>{
+   if(planForm.mode==='new'){await api('/console/plans','POST',v as Record<string,unknown>);setNotice('Plan created. Assign it from an academy detail page.')}
+   else{const {id:_,...patch}=v as Record<string,unknown>;await api('/console/plans/'+planForm.plan.id,'PATCH',patch);setNotice('Plan updated.')}
+   setPlanForm(null);await load();
+  })}/>
+ </AppDialog>}</>}
  {view==='tournaments'&&<><div className="live-page-heading"><div><div className="eyebrow">SUPERADMIN / OVERSIGHT</div><h1>Tournaments (read-only)</h1><p>Every tournament on the platform. Entries are reviewed by each academy's own staff, not here.</p></div></div>
  {!tournaments.length?<div className="live-empty"><h3>No tournaments yet</h3></div>:<div className="live-record-grid">{tournaments.map(t=><article className="live-record" key={t.id}><span className={statusChip(t.status)}>{t.status}</span><h3>{t.name}</h3><p>{t.academy_name}</p><dl><div><dt>Sport</dt><dd>{t.sport}</dd></div><div><dt>Start date</dt><dd>{t.starts_on?.slice(0,10)||'Not set'}</dd></div></dl></article>)}</div>}</>}
  {view==='users'&&<><div className="live-page-heading"><div><div className="eyebrow">SUPERADMIN / ACCOUNTS</div><h1>Users & roles</h1><p>Every account on the platform. Superadmin accounts are managed directly, never from this list.</p></div></div>

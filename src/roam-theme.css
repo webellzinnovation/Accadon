@@ -1553,3 +1553,11 @@ html{background:var(--ur-ivory)!important}
 .recovery-form{margin:var(--ur-md) 0 0;display:flex;flex-direction:column;gap:var(--ur-md)}
 .recovery-note{font-size:15px;line-height:1.55;color:inherit;margin:0}
 .recovery-form label{display:flex;flex-direction:column;gap:var(--ur-xs);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* The plan form and the feature lines it edits. One form for add and edit. */
+.plan-form{display:flex;flex-direction:column;gap:var(--ur-md)}
+.plan-features{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--ur-sm)}
+.plan-features legend{font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:0 0 var(--ur-xs)}
+.plan-feature-row{display:flex;gap:var(--ur-sm);align-items:center}
+.plan-feature-row input{flex:1}
+.plan-features-list{margin:var(--ur-sm) 0 0;padding-left:var(--ur-lg);font-size:14px;line-height:1.5}
