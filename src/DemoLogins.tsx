@@ -12,14 +12,22 @@ import {api} from './LiveWorkspace';
    nothing here, and neither does the organiser, who signs in on the partner
    page. No address is ever sent to the browser; the server finds each account
    by role on the reserved demo domain. */
-const SHARED_DEMO_ROLES=['academy_admin','club_admin','coach','parent','player','organizer','club_organiser','umpire'];
+/* One list per sign-in page, and only the roles that page actually admits:
+   the workspace login signs in players, parents, families and coaches; the
+   partner login signs in academy admins and organisers; the superadmin login
+   has its own page and gets no demo entry at all. */
+const PAGE_ROLES:Record<string,string[]>={
+ workspace:['coach','parent','player','umpire'],
+ partner:['academy_admin','club_admin','organizer','club_organiser']
+};
 type DemoRole={role:string;label:string;available:boolean;display_name:string|null};
 
-export function DemoLogins({onDone,onError}:{onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
+export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner';onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [roles,setRoles]=useState<DemoRole[]|null>(null);
  const [busy,setBusy]=useState('');
  useEffect(()=>{void (async()=>{try{setRoles((await api('/test/roles') as {roles:DemoRole[]}).roles)}catch{setRoles([])}})()},[]);
- const shown=(roles||[]).filter(r=>SHARED_DEMO_ROLES.includes(r.role)).sort((a,b)=>SHARED_DEMO_ROLES.indexOf(a.role)-SHARED_DEMO_ROLES.indexOf(b.role));
+ const want=PAGE_ROLES[portal]||[];
+ const shown=(roles||[]).filter(r=>want.includes(r.role)).sort((a,b)=>want.indexOf(a.role)-want.indexOf(b.role));
  if(!shown.length)return null;
  const signIn=async(role:string)=>{setBusy(role);try{await api('/test/signin-role','POST',{role});await onDone()}catch(e){onError((e as Error).message)}finally{setBusy('')}};
  return <div className="demo-logins">

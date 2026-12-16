@@ -81,7 +81,11 @@ export function liveRouter(pool?:pg.Pool){
  }catch(e){next(e)}});
 
  const TEST_SIGNIN=process.env.ACCADON_TEST_SIGNIN==='1'&&process.env.NODE_ENV!=='production';
- router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null,test_signin:TEST_SIGNIN})});
+ /* Superadmin recovery code: server environment only. It is never sent to the
+    browser, never written to a response, never logged, and it is compared in
+    constant time. With no code set the route refuses rather than half-working. */
+ const RECOVERY_CODE=process.env.ACCADON_RECOVERY_CODE||'';
+ router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null,test_signin:TEST_SIGNIN,recovery:!!RECOVERY_CODE})});
  /* Test-only: a picker of every account on this database, and a real sign-in
     for the one chosen. Registered only when ACCADON_TEST_SIGNIN=1 and the build
     is not production, so a production server has no such path at all. */
@@ -165,6 +169,24 @@ export function liveRouter(pool?:pg.Pool){
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
+ }catch(e){next(e)}});
+ /* Superadmin recovery. No email, no link, no code in the client: the account
+    holder proves the code that lives only in the server environment, sets a new
+    password, and every session for that account is dropped. */
+ router.post('/recovery/superadmin',rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{
+  if(!RECOVERY_CODE)throw new HttpError(503,'Recovery is not configured on this server.');
+  const i=z.object({email:z.email().max(254).transform(s=>s.toLowerCase()),code:z.string().min(8).max(200),new_password:password}).parse(req.body);
+  const user=(await pool!.query("SELECT id,email,display_name,role,academy_id FROM app_users WHERE email=$1 AND role='superadmin' AND active=true",[i.email])).rows[0];
+  const digestOf=(v:string)=>createHash('sha256').update(v,'utf8').digest();
+  const ok=timingSafeEqual(digestOf(i.code),digestOf(RECOVERY_CODE));
+  if(!user||!ok)throw new HttpError(401,'That email and recovery code do not match.');
+  const hash=await hashPassword(i.new_password);
+  await transaction(pool!,async c=>{
+   await c.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[hash,user.id]);
+   await c.query('DELETE FROM app_sessions WHERE user_id=$1',[user.id]);
+   await audit(c,{id:user.id,email:user.email,display_name:user.display_name,role:user.role,academy_id:user.academy_id},'superadmin_recovered',user.id,null);
+  });
+  res.json({saved:true});
  }catch(e){next(e)}});
  router.post('/signup',rateLimit({windowMs:60*60*1000,limit:10,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{const i=z.object({email:z.email().max(254).transform(s=>s.toLowerCase()),display_name:z.string().trim().min(2).max(100),password,consent:z.literal(true),account_type:z.enum(['player','parent']).default('player')}).parse(req.body);if((await pool!.query('SELECT 1 FROM app_users WHERE email=$1',[i.email])).rowCount)throw new HttpError(409,'An account with this email already exists. Sign in instead.');const id=randomUUID();const hash=await hashPassword(i.password);await transaction(pool!,async c=>{await c.query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,NULL)",[id,i.email,i.display_name,hash,i.account_type]);if(i.account_type==='player')await c.query("INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)",[randomUUID(),id,i.display_name]);else await c.query('INSERT INTO parent_profiles(account_id,name) VALUES($1,$2)',[id,i.display_name])});res.status(201).json({created:true})}catch(e){next(e)}});
  router.post('/partner/register',rateLimit({windowMs:60*60*1000,limit:10,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{

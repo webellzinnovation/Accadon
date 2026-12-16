@@ -34,7 +34,7 @@ let b,v,f1,f2,prod;
 async function main(){
  b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  /* ---- DEV half ---- */
- f1=startFixture({NODE_ENV:'development',ACCADON_TEST_SIGNIN:'1'});
+ f1=startFixture({NODE_ENV:'development',ACCADON_TEST_SIGNIN:'1',ACCADON_RECOVERY_CODE:'fixture-recovery-code-not-the-deployment-one'});
  v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore',env:{...process.env,ACCADON_TEST_SIGNIN:'1'}});
  await waitReady(f1);
  for(let i=0;i<100;i++){try{await fetch('http://127.0.0.1:5173/');break}catch{await sleep(200)}}
@@ -70,7 +70,24 @@ async function main(){
  const radii=await p.evaluate(()=>{const out=[];for(const el of document.querySelectorAll('.demo-logins *,.demo-logins')){const st=getComputedStyle(el);out.push({cls:(el.className||el.tagName).toString().split(' ')[0],r:st.borderTopLeftRadius,h:Math.round(el.getBoundingClientRect().height)})}return out});
  await p.locator('.demo-logins').first().scrollIntoViewIfNeeded();await p.waitForTimeout(400);
  await p.screenshot({path:'/downloads/demo-logins-390.png'});
- await p.locator('.demo-logins button').filter({hasText:/^Academy$/}).first().click();
+ /* the partner sign-in page carries its own demo entries, and only the roles it
+    admits: academy admins and organisers, never a player or a parent */
+ await p.goto('http://127.0.0.1:5173/partner');await p.locator('.demo-logins').first().waitFor({timeout:20000});
+ await p.waitForTimeout(600);
+ const partner=await p.evaluate(()=>{const b=[...document.querySelectorAll('.demo-logins button')];
+  return {labels:b.map(x=>x.textContent.trim()),heights:b.map(x=>Math.round(x.getBoundingClientRect().height)),
+   overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}});
+ await p.locator('.demo-logins').first().scrollIntoViewIfNeeded();await p.waitForTimeout(400);
+ await p.screenshot({path:'/downloads/demo-logins-partner-390.png'});
+ /* the superadmin page carries no demo entry at all, and its own recovery control */
+ await p.goto('http://127.0.0.1:5173/superadmin');await p.locator('.recovery-open').first().waitFor({timeout:20000});
+ await settle(p);
+ await p.locator('.recovery-open').first().scrollIntoViewIfNeeded();await p.waitForTimeout(400);
+ const superadmin=await p.evaluate(()=>({recoveryControl:!!document.querySelector('.recovery-open'),
+  demoBlocks:document.querySelectorAll('.demo-logins').length}));
+ await p.screenshot({path:'/downloads/recovery-superadmin-390.png'});
+ await p.goto('http://127.0.0.1:5173/app');await p.locator('.demo-logins').first().waitFor({timeout:20000});
+ await p.locator('.demo-logins button').filter({hasText:/^Coach$/}).first().click();
  await p.locator('.live-page-heading').first().waitFor({timeout:20000});
  await sleep(1200);
  const after=await p.evaluate(()=>{const chip=null;
@@ -136,6 +153,9 @@ async function main(){
  prod=startProdServer();await sleep(400);
  const c2=await b.newContext({viewport:{width:390,height:844}});const q=await c2.newPage();
  await q.goto('http://127.0.0.1:5174/app');await sleep(2500);
+ await q.goto('http://127.0.0.1:5174/partner');await sleep(2000);
+ const prodPartner=await q.evaluate(()=>document.querySelectorAll('.demo-logins').length);
+ await q.goto('http://127.0.0.1:5174/app');await sleep(2000);
  const prodPage=await q.evaluate(()=>({demoBlocks:document.querySelectorAll('.demo-logins').length,
   demoButtons:[...document.querySelectorAll('button')].map(b=>b.textContent.trim()).filter(t=>/Academy admin|Club admin|^Coach$|^Parent$|^Player$/.test(t)),
   hasDemoText:/Demo only/.test(document.body.innerText),signInForm:!!document.querySelector('input[name=password]')}));
@@ -144,11 +164,11 @@ async function main(){
   const a=await fetch('/api/live/test/roles');const b1=await fetch('/api/live/test/signin-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'academy_admin'})});
   return {roles:a.status,signin:b1.status}});
  const bundle=fs.readdirSync('dist/assets').filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync('dist/assets/'+f,'utf8')).join('');
- const bundleHas={demoLogins:bundle.includes('demo-logins'),oneTap:bundle.includes('One tap fills'),signinRole:bundle.includes('signin-role')};
- const shots=['/downloads/demo-logins-390.png','/downloads/demo-marker-390.png','/downloads/demo-umpire-390.png','/downloads/demo-prod-390.png'].filter(f=>fs.existsSync(f));
+ const bundleHas={demoLogins:bundle.includes('demo-logins'),oneTap:bundle.includes('One tap fills'),signinRole:bundle.includes('signin-role'),recoveryCode:bundle.includes('fixture-recovery-code')};
+ const shots=['/downloads/demo-logins-390.png','/downloads/demo-logins-partner-390.png','/downloads/recovery-superadmin-390.png','/downloads/demo-marker-390.png','/downloads/demo-umpire-390.png','/downloads/demo-prod-390.png'].filter(f=>fs.existsSync(f));
  console.log('RESULT '+JSON.stringify({dev,contrast:{off:contrast.off,offList:contrast.offList,fails:contrast.fails,worst:contrast.worst},
   radii,after,contrastAfter:{off:contrast2.off,fails:contrast2.fails,worst:contrast2.worst,markerFailed:false},
-  settled,avail,umpire,dock,who,prodPage,routes,bundleHas,errs:errs.slice(0,3),
+  partner,superadmin,settled,avail,umpire,dock,who,prodPage,prodPartner,routes,bundleHas,errs:errs.slice(0,3),
   md5:Object.fromEntries(shots.map(f=>[f.split('/').pop(),md5(f)]))}));
 }
 try{await main()}catch(e){console.error('FAILED',String(e).slice(0,300))}

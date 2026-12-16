@@ -1541,3 +1541,10 @@ html{background:var(--ur-ivory)!important}
    never goes ragged: a label that would wrap is shortened, not wrapped. */
 .live-login .demo-logins .demo-login{width:100%;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
 .tb-demo{flex:none}
+
+/* Superadmin recovery: the code comes from the server environment, nothing is
+   emailed, and the control only appears when a code is configured. */
+.recovery-open{margin:var(--ur-md) 0 0;width:100%}
+.recovery-form{margin:var(--ur-md) 0 0;display:flex;flex-direction:column;gap:var(--ur-md)}
+.recovery-note{font-size:15px;line-height:1.55;color:inherit;margin:0}
+.recovery-form label{display:flex;flex-direction:column;gap:var(--ur-xs);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
