@@ -2666,11 +2666,11 @@ html{background:var(--ur-ivory)!important}
 .ds-match{display:grid;gap:6px;padding:12px 14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:14px;text-decoration:none}
 .ds-bracket a,.ds-bracket a *{text-decoration:none}
 .ds-bracket a:hover .ds-mcentre{text-decoration:underline;text-underline-offset:2px}
-.ds-match-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--rm-ink)}
-.ds-match-row b{font-weight:700;color:var(--rm-ink);flex:0 0 auto}
+.ds-match-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;font-size:15px;color:var(--rm-ink)}
+.ds-match-row b{grid-column:1;grid-row:1;font-weight:700;color:var(--rm-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ds-match-row.is-win b::before{content:'\2713';margin-right:6px;color:var(--ur-cobalt);font-size:.85em}
 .ds-match-row.is-win b{font-weight:800}
-.ds-match-score{font-family:var(--ur-mono);font-size:14px;letter-spacing:.02em;color:var(--rm-ink);font-weight:600;font-variant-numeric:tabular-nums;flex:0 0 auto;margin-left:auto}
+.ds-match-score{grid-column:2;grid-row:1;font-family:var(--ur-mono);font-size:14px;letter-spacing:.02em;color:var(--rm-ink);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .ds-match-note{margin:2px 0 0;font-family:var(--ur-sans);font-size:12px;letter-spacing:0;text-transform:none;color:rgba(17,17,17,.6);line-height:1.4}
 .ds-mcentre{color:var(--ur-cobalt);font-weight:600}
 .ds-mcentre::after{content:' \2192'}
@@ -2815,10 +2815,8 @@ html{background:var(--ur-ivory)!important}
   .ds-seed{display:none}
   .ds-match-score{font-size:13px;flex:none;margin-left:auto;min-width:0}
   .ds-match-note{font-size:11px;letter-spacing:0;line-height:1.45;margin-top:4px}
-  .ds-match-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
-  .ds-match-row b{grid-column:1;grid-row:1}
-  .ds-match-score{grid-column:2;grid-row:1;margin:0}
-  .ds-loc{grid-column:1 / -1;grid-row:2;white-space:normal;font-size:11px;margin-top:1px}
+  .ds-match-row{gap:1px 6px}
+  .ds-loc{font-size:11px}
   .ds-sc-tbl2 .ds-loc{display:block;font-size:10px;white-space:normal}
 }
 
@@ -3035,7 +3033,7 @@ html{background:var(--ur-ivory)!important}
 .ds-sc-tbl2 td.nm{font-size:15px;font-weight:700;color:var(--rm-ink);padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ds-sc-tbl2 tr.is-win td.nm{font-weight:800}
 .ds-sc-tbl2 td.sd{font-family:var(--ur-mono);font-size:12px;color:rgba(17,17,17,.6)}
-.ds-loc{font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;flex:1 1 auto;min-width:0}
+.ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
 .ds-bracket{gap:40px}
 .ds-sc-tbl2 .ds-sd{font-family:var(--ur-mono);font-size:12px;font-weight:400;color:rgba(17,17,17,.6);margin-left:2px}
 .ds-sc-tbl2 td.n{font-family:var(--ur-mono);font-size:13px;font-weight:600;color:var(--rm-ink);text-align:right;font-variant-numeric:tabular-nums}
@@ -3044,7 +3042,7 @@ html{background:var(--ur-ivory)!important}
   .ds-sc-tbl2{table-layout:auto}
   .ds-sc-tbl2 td.nm{font-size:13px;padding-left:6px}
   .ds-sc-tbl2 td.n{font-size:12px;padding-left:6px;padding-right:2px}
-  .ds-loc{font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;flex:1 1 auto;min-width:0}
+  .ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
 .ds-bracket{gap:40px}
 .ds-sc-tbl2 .ds-sd{font-size:10px}
 }
@@ -4038,6 +4036,35 @@ html{scroll-behavior:smooth}
     var lefts=cols.map(function(c){return Math.round(c.getBoundingClientRect().left);});
     if(new Set(lefts).size<2) return;            /* stacked: nothing paints */
     function cardsOf(el){return [].slice.call(el.querySelectorAll(':scope > .ds-match'));}
+    /* a parent card must sit on the centre of the pair it comes from, so the
+       middle round's gap follows the measured card height, and any residual
+       difference is taken out by centring the parent on its pair */
+    var pairsIn=function(col){return [].slice.call(col.querySelectorAll(':scope > .ds-pair'));};
+    var midOf=function(cards){var ys=cards.map(function(c){var r=c.getBoundingClientRect();return r.top+r.height/2;});
+      return ys.reduce(function(a,b){return a+b;},0)/ys.length;};
+    [].forEach.call(br.querySelectorAll('.ds-match'),function(c){c.style.transform='';});
+    var qfPairs=pairsIn(cols[0]);
+    if(qfPairs.length===2){
+      var q0=cardsOf(qfPairs[0]);
+      if(q0.length===2){
+        var h=q0[0].getBoundingClientRect().height;
+        var g=Math.max(0, qfPairs[0].getBoundingClientRect().height-2*h);
+        var midPairs=pairsIn(cols[1]);
+        if(midPairs.length===1){var want=Math.round(h+2*g)+'px'; if(midPairs[0].style.rowGap!==want) midPairs[0].style.rowGap=want;}
+      }
+    }
+    for(var ci=1;ci<cols.length;ci++){
+      var kids=pairsIn(cols[ci-1]);
+      var par=[].slice.call(cols[ci].querySelectorAll(':scope > .ds-match'))
+        .concat([].slice.call(cols[ci].querySelectorAll(':scope > .ds-pair > .ds-match')));
+      for(var k=0;k<kids.length;k++){
+        var kc=cardsOf(kids[k]); if(kc.length<2) continue;
+        var parent=(par.length===kids.length)?par[k]:par[0];
+        if(!parent) continue;
+        var d=midOf(kc)-midOf([parent]);
+        if(Math.abs(d)>0.5) parent.style.transform='translateY('+d.toFixed(2)+'px)';
+      }
+    }
     for(var i=0;i<cols.length-1;i++){
       var childCol=cols[i], parentCol=cols[i+1];
       var cr=childCol.getBoundingClientRect(), pr=parentCol.getBoundingClientRect();
