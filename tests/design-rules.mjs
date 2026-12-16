@@ -50,12 +50,44 @@ for(const f of css){
  const hits=[...read(f).matchAll(/#[0-9a-fA-F]{3,8}\b/g)].length;
  if(hits)add('hardcoded-colour',f,`${hits} literal colour${hits>1?'s':''}`);
 }
-let failed=0;
-for(const [rule,list] of Object.entries(out)){
- console.log(`\n${rule}: ${list.length}`);list.slice(0,6).forEach(l=>console.log('  '+l));if(list.length>6)console.log(`  … ${list.length-6} more`);failed+=list.length;
+/* The ratchet. tests/design-rules.baseline.json holds the violations that existed
+   when the check was wired into the build. The build fails only on violations that
+   are NOT in it, so a converted page cannot drift back and nothing new can be added,
+   while the known debt stays visible. The baseline only shrinks: a fixed violation
+   shows up as stale and must be removed in the same commit. Adding to it is a
+   review stop, not a fix. Regenerate deliberately with: node tests/design-rules.mjs --update-baseline */
+import {existsSync,writeFileSync} from 'node:fs';
+const BASELINE='tests/design-rules.baseline.json';
+const counts={};
+for(const [rule,list] of Object.entries(out))for(const d of list){const k=rule+'|'+d;counts[k]=(counts[k]||0)+1}
+if(process.argv.includes('--update-baseline')){
+ const sorted=Object.fromEntries(Object.keys(counts).sort().map(k=>[k,counts[k]]));
+ writeFileSync(BASELINE,JSON.stringify(sorted,null,1)+'\n');
+ console.log(`baseline written: ${Object.keys(sorted).length} entries, ${Object.values(sorted).reduce((a,b)=>a+b,0)} violations → ${BASELINE}`);
+ process.exit(0);
 }
-console.log(`\n${failed} violation(s) across ${Object.keys(out).length} rule(s).`);
-process.exit(failed?1:0);
+const base=existsSync(BASELINE)?JSON.parse(read(BASELINE)):{};
+const fresh=[],stale=[];
+for(const [k,n] of Object.entries(counts)){
+ const have=base[k]||0;
+ if(n>have)fresh.push({k,n:n-have});
+}
+for(const [k,n] of Object.entries(base)){
+ if((counts[k]||0)<n)stale.push({k,n:n-(counts[k]||0)});
+}
+const total=Object.values(counts).reduce((a,b)=>a+b,0);
+console.log(`\n${total} violation(s) on disk, ${Object.values(base).reduce((a,b)=>a+b,0)} in the baseline.`);
+if(stale.length){
+ console.log(`\n${stale.length} baseline entr${stale.length===1?'y is':'ies are'} no longer present — remove ${stale.length===1?'it':'them'} from ${BASELINE} in this commit:`);
+ stale.slice(0,8).forEach(s=>console.log('  fixed: '+s.k));
+}
+if(fresh.length){
+ console.log(`\n${fresh.length} NEW violation(s) — the build fails on these:`);
+ fresh.forEach(f=>console.log('  new: '+f.k+(f.n>1?' ×'+f.n:'')));
+ process.exit(1);
+}
+console.log('\nno new violations.');
+process.exit(0);
 
 // 5. A converted surface cannot use an old class. The list in src/design/surfaces.ts
 //    is the single source: a component whose every surface says kit is enforced.
