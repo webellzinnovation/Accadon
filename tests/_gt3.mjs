@@ -1,0 +1,12 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage(); await p.setViewportSize({width:400,height:400});
+await p.goto('file:///tmp/gt3.html'); await p.waitForTimeout(200);
+const run=async(fn)=>{await p.evaluate(()=>{window.__s=[];const t0=performance.now();
+  const el=document.querySelector('.p');
+  const tick=()=>{const t=performance.now()-t0;window.__s.push([+t.toFixed(0),+el.getBoundingClientRect().height.toFixed(1)]);if(t<400)requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);});
+ await fn(); await p.waitForTimeout(500); return p.evaluate(()=>window.__s);};
+console.log('OPEN',JSON.stringify(await run(async()=>{await p.click('label');})));
+console.log('CLOSE',JSON.stringify(await run(async()=>{await p.click('label');})));
+await b.close();
