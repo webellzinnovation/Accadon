@@ -2477,7 +2477,10 @@ html{background:var(--ur-ivory)!important}
 .ds-fields label{display:grid;gap:6px;font-size:14px;font-weight:600}
 .ds-fields input{border:1px solid var(--rm-ink);border-radius:18px;padding:12px 14px;font-size:14px;background:var(--rm-card)}
 .ds-scroll{max-height:220px;overflow:auto;border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:12px}
-.ds-scroll p{margin:0 0 8px;font-size:14px}
+.ds-scroll{position:relative;overflow-y:auto;overscroll-behavior:contain;background:var(--rm-card)}
+.ds-scroll::after{content:'';position:sticky;bottom:0;display:block;height:28px;margin-top:-28px;background:linear-gradient(to bottom,rgba(255,255,255,0) 0,var(--rm-card) 85%);pointer-events:none}
+.ds-scroll p{margin:0;padding:9px 0;font-size:14px;line-height:18px;border-bottom:1px solid var(--rm-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-scroll p:last-child{border-bottom:0}
 .ds-note{font-size:14px;opacity:.72}
 .ds-fields .kit-select-menu{position:static;margin-top:6px}
 .ds-fields .kit-select-field{position:relative}
@@ -2608,7 +2611,9 @@ button:active,.ds-trigger:active{transform:translateY(1px) scale(.985)}
   100%{transform:translate(244px,0) scale(1)}
 }
 .ds-motion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
-.ds-motion-card{display:grid;gap:10px;align-content:start;justify-items:start;min-width:0}
+.ds-motion-card{display:grid;gap:10px;align-content:start;min-width:0}
+.ds-motion-card>button{justify-self:start;width:auto}
+.ds-motion-card>.ds-pitch{width:100%;min-width:0}
 
 /* cards arrive as they come into view */
 @supports (animation-timeline: view()){
