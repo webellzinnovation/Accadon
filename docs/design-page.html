@@ -49,6 +49,7 @@
 *::-webkit-scrollbar-thumb:hover{background:#a98bd0;background-clip:content-box}
 *::-webkit-scrollbar-track{background:transparent}
 @media (prefers-reduced-motion: reduce){
+  #ds-gm:checked ~ .ds-gblock .ds-tick,#ds-gm:checked ~ .ds-gblock .ds-gs-bar i{animation:none!important}
  :root{--dur-fast:0ms;--dur-med:0ms;--dur-slow:0ms}
  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -2772,6 +2773,51 @@ html{background:var(--ur-ivory)!important}
 
 
 
+
+/* ---------- group block: results matrix + standings ----------
+   The matrix is the umpire ink panel doing the reference's job: lime rules, lime
+   ticks, the self-play diagonal struck out. Only the leader carries lime in the
+   standings, so the colour means something. Ticks land one after another and the
+   bars grow on the one 240ms set, both on the view timeline like the group rows. */
+.ds-gblock{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+@media (max-width:899px){.ds-gblock{grid-template-columns:minmax(0,1fr)}}
+.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-ink);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:14px}
+@media (max-width:899px){.ds-gmatrix{overflow-x:auto;overscroll-behavior-x:contain}}
+.ds-mx{width:100%;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
+.ds-mx th,.ds-mx td{border:1px solid rgba(215,255,53,.42);padding:0;text-align:center}
+.ds-mx thead th{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(247,245,240,.82);padding:8px 4px;border-top:0;white-space:nowrap}
+.ds-mx thead th:first-child{border-left:0;background:var(--rm-ink)}
+.ds-mx tbody th{position:sticky;left:0;z-index:1;background:var(--rm-ink);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ur-lime);padding:8px 10px;white-space:nowrap}
+.ds-mx td{width:38px;height:38px;color:var(--ur-lime)}
+.ds-mx td:last-child{border-right:0}
+.ds-mx tr:last-child th,.ds-mx tr:last-child td{border-bottom:0}
+.ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;opacity:1}
+.ds-gm-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#ds-gm:checked ~ .ds-gblock .ds-tick{animation:ds-tick var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 30ms)}
+#ds-gm:checked ~ .ds-gblock .ds-gs-bar i{animation:ds-bar var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes ds-tick{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+.ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(215,255,53,.75) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(215,255,53,.75) 50%,transparent calc(50% + .5px))}
+.ds-gstand{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:6px 14px 10px}
+.ds-gs-head,.ds-gs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px minmax(84px,38%) 40px;gap:8px;align-items:center}
+.ds-gs-head{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft);padding:10px 0 8px;border-bottom:1px solid var(--rm-line)}
+.ds-gs-row{padding:11px 0;border-bottom:1px solid var(--rm-line);font-size:14px}
+.ds-gs-row:last-child{border-bottom:0}
+.ds-gs-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-gs-wl,.ds-gs-pts{font-family:var(--ur-mono);font-size:12px;letter-spacing:.02em}
+.ds-gs-pts{text-align:right}
+.ds-gs-bar{height:10px;border-radius:999px;background:rgba(153,152,166,.22);overflow:hidden}
+.ds-gs-bar i{display:block;height:100%;width:var(--p);border-radius:999px;background:var(--rm-ink);transform-origin:left center}
+@keyframes ds-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ds-gs-pct{font-family:var(--ur-mono);font-size:12px;text-align:right;color:var(--rm-ink-soft)}
+.ds-gs-row.is-lead{background:var(--ur-lime);margin:0 -14px;padding:11px 14px;border-bottom:0}
+.ds-gs-row.is-lead .ds-gs-name,.ds-gs-row.is-lead .ds-gs-wl,.ds-gs-row.is-lead .ds-gs-pts,.ds-gs-row.is-lead .ds-gs-pct{color:var(--rm-ink)}
+.ds-gs-row.is-lead .ds-gs-bar{background:rgba(17,17,17,.22)}
+.ds-gs-row.is-lead .ds-gs-bar i{background:var(--rm-ink)}
+@media (max-width:420px){.ds-gs-head,.ds-gs-row{grid-template-columns:minmax(0,1fr) 40px minmax(70px,34%) 38px}.ds-gs-pts{display:none}.ds-gs-head span:nth-child(3){display:none}}
+
+.ds-gnote{display:none;margin:10px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(247,245,240,.55)}
+@media (max-width:899px){.ds-gnote{display:block}}
+
 /* ---------- scorecard sheet over the draw ----------
    CSS only: the match card is the link, :target opens the sheet, the scrim or the
    close X goes back to the section. Same 240ms set as every other panel. */
@@ -3336,6 +3382,31 @@ html{scroll-behavior:smooth}
     <li><b>Bye</b><span>the word takes the team slot and the note says who advances; nothing is coloured</span></li>
     <li><b>Draw</b><span>a bye keeps its match card, so every round has the same shape</span></li>
     <li><b>Path</b><span>the winner's name is underlined in the next round, which is the path from round to round</span></li>
+   </ul>
+
+   <div class="ds-demo-label" style="margin-top:24px">Group table · the results matrix, and the standings beside it</div>
+   <input class="ds-gm-input" type="checkbox" id="ds-gm" checked>
+   <label for="ds-gm" class="ds-pill ds-pill--line" style="min-height:40px;display:inline-flex;margin:0 0 12px">replay the ticks and the bars</label>
+   <div class="ds-gblock">
+    <div class="ds-gmatrix" role="group" aria-label="Group results matrix">
+     <table class="ds-mx">
+      <thead><tr><th scope="col">Team</th><th scope="col">Northgate</th><th scope="col">Hillcrest</th><th scope="col">Elmwood</th><th scope="col">Riverside</th><th scope="col">Oakfield</th><th scope="col">Bayview</th></tr></thead>
+      <tbody><tr><th scope="row">Northgate</th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Hillcrest</th><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Elmwood</th><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Riverside</th><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Oakfield</th><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Bayview</th><td></td><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td></tr></tbody>
+     </table>
+     <p class="ds-gnote">Scroll the matrix sideways for the other teams.</p>
+    </div>
+    <div class="ds-gstand">
+     <div class="ds-gs-head"><span>Team</span><span>W-L</span><span>Pts</span><span>Win %</span><span></span></div>
+     <div class="ds-gs-row is-lead"><span class="ds-gs-name">Northgate</span><span class="ds-gs-wl">5-0</span><span class="ds-gs-pts">15</span><span class="ds-gs-bar"><i style="--p:100%;--i:0"></i></span><span class="ds-gs-pct">100%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Hillcrest</span><span class="ds-gs-wl">4-1</span><span class="ds-gs-pts">12</span><span class="ds-gs-bar"><i style="--p:80%;--i:1"></i></span><span class="ds-gs-pct">80%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Elmwood</span><span class="ds-gs-wl">3-2</span><span class="ds-gs-pts">9</span><span class="ds-gs-bar"><i style="--p:60%;--i:2"></i></span><span class="ds-gs-pct">60%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Riverside</span><span class="ds-gs-wl">2-3</span><span class="ds-gs-pts">6</span><span class="ds-gs-bar"><i style="--p:40%;--i:3"></i></span><span class="ds-gs-pct">40%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Oakfield</span><span class="ds-gs-wl">1-4</span><span class="ds-gs-pts">3</span><span class="ds-gs-bar"><i style="--p:20%;--i:4"></i></span><span class="ds-gs-pct">20%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Bayview</span><span class="ds-gs-wl">0-5</span><span class="ds-gs-pts">0</span><span class="ds-gs-bar"><i style="--p:0%;--i:5"></i></span><span class="ds-gs-pct">0%</span></div>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Matrix</b><span>teams down the side and across the top on the ink panel, lime grid rules, the self-play diagonal struck out</span></li>
+    <li><b>Tick</b><span>the lime tick marks the winner in that team's row, 15px, 2.6 stroke, the same weight as the umpire panel's rules</span></li>
+    <li><b>Leader</b><span>only the top row carries lime, so the colour says who is winning; every other row stays ink on card paper with a fill bar</span></li>
+    <li><b>Points</b><span>W-L, points and the win percentage bar whose length is the percentage, the number at its end</span></li>
+    <li><b>Land</b><span>ticks land one after another and the bars grow from zero over 240ms, staggered 30ms, on the view timeline</span></li>
+    <li><b>Phone</b><span>the matrix scrolls sideways inside its panel with the team column pinned; the standings sit under it</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">League standings · the same table rules as students</div>
