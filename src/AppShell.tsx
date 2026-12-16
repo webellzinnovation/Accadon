@@ -19,7 +19,7 @@ const DOCK_LABEL:Record<string,string>={dashboard:'Home',overview:'Home',entries
 /* The dock's four labels are the user's own words, given 20:31: Players, Tests,
    Plans, Academy. Single words, because four two-word labels plus the raised
    centre button do not fit a phone at the label step. */
-const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','academy plan':'Academy',academy:'Academy'};
+const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','plans & subscriptions':'Plans','users & roles':'People','academy plan':'Academy',academy:'Academy'};
 const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||DOCK_WORD[label.trim().toLowerCase()]||label;
 
 export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create}:{
