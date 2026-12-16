@@ -2775,6 +2775,57 @@ html{background:var(--ur-ivory)!important}
 
 
 
+
+.ds-pill{box-sizing:border-box;max-width:100%}
+/* ---------- the draw's connectors ----------
+   Elbows from each match card into the next round: a hairline stub out of the card,
+   a rounded corner into a spine, and a line into the next card. The path a winner
+   took is solid and heavier; losing paths stay hairline. */
+.ds-bracket{gap:28px}
+.ds-pair{position:relative;display:grid;gap:12px}
+.ds-pair>.ds-match{position:relative}
+.ds-pair>.ds-match::after{content:'';position:absolute;right:-13px;top:50%;width:13px;height:1px;background:var(--rm-line)}
+.ds-pair::after{content:'';position:absolute;right:-13px;top:25%;bottom:25%;width:13px;border-right:1px solid var(--rm-line);border-top:1px solid var(--rm-line);border-bottom:1px solid var(--rm-line);border-top-right-radius:8px;border-bottom-right-radius:8px;pointer-events:none}
+.ds-pair::before{content:'';position:absolute;right:-28px;top:50%;width:15px;height:1px;background:var(--rm-line)}
+.ds-bracket-col:not(:first-child) .ds-match::before{content:'';position:absolute;left:-15px;top:50%;width:15px;height:1px;background:var(--rm-line)}
+/* the path the winner took */
+.ds-pair.is-path::after{border-right-color:var(--rm-ink);border-top-color:var(--rm-ink);border-bottom-color:var(--rm-ink);border-right-width:2px;border-top-width:2px;border-bottom-width:2px}
+.ds-pair.is-path::before{background:var(--rm-ink);height:2px}
+.ds-pair>.ds-match.is-path::after{background:var(--rm-ink);height:2px}
+.ds-match.is-won::before{background:var(--rm-ink);height:2px}
+/* the match on court breathes a soft lime halo, and only that one */
+.ds-match.is-live{box-shadow:0 0 0 1px var(--rm-ink),0 0 14px 1px rgba(215,255,53,.55)}
+.ds-match.is-live{animation:ds-breathe 960ms var(--ds-ease) infinite}
+@keyframes ds-breathe{
+  0%,100%{box-shadow:0 0 0 1px var(--rm-ink),0 0 8px 0 rgba(215,255,53,.25)}
+  50%{box-shadow:0 0 0 1px var(--rm-ink),0 0 22px 6px rgba(215,255,53,.85)}
+}
+@media (prefers-reduced-motion: reduce){.ds-match.is-live{animation:none!important}}
+/* the cup and the glitter burst on a finished final */
+.ds-match.is-final-won{position:relative;overflow:visible}
+.ds-cup{position:absolute;top:-15px;right:6px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ur-lime);border:1px solid var(--rm-ink);color:var(--rm-ink)}
+.ds-glit{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.ds-glit i{position:absolute;left:50%;top:40%;width:5px;height:8px;border-radius:1px;background:var(--ur-lime);opacity:0;transform:translate(-50%,-50%) rotate(var(--r))}
+#ds-gl:checked ~ .ds-tcard .ds-glit i{animation:ds-glit 900ms var(--ds-ease) both;animation-delay:calc(var(--i) * 18ms)}
+@keyframes ds-glit{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.4)}
+  18%{opacity:1}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(calc(var(--r) + 160deg)) scale(.9)}
+}
+.ds-gl-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (max-width:767px){
+  .ds-bracket{gap:20px;position:relative}
+  .ds-pair::before{right:-20px;width:7px}
+  .ds-bracket-col:not(:first-child) .ds-match::before{left:-7px;width:7px}
+  .ds-bracket-col:last-child .ds-match::before{display:none}
+  .ds-bracket-col:nth-child(2){position:relative}
+  .ds-bracket-col:nth-child(2)::after{content:'';position:absolute;left:50%;bottom:-18px;width:1px;height:18px;background:var(--rm-line)}
+  .ds-bracket-col:last-child{position:relative}
+  .ds-bracket-col:last-child::before{content:'';position:absolute;left:50%;top:-18px;width:25%;height:18px;border-left:1px solid var(--rm-line);border-top:1px solid var(--rm-line);border-top-left-radius:8px}
+  .ds-bracket.is-decided .ds-bracket-col:nth-child(2)::after,.ds-bracket.is-decided .ds-bracket-col:last-child::before{background:var(--rm-ink);border-color:var(--rm-ink);border-width:2px}
+}
+
 /* ---------- umpire board ----------
    Built to the idea of a physical table scoreboard: a games digit at each end, the
    sets and the serve in the middle, the team names in caps, and the toss and the
@@ -2822,6 +2873,8 @@ html{background:var(--ur-ivory)!important}
    bars grow on the one 240ms set, both on the view timeline like the group rows. */
 .ds-gblock{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 @media (max-width:899px){.ds-gblock{grid-template-columns:minmax(0,1fr)}}
+/* the only two state colours on the page: a win and a loss in the group matrix */
+:root{--ds-win:#1E6B43;--ds-loss:#9B2C22}
 .ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:12px}
 .ds-mx{width:100%;table-layout:fixed;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
 .ds-mx col.ds-mx-c0{width:30%}
@@ -2833,6 +2886,9 @@ html{background:var(--ur-ivory)!important}
 .ds-mx tbody th,.ds-mx tfoot th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ds-mx td{height:34px;color:var(--rm-ink)}
 .ds-mx td.is-none{color:rgba(17,17,17,.28);font-family:var(--ur-mono);font-size:12px}
+.ds-mx td.is-win-score,.ds-mx td.is-loss-score{font-family:var(--ur-mono);font-size:12px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.ds-mx td.is-win-score{color:var(--ds-win);font-weight:600}
+.ds-mx td.is-loss-score{color:var(--ds-loss);font-weight:400}
 .ds-mx td.ds-mx-w,.ds-mx th.ds-mx-w{font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink);background:rgba(17,17,17,.03)}
 .ds-mx tfoot td,.ds-mx tfoot th{border-bottom:0;border-top:1px solid var(--rm-ink);font-family:var(--ur-mono);font-size:11px;color:var(--rm-ink-soft);padding:8px 2px}
 .ds-mx tfoot th{font-family:var(--ur-cond-label);letter-spacing:.08em;color:var(--rm-ink-soft)}
@@ -3398,21 +3454,7 @@ html{scroll-behavior:smooth}
    <div class="ds-tcard" style="gap:16px">
     <div class="ds-tcard-head"><h3 class="ds-tname">Winter cup</h3><span class="ds-st ds-st--live">Running</span></div>
     <p class="ds-tmeta">Quarter-finals done · semi-finals on court 2 · final at 16:30</p>
-    <div class="ds-bracket">
-     <div class="ds-bracket-col">
-      <a class="ds-match ds-match--link" href="#sc-qf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></a>
-      <a class="ds-match ds-match--link" href="#sc-qf2"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></a>
-      <a class="ds-match ds-match--link" href="#sc-qf3"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></a>
-      <a class="ds-match ds-match--link" href="#sc-qf4"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></a>
-     </div>
-     <div class="ds-bracket-col">
-      <a class="ds-match ds-match--link" href="#sc-sf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></a>
-      <a class="ds-match ds-match--link" href="#sc-sf2"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></a>
-     </div>
-     <div class="ds-bracket-col">
-      <a class="ds-match ds-match--link" href="#sc-final"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></a>
-     </div>
-    </div>
+    <div class="ds-bracket"><div class="ds-bracket-col"><div class="ds-pair is-path"><a class="ds-match ds-match--link is-won is-path" href="#sc-qf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></a><a class="ds-match ds-match--link is-won is-path" href="#sc-qf2"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></a></div><div class="ds-pair is-path"><a class="ds-match ds-match--link is-won is-path" href="#sc-qf3"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></a><a class="ds-match ds-match--link is-won is-path" href="#sc-qf4"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></a></div></div><div class="ds-bracket-col"><div class="ds-pair"><a class="ds-match ds-match--link is-live" href="#sc-sf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></a><a class="ds-match ds-match--link is-won" href="#sc-sf2"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></a></div></div><div class="ds-bracket-col"><a class="ds-match ds-match--link" href="#sc-final"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></a></div></div></div>
    </div>
    <ul class="ds-spec">
     <li><b>Columns</b><span>three at 768 up, two under 768 with the final on its own row</span></li>
@@ -3424,6 +3466,30 @@ html{scroll-behavior:smooth}
     <li><b>Close</b><span>the scrim or the X goes back to the round you came from, so the bracket is never lost</span></li>
    </ul>
 
+
+   <div class="ds-demo-label" style="margin-top:24px">The final · decided, with the cup and the glitter burst</div>
+   <input class="ds-gl-input" type="checkbox" id="ds-gl" checked>
+   <label for="ds-gl" class="ds-pill ds-pill--line" style="min-height:40px;display:inline-flex;margin:0 0 12px">replay the burst</label>
+   <div class="ds-tcard" style="max-width:340px">
+    <div class="ds-bracket" style="grid-template-columns:minmax(0,1fr)">
+     <div class="ds-bracket-col">
+      <div class="ds-match is-final-won">
+       <span class="ds-glit" aria-hidden="true"><i style="--i:0;--x:46px;--y:0px;--r:0deg"></i><i style="--i:1;--x:40px;--y:17px;--r:31deg"></i><i style="--i:2;--x:23px;--y:29px;--r:62deg"></i><i style="--i:3;--x:0px;--y:34px;--r:93deg"></i><i style="--i:4;--x:-23px;--y:29px;--r:124deg"></i><i style="--i:5;--x:-40px;--y:17px;--r:155deg"></i><i style="--i:6;--x:-46px;--y:0px;--r:186deg"></i><i style="--i:7;--x:-40px;--y:-17px;--r:217deg"></i><i style="--i:8;--x:-23px;--y:-29px;--r:248deg"></i><i style="--i:9;--x:0px;--y:-34px;--r:279deg"></i><i style="--i:10;--x:23px;--y:-29px;--r:310deg"></i><i style="--i:11;--x:40px;--y:-17px;--r:341deg"></i></span>
+       <span class="ds-cup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M9 21h6M10 17h4"/></svg></span>
+       <div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">2</span></div>
+       <div class="ds-match-row"><b>Elmwood</b><span class="ds-match-score">1</span></div>
+       <p class="ds-match-note">Final · done · Northgate takes the cup</p>
+      </div>
+     </div>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Connectors</b><span>an elbow from every card into the next round: hairline stub, 8px rounded corner, spine, and a line into the next card</span></li>
+    <li><b>Live</b><span>only the match on court breathes a soft lime halo, 960ms on the same curve; done and unplayed cards never glow</span></li>
+    <li><b>Won path</b><span>the connector a winner came through is solid ink at 2px; the paths nobody took stay hairline</span></li>
+    <li><b>Cup</b><span>a lime cup on the final card, only when the whole bracket is decided</span></li>
+    <li><b>Burst</b><span>twelve pieces fly out once and settle out of sight over 900ms; it never loops</span></li>
+   </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">Byes · a team that advances without playing</div>
    <div class="ds-bracket" style="grid-template-columns:1fr 1fr">
@@ -3452,7 +3518,7 @@ html{scroll-behavior:smooth}
      <table class="ds-mx">
       <colgroup><col class="ds-mx-c0"><col><col><col><col><col><col><col class="ds-mx-cw"></colgroup>
       <thead><tr><th scope="col" class="ds-mx-corner">player</th><th scope="col"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><th scope="col"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><th scope="col"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><th scope="col"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><th scope="col"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><th scope="col"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><th scope="col" class="ds-mx-w">w</th></tr></thead>
-      <tbody><tr><th scope="row"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">5</td></tr><tr><th scope="row"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">4</td></tr><tr><th scope="row"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">3</td></tr><tr><th scope="row"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">2</td></tr><tr><th scope="row"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">1</td></tr><tr><th scope="row"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td class="ds-mx-w">0</td></tr></tbody>
+      <tbody><tr><th scope="row"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="ds-mx-w">5</td></tr><tr><th scope="row"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="ds-mx-w">4</td></tr><tr><th scope="row"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="ds-mx-w">3</td></tr><tr><th scope="row"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="ds-mx-w">2</td></tr><tr><th scope="row"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="ds-mx-w">1</td></tr><tr><th scope="row"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="ds-mx-w">0</td></tr></tbody>
       <tfoot><tr><th scope="row">lost</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="ds-mx-w">15</td></tr></tfoot>
      </table>
     </div>
@@ -3463,7 +3529,7 @@ html{scroll-behavior:smooth}
    </div>
    <ul class="ds-spec">
     <li><b>Matrix</b><span>teams down the side and across the top on the ink panel, lime grid rules, the self-play diagonal struck out</span></li>
-    <li><b>Tick</b><span>the lime tick marks the winner in that team's row, 15px, 2.6 stroke, the same weight as the umpire panel's rules</span></li>
+    <li><b>Score</b><span>each cell carries the games won-lost for that match in mono, green for a win and red for a loss, with the win at 600 and the loss lighter so colour is never the only signal</span></li>
     <li><b>Leader</b><span>only the top row carries lime, so the colour says who is winning; every other row stays ink on card paper with a fill bar</span></li>
     <li><b>Points</b><span>W-L, points and the win percentage bar whose length is the percentage, the number at its end</span></li>
     <li><b>Land</b><span>ticks land one after another and the bars grow from zero over 240ms, staggered 30ms, on the view timeline</span></li>
@@ -3853,7 +3919,7 @@ html{scroll-behavior:smooth}
  <p class="ds-note" style="margin:14px 0 0">Tap the plus: it turns into an X and the create options rise from the bar. Tap one and the panel opens with that option's title. Tapping the blur or the X closes it. No JavaScript anywhere on this page.</p>
 </div></section>
  <section class="ds-block" id="popup"><header class="ds-block-head"><h2>Popup</h2><p class="ds-rule"><b>Rule:</b> A popup arrives on the shared 240ms curve, rising 14px and settling from 97%, and leaves the same way rather than cutting. The scrim blurs what is behind it instead of only dimming, the close control is a 44px target, and tapping the blurred area closes it. This is the same panel the dock's plus opens: the title is whichever option you chose.</p></header><div class="ds-demo">
- <label for="f-academy" class="ds-pop-open" role="button" tabindex="0"><span>Open the popup</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
+ <label for="f-academy" class="ds-pop-open" role="button" tabindex="0"><span>Open the popup</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></label>
  <div class="ds-pop-layer">
   <label for="f-none" class="ds-scrim" aria-label="Close the popup"></label>
   <div class="ds-pop-panel" role="dialog" aria-modal="true" aria-label="Create">
