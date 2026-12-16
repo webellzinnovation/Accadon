@@ -2736,12 +2736,12 @@ html{background:var(--ur-ivory)!important}
 .ds-umpire-score em{font-family:var(--ur-mono);font-style:normal;font-size:16px;color:var(--ur-lime)}
 .ds-umpire-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:600px){.ds-umpire-score{flex-direction:column;align-items:flex-start;gap:4px;font-size:18px}}
-.ds-umpire-btn{min-height:64px;border-radius:18px;border:1px solid var(--rm-card);background:transparent;color:var(--rm-card);
+.ds-umpire-btn{min-height:64px;border-radius:18px;border:1px solid var(--rm-ink);background:transparent;color:var(--rm-ink);
  font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:17px;letter-spacing:.01em;cursor:pointer;
  transition:transform 140ms var(--ds-ease),background-color 160ms var(--ds-ease)}
 .ds-umpire-btn:active{transform:scale(.97)}
 .ds-umpire-btn.is-point{background:var(--ur-lime);color:var(--rm-ink);border-color:var(--ur-lime)}
-.ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;border-color:color-mix(in srgb,var(--rm-card) 45%,transparent);color:color-mix(in srgb,var(--rm-card) 85%,transparent)}
+.ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;border-color:rgba(17,17,17,.32);color:var(--rm-ink-soft)}
 .ds-scorecard{display:grid;gap:8px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
 .ds-scorecard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
 .ds-scorecard-row span:last-child{font-family:var(--ur-mono);font-size:14px}
@@ -2780,29 +2780,30 @@ html{background:var(--ur-ivory)!important}
    sets and the serve in the middle, the team names in caps, and the toss and the
    sides written on the board rather than hidden in a menu. Ink panel, lime for the
    live numbers and the serving side, our type scale and radii, the 240ms set. */
-.ds-ub{display:grid;gap:12px;box-sizing:border-box;max-width:460px;padding:14px;background:var(--rm-ink);border:1px solid var(--rm-ink);border-radius:var(--rm-r);color:var(--rm-card)}
+.ds-ub{display:grid;gap:12px;box-sizing:border-box;max-width:460px;padding:14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);color:var(--rm-ink)}
 .ds-ub-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ds-ub-head .ds-st{white-space:nowrap}
-.ds-ub-head .ds-tnum{font-family:var(--ur-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:rgba(247,245,240,.62)}
-.ds-ub-board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 10px;border:1px solid rgba(215,255,53,.45);border-radius:20px}
+.ds-ub-head .ds-tnum{font-family:var(--ur-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-ub-board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 10px;border:1px solid rgba(17,17,17,.22);border-radius:20px}
 .ds-ub-end{display:grid;gap:2px;justify-items:start;text-align:left;min-width:0}
 .ds-ub-end.is-right{justify-items:end;text-align:right}
-.ds-ub-name{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(247,245,240,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.ds-ub-games{font-family:var(--ur-cond);font-size:44px;line-height:.9;letter-spacing:.01em;color:var(--rm-card);font-variant-numeric:tabular-nums}
-.ds-ub-end.is-serve .ds-ub-games,.ds-ub-end.is-serve .ds-ub-name{color:var(--ur-lime)}
+.ds-ub-name{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rm-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ds-ub-games{font-family:var(--ur-cond);font-size:44px;line-height:.9;letter-spacing:.01em;color:var(--rm-ink);font-variant-numeric:tabular-nums}
+.ds-ub-end.is-serve .ds-ub-games{background:var(--ur-lime);color:var(--rm-ink);border-radius:12px;padding:0 8px}
+.ds-ub-end.is-serve .ds-ub-name{color:var(--rm-ink)}
 .ds-ub-mid{display:grid;gap:6px;justify-items:center}
-.ds-ub-lab{font-family:var(--ur-cond-label);font-stretch:88%;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,245,240,.55)}
-.ds-ub-sets{display:flex;align-items:baseline;gap:6px;font-family:var(--ur-mono);font-size:15px;color:var(--rm-card)}
+.ds-ub-lab{font-family:var(--ur-cond-label);font-stretch:88%;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-ub-sets{display:flex;align-items:baseline;gap:6px;font-family:var(--ur-mono);font-size:15px;color:var(--rm-ink)}
 .ds-ub-sets b{font-weight:500}
 .ds-ub-dots{display:flex;gap:5px}
-.ds-ub-dots i{width:5px;height:5px;border-radius:50%;background:rgba(247,245,240,.35)}
+.ds-ub-dots i{width:5px;height:5px;border-radius:50%;background:rgba(17,17,17,.22)}
 .ds-ub-dots i:first-child{background:var(--ur-lime)}
 .ds-ub-serv{display:flex;align-items:center;gap:4px}
 .ds-ub-arrow{color:var(--ur-lime);font-size:11px;line-height:1}
-.ds-ub-strip{display:grid;gap:6px;padding:10px 0 0;border-top:1px solid rgba(247,245,240,.16)}
-.ds-ub-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(247,245,240,.8)}
-.ds-ub-line b{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--rm-card)}
-.ds-ub-line b.is-serve{color:var(--ur-lime)}
+.ds-ub-strip{display:grid;gap:6px;padding:10px 0 0;border-top:1px solid rgba(17,17,17,.14)}
+.ds-ub-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-family:var(--ur-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-ub-line b{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--rm-ink)}
+.ds-ub-line b.is-serve{background:var(--ur-lime);color:var(--rm-ink);border-radius:6px;padding:0 6px}
 .ds-ub-steps{display:grid;gap:10px;box-sizing:border-box;max-width:460px;padding:14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
 .ds-ub-step{display:grid;gap:8px}
 .ds-ub-stephead{display:flex;align-items:center;gap:8px}
@@ -2821,22 +2822,22 @@ html{background:var(--ur-ivory)!important}
    bars grow on the one 240ms set, both on the view timeline like the group rows. */
 .ds-gblock{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 @media (max-width:899px){.ds-gblock{grid-template-columns:minmax(0,1fr)}}
-.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-ink);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:14px}
+.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:14px}
 @media (max-width:899px){.ds-gmatrix{overflow-x:auto;overscroll-behavior-x:contain}}
 .ds-mx{width:100%;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
-.ds-mx th,.ds-mx td{border:1px solid rgba(215,255,53,.42);padding:0;text-align:center}
-.ds-mx thead th{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(247,245,240,.82);padding:8px 4px;border-top:0;white-space:nowrap}
-.ds-mx thead th:first-child{border-left:0;background:var(--rm-ink)}
-.ds-mx tbody th{position:sticky;left:0;z-index:1;background:var(--rm-ink);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ur-lime);padding:8px 10px;white-space:nowrap}
-.ds-mx td{width:38px;height:38px;color:var(--ur-lime)}
+.ds-mx th,.ds-mx td{border:1px solid rgba(17,17,17,.16);padding:0;text-align:center}
+.ds-mx thead th{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink);padding:8px 4px;border-top:0;border-bottom:1px solid var(--rm-ink);white-space:nowrap}
+.ds-mx thead th:first-child{border-left:0;background:var(--rm-card)}
+.ds-mx tbody th{position:sticky;left:0;z-index:1;background:var(--rm-card);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink);padding:8px 10px;white-space:nowrap}
+.ds-mx td{width:38px;height:38px;color:var(--rm-ink)}
 .ds-mx td:last-child{border-right:0}
 .ds-mx tr:last-child th,.ds-mx tr:last-child td{border-bottom:0}
-.ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;opacity:1}
+.ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;opacity:1;color:var(--ur-lime)}
 .ds-gm-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #ds-gm:checked ~ .ds-gblock .ds-tick{animation:ds-tick var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 30ms)}
 #ds-gm:checked ~ .ds-gblock .ds-gs-bar i{animation:ds-bar var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 40ms)}
 @keyframes ds-tick{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
-.ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(215,255,53,.75) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(215,255,53,.75) 50%,transparent calc(50% + .5px))}
+.ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(17,17,17,.38) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(17,17,17,.38) 50%,transparent calc(50% + .5px))}
 .ds-gstand{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:6px 14px 10px}
 .ds-gs-head,.ds-gs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px minmax(84px,38%) 40px;gap:8px;align-items:center}
 .ds-gs-head{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft);padding:10px 0 8px;border-bottom:1px solid var(--rm-line)}
@@ -2855,7 +2856,7 @@ html{background:var(--ur-ivory)!important}
 .ds-gs-row.is-lead .ds-gs-bar i{background:var(--rm-ink)}
 @media (max-width:420px){.ds-gs-head,.ds-gs-row{grid-template-columns:minmax(0,1fr) 40px minmax(70px,34%) 38px}.ds-gs-pts{display:none}.ds-gs-head span:nth-child(3){display:none}}
 
-.ds-gnote{display:none;margin:10px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:rgba(247,245,240,.55)}
+.ds-gnote{display:none;margin:10px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
 @media (max-width:899px){.ds-gnote{display:block}}
 
 /* ---------- scorecard sheet over the draw ----------
