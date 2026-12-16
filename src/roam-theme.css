@@ -1306,7 +1306,7 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 .cr-sheet.is-dragging{transition:none}
 .cr-sheet::before{
- content:'';display:block;width:44px;height:4px;border-radius:var(--rm-r-chip);background:rgba(17,17,17,.16);
+ content:'';display:block;width:44px;height:4px;border-radius:var(--rm-pill);background:rgba(17,17,17,.16);
  margin:-6px auto 12px;
 }
 /* the page settles back under an overlay, and comes forward again when it closes */
