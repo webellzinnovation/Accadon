@@ -37,6 +37,12 @@ export const SURFACES:Surface[]=[
  {id:'workspace:officiating',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:progress',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:activity',component:'src/LiveWorkspace.tsx',design:'kit'},
+ /* the five academy pages that also exist at their own URL, outside the workspace */
+ {id:'academy:dashboard',component:'src/AcademyStandalone.tsx',design:'kit'},
+ {id:'academy:players',component:'src/AcademyStandalone.tsx',design:'kit'},
+ {id:'academy:assessments',component:'src/AcademyStandalone.tsx',design:'kit'},
+ {id:'academy:subscriptions',component:'src/AcademyStandalone.tsx',design:'kit'},
+ {id:'academy:account',component:'src/AcademyStandalone.tsx',design:'kit'},
  {id:'parent:overview',component:'src/ParentWorkspace.tsx',design:'kit'},
  {id:'parent:profile',component:'src/ParentWorkspace.tsx',design:'kit'},
  {id:'parent:children',component:'src/ParentWorkspace.tsx',design:'kit'},
