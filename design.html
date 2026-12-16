@@ -2771,6 +2771,43 @@ html{background:var(--ur-ivory)!important}
 .ds-banner-row{display:flex;gap:10px;flex-wrap:wrap}
 
 
+
+/* ---------- scorecard sheet over the draw ----------
+   CSS only: the match card is the link, :target opens the sheet, the scrim or the
+   close X goes back to the section. Same 240ms set as every other panel. */
+.ds-match--link{color:inherit;text-decoration:none;cursor:pointer;transition:transform 160ms var(--ds-ease),box-shadow 200ms var(--ds-ease)}
+.ds-match--link:hover{transform:translateY(-2px);box-shadow:var(--rm-shadow)}
+.ds-match--link:focus-visible{outline:3px solid var(--ur-cobalt);outline-offset:0}
+.ds-fixture--link{color:inherit;text-decoration:none;cursor:pointer;transition:transform 160ms var(--ds-ease),box-shadow 200ms var(--ds-ease)}
+.ds-fixture--link:hover{transform:translateY(-2px);box-shadow:var(--rm-shadow)}
+.ds-fixture--link:focus-visible{outline:3px solid var(--ur-cobalt);outline-offset:0}
+.ds-sc-layer{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity var(--ds-t) var(--ds-ease),visibility var(--ds-t) var(--ds-ease)}
+.ds-sc-layer:target{opacity:1;visibility:visible}
+.ds-sc-scrim{position:absolute;inset:0;background:rgba(17,17,17,.44);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-decoration:none}
+.ds-sc-sheet{position:relative;width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:32px;padding:20px;transform:translateY(14px) scale(.985);opacity:0;transition:transform var(--ds-t) var(--ds-ease),opacity var(--ds-t) var(--ds-ease)}
+.ds-sc-layer:target .ds-sc-sheet{transform:none;opacity:1}
+.ds-sc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ds-sc-kicker{margin:0;font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-sc-title{margin:4px 0 0;font-family:var(--ur-cond);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;color:var(--rm-ink)}
+.ds-sc-title i{font-family:var(--ur-serif);font-style:italic;text-transform:none;letter-spacing:0;color:var(--ur-cobalt)}
+.ds-sc-close{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);text-decoration:none;font-size:20px;line-height:1}
+.ds-sc-meta{margin:8px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-sc-card{margin-top:14px;box-sizing:border-box;background:var(--rm-ink);color:var(--rm-card);border-radius:20px;padding:14px}
+.ds-sc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(247,245,240,.14);font-size:15px}
+.ds-sc-line b{font-weight:700}
+.ds-sc-line span{font-family:var(--ur-mono);font-size:15px}
+.ds-sc-line.is-win{border-bottom:1px solid var(--ur-lime)}
+.ds-sc-line.is-win b,.ds-sc-line.is-win span{color:var(--ur-lime)}
+.ds-sc-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-family:var(--ur-mono);font-size:13px}
+.ds-sc-tbl th{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(247,245,240,.62);text-align:right;padding:6px 4px;border-bottom:1px solid rgba(215,255,53,.4)}
+.ds-sc-tbl th:first-child,.ds-sc-tbl td:first-child{text-align:left}
+.ds-sc-tbl td{padding:9px 4px;border-bottom:1px solid rgba(247,245,240,.1);text-align:right}
+.ds-sc-tbl tr.is-win td{color:var(--ur-lime)}
+.ds-sc-tbl tfoot td{padding-top:10px;border-bottom:0;border-top:1px solid rgba(215,255,53,.4);font-weight:600}
+.ds-sc-tbl td:last-child,.ds-sc-tbl th:last-child{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.ds-sc-foot{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--rm-ink-soft)}
+@media (max-width:420px){.ds-sc-sheet{padding:16px;border-radius:32px}.ds-sc-title{font-size:20px}.ds-sc-card{padding:12px}.ds-sc-tbl{font-size:12px}}
+
 /* containment: every card is border-box and never wider than its column, and a
    grid item is allowed to shrink, so nothing crosses its parent's padding box */
 .ds-demo{grid-template-columns:minmax(0,1fr)}
@@ -3257,17 +3294,17 @@ html{scroll-behavior:smooth}
     <p class="ds-tmeta">Quarter-finals done · semi-finals on court 2 · final at 16:30</p>
     <div class="ds-bracket">
      <div class="ds-bracket-col">
-      <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></div>
-      <div class="ds-match"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></div>
-      <div class="ds-match"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></div>
-      <div class="ds-match"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></div>
+      <a class="ds-match ds-match--link" href="#sc-qf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></a>
+      <a class="ds-match ds-match--link" href="#sc-qf2"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></a>
+      <a class="ds-match ds-match--link" href="#sc-qf3"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></a>
+      <a class="ds-match ds-match--link" href="#sc-qf4"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></a>
      </div>
      <div class="ds-bracket-col">
-      <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></div>
-      <div class="ds-match"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></div>
+      <a class="ds-match ds-match--link" href="#sc-sf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></a>
+      <a class="ds-match ds-match--link" href="#sc-sf2"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></a>
      </div>
      <div class="ds-bracket-col">
-      <div class="ds-match"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></div>
+      <a class="ds-match ds-match--link" href="#sc-final"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></a>
      </div>
     </div>
    </div>
@@ -3276,6 +3313,9 @@ html{scroll-behavior:smooth}
     <li><b>Match card</b><span>white, ink border, 14px radius, 10px padding, two team rows and a mono note</span></li>
     <li><b>Winner</b><span>the winning name is underlined, never coloured; the score is mono</span></li>
     <li><b>States</b><span>done, on court and to be played live in the mono note, not in a colour</span></li>
+    <li><b>Open</b><span>the whole match card, and the whole fixture card, is the entry point to the scorecard: no separate link row</span></li>
+    <li><b>Scorecard</b><span>a sheet over the draw, 32px radius, the ink panel with the lime rule on the winner line, and every game in one table rather than a stack of cards</span></li>
+    <li><b>Close</b><span>the scrim or the X goes back to the round you came from, so the bracket is never lost</span></li>
    </ul>
 
 
@@ -3308,10 +3348,10 @@ html{scroll-behavior:smooth}
 
    <div class="ds-demo-label" style="margin-top:24px">Fixture list · what feeds the draw</div>
    <div class="ds-demo-grid">
-    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 09:00 · Court 1</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Riverside</span><span class="ds-fixture-score">14</span></div></div></div>
-    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 10:30 · Court 2</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Elmwood</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Kingsway</span><span class="ds-fixture-score">9</span></div></div></div>
-    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 14:00 · Court 2</span><span class="ds-st ds-st--live">On court</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>Hillcrest</span><span class="ds-fixture-score">—</span></div></div></div>
-    <div class="ds-fixture"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 16:30 · Court 1</span><span class="ds-st ds-st--open">Next</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Final</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>TBC</span><span class="ds-fixture-score">—</span></div></div></div>
+    <a class="ds-fixture ds-fixture--link" href="#sc-qf1"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 09:00 · Court 1</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Riverside</span><span class="ds-fixture-score">14</span></div></div></a>
+    <a class="ds-fixture ds-fixture--link" href="#sc-qf3"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 10:30 · Court 2</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Elmwood</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Kingsway</span><span class="ds-fixture-score">9</span></div></div></a>
+    <a class="ds-fixture ds-fixture--link" href="#sc-sf1"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 14:00 · Court 2</span><span class="ds-st ds-st--live">On court</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>Hillcrest</span><span class="ds-fixture-score">—</span></div></div></a>
+    <a class="ds-fixture ds-fixture--link" href="#sc-final"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 16:30 · Court 1</span><span class="ds-st ds-st--open">Next</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Final</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>TBC</span><span class="ds-fixture-score">—</span></div></div></a>
    </div>
    <ul class="ds-spec">
     <li><b>Row</b><span>a card per fixture: mono day, time and court, the status chip, two team lines with the score on the right</span></li>
@@ -3540,7 +3580,92 @@ html{scroll-behavior:smooth}
     <li><b>Rank</b><span>mono, so 1 and 12 share an edge</span></li>
    </ul>
   </div>
- </section>
+ 
+ <div class="ds-sc-layer" id="sc-qf1" role="dialog" aria-label="Scorecard, Quarter-final 1">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Quarter-final 1 · full time</p><h3 class="ds-sc-title">Northgate <i>beat</i> Riverside</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 1 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Northgate</b><span>2</span></div><div class="ds-sc-line"><b>Riverside</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Northgate</th><th scope="col">Riverside</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>18</td><td>Northgate</td></tr><tr><td>Game 2</td><td>19</td><td>21</td><td>Riverside</td></tr><tr class="is-win"><td>Game 3</td><td>21</td><td>14</td><td>Northgate</td></tr></tbody><tfoot><tr><td>Games won</td><td>2</td><td>1</td><td>Northgate</td></tr></tfoot></table></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-qf2" role="dialog" aria-label="Scorecard, Quarter-final 2">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Quarter-final 2 · full time</p><h3 class="ds-sc-title">St. Anne's <i>beat</i> Hillcrest</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 2 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Hillcrest</b><span>2</span></div><div class="ds-sc-line"><b>St. Anne's</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">St. Anne's</th><th scope="col">Hillcrest</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>15</td><td>St. Anne's</td></tr><tr><td>Game 2</td><td>17</td><td>21</td><td>Hillcrest</td></tr><tr><td>Game 3</td><td>18</td><td>20</td><td>Hillcrest</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>2</td><td>Hillcrest</td></tr></tfoot></table></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-qf3" role="dialog" aria-label="Scorecard, Quarter-final 3">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Quarter-final 3 · full time</p><h3 class="ds-sc-title">Elmwood <i>beat</i> Kingsway</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 3 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Elmwood</b><span>2</span></div><div class="ds-sc-line"><b>Kingsway</b><span>0</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Elmwood</th><th scope="col">Kingsway</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>16</td><td>Elmwood</td></tr><tr class="is-win"><td>Game 2</td><td>21</td><td>9</td><td>Elmwood</td></tr></tbody><tfoot><tr><td>Games won</td><td>2</td><td>0</td><td>Elmwood</td></tr></tfoot></table></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-qf4" role="dialog" aria-label="Scorecard, Quarter-final 4">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Quarter-final 4 · full time</p><h3 class="ds-sc-title">Bayview <i>beat</i> Oakfield</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 1 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Oakfield</b><span>2</span></div><div class="ds-sc-line"><b>Bayview</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Bayview</th><th scope="col">Oakfield</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>17</td><td>Bayview</td></tr><tr><td>Game 2</td><td>18</td><td>21</td><td>Oakfield</td></tr><tr><td>Game 3</td><td>17</td><td>21</td><td>Oakfield</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>2</td><td>Oakfield</td></tr></tfoot></table></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-sf1" role="dialog" aria-label="Scorecard, Semi-final 1">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Semi-final 1 · on court now</p><h3 class="ds-sc-title">Northgate <i>v</i> Hillcrest</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 14:00 · Court 2 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line"><b>Northgate</b><span>1</span></div><div class="ds-sc-line"><b>Hillcrest</b><span>0</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Northgate</th><th scope="col">Hillcrest</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>17</td><td>Northgate</td></tr><tr><td>Game 2</td><td>11</td><td>9</td><td>In play</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>0</td><td>In play</td></tr></tfoot></table></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-sf2" role="dialog" aria-label="Scorecard, Semi-final 2">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Semi-final 2 · not started</p><h3 class="ds-sc-title">Elmwood <i>v</i> Oakfield</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 14:50 · Court 3 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line"><b>Elmwood</b><span>—</span></div><div class="ds-sc-line"><b>Oakfield</b><span>—</span></div><p class="ds-sc-foot" style="margin-top:12px;color:rgba(247,245,240,.72)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+ <div class="ds-sc-layer" id="sc-final" role="dialog" aria-label="Scorecard, Final">
+  <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
+  <div class="ds-sc-sheet">
+   <div class="ds-sc-head">
+    <div><p class="ds-sc-kicker">Final · not started</p><h3 class="ds-sc-title">Winner SF 1 <i>v</i> Winner SF 2</h3></div>
+    <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
+   </div>
+   <p class="ds-sc-meta">Sat 12 Jan · 16:30 · Court 1 · best of three</p>
+   <div class="ds-sc-card"><div class="ds-sc-line"><b>Winner SF 1</b><span>—</span></div><div class="ds-sc-line"><b>Winner SF 2</b><span>—</span></div><p class="ds-sc-foot" style="margin-top:12px;color:rgba(247,245,240,.72)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
+  </div>
+ </div>
+</section>
 
  <section class="ds-block" id="chips"><header class="ds-block-head"><h2>Chips and status</h2><p class="ds-rule"><b>Rule:</b> A chip always carries its word, so colour is never the only signal. Green is live or paid, amber is pending, red is stopped.</p></header><div class="ds-demo"><div class="ds-row"><span class="ui-chip green">Live</span><span class="ui-chip amber">Pending approval</span><span class="ui-chip red">Switched off</span><span class="ui-chip">Draft</span></div></div></section>
  <section class="ds-block" id="empty"><header class="ds-block-head"><h2>Empty state</h2><p class="ds-rule"><b>Rule:</b> An empty section says so in the design language. It never renders a bare gap.</p></header><div class="ds-demo"><div class="ap-empty"><h3>No academies yet</h3><p>Create one above, or approve a registration from the partner portal.</p></div></div></section>
