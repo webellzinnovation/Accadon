@@ -2785,7 +2785,8 @@ html{background:var(--ur-ivory)!important}
 .ds-ub-head .ds-st{white-space:nowrap}
 .ds-ub-head .ds-tnum{font-family:var(--ur-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:rgba(247,245,240,.62)}
 .ds-ub-board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 10px;border:1px solid rgba(215,255,53,.45);border-radius:20px}
-.ds-ub-end{display:grid;gap:2px;justify-items:center;min-width:0}
+.ds-ub-end{display:grid;gap:2px;justify-items:start;text-align:left;min-width:0}
+.ds-ub-end.is-right{justify-items:end;text-align:right}
 .ds-ub-name{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(247,245,240,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ds-ub-games{font-family:var(--ur-cond);font-size:44px;line-height:.9;letter-spacing:.01em;color:var(--rm-card);font-variant-numeric:tabular-nums}
 .ds-ub-end.is-serve .ds-ub-games,.ds-ub-end.is-serve .ds-ub-name{color:var(--ur-lime)}
@@ -3642,14 +3643,14 @@ html{scroll-behavior:smooth}
      <div class="ds-ub-stephead"><span class="ds-ub-num">1</span><span class="ds-ub-steplab">who won the toss</span></div>
      <div class="ds-ub-opts">
       <span class="ds-ub-opt is-picked">Aarav Menon <span>won it</span></span>
-      <span class="ds-ub-opt">Kabir Shah <span>won it</span></span>
+      <span class="ds-ub-opt">Kabir Shah</span>
      </div>
     </div>
     <div class="ds-ub-step">
      <div class="ds-ub-stephead"><span class="ds-ub-num">2</span><span class="ds-ub-steplab">sides, and who serves first</span></div>
      <div class="ds-ub-opts">
-      <span class="ds-ub-opt is-picked">Aarav Menon left <span>serves</span></span>
-      <span class="ds-ub-opt">Kabir Shah left <span>serves</span></span>
+      <span class="ds-ub-opt is-picked">Aarav Menon, left <span>serves</span></span>
+      <span class="ds-ub-opt">Kabir Shah, right</span>
      </div>
     </div>
    </div>
@@ -3663,7 +3664,7 @@ html{scroll-behavior:smooth}
       <div class="ds-ub-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="ds-ub-serv"><span class="ds-ub-arrow">&#9664;</span><span class="ds-ub-lab">serving</span></div>
      </div>
-     <div class="ds-ub-end"><span class="ds-ub-games">0</span><span class="ds-ub-name">Kabir Shah</span></div>
+     <div class="ds-ub-end is-right"><span class="ds-ub-name">Kabir Shah</span><span class="ds-ub-games">0</span></div>
     </div>
     <div class="ds-ub-strip">
      <div class="ds-ub-line"><span class="ds-ub-lab">toss</span><b>Aarav Menon</b><span>won it, chose to serve</span></div>
