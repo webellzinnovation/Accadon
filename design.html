@@ -2669,7 +2669,10 @@ html{background:var(--ur-ivory)!important}
 .ds-match-row.is-win b{text-decoration:underline;text-underline-offset:3px}
 .ds-match-score{font-family:var(--ur-mono);font-size:12px;letter-spacing:.04em}
 .ds-match-note{margin:0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-match-note .ds-nl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){.ds-match-note .ds-mcentre{display:none}}
 @media (max-width:767px){.ds-bracket{grid-template-columns:1fr 1fr}.ds-bracket-col:last-child{grid-column:1 / -1}}
+@media (max-width:400px){.ds-bracket{grid-template-columns:1fr;gap:14px}.ds-bracket-col:last-child{grid-column:auto}.ds-bracket-col:nth-child(2)::after{display:none}.ds-bracket-col:not(:first-child) .ds-match::before{display:none}}
 /* fixtures */
 .ds-fixture{display:grid;gap:8px;padding:14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
 .ds-fixture-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -2777,6 +2780,45 @@ html{background:var(--ur-ivory)!important}
 
 
 .ds-pill{box-sizing:border-box;max-width:100%}
+
+/* ---------- the tie card: flag, name, seed, games, and one meta line ---------- */
+.ds-match-row{gap:6px}
+.ds-match-row .ds-match-score{margin-left:auto}
+.ds-flag{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:15px;padding:0 3px;border:1px solid rgba(17,17,17,.28);border-radius:4px;font-family:var(--ur-mono);font-size:8.5px;letter-spacing:.06em;color:var(--rm-ink-soft);flex:none}
+.ds-flag--none{border-style:dashed;color:rgba(17,17,17,.3)}
+.ds-seed{font-family:var(--ur-mono);font-style:normal;font-size:10px;color:var(--rm-ink-soft);flex:none}
+.ds-match-row.is-win .ds-seed{color:var(--rm-ink)}
+.ds-mcentre{text-decoration:underline;text-underline-offset:2px}
+
+/* the tie row never breaks a name mid-word: it shrinks and ellipses instead */
+.ds-match-row{flex-wrap:nowrap}
+.ds-match-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:899px){
+  .ds-match-row{gap:5px}
+  .ds-match-row b{font-size:11.5px;flex:1 1 auto;letter-spacing:0}
+  .ds-flag{min-width:20px;font-size:7px;padding:0 1px;letter-spacing:0;border-radius:3px;height:14px}
+  .ds-seed{display:none}
+  .ds-match-score{font-size:11px;flex:none;margin-left:auto;min-width:0}
+  .ds-match-note{font-size:8px;letter-spacing:0;line-height:1.4;text-decoration:underline;text-underline-offset:2px;margin-top:5px}
+  .ds-match-note .ds-mcentre{text-decoration:none}
+}
+
+/* ---------- the scorecard: heading, total, one row per player, games across ---------- */
+.ds-sc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(17,17,17,.2)}
+.ds-sc-round{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-sc-total{font-family:var(--ur-cond);font-size:24px;line-height:1;letter-spacing:.01em;color:var(--rm-ink);font-variant-numeric:tabular-nums}
+.ds-sc-prow{display:grid;align-items:center;gap:4px;padding:10px 0;border-bottom:1px solid rgba(17,17,17,.12)}
+.ds-sc-prow:last-child{border-bottom:0}
+.ds-sc-prow b{font-size:14px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rm-ink)}
+.ds-sc-prow.is-win b{font-weight:800}
+.ds-sc-tick{font-family:var(--ur-mono);font-size:12px;color:var(--ur-cobalt);line-height:1}
+.ds-sc-prow.is-win .ds-flag{border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-sc-games{display:contents}
+.ds-sc-games i{font-family:var(--ur-mono);font-style:normal;font-size:12px;text-align:right;color:var(--rm-ink-soft);font-variant-numeric:tabular-nums}
+.ds-sc-prow.is-win .ds-sc-games i{color:var(--rm-ink);font-weight:600}
+.ds-sc-games i.is-pending{color:var(--ur-cobalt)}
+.ds-sc-card .ds-flag{height:14px}
+
 /* ---------- the draw's connectors ----------
    Elbows from each match card into the next round: a hairline stub out of the card,
    a rounded corner into a spine, and a line into the next card. The path a winner
@@ -2873,42 +2915,52 @@ html{background:var(--ur-ivory)!important}
    bars grow on the one 240ms set, both on the view timeline like the group rows. */
 .ds-gblock{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 @media (max-width:899px){.ds-gblock{grid-template-columns:minmax(0,1fr)}}
-/* the only two state colours on the page: a win and a loss in the group matrix */
-:root{--ds-win:#1E6B43;--ds-loss:#9B2C22}
-.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:12px}
-.ds-mx{width:100%;table-layout:fixed;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
-.ds-mx col.ds-mx-c0{width:30%}
-.ds-mx col.ds-mx-cw{width:12%}
-.ds-mx th,.ds-mx td{border-bottom:1px solid rgba(17,17,17,.16);border-right:1px solid rgba(17,17,17,.16);padding:0;text-align:center;overflow:hidden}
+
+/* ---------- the group matrix: numbered columns, the set score in every cell,
+   then wins, losses, match points and the rank, closed at every width.
+   On the phone the summary columns move into the standings card underneath, so
+   every column that stays on the grid is one a reader can name. ---------- */
+.ds-ghead{grid-column:1 / -1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.ds-gtitle{margin:0;font-family:var(--ur-cond);font-weight:400;font-size:20px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--rm-ink)}
+.ds-gsub{font-family:var(--ur-mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:10px 12px}
+.ds-mx{width:100%;table-layout:auto;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
+.ds-mx th,.ds-mx td{border-bottom:1px solid rgba(17,17,17,.16);border-right:1px solid rgba(17,17,17,.16);padding:0 7px;text-align:center}
 .ds-mx th:last-child,.ds-mx td:last-child{border-right:0}
-.ds-mx thead th{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:8px 2px;border-bottom:1px solid var(--rm-ink);white-space:normal;line-height:1.15;overflow:visible;vertical-align:bottom}
+.ds-mx thead th{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:8px 6px;border-bottom:1px solid var(--rm-ink);white-space:nowrap;vertical-align:bottom;line-height:1.15}
 .ds-mx thead th.ds-mx-corner{text-align:left;padding-left:8px;color:var(--rm-ink-soft)}
-.ds-mx tbody th,.ds-mx tfoot th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ds-mx td{height:34px;color:var(--rm-ink)}
-.ds-mx td.is-none{color:rgba(17,17,17,.28);font-family:var(--ur-mono);font-size:12px}
+.ds-mx thead th.ds-mx-sum{color:var(--rm-ink);background:rgba(17,17,17,.04);white-space:normal;line-height:1.1;padding:8px 4px}
+.ds-mx tbody th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:7px 8px;white-space:nowrap}
+.ds-mx-n{display:inline-block;min-width:11px;margin-right:5px;font-family:var(--ur-mono);font-style:normal;font-size:9px;color:var(--rm-ink-soft)}
+.ds-mx td{height:34px;color:var(--rm-ink);white-space:nowrap;min-width:44px}
+.ds-mx th.ds-mx-co{min-width:44px}
+.ds-mx tbody td:nth-child(2n){background:rgba(17,17,17,.035)}
+.ds-mx td.is-self{color:rgba(17,17,17,.32);font-family:var(--ur-mono);font-size:12px;background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px))}
 .ds-mx td.is-win-score,.ds-mx td.is-loss-score{font-family:var(--ur-mono);font-size:12px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 .ds-mx td.is-win-score{color:var(--ds-win);font-weight:600}
 .ds-mx td.is-loss-score{color:var(--ds-loss);font-weight:400}
-.ds-mx td.ds-mx-w,.ds-mx th.ds-mx-w{font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink);background:rgba(17,17,17,.03)}
-.ds-mx tfoot td,.ds-mx tfoot th{border-bottom:0;border-top:1px solid var(--rm-ink);font-family:var(--ur-mono);font-size:11px;color:var(--rm-ink-soft);padding:8px 2px}
-.ds-mx tfoot th{font-family:var(--ur-cond-label);letter-spacing:.08em;color:var(--rm-ink-soft)}
+.ds-mx td.ds-mx-sum{font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink);background:rgba(17,17,17,.04);min-width:0;padding:0 5px}
+.ds-mx td.ds-mx-rank{font-weight:600}
 .ds-mx-short{display:none}
+@media (max-width:900px){
+  .ds-mx thead th{font-size:8.5px;padding:7px 5px}
+  .ds-mx tbody th{font-size:9.5px}
+  .ds-mx td,.ds-mx th.ds-mx-co{min-width:40px}
+}
 @media (max-width:640px){
   .ds-mx-full{display:none}
   .ds-mx-short{display:inline}
-  .ds-mx col.ds-mx-c0{width:26%}
-  .ds-mx thead th{font-size:8px;letter-spacing:.02em;padding:7px 1px}
-  .ds-mx tbody th,.ds-mx tfoot th{font-size:9px;padding:6px 5px}
-  .ds-mx td{height:30px}
-  .ds-tick{width:12px;height:12px}
+  .ds-mx .ds-mx-sum{display:none}
+  .ds-mx-n{display:none}
+  .ds-mx thead th{font-size:8.5px;padding:7px 5px}
+  .ds-mx thead th.ds-mx-corner{padding-left:6px}
+  .ds-mx tbody th{font-size:9.5px;padding:6px 6px;letter-spacing:.04em}
+  .ds-mx td{height:30px;padding:0 6px;min-width:0}
+  .ds-mx th.ds-mx-co{min-width:0}
+  .ds-mx td.is-win-score,.ds-mx td.is-loss-score{font-size:11px;padding:0 6px}
 }
-@media (max-width:400px){
-  .ds-mx col.ds-mx-c0{width:23%}
-  .ds-mx thead th{font-size:7.5px;letter-spacing:0;padding:6px 0}
-  .ds-mx tbody th,.ds-mx tfoot th{font-size:8.5px;padding:6px 4px}
-  .ds-mx td{height:28px}
-  .ds-tick{width:11px;height:11px}
-}
+/* the only two state colours on the page: a win and a loss in the group matrix */
+:root{--ds-win:#1E6B43;--ds-loss:#9B2C22}
 .ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px))}
 .ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;color:var(--ur-lime);animation:ds-tick var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 30ms)}
 .ds-gm-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -2919,6 +2971,7 @@ html{background:var(--ur-ivory)!important}
 .ds-gs-head{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft);padding:10px 0 8px;border-bottom:1px solid var(--rm-line)}
 .ds-gs-row{padding:11px 0;border-bottom:1px solid var(--rm-line);font-size:14px}
 .ds-gs-row:last-child{border-bottom:0}
+.ds-gs-rk{display:inline-block;min-width:14px;margin-right:6px;font-family:var(--ur-mono);font-style:normal;font-size:11px;font-weight:400;color:var(--rm-ink-soft)}
 .ds-gs-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ds-gs-wl,.ds-gs-pts{font-family:var(--ur-mono);font-size:12px;letter-spacing:.02em}
 .ds-gs-pts{text-align:right}
@@ -2954,7 +3007,7 @@ html{background:var(--ur-ivory)!important}
 .ds-sc-title i{font-family:var(--ur-serif);font-style:italic;text-transform:none;letter-spacing:0;color:var(--ur-cobalt)}
 .ds-sc-close{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);text-decoration:none;font-size:20px;line-height:1}
 .ds-sc-meta{margin:8px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
-.ds-sc-card{margin-top:14px;box-sizing:border-box;background:var(--rm-ink);color:var(--rm-card);border-radius:20px;padding:14px}
+.ds-sc-card{margin-top:14px;box-sizing:border-box;background:var(--rm-card);color:var(--rm-ink);border:1px solid var(--rm-ink);border-radius:20px;padding:14px}
 .ds-sc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(247,245,240,.14);font-size:15px}
 .ds-sc-line b{font-weight:700}
 .ds-sc-line span{font-family:var(--ur-mono);font-size:15px}
@@ -3454,7 +3507,7 @@ html{scroll-behavior:smooth}
    <div class="ds-tcard" style="gap:16px">
     <div class="ds-tcard-head"><h3 class="ds-tname">Winter cup</h3><span class="ds-st ds-st--live">Running</span></div>
     <p class="ds-tmeta">Quarter-finals done · semi-finals on court 2 · final at 16:30</p>
-    <div class="ds-bracket"><div class="ds-bracket-col"><div class="ds-pair is-path"><a class="ds-match ds-match--link is-won is-path" href="#sc-qf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></a><a class="ds-match ds-match--link is-won is-path" href="#sc-qf2"><div class="ds-match-row"><b>St. Anne's</b><span class="ds-match-score">18</span></div><div class="ds-match-row is-win"><b>Hillcrest</b><span class="ds-match-score">20</span></div><p class="ds-match-note">QF 2 · done</p></a></div><div class="ds-pair is-path"><a class="ds-match ds-match--link is-won is-path" href="#sc-qf3"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note">QF 3 · done</p></a><a class="ds-match ds-match--link is-won is-path" href="#sc-qf4"><div class="ds-match-row"><b>Bayview</b><span class="ds-match-score">17</span></div><div class="ds-match-row is-win"><b>Oakfield</b><span class="ds-match-score">21</span></div><p class="ds-match-note">QF 4 · done</p></a></div></div><div class="ds-bracket-col"><div class="ds-pair"><a class="ds-match ds-match--link is-live" href="#sc-sf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></a><a class="ds-match ds-match--link is-won" href="#sc-sf2"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Oakfield</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 2 · court 3</p></a></div></div><div class="ds-bracket-col"><a class="ds-match ds-match--link" href="#sc-final"><div class="ds-match-row is-win"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Final · 16:30</p></a></div></div></div>
+    <div class="ds-bracket"><div class="ds-bracket-col"><div class="ds-pair is-path"><a class="ds-match ds-match--link" href="#sc-qf1"><div class="ds-match-row is-win"><span class="ds-flag">IND</span><b>Aarav Menon</b><i class="ds-seed">(1)</i><span class="ds-match-score">4</span></div><div class="ds-match-row"><span class="ds-flag">IND</span><b>Dev Reddy</b><i class="ds-seed">(8)</i><span class="ds-match-score">1</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40</span><span class="ds-nl">Court 1 · done · <span class="ds-mcentre">match centre</span></span></p></a><a class="ds-match ds-match--link" href="#sc-qf2"><div class="ds-match-row"><span class="ds-flag">IND</span><b>Riya Nair</b><i class="ds-seed">(4)</i><span class="ds-match-score">2</span></div><div class="ds-match-row is-win"><span class="ds-flag">IND</span><b>Meera Iyer</b><i class="ds-seed">(5)</i><span class="ds-match-score">4</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:40</span><span class="ds-nl">Court 2 · done · <span class="ds-mcentre">match centre</span></span></p></a></div><div class="ds-pair is-path"><a class="ds-match ds-match--link" href="#sc-qf3"><div class="ds-match-row is-win"><span class="ds-flag">IND</span><b>Kabir Shah</b><i class="ds-seed">(3)</i><span class="ds-match-score">5</span></div><div class="ds-match-row"><span class="ds-flag">IND</span><b>Ananya Rao</b><i class="ds-seed">(6)</i><span class="ds-match-score">1</span></div><p class="ds-match-note">Sat 12 Jan · 10:30<br>Court 3 · done · <span class="ds-mcentre">match centre</span></p></a><a class="ds-match ds-match--link" href="#sc-qf4"><div class="ds-match-row"><span class="ds-flag">IND</span><b>Ishan Verma</b><i class="ds-seed">(2)</i><span class="ds-match-score">3</span></div><div class="ds-match-row is-win"><span class="ds-flag">IND</span><b>Tara Pillai</b><i class="ds-seed">(7)</i><span class="ds-match-score">4</span></div><p class="ds-match-note">Sat 12 Jan · 10:30<br>Court 1 · done · <span class="ds-mcentre">match centre</span></p></a></div></div><div class="ds-bracket-col"><div class="ds-pair"><a class="ds-match ds-match--link is-live" href="#sc-sf1"><div class="ds-match-row is-win"><span class="ds-flag">IND</span><b>Aarav Menon</b><i class="ds-seed">(1)</i><span class="ds-match-score">3</span></div><div class="ds-match-row"><span class="ds-flag">IND</span><b>Meera Iyer</b><i class="ds-seed">(5)</i><span class="ds-match-score">1</span></div><p class="ds-match-note">Sat 12 Jan · 14:00<br>Court 2 · on court · <span class="ds-mcentre">match centre</span></p></a><a class="ds-match ds-match--link" href="#sc-sf2"><div class="ds-match-row"><b>Kabir Shah</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Tara Pillai</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Sat 12 Jan · 14:50<br>Court 3 · to play · <span class="ds-mcentre">match centre</span></p></a></div></div><div class="ds-bracket-col"><a class="ds-match ds-match--link" href="#sc-final"><div class="ds-match-row"><b>Winner SF 1</b><span class="ds-match-score">—</span></div><div class="ds-match-row"><b>Winner SF 2</b><span class="ds-match-score">—</span></div><p class="ds-match-note">Sat 12 Jan · 16:30<br>Court 1 · to play · <span class="ds-mcentre">match centre</span></p></a></div></div></div>
    </div>
    <ul class="ds-spec">
     <li><b>Columns</b><span>three at 768 up, two under 768 with the final on its own row</span></li>
@@ -3510,21 +3563,21 @@ html{scroll-behavior:smooth}
     <li><b>Path</b><span>the winner's name is underlined in the next round, which is the path from round to round</span></li>
    </ul>
 
-   <div class="ds-demo-label" style="margin-top:24px">Group table · the results matrix, and the standings beside it</div>
+   <div class="ds-demo-label" style="margin-top:24px">Group A · the results matrix, and the standings beside it</div>
    <input class="ds-gm-input" type="checkbox" id="ds-gm" checked>
    <label for="ds-gm" class="ds-pill ds-pill--line" style="min-height:40px;display:inline-flex;margin:0 0 12px">replay the ticks and the bars</label>
    <div class="ds-gblock">
+    <div class="ds-ghead"><h3 class="ds-gtitle">Group A</h3><span class="ds-gsub">round robin · six players · one place</span></div>
     <div class="ds-gmatrix" role="group" aria-label="Group results matrix">
      <table class="ds-mx">
-      <colgroup><col class="ds-mx-c0"><col><col><col><col><col><col><col class="ds-mx-cw"></colgroup>
-      <thead><tr><th scope="col" class="ds-mx-corner">player</th><th scope="col"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><th scope="col"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><th scope="col"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><th scope="col"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><th scope="col"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><th scope="col"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><th scope="col" class="ds-mx-w">w</th></tr></thead>
-      <tbody><tr><th scope="row"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="ds-mx-w">5</td></tr><tr><th scope="row"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="ds-mx-w">4</td></tr><tr><th scope="row"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="is-win-score">2–1</td><td class="ds-mx-w">3</td></tr><tr><th scope="row"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="is-win-score">2–0</td><td class="ds-mx-w">2</td></tr><tr><th scope="row"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="is-win-score">2–1</td><td class="ds-mx-w">1</td></tr><tr><th scope="row"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-loss-score">0–2</td><td class="is-loss-score">1–2</td><td class="is-self" aria-label="self play"></td><td class="ds-mx-w">0</td></tr></tbody>
-      <tfoot><tr><th scope="row">lost</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="ds-mx-w">15</td></tr></tfoot>
+      
+      <thead><tr><th scope="col" class="ds-mx-corner">player</th><th scope="col" class="ds-mx-co">1</th><th scope="col" class="ds-mx-co">2</th><th scope="col" class="ds-mx-co">3</th><th scope="col" class="ds-mx-co">4</th><th scope="col" class="ds-mx-co">5</th><th scope="col" class="ds-mx-co">6</th><th scope="col" class="ds-mx-sum">Wins</th><th scope="col" class="ds-mx-sum">Losses</th><th scope="col" class="ds-mx-sum">Match Points</th><th scope="col" class="ds-mx-sum">Rank</th></tr></thead>
+      <tbody><tr><th scope="row"><i class="ds-mx-n">1</i><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><td class="is-self" aria-label="self play">–</td><td class="is-win-score">4–1</td><td class="is-win-score">4–2</td><td class="is-win-score">4–3</td><td class="is-win-score">4–0</td><td class="is-win-score">4–1</td><td class="ds-mx-sum">5</td><td class="ds-mx-sum">0</td><td class="ds-mx-sum">10</td><td class="ds-mx-sum ds-mx-rank">1</td></tr><tr><th scope="row"><i class="ds-mx-n">2</i><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><td class="is-loss-score">1–4</td><td class="is-self" aria-label="self play">–</td><td class="is-win-score">4–3</td><td class="is-win-score">4–0</td><td class="is-win-score">4–1</td><td class="is-win-score">4–2</td><td class="ds-mx-sum">4</td><td class="ds-mx-sum">1</td><td class="ds-mx-sum">9</td><td class="ds-mx-sum ds-mx-rank">2</td></tr><tr><th scope="row"><i class="ds-mx-n">3</i><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><td class="is-loss-score">2–4</td><td class="is-loss-score">3–4</td><td class="is-self" aria-label="self play">–</td><td class="is-win-score">4–1</td><td class="is-win-score">4–2</td><td class="is-win-score">4–3</td><td class="ds-mx-sum">3</td><td class="ds-mx-sum">2</td><td class="ds-mx-sum">7</td><td class="ds-mx-sum ds-mx-rank">3</td></tr><tr><th scope="row"><i class="ds-mx-n">4</i><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><td class="is-loss-score">3–4</td><td class="is-loss-score">0–4</td><td class="is-loss-score">1–4</td><td class="is-self" aria-label="self play">–</td><td class="is-win-score">4–3</td><td class="is-win-score">4–0</td><td class="ds-mx-sum">2</td><td class="ds-mx-sum">3</td><td class="ds-mx-sum">5</td><td class="ds-mx-sum ds-mx-rank">4</td></tr><tr><th scope="row"><i class="ds-mx-n">5</i><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><td class="is-loss-score">0–4</td><td class="is-loss-score">1–4</td><td class="is-loss-score">2–4</td><td class="is-loss-score">3–4</td><td class="is-self" aria-label="self play">–</td><td class="is-win-score">4–1</td><td class="ds-mx-sum">1</td><td class="ds-mx-sum">4</td><td class="ds-mx-sum">3</td><td class="ds-mx-sum ds-mx-rank">5</td></tr><tr><th scope="row"><i class="ds-mx-n">6</i><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><td class="is-loss-score">1–4</td><td class="is-loss-score">2–4</td><td class="is-loss-score">3–4</td><td class="is-loss-score">0–4</td><td class="is-loss-score">1–4</td><td class="is-self" aria-label="self play">–</td><td class="ds-mx-sum">0</td><td class="ds-mx-sum">5</td><td class="ds-mx-sum">1</td><td class="ds-mx-sum ds-mx-rank">6</td></tr></tbody>
      </table>
     </div>
     <div class="ds-gstand">
-     <div class="ds-gs-head"><span>Player</span><span>W-L</span><span>Pts</span><span>Win %</span><span></span></div>
-     <div class="ds-gs-row is-lead"><span class="ds-gs-name">Aarav Menon</span><span class="ds-gs-wl">5-0</span><span class="ds-gs-pts">15</span><span class="ds-gs-bar"><i style="--p:100%;--i:0"></i></span><span class="ds-gs-pct">100%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Riya Nair</span><span class="ds-gs-wl">4-1</span><span class="ds-gs-pts">12</span><span class="ds-gs-bar"><i style="--p:80%;--i:1"></i></span><span class="ds-gs-pct">80%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Kabir Shah</span><span class="ds-gs-wl">3-2</span><span class="ds-gs-pts">9</span><span class="ds-gs-bar"><i style="--p:60%;--i:2"></i></span><span class="ds-gs-pct">60%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Meera Iyer</span><span class="ds-gs-wl">2-3</span><span class="ds-gs-pts">6</span><span class="ds-gs-bar"><i style="--p:40%;--i:3"></i></span><span class="ds-gs-pct">40%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Dev Reddy</span><span class="ds-gs-wl">1-4</span><span class="ds-gs-pts">3</span><span class="ds-gs-bar"><i style="--p:20%;--i:4"></i></span><span class="ds-gs-pct">20%</span></div><div class="ds-gs-row"><span class="ds-gs-name">Ananya Rao</span><span class="ds-gs-wl">0-5</span><span class="ds-gs-pts">0</span><span class="ds-gs-bar"><i style="--p:0%;--i:5"></i></span><span class="ds-gs-pct">0%</span></div>
+     <div class="ds-gs-head"><span>Player</span><span>W-L</span><span>MP</span><span>Win %</span><span></span></div>
+     <div class="ds-gs-row is-lead"><span class="ds-gs-name"><i class="ds-gs-rk">1</i>Aarav Menon</span><span class="ds-gs-wl">5-0</span><span class="ds-gs-pts">10</span><span class="ds-gs-bar"><i style="--p:100%;--i:0"></i></span><span class="ds-gs-pct">100%</span></div><div class="ds-gs-row"><span class="ds-gs-name"><i class="ds-gs-rk">2</i>Riya Nair</span><span class="ds-gs-wl">4-1</span><span class="ds-gs-pts">9</span><span class="ds-gs-bar"><i style="--p:80%;--i:1"></i></span><span class="ds-gs-pct">80%</span></div><div class="ds-gs-row"><span class="ds-gs-name"><i class="ds-gs-rk">3</i>Kabir Shah</span><span class="ds-gs-wl">3-2</span><span class="ds-gs-pts">7</span><span class="ds-gs-bar"><i style="--p:60%;--i:2"></i></span><span class="ds-gs-pct">60%</span></div><div class="ds-gs-row"><span class="ds-gs-name"><i class="ds-gs-rk">4</i>Meera Iyer</span><span class="ds-gs-wl">2-3</span><span class="ds-gs-pts">5</span><span class="ds-gs-bar"><i style="--p:40%;--i:3"></i></span><span class="ds-gs-pct">40%</span></div><div class="ds-gs-row"><span class="ds-gs-name"><i class="ds-gs-rk">5</i>Dev Reddy</span><span class="ds-gs-wl">1-4</span><span class="ds-gs-pts">3</span><span class="ds-gs-bar"><i style="--p:20%;--i:4"></i></span><span class="ds-gs-pct">20%</span></div><div class="ds-gs-row"><span class="ds-gs-name"><i class="ds-gs-rk">6</i>Ananya Rao</span><span class="ds-gs-wl">0-5</span><span class="ds-gs-pts">1</span><span class="ds-gs-bar"><i style="--p:0%;--i:5"></i></span><span class="ds-gs-pct">0%</span></div>
     </div>
    </div>
    <ul class="ds-spec">
@@ -3533,7 +3586,7 @@ html{scroll-behavior:smooth}
     <li><b>Leader</b><span>only the top row carries lime, so the colour says who is winning; every other row stays ink on card paper with a fill bar</span></li>
     <li><b>Points</b><span>W-L, points and the win percentage bar whose length is the percentage, the number at its end</span></li>
     <li><b>Land</b><span>ticks land one after another and the bars grow from zero over 240ms, staggered 30ms, on the view timeline</span></li>
-    <li><b>Phone</b><span>the matrix scrolls sideways inside its panel with the team column pinned; the standings sit under it</span></li>
+    <li><b>Phone</b><span>the grid keeps the player and the six numbered opponent columns, so no score pair can merge; wins, losses, match points and the rank move into the standings card under it, which carries the rank number, W-L and match points</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">League standings · the same table rules as students</div>
@@ -3811,15 +3864,16 @@ html{scroll-behavior:smooth}
    </ul>
   </div>
  
+
  <div class="ds-sc-layer" id="sc-qf1" role="dialog" aria-label="Scorecard, Quarter-final 1">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 1 · full time</p><h3 class="ds-sc-title">Northgate <i>beat</i> Riverside</h3></div>
+    <div><p class="ds-sc-kicker">Quarter-final 1 · full time</p><h3 class="ds-sc-title">Aarav Menon <i>beat</i> Dev Reddy</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 1 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Northgate</b><span>2</span></div><div class="ds-sc-line"><b>Riverside</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Northgate</th><th scope="col">Riverside</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>18</td><td>Northgate</td></tr><tr><td>Game 2</td><td>19</td><td>21</td><td>Riverside</td></tr><tr class="is-win"><td>Game 3</td><td>21</td><td>14</td><td>Northgate</td></tr></tbody><tfoot><tr><td>Games won</td><td>2</td><td>1</td><td>Northgate</td></tr></tfoot></table></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 1 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 1 · court 1</span><span class="ds-sc-total">4–1</span></div><div class="ds-sc-prow is-win" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(5,19px)"><span class="ds-sc-tick">&#10003;</span><span class="ds-flag">IND</span><b>Aarav Menon</b><i class="ds-seed">(1)</i><span class="ds-sc-games"><i>11</i><i>11</i><i>9</i><i>11</i><i>11</i></span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(5,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Dev Reddy</b><i class="ds-seed">(8)</i><span class="ds-sc-games"><i>6</i><i>8</i><i>11</i><i>7</i><i>5</i></span></div></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3827,11 +3881,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 2 · full time</p><h3 class="ds-sc-title">St. Anne's <i>beat</i> Hillcrest</h3></div>
+    <div><p class="ds-sc-kicker">Quarter-final 2 · full time</p><h3 class="ds-sc-title">Meera Iyer <i>beat</i> Riya Nair</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 2 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Hillcrest</b><span>2</span></div><div class="ds-sc-line"><b>St. Anne's</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">St. Anne's</th><th scope="col">Hillcrest</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>15</td><td>St. Anne's</td></tr><tr><td>Game 2</td><td>17</td><td>21</td><td>Hillcrest</td></tr><tr><td>Game 3</td><td>18</td><td>20</td><td>Hillcrest</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>2</td><td>Hillcrest</td></tr></tfoot></table></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 2 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 2 · court 2</span><span class="ds-sc-total">2–4</span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(6,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Riya Nair</b><i class="ds-seed">(4)</i><span class="ds-sc-games"><i>11</i><i>11</i><i>9</i><i>8</i><i>11</i><i>9</i></span></div><div class="ds-sc-prow is-win" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(6,19px)"><span class="ds-sc-tick">&#10003;</span><span class="ds-flag">IND</span><b>Meera Iyer</b><i class="ds-seed">(5)</i><span class="ds-sc-games"><i>13</i><i>9</i><i>11</i><i>11</i><i>9</i><i>11</i></span></div></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3839,11 +3893,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 3 · full time</p><h3 class="ds-sc-title">Elmwood <i>beat</i> Kingsway</h3></div>
+    <div><p class="ds-sc-kicker">Quarter-final 3 · full time</p><h3 class="ds-sc-title">Kabir Shah <i>beat</i> Ananya Rao</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 3 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Elmwood</b><span>2</span></div><div class="ds-sc-line"><b>Kingsway</b><span>0</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Elmwood</th><th scope="col">Kingsway</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>16</td><td>Elmwood</td></tr><tr class="is-win"><td>Game 2</td><td>21</td><td>9</td><td>Elmwood</td></tr></tbody><tfoot><tr><td>Games won</td><td>2</td><td>0</td><td>Elmwood</td></tr></tfoot></table></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 3 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 3 · court 3</span><span class="ds-sc-total">5–1</span></div><div class="ds-sc-prow is-win" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(6,19px)"><span class="ds-sc-tick">&#10003;</span><span class="ds-flag">IND</span><b>Kabir Shah</b><i class="ds-seed">(3)</i><span class="ds-sc-games"><i>11</i><i>11</i><i>11</i><i>9</i><i>11</i><i>11</i></span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(6,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Ananya Rao</b><i class="ds-seed">(6)</i><span class="ds-sc-games"><i>6</i><i>4</i><i>8</i><i>11</i><i>9</i><i>7</i></span></div></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3851,11 +3905,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Quarter-final 4 · full time</p><h3 class="ds-sc-title">Bayview <i>beat</i> Oakfield</h3></div>
+    <div><p class="ds-sc-kicker">Quarter-final 4 · full time</p><h3 class="ds-sc-title">Tara Pillai <i>beat</i> Ishan Verma</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 1 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line is-win"><b>Oakfield</b><span>2</span></div><div class="ds-sc-line"><b>Bayview</b><span>1</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Bayview</th><th scope="col">Oakfield</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>17</td><td>Bayview</td></tr><tr><td>Game 2</td><td>18</td><td>21</td><td>Oakfield</td></tr><tr><td>Game 3</td><td>17</td><td>21</td><td>Oakfield</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>2</td><td>Oakfield</td></tr></tfoot></table></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 1 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 4 · court 1</span><span class="ds-sc-total">3–4</span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(7,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Ishan Verma</b><i class="ds-seed">(2)</i><span class="ds-sc-games"><i>11</i><i>9</i><i>11</i><i>11</i><i>11</i><i>8</i><i>9</i></span></div><div class="ds-sc-prow is-win" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(7,19px)"><span class="ds-sc-tick">&#10003;</span><span class="ds-flag">IND</span><b>Tara Pillai</b><i class="ds-seed">(7)</i><span class="ds-sc-games"><i>9</i><i>11</i><i>8</i><i>13</i><i>7</i><i>11</i><i>11</i></span></div></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3863,11 +3917,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Semi-final 1 · on court now</p><h3 class="ds-sc-title">Northgate <i>v</i> Hillcrest</h3></div>
+    <div><p class="ds-sc-kicker">Semi-final 1 · on court now</p><h3 class="ds-sc-title">Aarav Menon <i>v</i> Meera Iyer</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 14:00 · Court 2 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line"><b>Northgate</b><span>1</span></div><div class="ds-sc-line"><b>Hillcrest</b><span>0</span></div><table class="ds-sc-tbl"><thead><tr><th scope="col">Game</th><th scope="col">Northgate</th><th scope="col">Hillcrest</th><th scope="col">Won by</th></tr></thead><tbody><tr class="is-win"><td>Game 1</td><td>21</td><td>17</td><td>Northgate</td></tr><tr><td>Game 2</td><td>11</td><td>9</td><td>In play</td></tr></tbody><tfoot><tr><td>Games won</td><td>1</td><td>0</td><td>In play</td></tr></tfoot></table></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 14:00 · Court 2 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 1 · court 2</span><span class="ds-sc-total">3–1</span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(5,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Aarav Menon</b><i class="ds-seed">(1)</i><span class="ds-sc-games"><i>11</i><i>11</i><i>8</i><i>11</i><i class="is-pending">6</i></span></div><div class="ds-sc-prow" style="grid-template-columns:14px 26px minmax(0,1fr) 20px repeat(5,19px)"><span class="ds-sc-tick"></span><span class="ds-flag">IND</span><b>Meera Iyer</b><i class="ds-seed">(5)</i><span class="ds-sc-games"><i>9</i><i>7</i><i>11</i><i>9</i></span></div></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3875,11 +3929,11 @@ html{scroll-behavior:smooth}
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
   <div class="ds-sc-sheet">
    <div class="ds-sc-head">
-    <div><p class="ds-sc-kicker">Semi-final 2 · not started</p><h3 class="ds-sc-title">Elmwood <i>v</i> Oakfield</h3></div>
+    <div><p class="ds-sc-kicker">Semi-final 2 · not started</p><h3 class="ds-sc-title">Kabir Shah <i>v</i> Tara Pillai</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 14:50 · Court 3 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line"><b>Elmwood</b><span>—</span></div><div class="ds-sc-line"><b>Oakfield</b><span>—</span></div><p class="ds-sc-foot" style="margin-top:12px;color:rgba(247,245,240,.72)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 14:50 · Court 3 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 2 · court 3</span><span class="ds-sc-total">—</span></div><div class="ds-sc-prow"><span class="ds-flag">IND</span><b>Kabir Shah</b></div><div class="ds-sc-prow"><span class="ds-flag">IND</span><b>Tara Pillai</b></div><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
@@ -3890,8 +3944,8 @@ html{scroll-behavior:smooth}
     <div><p class="ds-sc-kicker">Final · not started</p><h3 class="ds-sc-title">Winner SF 1 <i>v</i> Winner SF 2</h3></div>
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
-   <p class="ds-sc-meta">Sat 12 Jan · 16:30 · Court 1 · best of three</p>
-   <div class="ds-sc-card"><div class="ds-sc-line"><b>Winner SF 1</b><span>—</span></div><div class="ds-sc-line"><b>Winner SF 2</b><span>—</span></div><p class="ds-sc-foot" style="margin-top:12px;color:rgba(247,245,240,.72)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
+   <p class="ds-sc-meta">Sat 12 Jan · 16:30 · Court 1 · best of seven</p>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">final · court 1</span><span class="ds-sc-total">—</span></div><div class="ds-sc-prow"><span class="ds-flag ds-flag--none">—</span><b>Winner SF 1</b></div><div class="ds-sc-prow"><span class="ds-flag ds-flag--none">—</span><b>Winner SF 2</b></div><p class="ds-sc-foot" style="margin-top:10px;color:rgba(17,17,17,.6)">No games yet. The sheet fills in as the umpire posts each game.</p></div>
    <p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p>
   </div>
  </div>
