@@ -2741,7 +2741,7 @@ html{background:var(--ur-ivory)!important}
  transition:transform 140ms var(--ds-ease),background-color 160ms var(--ds-ease)}
 .ds-umpire-btn:active{transform:scale(.97)}
 .ds-umpire-btn.is-point{background:var(--ur-lime);color:var(--rm-ink);border-color:var(--ur-lime)}
-.ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;border-color:rgba(17,17,17,.32);color:var(--rm-ink-soft)}
+.ds-umpire-row--small .ds-umpire-btn{min-height:48px;font-size:14px;font-weight:600;border-color:var(--rm-ink);color:var(--rm-ink)}
 .ds-scorecard{display:grid;gap:8px;padding:16px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r)}
 .ds-scorecard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
 .ds-scorecard-row span:last-child{font-family:var(--ur-mono);font-size:14px}
@@ -2822,22 +2822,42 @@ html{background:var(--ur-ivory)!important}
    bars grow on the one 240ms set, both on the view timeline like the group rows. */
 .ds-gblock{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
 @media (max-width:899px){.ds-gblock{grid-template-columns:minmax(0,1fr)}}
-.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:14px}
-@media (max-width:899px){.ds-gmatrix{overflow-x:auto;overscroll-behavior-x:contain}}
-.ds-mx{width:100%;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
-.ds-mx th,.ds-mx td{border:1px solid rgba(17,17,17,.16);padding:0;text-align:center}
-.ds-mx thead th{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink);padding:8px 4px;border-top:0;border-bottom:1px solid var(--rm-ink);white-space:nowrap}
-.ds-mx thead th:first-child{border-left:0;background:var(--rm-card)}
-.ds-mx tbody th{position:sticky;left:0;z-index:1;background:var(--rm-card);text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink);padding:8px 10px;white-space:nowrap}
-.ds-mx td{width:38px;height:38px;color:var(--rm-ink)}
-.ds-mx td:last-child{border-right:0}
-.ds-mx tr:last-child th,.ds-mx tr:last-child td{border-bottom:0}
-.ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;opacity:1;color:var(--ur-lime)}
+.ds-gmatrix{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:12px}
+.ds-mx{width:100%;table-layout:fixed;border-collapse:collapse;font-family:var(--ur-cond-label);font-stretch:88%}
+.ds-mx col.ds-mx-c0{width:30%}
+.ds-mx col.ds-mx-cw{width:12%}
+.ds-mx th,.ds-mx td{border-bottom:1px solid rgba(17,17,17,.16);border-right:1px solid rgba(17,17,17,.16);padding:0;text-align:center;overflow:hidden}
+.ds-mx th:last-child,.ds-mx td:last-child{border-right:0}
+.ds-mx thead th{font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:8px 2px;border-bottom:1px solid var(--rm-ink);white-space:normal;line-height:1.15;overflow:visible;vertical-align:bottom}
+.ds-mx thead th.ds-mx-corner{text-align:left;padding-left:8px;color:var(--rm-ink-soft)}
+.ds-mx tbody th,.ds-mx tfoot th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rm-ink);padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-mx td{height:34px;color:var(--rm-ink)}
+.ds-mx td.is-none{color:rgba(17,17,17,.28);font-family:var(--ur-mono);font-size:12px}
+.ds-mx td.ds-mx-w,.ds-mx th.ds-mx-w{font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink);background:rgba(17,17,17,.03)}
+.ds-mx tfoot td,.ds-mx tfoot th{border-bottom:0;border-top:1px solid var(--rm-ink);font-family:var(--ur-mono);font-size:11px;color:var(--rm-ink-soft);padding:8px 2px}
+.ds-mx tfoot th{font-family:var(--ur-cond-label);letter-spacing:.08em;color:var(--rm-ink-soft)}
+.ds-mx-short{display:none}
+@media (max-width:640px){
+  .ds-mx-full{display:none}
+  .ds-mx-short{display:inline}
+  .ds-mx col.ds-mx-c0{width:26%}
+  .ds-mx thead th{font-size:8px;letter-spacing:.02em;padding:7px 1px}
+  .ds-mx tbody th,.ds-mx tfoot th{font-size:9px;padding:6px 5px}
+  .ds-mx td{height:30px}
+  .ds-tick{width:12px;height:12px}
+}
+@media (max-width:400px){
+  .ds-mx col.ds-mx-c0{width:23%}
+  .ds-mx thead th{font-size:7.5px;letter-spacing:0;padding:6px 0}
+  .ds-mx tbody th,.ds-mx tfoot th{font-size:8.5px;padding:6px 4px}
+  .ds-mx td{height:28px}
+  .ds-tick{width:11px;height:11px}
+}
+.ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(17,17,17,.34) 50%,transparent calc(50% + .5px))}
+.ds-tick{display:inline-block;width:15px;height:15px;vertical-align:middle;color:var(--ur-lime);animation:ds-tick var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 30ms)}
 .ds-gm-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-#ds-gm:checked ~ .ds-gblock .ds-tick{animation:ds-tick var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 30ms)}
-#ds-gm:checked ~ .ds-gblock .ds-gs-bar i{animation:ds-bar var(--ds-t) var(--ds-ease) both;animation-delay:calc(var(--i) * 40ms)}
 @keyframes ds-tick{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
-.ds-mx td.is-self{background-image:linear-gradient(45deg,transparent calc(50% - .5px),rgba(17,17,17,.38) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),rgba(17,17,17,.38) 50%,transparent calc(50% + .5px))}
+@keyframes ds-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .ds-gstand{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:6px 14px 10px}
 .ds-gs-head,.ds-gs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px minmax(84px,38%) 40px;gap:8px;align-items:center}
 .ds-gs-head{font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft);padding:10px 0 8px;border-bottom:1px solid var(--rm-line)}
@@ -2854,10 +2874,9 @@ html{background:var(--ur-ivory)!important}
 .ds-gs-row.is-lead .ds-gs-name,.ds-gs-row.is-lead .ds-gs-wl,.ds-gs-row.is-lead .ds-gs-pts,.ds-gs-row.is-lead .ds-gs-pct{color:var(--rm-ink)}
 .ds-gs-row.is-lead .ds-gs-bar{background:rgba(17,17,17,.22)}
 .ds-gs-row.is-lead .ds-gs-bar i{background:var(--rm-ink)}
-@media (max-width:420px){.ds-gs-head,.ds-gs-row{grid-template-columns:minmax(0,1fr) 40px minmax(70px,34%) 38px}.ds-gs-pts{display:none}.ds-gs-head span:nth-child(3){display:none}}
+@media (max-width:420px){.ds-gs-head,.ds-gs-row{grid-template-columns:minmax(0,1fr) 34px 24px minmax(52px,26%) 32px;gap:6px}.ds-gs-head{font-size:9px;letter-spacing:.05em}.ds-gs-row{font-size:13px}.ds-gs-wl,.ds-gs-pts,.ds-gs-pct{font-size:11px}}
+@media (max-width:360px){.ds-gs-head,.ds-gs-row{grid-template-columns:minmax(0,1fr) 30px 22px minmax(44px,24%) 30px;gap:4px}.ds-gs-name{font-size:12px}.ds-gs-wl,.ds-gs-pts,.ds-gs-pct{font-size:10px}}
 
-.ds-gnote{display:none;margin:10px 0 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
-@media (max-width:899px){.ds-gnote{display:block}}
 
 /* ---------- scorecard sheet over the draw ----------
    CSS only: the match card is the link, :target opens the sheet, the scrim or the
@@ -3431,10 +3450,11 @@ html{scroll-behavior:smooth}
    <div class="ds-gblock">
     <div class="ds-gmatrix" role="group" aria-label="Group results matrix">
      <table class="ds-mx">
-      <thead><tr><th scope="col">Player</th><th scope="col">Aarav Menon</th><th scope="col">Riya Nair</th><th scope="col">Kabir Shah</th><th scope="col">Meera Iyer</th><th scope="col">Dev Reddy</th><th scope="col">Ananya Rao</th></tr></thead>
-      <tbody><tr><th scope="row">Aarav Menon</th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Riya Nair</th><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Kabir Shah</th><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Meera Iyer</th><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Dev Reddy</th><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td></tr><tr><th scope="row">Ananya Rao</th><td></td><td></td><td></td><td></td><td></td><td class="is-self" aria-label="self play"></td></tr></tbody>
+      <colgroup><col class="ds-mx-c0"><col><col><col><col><col><col><col class="ds-mx-cw"></colgroup>
+      <thead><tr><th scope="col" class="ds-mx-corner">player</th><th scope="col"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><th scope="col"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><th scope="col"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><th scope="col"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><th scope="col"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><th scope="col"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><th scope="col" class="ds-mx-w">w</th></tr></thead>
+      <tbody><tr><th scope="row"><span class="ds-mx-full">Aarav Menon</span><span class="ds-mx-short">Aarav</span></th><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:0"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:1"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:2"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:3"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:4"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">5</td></tr><tr><th scope="row"><span class="ds-mx-full">Riya Nair</span><span class="ds-mx-short">Riya</span></th><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:5"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:6"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:7"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:8"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">4</td></tr><tr><th scope="row"><span class="ds-mx-full">Kabir Shah</span><span class="ds-mx-short">Kabir</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:9"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:10"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:11"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">3</td></tr><tr><th scope="row"><span class="ds-mx-full">Meera Iyer</span><span class="ds-mx-short">Meera</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:12"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:13"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">2</td></tr><tr><th scope="row"><span class="ds-mx-full">Dev Reddy</span><span class="ds-mx-short">Dev</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td><svg class="ds-tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="won" style="--i:14"><path d="M2.5 8.6l3.6 3.6L13.5 4.4"/></svg></td><td class="ds-mx-w">1</td></tr><tr><th scope="row"><span class="ds-mx-full">Ananya Rao</span><span class="ds-mx-short">Ananya</span></th><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-none" aria-label="not played">–</td><td class="is-self" aria-label="self play"></td><td class="ds-mx-w">0</td></tr></tbody>
+      <tfoot><tr><th scope="row">lost</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="ds-mx-w">15</td></tr></tfoot>
      </table>
-     <p class="ds-gnote">Scroll the matrix sideways for the other teams.</p>
     </div>
     <div class="ds-gstand">
      <div class="ds-gs-head"><span>Player</span><span>W-L</span><span>Pts</span><span>Win %</span><span></span></div>
