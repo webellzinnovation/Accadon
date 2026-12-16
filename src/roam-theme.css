@@ -1612,3 +1612,20 @@ html{background:var(--ur-ivory)!important}
 .ap-figures article strong{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .ap-figures article small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 
+
+/* the console's plan, tournament and account lists use the same tile as every
+   other card list: paper, hairline, the sticker offset, one label step */
+.ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.ap-tile{background:var(--rm-card);border:1px solid var(--ink-strong);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:18px 16px}
+.ap-tile h3{font-size:20px;line-height:1.2;margin:10px 0 6px}
+.ap-tile>p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0 0 10px}
+.ap-tile dl{display:grid;gap:6px;margin:12px 0 0}
+.ap-tile dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rm-line);padding-top:6px;font-size:14px}
+.ap-tile dt{opacity:.72}
+.ap-tile dd{margin:0;text-align:right;font-weight:600}
+.ap-tile .live-record-actions,.ap-tile .live-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* the page title is 34 at every width and breaks on word boundaries only: at 390 a
+   long word like SUBSCRIPTIONS must wrap rather than run off the page */
+.ap-head h1{font-size:34px!important;line-height:1.06;letter-spacing:-.02em;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}
+.ap-head h1 .ap-em{font-size:inherit}
