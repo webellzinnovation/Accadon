@@ -13,6 +13,9 @@ type Role={role:string;label:string;available:boolean;display_name:string|null;a
    they are about to see before they tap. */
 const CAN:Record<string,string>={
  academy_admin:'Academy players, batches, plans, money, tournaments and the website',
+ club_admin:'The second academy: its players, batches, plans and website',
+ organizer:'Their own events, entries, draws and scoring',
+ umpire:'The fixtures waiting at their table, and entering results',
  coach:'Their training batches and the players in them, names only',
  player:'Their own record, entries, draws and results',
  parent:'Their children, entries and academy requests',
@@ -20,7 +23,7 @@ const CAN:Record<string,string>={
 
 /* Where each role lands after the tap: the page that shows what they can do. */
 const HOME:Record<string,string>={
- academy_admin:'academy/dashboard',coach:'academy/players',player:'academy/players',parent:'academy/players',family:'academy/dashboard'};
+ academy_admin:'academy/dashboard',club_admin:'academy/dashboard',organizer:'app',umpire:'app',coach:'academy/players',player:'academy/players',parent:'academy/players',family:'academy/dashboard'};
 
 export function SignInAs(){
  const [roles,setRoles]=useState<Role[]|null>(null);

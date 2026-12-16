@@ -1527,3 +1527,17 @@ html{background:var(--ur-ivory)!important}
  font-size:12px!important;line-height:1.15;white-space:nowrap!important;overflow-wrap:normal!important;
  word-break:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;
 }
+
+/* Demo-only role buttons on the shared login page, and the demo marker that
+   rides in the top bar on every page while a demo account is signed in. The
+   buttons exist only in a build made with ACCADON_TEST_SIGNIN=1, and the routes
+   behind them exist only on a non-production server started with the same flag. */
+.demo-logins{margin:var(--ur-lg) 0 0;border-top:1px solid var(--surface-line);padding-top:var(--ur-md)}
+/* One block, full width, one sentence: no two-column split and no orphan word. */
+.demo-logins-head{font-size:15px;line-height:1.55;color:inherit;margin:0 0 var(--ur-md)}
+.demo-logins-head b{font-weight:700}
+.demo-logins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--ur-sm)}
+/* The label step, in the build's own uppercase mono, one line each so the grid
+   never goes ragged: a label that would wrap is shortened, not wrapped. */
+.demo-login{width:100%;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.tb-demo{flex:none}

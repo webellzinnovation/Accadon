@@ -91,10 +91,31 @@ export function liveRouter(pool?:pg.Pool){
      marker, so a production database has no demo user and every role reports
      unavailable instead of offering a sign-in. */
   const DEMO_DOMAIN='@example.test';
-  const DEMO_ROLES=[['academy_admin','Academy admin'],['coach','Coach'],['player','Player'],['parent','Parent'],['family','Family']] as const;
-  const demoAccount=async(role:string)=>{
-   if(!DEMO_ROLES.some(([r])=>r===role))return null;
-   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND u.role=$1 AND lower(u.email) LIKE '%'||$2 ORDER BY u.created_at,u.id LIMIT 1`,[role,DEMO_DOMAIN])).rows[0];
+  /* One button per role on the login page, in the order the page shows them.
+     club_admin is the second approved academy's admin, so the two academy
+     buttons open two different academies. The superadmin page has its own
+     sign-in and gets nothing here: no superadmin entry exists in this list. Accounts are found by role and the
+     demo domain only: no address is ever sent to the browser, and a published
+     database holds nothing on the reserved demo domain, so every role reports
+     unavailable there instead of offering a sign-in. */
+  /* One button per role on the shared login page, each pinned to one seeded
+     demo account by address, all of them on the reserved demo domain. The
+     address never leaves this server: the browser only ever sends the key.
+     The superadmin page has its own sign-in and has no entry here. */
+  const DEMO_ROLES=[
+   ['academy_admin','Academy','draws-admin@example.test'],
+   ['club_admin','Club','free-admin@example.test'],
+   ['coach','Coach','coach@example.test'],
+   ['parent','Parent','parent-one@example.test'],
+   ['player','Player','draws-p1@example.test'],
+   ['organizer','Organiser','organiser@example.test'],
+   ['umpire','Umpire','umpire@example.test'],
+   ['family','Family','family-demo@example.test']
+  ] as const;
+  const demoAccount=async(key:string)=>{
+   const spec=DEMO_ROLES.find(([k])=>k===key);
+   if(!spec)return null;
+   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 AND lower(u.email) LIKE '%'||$2 ORDER BY u.created_at,u.id LIMIT 1`,[spec[2],DEMO_DOMAIN])).rows[0];
    return row||null;
   };
   router.get('/test/roles',async(_req,res,next)=>{try{
@@ -103,7 +124,7 @@ export function liveRouter(pool?:pg.Pool){
    res.json({roles});
   }catch(e){next(e)}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
-   const i=z.object({role:z.enum(['academy_admin','coach','player','parent','family'])}).parse(req.body);
+   const i=z.object({role:z.string().trim().min(2).max(40)}).parse(req.body);
    const user=await demoAccount(i.role);
    if(!user)throw new HttpError(404,'No demo account is seeded for that role.');
    const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
@@ -392,7 +413,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const entered=(await pool!.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2',[id,a.id])).rowCount;
   if(!t||(a.role!=='superadmin'&&t.academy_id!==a.academy_id&&!entered))throw new HttpError(404,'Tournament not found in your permitted workspace.');
   const manages=a.role==='superadmin'||(a.role==='academy_admin'&&t.academy_id===a.academy_id)||(a.role==='organizer'&&t.owner_id===a.id);
-  const onStaff=!manages&&(await pool!.query('SELECT 1 FROM tournament_staff WHERE tournament_id=$1 AND user_id=$2',[id,a.id])).rowCount>0;
+  const onStaff=!manages&&((await pool!.query('SELECT 1 FROM tournament_staff WHERE tournament_id=$1 AND user_id=$2',[id,a.id])).rowCount??0)>0;
   const ownOnly=!manages&&!onStaff;
   const wantCat=z.uuid().optional().parse(req.query.category_id);
   const activeDraws=(await pool!.query("SELECT d.*,c.label AS category_label FROM tournament_draws d LEFT JOIN tournament_categories c ON c.id=d.category_id WHERE d.tournament_id=$1 AND d.status='active' ORDER BY d.created_at",[id])).rows;
