@@ -1,0 +1,14 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage(); await p.setViewportSize({width:390,height:900});
+await p.goto('file:///workspace/accadon-dev/docs/design-page.html',{waitUntil:'load'});
+const rev='#ds-plan';
+const h=()=>p.evaluate(()=>Math.round(document.querySelector('#ds-plan').nextElementSibling.querySelector('.ds-reveal').getBoundingClientRect().height));
+const before=await h();
+await p.click('#fields .ds-demo-cell:nth-child(1) .ds-trigger');
+await p.waitForTimeout(90); const mid=await h();
+await p.waitForTimeout(500); const after=await h();
+const tr=await p.evaluate(()=>getComputedStyle(document.querySelector('.ds-reveal')).transitionProperty+' '+getComputedStyle(document.querySelector('.ds-reveal')).transitionDuration);
+console.log(JSON.stringify({before,mid,after,animating:mid>0&&mid<before,transition:tr}));
+await p.screenshot({path:'/workspace/shots/fields-closed-390.png'});
+await b.close();

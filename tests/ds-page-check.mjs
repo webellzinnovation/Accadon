@@ -1,12 +1,12 @@
 import {chromium} from 'playwright';
-const f='file:///downloads/accadon-design-page.html';
+const f='file:///workspace/accadon-dev/docs/design-page.html';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 for(const w of [320,390,768,1280]){
   const p=await b.newPage(); await p.setViewportSize({width:w,height:844});
   await p.goto(f,{waitUntil:'load'});
   const r=await p.evaluate(()=>{
     const cs=e=>getComputedStyle(e);
-    const trig=document.querySelector('.kit-select-trigger');
+    const trig=document.querySelector('.ds-trigger');
     const menu=document.querySelector('.kit-select-menu');
     const cal=document.querySelector('.kit-picker-surface');
     const sec=document.querySelector('.live-secondary');
@@ -22,6 +22,8 @@ for(const w of [320,390,768,1280]){
       trigOutline:trig?cs(trig).outlineColor+' '+cs(trig).outlineWidth:'none',
       trigBorder:trig?cs(trig).borderColor:'-',
       menuBottom:menu?Math.round(bb(menu).bottom):null, calTop:cal?Math.round(bb(cal).top):null,
+      collide:(()=>{if(!menu||!cal)return null;const a=bb(menu),c=bb(cal);return !(a.right<=c.left||c.right<=a.left||a.bottom<=c.top||c.bottom<=a.top);})(),
+      triggerW:trig?Math.round(bb(trig).width):null,
       secBorder:sec?cs(sec).borderTopWidth+' '+cs(sec).borderTopStyle+' '+cs(sec).borderTopColor:'-',
       disAfter:dis?getComputedStyle(dis,'::after').display:'-',
       dockLabels:labels.length, dockOverlap:overlap, dockOut,

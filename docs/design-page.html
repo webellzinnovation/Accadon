@@ -1,0 +1,2692 @@
+<!doctype html>
+<html lang="en" data-design="kit">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accadon · design page</title>
+<style>/* THE TOKEN LAYER. Values come from the approved UI kit
+   (webellzinnovation.github.io/Accadon/ui-kit.html, 2026-12-05) and from
+   /memory/knowledge/preferences/design/accadon-design.md. Every page reads these;
+   a page never writes its own size, gap, radius or colour. If a value is missing
+   here, this file is wrong, not the page. */
+:root{
+ /* Colour — shell */
+ --shell-header:#ebdfff;--shell-sidebar:#231139;--shell-footer:#30194a;--shell-active:#3b2059;
+ /* Colour — content */
+ --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
+ --meter-track:#e9e5f6;--meter-track-2:#f7f4fe;
+ --ink-strong:#111111;--ink-body:#111111;--ink-muted:#9998A6;--ink-faint:#9998A6;
+ /* Colour — action and accent */
+ --action:#111111;--action-ink:#ffffff;--brand-orange:#111111;--lime:#D7FF35;--lime-ink:#111111;
+ --brand-purple:#111111;--brand-deep:#111111;--brand-tint:#F7F5F0;
+ /* Colour — semantic */
+ --ok-bg:#B6F5B9;--ok-ink:#111111;--pending-bg:#F9E99C;--pending-ink:#111111;--danger-bg:#EA87ED;--danger-ink:#111111;
+ /* Type — kit scale. Body 17/1.6, muted 14, eyebrow 12 caps. */
+ --font-head:'Space Grotesk','Noto Sans',system-ui,sans-serif;
+ --font-body:'Archivo','Noto Sans',system-ui,sans-serif;
+ --text-display:44px;--text-h1:34px;--text-h2:24px;--text-h3:20px;--text-body:17px;--text-small:15px;--text-muted:14px;--text-label:12px;
+ --leading-tight:1.12;--leading-heading:1.22;--leading-body:1.6;
+ --weight-regular:400;--weight-medium:500;--weight-bold:700;
+ /* Space — the kit's even scale. */
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:44px;
+ /* Radius — one family. Inner radius = outer - gap. */
+ --radius-control:8px;--radius-input:12px;--radius-card:16px;--radius-chip:12px;--radius-popup:20px;
+ /* Controls */
+ --control-lg:52px;--control-md:48px;--control-sm:42px;--control-min:44px;
+ /* Motion — 150–300ms, one easing curve. */
+ --dur-fast:150ms;--dur-med:220ms;--dur-slow:300ms;--ease:cubic-bezier(.22,1,.36,1);
+ /* Elevation and focus */
+ --shadow-card:0 1px 2px rgba(17,17,17,.06);--shadow-pop:0 18px 44px rgba(17,17,17,.14);
+ --focus-ring:#4169F5;
+}
+/* Themed scrollbars, app-wide. */
+*{scrollbar-width:thin;scrollbar-color:var(--rm-line) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:var(--rm-line);border-radius:var(--radius-chip);border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:#a98bd0;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion: reduce){
+ :root{--dur-fast:0ms;--dur-med:0ms;--dur-slow:0ms}
+ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* Palette values still in use, each named by its value. These exist so no page
+   writes a literal colour; replace with a semantic token when that screen is
+   restyled. */
+:root{
+--palette-6b30d8:#6b30d8;
+--palette-29154d:#111111;
+--palette-302044:#111111;
+--palette-6c517f:#9998A6;
+--palette-806394:#806394;
+--palette-eee2ff:#F7F5F0;
+--palette-f7f2ff:#F7F5F0;
+--palette-e9ddf7:#F7F5F0;
+--palette-d6c1ed:#9998A6;
+--palette-e6f3e8:#e6f3e8;
+--palette-4c7b5b:#4c7b5b;
+--palette-f9e6e9:#f9e6e9;
+--palette-a65368:#a65368;
+--palette-b997df:#b997df;
+--palette-9162bd:#9162bd;
+--palette-dcc5ff:#dcc5ff;
+--palette-d8c2ff:#d8c2ff;
+--palette-fff:#fff;
+--palette-ddccef:#ddccef;
+--palette-422369:#422369;
+--palette-eadcf9:#eadcf9;
+--palette-724b95:#724b95;
+--palette-32195a:#32195a;
+--palette-48217c:#48217c;
+--palette-704497:#704497;
+--palette-a9ccb1:#a9ccb1;
+--palette-523373:#523373;
+--palette-fff0d7:#fff0d7;
+--palette-79551e:#79551e;
+--palette-d9c8ef:#d9c8ef;
+--palette-faf6ff:#faf6ff;
+--palette-84374c:#84374c;
+--palette-7a539b:#7a539b;
+--palette-351b5b:#351b5b;
+--palette-201331:#201331;
+--palette-62417d:#62417d;
+--palette-cbb6df:#cbb6df;
+--palette-b87540:#b87540;
+--palette-ffb373:#ffb373;
+--palette-bca6d0:#bca6d0;
+--palette-a58bbf:#a58bbf;
+--palette-decaee:#decaee;
+--palette-e5d6f3:#e5d6f3;
+--palette-bfa7d4:#bfa7d4;
+--palette-bca6cf:#bca6cf;
+--palette-ffae6a:#ffae6a;
+--palette-f5eaff:#f5eaff;
+--palette-e8d9f5:#e8d9f5;
+--palette-d1badf:#d1badf;
+--palette-a991bc:#a991bc;
+--palette-e8daf3:#e8daf3;
+--palette-bda6cf:#bda6cf;
+--palette-dac6e9:#dac6e9;
+--palette-9f82b5:#9f82b5;
+--palette-d8baff:#d8baff;
+--palette-b492d0:#b492d0;
+--palette-ad90c5:#ad90c5;
+--palette-e6d7f4:#e6d7f4;
+--palette-bfa7d0:#bfa7d0;
+--palette-bda3d1:#bda3d1;
+--palette-a58ab9:#a58ab9;
+--palette-71d89a:#71d89a;
+--palette-a6efbd:#a6efbd;
+--palette-f8f3ff:#f8f3ff;
+--palette-c9a8ff:#c9a8ff;
+--palette-d2c0e3:#d2c0e3;
+--palette-644681:#644681;
+--palette-2b1744:#2b1744;
+--palette-c5a8df:#c5a8df;
+--palette-1c102c:#1c102c;
+--palette-583c70:#583c70;
+--palette-e6d8f3:#e6d8f3;
+--palette-49305e:#49305e;
+--palette-9473ac:#9473ac;
+--palette-b6a0ca:#b6a0ca;
+--palette-f4ecfc:#f4ecfc;
+--palette-eaddf5:#eaddf5;
+--palette-d6bee9:#d6bee9;
+--palette-61417d:#61417d;
+--palette-8f6fae:#8f6fae;
+--palette-c9b8dc:#c9b8dc;
+--palette-a3e635:#D7FF35;
+--palette-74528d:#74528d;
+--palette-fecdd3:#fecdd3;
+--palette-fff1ed:#fff1ed;
+--palette-edc1b5:#edc1b5;
+--palette-913b25:#913b25;
+--palette-f0f7e8:#f0f7e8;
+--palette-bfd3aa:#bfd3aa;
+--palette-3a612b:#3a612b;
+--palette-475569:#9998A6;
+--palette-a7f3d0:#a7f3d0;
+--palette-fde68a:#111111;
+--palette-ff9d8a:#ff9d8a;
+--palette-f0e7fb:#f0e7fb;
+--palette-7a2d12:#7a2d12;
+--palette-c9b3dd:#c9b3dd;
+--palette-a98cc4:#a98cc4;
+--palette-7c5f96:#7c5f96;
+--palette-8a6a20:#8a6a20;
+--palette-3a2c10:#3a2c10;
+--palette-f5d78a:#f5d78a;
+--palette-e9dbf8:#e9dbf8;
+--palette-1e3a26:#1e3a26;
+--palette-3f7a4e:#3f7a4e;
+--palette-4a1f2e:#4a1f2e;
+--palette-8a3a4d:#8a3a4d;
+--palette-ffb3c7:#ffb3c7;
+--palette-fff4e4:#fff4e4;
+--palette-e8b96f:#e8b96f;
+--palette-7a4a12:#7a4a12;
+--palette-1e293b:#1e293b;
+--palette-ede9fe:#ede9fe;
+--palette-cbd5e1:#9998A6;
+--palette-b38bcf:#b38bcf;
+--palette-a57bc8:#a57bc8;
+--palette-9a6cbd:#9a6cbd;
+--palette-f8f2fc:#f8f2fc;
+--palette-735b89:#735b89;
+--palette-8054aa:#8054aa;
+--palette-e2d2ef:#e2d2ef;
+--palette-62437d:#62437d;
+--palette-eef2f7:#F7F5F0;
+--palette-166534:#111111;
+--palette-f0fdf4:#B6F5B9;
+--palette-bbf7d0:#111111;
+--palette-92400e:#111111;
+--palette-5b21b6:#5b21b6;
+--palette-c9b5df:#c9b5df;
+--palette-fbf8fe:#fbf8fe;
+--palette-f4fbf1:#f4fbf1;
+--palette-7c3aed:#7c3aed;
+--palette-4a2399:#4a2399;
+--palette-14532d:#14532d;
+--palette-1a2e05:#1a2e05;
+--palette-6f5a8e:#6f5a8e;
+--palette-b79ed1:#b79ed1;
+--palette-b44500:#b44500;
+--palette-d9c8ff:#d9c8ff;
+--palette-faf7ff:#faf7ff;
+--palette-130c1f:#130c1f;
+--palette-f4eefc:#f4eefc;
+--palette-ff7a1a:#ff7a1a;
+--palette-1b0d00:#1b0d00;
+--palette-7dffb0:#7dffb0;
+--palette-24143f:#24143f;
+--palette-1c1030:#1c1030;
+--palette-243247:#243247;
+--palette-65718a:#65718a;
+--palette-e8e1f5:#e8e1f5;
+--palette-deefe5:#deefe5;
+--palette-fbe8d9:#fbe8d9;
+--palette-ddebf8:#ddebf8;
+--palette-bdade8:#bdade8;
+--palette-b8d6ef:#b8d6ef;
+--palette-cdc1e7:#cdc1e7;
+--palette-edeef8:#edeef8;
+--palette-9184b9:#9184b9;
+--palette-777195:#777195;
+--palette-79718f:#79718f;
+--palette-ddd5ef:#ddd5ef;
+--palette-76649f:#76649f;
+--palette-6e7790:#6e7790;
+--palette-d6cbed:#d6cbed;
+--palette-c8e2d3:#c8e2d3;
+--palette-5d8870:#5d8870;
+--palette-f2d5bd:#f2d5bd;
+--palette-a27750:#a27750;
+--palette-c9def1:#c9def1;
+--palette-6887a5:#6887a5;
+--palette-dde0eb:#dde0eb;
+--palette-4f5c76:#4f5c76;
+--palette-35435b:#35435b;
+--palette-727b95:#727b95;
+--palette-eeedf7:#eeedf7;
+--palette-78708f:#78708f;
+--palette-7b8195:#7b8195;
+--palette-e0f0e7:#e0f0e7;
+--palette-42785b:#42785b;
+--palette-fbedd7:#fbedd7;
+--palette-986e31:#986e31;
+--palette-f9e4e9:#f9e4e9;
+--palette-e9e8f4:#e9e8f4;
+--palette-777293:#777293;
+--palette-66768a:#66768a;
+--palette-768092:#768092;
+--palette-aebbd0:#aebbd0;
+--palette-c5cfdd:#c5cfdd;
+--palette-b7b5cf:#b7b5cf;
+--palette-91ab9a:#91ab9a;
+--palette-d9d0ea:#d9d0ea;
+--palette-796391:#796391;
+--palette-cce3dd:#cce3dd;
+--palette-60887d:#60887d;
+--palette-edcfb8:#edcfb8;
+--palette-967652:#967652;
+--palette-8991a2:#8991a2;
+--palette-a9cbbd:#a9cbbd;
+--palette-91b5a6:#91b5a6;
+--palette-7c9f94:#7c9f94;
+--palette-e8e9ef:#e8e9ef;
+--palette-66718a:#66718a;
+--palette-ebe8f4:#ebe8f4;
+--palette-807894:#807894;
+--palette-26344b:#26344b;
+--palette-dcd9eb:#dcd9eb;
+--palette-7d7690:#7d7690;
+--palette-a89ac7:#a89ac7;
+--palette-e2d9f0:#e2d9f0;
+--palette-70608e:#70608e;
+--palette-f5f5fb:#f5f5fb;
+--palette-69738c:#69738c;
+--palette-c9cce0:#c9cce0;
+--palette-3e4b65:#3e4b65;
+--palette-7e6f9e:#7e6f9e;
+--palette-8b8fa3:#8b8fa3;
+--palette-716889:#716889;
+--palette-9b92ae:#9b92ae;
+--palette-d5cae9:#d5cae9;
+--palette-e6e3f3:#e6e3f3;
+--palette-ececf5:#ececf5;
+--palette-7b8298:#7b8298;
+--palette-67718a:#67718a;
+--palette-f6f3fc:#f6f3fc;
+--palette-dbdeea:#dbdeea;
+--palette-8b829e:#8b829e;
+--palette-4d4569:#4d4569;
+--palette-8b7bb2:#8b7bb2;
+--palette-ece8f6:#ece8f6;
+--palette-76698f:#76698f;
+--palette-8a809c:#8a809c;
+--palette-f7f5fc:#f7f5fc;
+--palette-ececf4:#ececf4;
+--palette-69748d:#69748d;
+--palette-eef7f1:#eef7f1;
+--palette-f4f3fa:#f4f3fa;
+--palette-b4afcb:#b4afcb;
+--palette-8b829d:#8b829d;
+--palette-dcdbea:#dcdbea;
+--palette-6c748e:#6c748e;
+--palette-f0eef6:#f0eef6;
+--palette-53755f:#53755f;
+--palette-8a8fa3:#8a8fa3;
+--palette-e9e3f4:#e9e3f4;
+--palette-86749d:#86749d;
+--palette-edf5f1:#edf5f1;
+--palette-b46b7c:#b46b7c;
+--palette-fff8fa:#fff8fa;
+--palette-f1f1f7:#f1f1f7;
+--palette-a4a9b7:#a4a9b7;
+--palette-dddbea:#dddbea;
+--palette-8a809b:#8a809b;
+--palette-e0ddeb:#e0ddeb;
+--palette-f6f4fb:#f6f4fb;
+--palette-7b6d94:#7b6d94;
+--palette-8d86a0:#8d86a0;
+--palette-e0eee7:#e0eee7;
+--palette-697e75:#697e75;
+--palette-f8e8db:#f8e8db;
+--palette-927e6d:#927e6d;
+--palette-29364b:#29364b;
+--palette-dbe2ef:#dbe2ef;
+--palette-90869e:#90869e;
+--palette-d7cce9:#d7cce9;
+--palette-73638e:#73638e;
+--palette-dedbea:#dedbea;
+--palette-a19ab0:#a19ab0;
+--palette-e4ddef:#e4ddef;
+--palette-302447:#302447;
+--palette-716486:#716486;
+--palette-e4d5f5:#e4d5f5;
+--palette-e9e0f5:#e9e0f5;
+--palette-f1e1f5:#f1e1f5;
+--palette-e1def7:#e1def7;
+--palette-ad8bd9:#ad8bd9;
+--palette-c6adeb:#c6adeb;
+--palette-bba2df:#bba2df;
+--palette-ede6f8:#ede6f8;
+--palette-82619d:#82619d;
+--palette-7550a3:#7550a3;
+--palette-ddc9f1:#ddc9f1;
+--palette-a17bc4:#a17bc4;
+--palette-654184:#654184;
+--palette-ceb2e8:#ceb2e8;
+--palette-754899:#754899;
+--palette-d8c5ec:#d8c5ec;
+--palette-80609d:#80609d;
+--palette-e4c8eb:#e4c8eb;
+--palette-946799:#946799;
+--palette-cfc5ee:#cfc5ee;
+--palette-79649e:#79649e;
+--palette-302440:#302440;
+--palette-d3adee:#d3adee;
+--palette-9d77c0:#9d77c0;
+--palette-e8ddf4:#e8ddf4;
+--palette-68418a:#68418a;
+--palette-d8bfea:#d8bfea;
+--palette-795294:#795294;
+--palette-d3c7ed:#d3c7ed;
+--palette-766294:#766294;
+--palette-e4c9e8:#e4c9e8;
+--palette-956e99:#956e99;
+--palette-f0eaf8:#f0eaf8;
+--palette-68458a:#68458a;
+--palette-9a77b9:#9a77b9;
+--palette-e7daf2:#e7daf2;
+--palette-7f6198:#7f6198;
+--palette-c5a4e2:#c5a4e2;
+--palette-e3d4f1:#e3d4f1;
+--palette-c6a7dd:#c6a7dd;
+--palette-b798d0:#b798d0;
+--palette-9776b0:#9776b0;
+--palette-f0eaf7:#f0eaf7;
+--palette-baa0d0:#baa0d0;
+--palette-e5d5f1:#e5d5f1;
+--palette-88639e:#88639e;
+--palette-8a5ab1:#8a5ab1;
+--palette-674385:#674385;
+--palette-a27dba:#a27dba;
+--palette-352747:#352747;
+--palette-e1cdef:#e1cdef;
+--palette-d4bae9:#d4bae9;
+--palette-77538f:#77538f;
+--palette-635078:#635078;
+--palette-986bc1:#986bc1;
+--palette-dbc6ef:#dbc6ef;
+--palette-f3eafa:#f3eafa;
+--palette-cbb3e0:#cbb3e0;
+--palette-4d365f:#4d365f;
+--palette-d1bde3:#d1bde3;
+--palette-67417f:#67417f;
+--palette-e6d6f2:#e6d6f2;
+--palette-855aa5:#855aa5;
+--palette-9b86ac:#9b86ac;
+--palette-775b8d:#775b8d;
+--palette-b396cd:#b396cd;
+--palette-deceeb:#deceeb;
+--palette-9b88ab:#9b88ab;
+--palette-62407d:#62407d;
+--palette-816c94:#816c94;
+--palette-7c5b97:#7c5b97;
+--palette-dfcdeb:#dfcdeb;
+--palette-9b75ba:#9b75ba;
+--palette-49335f:#49335f;
+--palette-7b638f:#7b638f;
+--palette-e3d5f1:#e3d5f1;
+--palette-8061a3:#8061a3;
+--palette-efe5f9:#efe5f9;
+--palette-9377a9:#9377a9;
+--palette-806296:#806296;
+--palette-f4eafb:#f4eafb;
+--palette-bc7caa:#bc7caa;
+--palette-f8eaf7:#f8eaf7;
+--palette-f0dfee:#f0dfee;
+--palette-855572:#855572;
+--palette-9b5e83:#9b5e83;
+--palette-e8dff0:#e8dff0;
+--palette-daccdf:#daccdf;
+--palette-a18cad:#a18cad;
+--palette-f3ebfa:#f3ebfa;
+--palette-eadef4:#eadef4;
+--palette-d9c3e9:#d9c3e9;
+--palette-9272a8:#9272a8;
+--palette-85679a:#85679a;
+--palette-dfcbed:#dfcbed;
+--palette-bc98d5:#bc98d5;
+--palette-694285:#694285;
+--palette-e7d8f2:#e7d8f2;
+--palette-ece1f7:#ece1f7;
+--palette-d7c0e8:#d7c0e8;
+--palette-9a7fae:#9a7fae;
+--palette-8b66a4:#8b66a4;
+--palette-e9daf5:#e9daf5;
+--palette-d5bee7:#d5bee7;
+--palette-fff8ff:#fff8ff;
+--palette-80549d:#80549d;
+--palette-d8bfe9:#d8bfe9;
+--palette-9577a9:#9577a9;
+--palette-60407a:#60407a;
+--palette-9273a6:#9273a6;
+--palette-8050a5:#8050a5;
+--palette-9b82ad:#9b82ad;
+--palette-f0e6f8:#f0e6f8;
+--palette-e5d5f0:#e5d5f0;
+--palette-e7d6f3:#e7d6f3;
+--palette-cba7e1:#cba7e1;
+--palette-cfafe7:#cfafe7;
+--palette-71448d:#71448d;
+--palette-9b7daf:#9b7daf;
+--palette-9573aa:#9573aa;
+--palette-7e4da0:#7e4da0;
+--palette-9e83b0:#9e83b0;
+--palette-7f49a5:#7f49a5;
+--palette-e1d3ec:#e1d3ec;
+--palette-f9f4fc:#f9f4fc;
+--palette-a08bad:#a08bad;
+--palette-d6bae9:#d6bae9;
+--palette-74468f:#74468f;
+--palette-c4a0db:#c4a0db;
+--palette-9c85ad:#9c85ad;
+--palette-977da9:#977da9;
+--palette-9779ab:#9779ab;
+--palette-f0e7f8:#f0e7f8;
+--palette-744198:#744198;
+--palette-9a7fad:#9a7fad;
+--palette-decaec:#decaec;
+--palette-faf6fd:#faf6fd;
+--palette-74518d:#74518d;
+--palette-eee3f7:#eee3f7;
+--palette-846399:#846399;
+--palette-ddc9eb:#ddc9eb;
+--palette-e3d3ee:#e3d3ee;
+--palette-e7d9f1:#e7d9f1;
+--palette-7e608f:#7e608f;
+--palette-f1e8f9:#f1e8f9;
+--palette-80519c:#80519c;
+--palette-dfc9ef:#dfc9ef;
+--palette-65437f:#65437f;
+--palette-9c7eaf:#9c7eaf;
+--palette-ece2f4:#ece2f4;
+--palette-b095c3:#b095c3;
+--palette-e4d4ef:#e4d4ef;
+--palette-f4edf9:#f4edf9;
+--palette-a18bad:#a18bad;
+--palette-e6d5f2:#e6d5f2;
+--palette-d9bfe9:#d9bfe9;
+--palette-825a9a:#825a9a;
+--palette-785090:#785090;
+--palette-eee3f6:#eee3f6;
+--palette-997fac:#997fac;
+--palette-8f71a5:#8f71a5;
+--palette-e0caee:#e0caee;
+--palette-eee1f7:#eee1f7;
+--palette-75518e:#75518e;
+--palette-f1e9f8:#f1e9f8;
+--palette-ba9bd2:#ba9bd2;
+--palette-9973b8:#9973b8;
+--palette-a15b6b:#a15b6b;
+--palette-291354:#291354;
+--palette-fa51a2:#fa51a2;
+--palette-a609f0:#a609f0;
+--palette-241238:#241238;
+--palette-291b42:#291b42;
+--palette-675577:#675577;
+--palette-975eff:#975eff;
+--palette-6224de:#6224de;
+--palette-5425ae:#5425ae;
+--palette-a37cff:#a37cff;
+--palette-e0d0f7:#e0d0f7;
+--palette-ddd0f8:#ddd0f8;
+--palette-dac9f0:#dac9f0;
+--palette-e4d3ff:#e4d3ff;
+--palette-8c61b8:#8c61b8;
+--palette-d3bced:#d3bced;
+--palette-d6c7e7:#d6c7e7;
+--palette-6a537f:#6a537f;
+--palette-a37cc8:#a37cc8;
+--palette-e4d4fb:#e4d4fb;
+--palette-4c2189:#4c2189;
+--palette-6130b2:#6130b2;
+--palette-decafa:#decafa;
+--palette-6032a0:#6032a0;
+--palette-5426a2:#5426a2;
+--palette-54268c:#54268c;
+--palette-e5d6fa:#e5d6fa;
+--palette-593884:#593884;
+--palette-d0bae7:#d0bae7;
+--palette-452b63:#452b63;
+--palette-6232b0:#6232b0;
+--palette-efe5ff:#efe5ff;
+--palette-dac9f4:#dac9f4;
+--palette-ede3fb:#ede3fb;
+--palette-563a70:#563a70;
+--palette-e5d5fa:#e5d5fa;
+--palette-dac5f2:#dac5f2;
+--palette-725886:#725886;
+--palette-e7dbf5:#e7dbf5;
+--palette-523b70:#523b70;
+--palette-4c1d95:#4c1d95;
+--palette-8b5cf6:#8b5cf6;
+--palette-cdb7f0:#cdb7f0;
+--palette-c3a9ee:#c3a9ee;
+--palette-a3c93f:#a3c93f;
+--palette-efe2ff:#efe2ff;
+--palette-e9daf9:#e9daf9;
+--palette-6d28d9:#6d28d9;
+--palette-a855f7:#a855f7;
+--palette-3b1a6b:#3b1a6b;
+--palette-b388ff:#b388ff;
+--palette-d7c2ff:#d7c2ff;
+--palette-c9a6ff:#c9a6ff;
+--palette-3d1d78:#3d1d78;
+--palette-1e1036:#1e1036;
+--palette-ef4444:#ef4444;
+--palette-b64c24:#b64c24;
+--palette-536352:#536352;
+--palette-dce2d7:#dce2d7;
+--palette-cbd6c5:#cbd6c5;
+--palette-fff0ea:#fff0ea;
+--palette-eff3e9:#eff3e9;
+--palette-a43923:#a43923;
+--palette-b54c30:#b54c30;
+--palette-cbd8c1:#cbd8c1;
+--palette-e6edde:#e6edde;
+--palette-53684b:#53684b;
+--palette-789169:#789169;
+--palette-f4f6f2:#f4f6f2;
+--palette-e9f4e8:#e9f4e8;
+--palette-d2e6d0:#d2e6d0;
+--palette-3e6841:#3e6841;
+--palette-fff1d6:#fff1d6;
+--palette-f1deb6:#f1deb6;
+--palette-946223:#946223;
+--palette-fae9e3:#fae9e3;
+--palette-eed5c9:#eed5c9;
+--palette-a2563c:#a2563c;
+--palette-79985a:#79985a;
+--palette-f7faf2:#f7faf2;
+--palette-49703a:#49703a;
+--palette-76965a:#76965a;
+--palette-f4f8ec:#f4f8ec;
+--palette-f1f8e8:#f1f8e8;
+--palette-9d432a:#9d432a;
+--palette-edc8bd:#edc8bd;
+--palette-ae3c27:#ae3c27;
+--palette-e74716:#e74716;
+--palette-536073:#536073;
+--palette-d6deeb:#d6deeb;
+--palette-c9fa42:#c9fa42;
+--palette-10254a:#10254a;
+--palette-e3cf9f:#e3cf9f;
+--palette-fff7f0:#fff7f0;
+--palette-fcfaff:#fcfaff;
+--palette-ff8a3c:#ff8a3c;
+--palette-f4f1fa:#f4f1fa;
+--palette-b7a6d4:#b7a6d4;
+--palette-8b7aa8:#8b7aa8;
+--palette-1d1332:#1d1332;
+--palette-150d27:#150d27;
+--palette-110a20:#110a20;
+--palette-f2530a:#f2530a;
+--palette-cbb3ea:#cbb3ea;
+--palette-000:#000;
+--palette-2c1a4e:#2c1a4e;
+--palette-1a1030:#1a1030;
+--palette-130b24:#130b24;
+--palette-e9e2f4:#e9e2f4;
+--palette-160e27:#160e27;
+}
+
+/* More palette values in use, named by value for the same reason. */
+:root{
+--palette-faf6ffeb:#faf6ffeb;
+--palette-ede2fae8:#ede2fae8;
+--palette-38145e0a:#38145e0a;
+--palette-faf5fff5:#faf5fff5;
+--palette-e8d8f5f5:#e8d8f5f5;
+--palette-29154d40:#29154d40;
+--palette-29154d88:#29154d88;
+--palette-f7f2fff5:#f7f2fff5;
+--palette-29154d30:#29154d30;
+--palette-f7f2fff2:#f7f2fff2;
+--palette-29154d20:#29154d20;
+--palette-fe86161a:#fe86161a;
+--palette-fe861620:#fe861620;
+--palette-6d4c863d:#6d4c863d;
+--palette-6d4c862b:#6d4c862b;
+--palette-78509366:#78509366;
+--palette-58377b45:#58377b45;
+--palette-6d4c864d:#6d4c864d;
+--palette-7b46f833:#7b46f833;
+--palette-9266c95c:#9266c95c;
+--palette-af774766:#af774766;
+--palette-29154d08:#29154d08;
+--palette-7b46f80d:#7b46f80d;
+--palette-7b46f80a:#7b46f80a;
+--palette-fe861600:#fe861600;
+--palette-6d4c8666:#6d4c8666;
+--palette-8057a14d:#8057a14d;
+--palette-6a408c24:#6a408c24;
+--palette-8658a84a:#8658a84a;
+--palette-7b46f822:#7b46f822;
+--palette-7b46f808:#7b46f808;
+--palette-8a61ab66:#8a61ab66;
+--palette-7b46f81a:#7b46f81a;
+--palette-71d89a66:#71d89a66;
+--palette-42c97938:#42c97938;
+--palette-29154d24:#29154d24;
+--palette-71d89a99:#71d89a99;
+--palette-42c97955:#42c97955;
+--palette-71d89a80:#71d89a80;
+--palette-71d89a10:#71d89a10;
+--palette-71d89a20:#71d89a20;
+--palette-71d89a00:#71d89a00;
+--palette-3b205980:#3b205980;
+--palette-bdf52266:#bdf52266;
+--palette-3b205966:#3b205966;
+--palette-bdf52214:#bdf52214;
+--palette-bdf52240:#bdf52240;
+--palette-71d89a14:#71d89a14;
+--palette-ffb37314:#ffb37314;
+--palette-ffb37366:#ffb37366;
+--palette-ff9d8a14:#ff9d8a14;
+--palette-ff9d8a66:#ff9d8a66;
+--palette-37214e26:#37214e26;
+--palette-70508c14:#70508c14;
+--palette-ffffffed:#ffffffed;
+--palette-ffffffb0:#ffffffb0;
+--palette-34375809:#34375809;
+--palette-ffffffa0:#ffffffa0;
+--palette-ffffffb8:#ffffffb8;
+--palette-e8e2f6a8:#e8e2f6a8;
+--palette-ffffffd9:#ffffffd9;
+--palette-ffffff80:#ffffff80;
+--palette-35456710:#35456710;
+--palette-ffffffdc:#ffffffdc;
+--palette-28364b15:#28364b15;
+--palette-ffffffa8:#ffffffa8;
+--palette-313a6010:#313a6010;
+--palette-313a601c:#313a601c;
+--palette-24324730:#24324730;
+--palette-ffffff22:#ffffff22;
+--palette-353b5f05:#353b5f05;
+--palette-dfcef2b0:#dfcef2b0;
+--palette-f4edfcaa:#f4edfcaa;
+--palette-8057a50a:#8057a50a;
+--palette-69428c22:#69428c22;
+--palette-64448624:#64448624;
+--palette-37214e35:#37214e35;
+--palette-36244770:#36244770;
+--palette-bca5da96:#bca5da96;
+--palette-ffffffbb:#ffffffbb;
+--palette-ffffff24:#ffffff24;
+--palette-69418b0a:#69418b0a;
+--palette-ffffffaa:#ffffffaa;
+--palette-ffffff18:#ffffff18;
+--palette-ddd0efad:#ddd0efad;
+--palette-ffffff38:#ffffff38;
+--palette-74519520:#74519520;
+--palette-ffffffa6:#ffffffa6;
+--palette-79509906:#79509906;
+--palette-bb99d523:#bb99d523;
+--palette-ffffffc0:#ffffffc0;
+--palette-ffffff60:#ffffff60;
+--palette-ffffff7a:#ffffff7a;
+--palette-704b9009:#704b9009;
+--palette-ffffffbd:#ffffffbd;
+--palette-ffffffb3:#ffffffb3;
+--palette-68498a0c:#68498a0c;
+--palette-ffffffcc:#ffffffcc;
+--palette-ffffffc7:#ffffffc7;
+--palette-faf5ffe0:#faf5ffe0;
+--palette-fffafde8:#fffafde8;
+--palette-f3eafae8:#f3eafae8;
+--palette-36244752:#36244752;
+--palette-eee1f799:#eee1f799;
+--palette-674385ed:#674385ed;
+--palette-301461f5:#301461f5;
+--palette-482080ed:#482080ed;
+--palette-1b073847:#1b073847;
+--palette-ffffff16:#ffffff16;
+--palette-c8a6ff57:#c8a6ff57;
+--palette-32165fde:#32165fde;
+--palette-fffdfdf5:#fffdfdf5;
+--palette-f4edfff5:#f4edfff5;
+--palette-1d0b3d21:#1d0b3d21;
+--palette-2c145bc9:#2c145bc9;
+--palette-0002:#0002;
+--palette-58397b25:#58397b25;
+--palette-243d2910:#243d2910;
+--palette-304b290d:#304b290d;
+}
+
+/* TEST RESTYLE - roam visual language, own branch, visual only.
+   No borders except where the reference puts them: input fields and the lime
+   action button. Cards are plain white with a soft diffuse shadow. Selected
+   controls take the 2px black outline; unselected ones are a pale fill with
+   none. Undo by dropping the import at the end of main.tsx. */
+
+:root{
+ --rm-page:#f7f5ef;
+ --rm-grid:rgba(153,152,166,.18);
+ --rm-ink:#111111;
+ --rm-ink-soft:#6b675e;
+ --rm-blue:#2f5bff;
+ --rm-lime:#c8f24b;
+ --rm-lime-pale:#eaf7c9;
+ --rm-lav-pale:#ece9ff;
+ --rm-peach:#ffe3d3;
+ --rm-fill:#f1efe6;
+ --rm-line:#e7e4d9;
+ --rm-card:#ffffff;
+ --rm-r:20px;
+ --rm-r-inner:12px;
+ --rm-radius:var(--rm-r);
+ --rm-pill:var(--rm-r);
+ --rm-display:'Archivo','Noto Sans',system-ui,sans-serif;
+ --rm-script:'Caveat','Georgia','Times New Roman',serif;
+ --rm-shadow:0 10px 30px rgba(17,17,17,.07);
+ --rm-shadow-soft:0 4px 14px rgba(17,17,17,.05);
+ --surface-page:#f7f5ef;--surface-base:#f7f5ef;--surface-row:#f1eee3;--surface-line:#e7e4d9;
+}
+
+/* page: off-white grid paper */
+body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
+ background-color:var(--rm-page);
+ background-image:linear-gradient(var(--rm-grid) 1px,transparent 1px),linear-gradient(90deg,var(--rm-grid) 1px,transparent 1px);
+ background-size:26px 26px;
+ color:var(--rm-ink);
+}
+
+/* ---------- top bar: plain white card, soft shadow, no border ---------- */
+.tb-bar{
+ background:var(--rm-card);border:0;border-radius:20px;box-shadow:var(--rm-shadow);
+ padding:var(--space-2) var(--space-3);
+}
+.tb-nav>button,.tb-more>button{
+ border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:700;
+ text-transform:lowercase;letter-spacing:.01em;color:var(--rm-ink);
+ min-height:38px;padding:0 var(--space-3);background:none;
+}
+.tb-nav>button:hover,.tb-more>button:hover{background:var(--rm-fill)}
+.tb-nav>button[aria-current=page],.tb-more>button[aria-expanded=true]{background:var(--rm-ink);color:#fff}
+.tb-icon,.tb-menu{
+ background:var(--rm-fill);border:0;border-radius:var(--rm-pill);color:var(--rm-ink);
+ font-family:var(--rm-display);font-weight:700;text-transform:lowercase;
+}
+.tb-icon:hover,.tb-menu:hover{background:var(--rm-lime)}
+.tb-account-btn{background:var(--rm-fill);border:0;border-radius:var(--rm-pill)}
+.tb-avatar{background:var(--rm-lime);border:0;color:var(--rm-ink);font-family:var(--rm-display)}
+.tb-account-id b{font-family:var(--rm-display);text-transform:lowercase}
+.tb-more-menu,.tb-account-menu{border:0;border-radius:var(--rm-r);box-shadow:var(--rm-shadow);background:var(--rm-card);padding:var(--space-2)}
+.tb-more-menu button{font-family:var(--rm-display);font-weight:700;text-transform:lowercase;border-radius:var(--rm-pill)}
+.tb-drawer{background:var(--rm-card);border:0;border-radius:20px;box-shadow:var(--rm-shadow);margin:var(--space-2) var(--space-3) 0}
+.tb-drawer button{font-family:var(--rm-display);font-weight:700;text-transform:lowercase;border-radius:var(--rm-pill)}
+
+/* ---------- type ---------- */
+.tb-shell h1,.tb-shell h2,.tb-shell h3,
+.dx h1,.dx h2,.dx h3,.ap h1,.ap h2,.dx-stat b{
+ font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.98;color:var(--rm-ink);
+}
+.rm-script{font-family:var(--rm-script);font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;color:var(--rm-blue);font-size:1.12em;line-height:.9;white-space:nowrap}
+.rm-eyebrow{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rm-ink-soft)}
+
+/* ---------- buttons ---------- */
+.button.primary,.workspace-primary,.live-secondary,.ap-mini,.ap-filters-toggle,.ap-tile-open{
+ font-family:var(--rm-display);font-weight:700;text-transform:lowercase;letter-spacing:.01em;
+}
+.button.primary,.workspace-primary{background:var(--rm-ink);color:#fff;border:0;border-radius:var(--rm-pill);box-shadow:none;min-height:46px}
+.button.primary:hover{background:#000;transform:translateY(-1px)}
+.live-secondary,.ap-mini{background:var(--rm-fill);color:var(--rm-ink);border:0;border-radius:var(--rm-pill);min-height:42px;padding:0 var(--space-4);box-shadow:none}
+.live-secondary:hover,.ap-mini:hover{background:var(--rm-lime-pale);color:var(--rm-ink)}
+/* the one lime action button keeps its black outline */
+.ap-mini.is-fresh,.ap-export-head{background:var(--rm-lime);border:2px solid var(--rm-ink);border-radius:var(--rm-pill)}
+.ap-toggle{border-radius:var(--rm-pill)}
+.ap-toggle button{border:0;border-radius:var(--rm-pill);background:var(--rm-fill);font-family:var(--rm-display);font-weight:700;text-transform:lowercase;color:var(--rm-ink)}
+.ap-toggle button[aria-pressed=true]{background:var(--rm-card);border:2px solid var(--rm-ink);color:var(--rm-ink)}
+
+/* ---------- cards: white, big radius, soft shadow, no border ---------- */
+.dx-card,.dx-accordion,.dx-week,.dx-chips,.dx-stats article,.dx-col article,.ap-panel,.ap-sync,.ap-tile,.ap-sheet,.ap-figures article,.ap-list-row{
+ background:var(--rm-card);border:0;border-radius:var(--rm-radius);box-shadow:var(--rm-shadow-soft);
+}
+.dx-profile,.dx-navy{border:0;border-radius:var(--rm-radius);box-shadow:var(--rm-shadow)}
+.dx-welcome h1{font-size:clamp(30px,4.4vw,46px);display:flex;flex-wrap:wrap;align-items:baseline;gap:.28em}
+.dx-welcome h1 .rm-script{flex:0 0 auto}
+.dx-welcome p{color:var(--rm-ink-soft);font-size:var(--text-small)}
+.dx-profile-photo{background:linear-gradient(135deg,#8EE5F0 0%,#B6F5B9 55%,#F9E99C 100%)}
+.dx-profile-photo .dx-avatar{border:0}
+.dx-profile-foot b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:15px;color:var(--rm-ink)}
+
+/* icon tiles: pale, no outline */
+.dx-stats article>span,.dx-stat-icon{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-r-inner);display:inline-flex;align-items:center;justify-content:center;color:var(--rm-ink)}
+.dx-stats b{font-size:28px}
+.dx-stats small{text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;color:var(--rm-ink-soft)}
+.dx-open{background:var(--rm-lav-pale);border:0;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--rm-ink)}
+
+/* meters: pale track, lime fill, no outline */
+.dx-chip{border:0;background:none;padding:0}
+.dx-chip small{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.dx-meter,.ap-progress{background:var(--rm-fill);border:0;border-radius:var(--rm-pill);height:8px;box-shadow:none;overflow:hidden}
+.dx-meter span,.ap-progress span{background:var(--rm-lime);border-radius:var(--rm-pill);height:100%}
+.ap-progress.is-empty span{background:repeating-linear-gradient(135deg,rgba(153,152,166,.18) 0 4px,#F7F5F0 4px 8px)}
+.dx-chip b{font-family:var(--rm-display);font-size:12px;color:var(--rm-ink)}
+
+/* chips and status pills: pale fills, no outline */
+.ui-chip,.dx-pill,.ap-count,.ap-paid,.ap-unpaid,.ap-neutral{
+ font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+ border:0;border-radius:var(--rm-pill);background:var(--rm-lime-pale);color:var(--rm-ink);padding:3px 9px;
+}
+.ui-chip.green{background:var(--rm-lime-pale);color:var(--rm-ink)}
+.ui-chip.amber{background:var(--rm-peach);color:var(--rm-ink)}
+.ui-chip.red{background:var(--rm-peach);color:var(--rm-ink)}
+.ap-unpaid{background:rgba(217,45,32,.10)}
+.ap-paid{background:var(--rm-lime-pale)}
+.ap-count{background:var(--rm-fill)}
+.dx-delta{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;color:var(--rm-ink)}
+.dx-navy header b{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:900;font-size:12px;padding:3px 10px;color:var(--rm-ink)}
+
+/* inputs keep the black outline - the reference does that */
+.tb-shell input,.tb-shell select,.tb-shell textarea,.ap input,.ap select{
+ border:2px solid var(--rm-ink);border-radius:var(--rm-r-inner);background:var(--rm-card);font-family:var(--rm-display);font-weight:600;
+}
+.tb-shell input:focus,.tb-shell select:focus,.ap input:focus{outline:none;box-shadow:0 0 0 3px var(--rm-lime)}
+
+/* labels */
+.ap-sync b,.ap-days-label,.ap-list-head span{font-family:var(--rm-display);text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--rm-ink-soft)}
+.ap-days button{border:0;border-radius:var(--rm-pill);background:var(--rm-fill);font-family:var(--rm-display);font-weight:700;text-transform:lowercase;color:var(--rm-ink)}
+.ap-days button[aria-pressed=true]{background:var(--rm-card);border:2px solid var(--rm-ink)}
+
+/* dashboard internals */
+.dx-big b{font-family:var(--rm-display);font-weight:900;font-size:34px;letter-spacing:-.02em;color:var(--rm-ink)}
+.dx-bars{border-bottom:1px dashed #9998A6;padding-bottom:2px}
+.dx-bars i{background:var(--rm-lime);border:0;border-radius:var(--rm-r-inner) var(--rm-r-inner) 0 0;width:64%}
+.dx-bars em{font-family:var(--rm-display);font-size:12px;font-weight:700;color:var(--rm-ink-soft)}
+.dx-ring{background:conic-gradient(var(--rm-blue) var(--pct,0%),#F7F5F0 0);box-shadow:none}
+.dx-ring>div{background:var(--rm-card)}
+.dx-ring b{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
+.dx-seg-track{background:var(--rm-fill);border:0;border-radius:var(--rm-pill);height:10px}
+.dx-seg-track i{background:var(--rm-lime);border-radius:var(--rm-pill)}
+.dx-seg-track.is-renew i{background:var(--rm-blue)}
+.dx-seg-track.is-over i{background:#D92D20}
+.dx-seg-head small{font-family:var(--rm-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.dx-seg-head b,.dx-pct{font-family:var(--rm-display);font-weight:900;color:var(--rm-ink)}
+.dx-navy{background:var(--rm-card);color:var(--rm-ink)}
+.dx-navy h2,.dx-navy b,.dx-navy li b{color:var(--rm-ink)}
+.dx-navy small,.dx-navy li small{color:var(--rm-ink-soft)}
+.dx-navy li{color:var(--rm-ink)}
+.dx-navy li b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:12px}
+.dx-navy-dot{width:30px;height:30px;flex:0 0 30px;border-radius:var(--rm-r-inner);border:0;display:inline-flex;align-items:center;justify-content:center;background:var(--rm-lime-pale);color:var(--rm-ink)}
+.dx-navy-dot.is-danger{background:rgba(217,45,32,.10)}
+.dx-navy-dot.is-pending{background:var(--rm-peach)}
+.dx-navy-dot.is-ok{background:var(--rm-lime-pale)}
+.dx-navy-dot .kit-icon-art{width:15px;height:15px}
+.dx-card h2,.dx-week h2{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:16px;letter-spacing:-.01em}
+.dx-event{background:var(--rm-card);border:0;border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:var(--space-2) var(--space-3)}
+.dx-event b{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;font-size:14px}
+.dx-event-count{background:var(--rm-lime-pale);border:0;border-radius:var(--rm-pill);font-family:var(--rm-display);font-weight:700;font-size:12px;padding:3px 9px}
+.dx-acc-row button{font-family:var(--rm-display);font-weight:700;color:var(--rm-ink)}
+.dx-acc-row button b{font-weight:900;font-size:18px}
+.dx-acc-row.is-open{background:var(--rm-fill);border-radius:var(--rm-r-inner)}
+.ap-tile-name{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.ap-tile-meta,.ap-tile-line{color:var(--rm-ink-soft)}
+.ap-tile{transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
+.ap-tile:hover{transform:translateY(-2px);box-shadow:var(--rm-shadow)}
+
+@media (max-width:560px){
+ .dx-welcome h1{display:block}
+ .dx-welcome h1 .rm-script{display:block;margin-top:2px;font-size:1.05em}
+}
+
+/* ---------- spacing system: one scale, 4/8/12/16/24/32/48 ---------- */
+:root{--rm-s1:4px;--rm-s2:8px;--rm-s3:12px;--rm-s4:16px;--rm-s5:24px;--rm-s6:32px;--rm-s7:48px;--rm-pad-x:24px}
+/* The radius scale, in one place, so a corner is chosen from the scale and never
+   typed as a number: chips 12, icon squares 16, inputs 18, short cards 24, tall
+   cards 32, sheets 36. A button is a pill, which is half its height rather than a
+   scale value, and a nested element takes its container's radius minus the gap,
+   never below 6. */
+:root{
+ --r-chip:12px;--r-icon:16px;--r-input:18px;--r-card:24px;--r-card-tall:32px;--r-sheet:36px;--r-nested-min:6px;
+ --r-scale:12px 16px 18px 24px 32px 36px;
+}
+@media (min-width:768px){:root{--rm-pad-x:32px}}
+.app-content{padding:var(--rm-s5) var(--rm-pad-x) var(--rm-s7)}
+.tb-bar{margin:var(--rm-s5) var(--rm-pad-x) 0}
+@media (min-width:768px){.tb-bar{margin-top:var(--rm-s6)}}
+/* The bar sticks, so it needs an opaque band under and around it: without one the
+   page scrolls through the gap above it and past its rounded corners, which reads
+   as content leaking over the header. The band carries the same grid paper as the
+   page, so there is no seam, and it sits above content but under the bar. */
+.tb-band{
+ position:sticky;top:0;z-index:40;padding:var(--rm-s5) var(--rm-pad-x) 0;
+ background-color:var(--rm-page);
+ background-image:linear-gradient(var(--rm-grid) 1px,transparent 1px),linear-gradient(90deg,var(--rm-grid) 1px,transparent 1px);
+ background-size:26px 26px;
+}
+@media (min-width:768px){.tb-band{padding-top:var(--rm-s6)}}
+.tb-band .tb-bar{position:static;top:auto;margin:0;z-index:auto}
+.dx{gap:var(--rm-s6)}
+.dx-welcome{margin:0}
+.dx-welcome h1{margin:0 0 var(--rm-s3)}
+.dx-welcome p{margin:0}
+.dx-chips,.dx-stats,.dx-grid,.dx-col,.dx-week-grid{gap:var(--rm-s6)}
+.dx-card,.dx-profile,.dx-accordion,.dx-week,.dx-navy{padding:var(--rm-s5)}
+.dx-card header,.dx-week header{margin-bottom:var(--rm-s4)}
+.dx-big{margin:0 0 var(--rm-s4)}
+.dx-bars{margin-top:var(--rm-s4)}
+.ap-sync,.ap-figures,.ap-panel{margin-top:var(--rm-s2)}
+.dx-navy header,.dx-card header{align-items:center;gap:var(--rm-s3)}
+.dx-navy ul{margin:var(--rm-s3) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--rm-s3)}
+.dx-acc-row button{padding:var(--rm-s3) 0}
+.dx-week-grid{gap:var(--rm-s4)}
+@media (max-width:767px){
+ .app-content{padding:var(--rm-s5) var(--rm-pad-x) var(--rm-s7)}
+ .dx{gap:var(--rm-s5)}
+ .dx-chips,.dx-stats,.dx-grid,.dx-col{gap:var(--rm-s4)}
+ .dx-card,.dx-profile,.dx-accordion,.dx-week,.dx-navy{padding:var(--rm-s4)}
+ .dx-welcome{margin-bottom:0}
+}
+
+/* ---------- floating phone nav: black pill, raised lime centre ---------- */
+.rm-dock{display:none}
+@media (max-width:900px){
+ .rm-dock{
+  display:flex;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;
+  width:min(92vw,420px);align-items:center;justify-content:space-between;gap:2px;
+  background:var(--rm-ink);border-radius:var(--rm-pill);padding:8px 12px;
+  box-shadow:0 14px 34px rgba(17,17,17,.3);
+ }
+ .rm-dock>button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+  color:#fff;opacity:.62;font-family:var(--rm-display);font-size:12px;font-weight:700;
+  letter-spacing:.04em;text-transform:lowercase;padding:6px 4px;border-radius:var(--rm-r-inner);
+  min-width:0;max-width:64px;transition:opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1);
+ }
+ .rm-dock>button>span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .rm-dock>button[aria-current=page]{opacity:1}
+ .rm-dock>button:active{transform:scale(.92)}
+ .rm-dock .kit-icon-art{width:19px;height:19px}
+ .rm-dock>button.rm-dock-centre{
+  width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:var(--rm-lime);color:var(--rm-ink);
+  opacity:1;margin-top:-24px;display:flex;align-items:center;justify-content:center;max-width:none;
+  box-shadow:0 0 0 4px var(--rm-page),0 10px 22px rgba(17,17,17,.28);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;
+ }
+ .rm-dock-centre:hover{transform:translateY(-2px) scale(1.04)}
+ .rm-dock-centre:active{transform:scale(.94)}
+ .rm-dock-centre .kit-icon-art{width:24px;height:24px}
+ .app-content{padding-bottom:140px}
+}
+
+/* ---------- torn edge under the blue hero ---------- */
+.dx-welcome{
+ position:relative;background:var(--rm-blue);color:#fff;border-radius:var(--rm-radius);
+ padding:var(--rm-s6) var(--rm-s5) var(--rm-s7);overflow:hidden;
+}
+.dx-welcome h1{color:#fff}
+.dx-welcome h1 .rm-script{color:var(--rm-lime)}
+.dx-welcome p{color:rgba(255,255,255,.86)}
+.dx-welcome::after{
+ content:'';position:absolute;left:0;right:0;bottom:-1px;height:12px;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'><path d='M0 12 L0 6 L0 6 L4 4 L8 7 L12 5 L16 8 L20 4 L24 6 L28 3 L32 7 L36 5 L40 8 L44 6 L48 4 L52 7 L56 5 L60 8 L64 3 L68 6 L72 7 L76 4 L80 5 L84 8 L88 6 L92 4 L96 7 L100 5 L104 3 L108 8 L112 6 L116 5 L120 12 Z' fill='%23f7f5ef'/></svg>");
+ background-repeat:repeat-x;background-size:120px 12px;
+ animation:rm-tear 14s linear infinite;
+}
+@keyframes rm-tear{from{background-position-x:0}to{background-position-x:120px}}
+@media (prefers-reduced-motion:reduce){.dx-welcome::after{animation:none}.rm-dock-centre{transition:none}}
+
+/* ---------- lime appears once per screen: the one action ---------- */
+.button.primary::after,.workspace-primary::after{
+ content:'';display:inline-block;width:10px;height:10px;border-radius:50%;
+ background:var(--rm-lime);margin-left:10px;vertical-align:middle;
+}
+.dx-meter span,.ap-progress span{background:var(--rm-ink)}
+.dx-bars i{background:var(--rm-blue)}
+.dx-stats article>span,.dx-stat-icon{background:var(--rm-lav-pale)}
+.dx-delta,.dx-navy header b,.dx-event-count,.ap-count{background:var(--rm-lav-pale)}
+.ui-chip,.ui-chip.green,.ap-paid{background:var(--rm-lav-pale)}
+.dx-navy-dot,.dx-navy-dot.is-ok{background:var(--rm-lav-pale)}
+.dx-seg-track i{background:var(--rm-ink)}
+.dx-seg-track.is-renew i{background:var(--rm-blue)}
+.dx-open{background:var(--rm-lav-pale)}
+.dx-profile-foot .dx-pill{background:var(--rm-lav-pale)}
+
+/* ---------- one radius rule ----------
+   Every rectangular surface takes the base radius. Anything nested inside a
+   rounded box takes base minus its inset, so corners stay concentric. Circles
+   stay circles: avatars, round icon buttons, the lime centre button. */
+.app-dialog,.ap-sheet,.kit-select-menu,.ap-filters-toggle,.ap-export-head{border-radius:var(--rm-r)}
+.tb-more-menu,.tb-account-menu,.tb-drawer{border-radius:var(--rm-r)}
+.ap-tile,.ap-panel,.ap-sync,.dx-card,.dx-profile,.dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.dx-event,.ap-figures article,.ap-list-row{border-radius:var(--rm-r)}
+.button.primary,.workspace-primary,.live-secondary,.ap-mini,.ap-days button,.ap-toggle button,.rm-dock{border-radius:var(--rm-r)}
+.tb-shell input,.tb-shell select,.tb-shell textarea,.ap input,.ap select{border-radius:var(--rm-r)}
+.ui-chip,.dx-pill,.ap-count,.ap-paid,.ap-unpaid,.ap-neutral,.dx-delta,.dx-event-count{border-radius:var(--rm-r)}
+.dx-stats article>span,.dx-stat-icon,.dx-navy-dot{border-radius:var(--rm-r-inner)}
+.tb-avatar,.dx-avatar,.ap-icon-btn,.dx-open,.rm-dock-centre,.rm-dock>button.rm-dock-centre{border-radius:50%}
+
+/* ---------- players page + player sheet: same roam surfaces ---------- */
+.ap{--brand-purple:var(--rm-ink);--app-purple:var(--rm-ink);--focus-ring:none}
+.ap .button.primary,.ap .ap-actions .button.primary{
+ background:var(--rm-lime)!important;color:var(--rm-ink)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;filter:none!important;transform:none!important;
+}
+.ap .ap-actions .live-secondary,.ap .ap-export-head{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;
+ border:0!important;border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.ap .ap-actions .live-secondary:hover,.ap .ap-export-head:hover{background:var(--rm-lime-pale)!important}
+.ap .ap-toggle{border-radius:var(--rm-radius)!important;background:var(--rm-fill)!important}
+.ap .ap-toggle button{border-radius:calc(var(--rm-radius) - 6px)!important;background:transparent!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--rm-card)!important;border:2px solid var(--rm-ink)!important}
+.ap .ap-search{
+ background:var(--rm-card)!important;border:2px solid var(--rm-ink)!important;
+ border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.ap .ap-search:focus-within{border-color:var(--rm-ink)!important;box-shadow:none!important}
+.ap .ap-search input{background:transparent!important;color:var(--rm-ink)!important}
+.ap .ap-search input::placeholder{color:var(--rm-ink-soft)!important}
+.ap .ap-filters-toggle{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:var(--rm-shadow-soft)!important;color:var(--rm-ink)!important;
+}
+.ap .ap-panel>.ap-search{border:0!important;border-bottom:2px solid var(--rm-ink)!important;border-radius:0!important}
+.ap .ap-sheet{box-shadow:var(--rm-shadow)!important}
+.ap .ap-search input[type=search],.ap .ap-search input{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;color:var(--rm-ink)!important;
+}
+
+/* ---------- root fix: the old kit's lavender form controls ---------- */
+.kit{--kit-lavender:var(--rm-fill);--kit-peach:var(--rm-fill);--kit-mint:var(--rm-fill)}
+.kit .kit-fields input:not([type=checkbox]):not([type=radio]),
+.kit .kit-fields textarea,
+.kit .kit-select-trigger,
+.kit .kit-date-trigger,
+.kit input[type=text],.kit input[type=search],.kit input[type=number],.kit input[type=date],.kit select,.kit textarea{
+ background:var(--rm-card)!important;background-color:var(--rm-card)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;color:var(--rm-ink)!important;
+}
+.kit .kit-fields input:not([type=checkbox]):not([type=radio]):focus,
+.kit .kit-fields textarea:focus,
+.kit .kit-select-trigger:focus-visible,.kit .kit-select-trigger[aria-expanded=true],
+.kit .kit-date-trigger:focus-visible{
+ outline:2px solid var(--rm-ink)!important;outline-offset:2px;background:var(--rm-card)!important;box-shadow:none!important;
+}
+/* toggle segments: separate chips, not one shared box */
+.ap .ap-toggle{gap:6px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.ap .ap-toggle button{background:var(--rm-fill)!important;border:2px solid transparent!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--rm-card)!important;border-color:var(--rm-ink)!important}
+
+/* ---------- root fix 2: the gradients behind the form controls ---------- */
+.ap input,.ap select,.ap textarea,
+.tb-shell input,.tb-shell select,.tb-shell textarea,
+.kit-select-trigger,.kit-date-trigger,
+.kit-fields input:not([type=checkbox]):not([type=radio]),.kit-fields textarea{
+ background-image:none!important;
+}
+.ap input,.ap select,.ap textarea,.kit-select-trigger,.kit-date-trigger{
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ background-color:var(--rm-card)!important;color:var(--rm-ink)!important;box-shadow:none!important;
+}
+/* day picker: the selected day was white text on white */
+.ap .ap-days button{background:var(--rm-fill)!important;border:2px solid transparent!important;border-radius:var(--rm-radius)!important;color:var(--rm-ink)!important}
+.ap .ap-days button[aria-pressed=true]{background:var(--rm-card)!important;border-color:var(--rm-ink)!important;color:var(--rm-ink)!important}
+/* paused player: a real state, said deliberately instead of a peach glow */
+.ap .ap-tile.is-paused,.ap .ap-list-row.is-paused{box-shadow:var(--rm-shadow-soft)!important}
+.ap .ap-tile.is-paused{position:relative}
+.ap .ap-tile.is-paused::after{
+ content:'paused';position:absolute;top:14px;right:14px;
+ background:var(--rm-lav-pale);color:var(--rm-ink);border-radius:var(--rm-r-chip);padding:3px 9px;
+ font-family:var(--rm-display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:12px;
+}
+/* the last two lavender leaks: gradients on the search field and the shown-count chip */
+.ap .ap-search,.ap .ap-search input,.ap .ap-search input[type=search],
+.ap .ap-count,.ap .ap-counts,.ap .ui-chip,.ap [class*=count]{
+ background-image:none!important;background-color:var(--rm-card)!important;
+}
+.ap .ap-count,.ap [class*=count]{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
+.ap .ui-chip{background-color:var(--rm-fill)!important;border:0!important;box-shadow:none!important}
+.ap .ap-progress.is-empty span{background-image:repeating-linear-gradient(135deg,rgba(153,152,166,.18) 0 4px,#F7F5F0 4px 8px)!important}
+
+/* ---------- root fix 3: beat the !important gradient in app-theme.css:74 ---------- */
+:is(.live-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:var(--rm-card)!important;background-image:none!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--ur-rs-input)!important;
+ color:var(--rm-ink)!important;box-shadow:none!important;
+}
+:is(.live-shell) :is(input,select,textarea):focus{
+ background:var(--rm-card)!important;background-image:none!important;
+ outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important;
+}
+
+/* ---------- dialogs and sheets (portalled, so not inside .ap) ---------- */
+.app-dialog{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
+}
+.app-dialog::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
+:is(.app-dialog) :is(.button.primary,.workspace-primary){
+ background:var(--rm-lime)!important;color:var(--rm-ink)!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ box-shadow:none!important;filter:none!important;
+}
+:is(.app-dialog) :is(.button:not(.primary),.live-secondary){
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;
+ border-radius:var(--rm-radius)!important;box-shadow:none!important;
+}
+.app-dialog a:not(.button){color:var(--rm-ink)!important}
+.app-dialog .ap-sheet-facts dt{color:var(--rm-ink-soft)!important}
+.app-dialog .ap-sheet-facts dd{color:var(--rm-ink)!important}
+
+/* ---------- the meters card was a card with no padding ---------- */
+.dx-chips{
+ padding:var(--rm-s5)!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--rm-s5)!important;
+}
+@media (max-width:767px){
+ .dx-chips{padding:var(--rm-s4)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s4)!important}
+}
+/* the dialog panel itself: beat :is(dialog,[role=dialog]):not(.wzw-dlg) in app-theme:15 */
+dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
+ background:var(--rm-card)!important;background-image:none!important;
+ border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
+}
+dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
+.app-dialog .app-circle-button,.cr-sheet .app-circle-button{background:var(--ur-white)!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;box-shadow:none!important}
+.app-dialog-heading{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--rm-ink)}
+
+/* ---------- labels: the kit select label was old purple ---------- */
+.kit-select-field>span{color:var(--rm-ink-soft)!important}
+.kit-select-field{display:flex;flex-direction:column;gap:var(--rm-s2)}
+/* ---------- sheet: one surface, no card inside the card ---------- */
+.app-dialog .ap-sheet{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important}
+.app-dialog .ap-sheet-block h3,.app-dialog .ap-sheet-block h3 span{
+ font-family:var(--rm-display)!important;font-weight:900!important;text-transform:uppercase!important;
+ letter-spacing:-.01em!important;color:var(--rm-ink)!important;
+}
+.app-dialog .ap-sheet-block h3{flex-wrap:wrap!important;gap:var(--rm-s2)!important}
+.app-dialog .ap-sheet-block h3 span{white-space:nowrap!important;font-size:12px!important;letter-spacing:.1em!important;color:var(--rm-ink-soft)!important}
+/* the search row had an outline and a rule under it: one line, not two */
+.ap .ap-panel>.ap-search{border-bottom:0!important;padding-bottom:0!important;margin-bottom:var(--rm-s4)!important}
+/* sheet field grid: give long values the full width on a phone */
+@media (max-width:430px){
+ .app-dialog .ap-sheet-facts{grid-template-columns:1fr!important;gap:var(--rm-s3)!important}
+ .app-dialog .ap-sheet-facts dd{font-size:14px}
+}
+/* sheet: use the height that is actually available and keep the last line clear */
+.app-dialog{max-height:92dvh!important}
+.app-dialog .ap-sheet{gap:var(--rm-s3)!important}
+.app-dialog .ap-sheet-facts{gap:var(--rm-s2) var(--rm-s4)!important}
+/* sheet field grid: label, 4 to its value, 20 to the next row - same at every width */
+.app-dialog .ap-sheet-facts{gap:20px var(--rm-s4)!important}
+.app-dialog .ap-sheet-facts dt{margin:0!important;line-height:1.2!important}
+.app-dialog .ap-sheet-facts dd{margin:4px 0 0!important;line-height:1.35!important}
+/* page actions: equal tiles on a grid, never uneven heights */
+.ap .ap-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--rm-s3)!important;align-items:stretch!important;justify-content:flex-end!important}
+.ap .ap-actions>*{min-height:48px!important;justify-content:center!important;text-align:center!important;white-space:normal!important;line-height:1.25!important}
+@media (max-width:430px){.ap .ap-actions{display:grid!important;grid-template-columns:1fr!important;gap:var(--rm-s3)!important;justify-content:stretch!important}.ap .ap-actions>*{width:100%!important}}
+/* row actions follow the one-radius rule, and chips never crowd a column */
+.ap .ap-row-actions .live-secondary,.ap .ap-row-actions .button{border-radius:var(--rm-radius)!important;min-height:44px!important}
+.ap .ap-renewal>span{white-space:nowrap!important;border-radius:var(--rm-r-chip)!important}
+.ap .ap-rows>li{gap:var(--rm-s4)!important}
+/* tablet: two tidy columns instead of a ragged row */
+@media (min-width:431px) and (max-width:900px){
+ .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
+ .ap .ap-actions>*{width:100%!important}
+ .ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ap .ap-renewal>span{white-space:normal!important}
+}
+
+/* ---------- consistency sweep: radius, secondary buttons, cards, chips ---------- */
+:root{--rm-pill:var(--rm-radius)}
+.button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
+.ap-row-actions>*,.workspace-primary,.ap-sheet button,.app-dialog button{
+ border-radius:var(--rm-radius)!important;
+}
+.button:not(.primary),.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,
+.ap-row-actions .live-secondary{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
+}
+.ap .ap-figures article,.ap-figures article{
+ background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
+ box-shadow:var(--rm-shadow-soft)!important;
+}
+/* one accent: state chips are neutral pale, attention is an outline, lime stays for the action */
+.ap .ap-renewal>span,.ap .ap-paid,.ap .ap-neutral,.ap .ap-unpaid{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
+}
+.ap .ap-renewal>span{border:2px solid var(--rm-ink)!important}
+/* chips: only the state that needs attention is outlined */
+.ap .ap-renewal>span{border:0!important}
+.ap .ap-renewal>span.ap-neutral{border:2px solid var(--rm-ink)!important}
+.ap .ap-renewal>span.ap-paid{background:var(--rm-fill)!important;color:var(--rm-ink)!important}
+/* phone: actions two per row so content starts higher */
+@media (max-width:430px){
+ .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
+ .ap .ap-actions>*{width:100%!important}
+}
+@media (max-width:430px){
+ .ap .ap-actions>*:last-child{grid-column:1/-1!important}
+}
+/* dialogs are portalled outside .live-shell, so their fields need the same treatment */
+.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+ background:var(--rm-card)!important;background-image:none!important;
+ border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
+ color:var(--rm-ink)!important;box-shadow:none!important;
+}
+.app-dialog label{color:var(--rm-ink-soft)!important}
+.app-dialog :is(input,select,textarea):focus{outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important}
+
+/* ---------- fixes for the circled faults on the live preview ---------- */
+/* 1 + 2: chips are rectangles, never circles, and the selected state is not an outline */
+.ap .ap-days button,.ap .ap-toggle button{
+ min-height:44px!important;min-width:64px!important;padding:0 var(--rm-s4)!important;
+ border:0!important;border-radius:var(--rm-radius)!important;
+ background:var(--rm-fill)!important;color:var(--rm-ink-soft)!important;font-weight:600!important;
+}
+.ap .ap-days button[aria-pressed=true],.ap .ap-toggle button[aria-pressed=true]{
+ background:var(--rm-fill)!important;color:var(--rm-ink)!important;font-weight:900!important;
+ border:0!important;
+}
+/* 3: the search field sits inside its card, one line only, no full-bleed rules */
+.ap .ap-search{overflow:hidden!important;border:0!important;box-shadow:inset 0 0 0 2px var(--rm-ink)!important;border-radius:var(--rm-radius)!important;padding:0 var(--rm-s4)!important;background:var(--rm-card)!important}
+.ap .ap-search input,.ap .ap-search input[type=search]{border:0!important;box-shadow:none!important;outline:0!important;width:100%!important;min-width:0!important;background:transparent!important;color:var(--rm-ink)!important}
+.ap .ap-search:focus-within{box-shadow:inset 0 0 0 2px var(--rm-ink)!important}
+.ap .ap-panel>.ap-search{border:0!important;border-bottom:0!important;box-shadow:none!important;padding:0!important;margin:0 0 var(--rm-s4)!important}
+
+/* ---------- proportional radius: the curve reads the same at any size ---------- */
+:root{
+ --rm-r:20px;--rm-r-mid:16px;--rm-r-ctl:12px;--rm-r-chip:8px;
+ --rm-r-inner:var(--rm-r-mid);--rm-pill:var(--rm-r-ctl);--rm-radius:var(--rm-r);
+}
+/* 44-56px tall: buttons, inputs, toggles, search row */
+.button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
+.ap-row-actions>*,.workspace-primary,.ap-sheet button,.app-dialog button,
+.ap .ap-actions>*,.ap .ap-row-actions>*,.ap .ap-search,.ap .ap-filters-toggle,
+.ap .ap-search input,.tb-account-btn,.tb-more-menu button,.tb-drawer button{
+ border-radius:var(--rm-r-ctl)!important;
+}
+/* 28-36px tall: chips, badges, icon buttons */
+.ap .ap-renewal>span,.ap .ap-count,.ap .ap-tile.is-paused::after,.ap .ap-badge,
+.ap .ap-icon-btn,.tb-icon,.tb-menu,.tb-account-btn,.dx-open,.rm-dock>button,
+.ap .ap-days-label{border-radius:var(--rm-r-chip)!important}
+/* the round buttons that are not avatars */
+.rm-dock>button.rm-dock-centre,.rm-dock-centre,.app-dialog .app-circle-button{border-radius:var(--rm-r-mid)!important}
+.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:var(--rm-r-ctl)!important}
+/* mid blocks: 16 */
+.dx-stats article,.ap-figures article,.ap-sheet-facts>div{border-radius:var(--rm-r-mid)!important}
+
+/* ---------- even vertical rhythm on the players page ---------- */
+.ap{display:flex!important;flex-direction:column!important;gap:16px!important}
+.ap>*{margin-top:0!important;margin-bottom:0!important}
+.ap .ap-actions,.ap .ap-panel,.ap .ap-sync{gap:16px!important;row-gap:16px!important}
+.ap .ap-filters{gap:16px!important}
+.ap .ap-days{gap:12px!important}
+.ap .ap-sync{padding:16px!important}
+@media (max-width:430px){
+ .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .ap .ap-actions>*{width:100%!important}
+ .ap .ap-actions>*:first-child{grid-column:1/-1!important}
+ .ap .ap-actions>*:last-child{grid-column:1/-1!important}
+}
+
+/* ---------- player sheet on a phone: no mid-word breaks, one gutter ---------- */
+.app-dialog .ap-sheet-facts{column-gap:24px!important;row-gap:20px!important}
+.app-dialog .ap-sheet-facts>div{min-width:0!important}
+.app-dialog .ap-sheet-facts dd{
+ overflow-wrap:break-word!important;word-break:normal!important;hyphens:none!important;
+ min-width:0!important;font-variant-numeric:tabular-nums;
+}
+.app-dialog .ap-sheet-facts dt{font-size:12px!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+@media (max-width:430px){
+ .app-dialog .ap-sheet-facts{grid-template-columns:minmax(0,1fr)!important;column-gap:0!important;row-gap:20px!important}
+ .app-dialog .ap-sheet-facts dd{font-size:14px!important;white-space:normal!important}
+}
+
+/* ---------- the lime action: no outline anywhere, one proportional radius ---------- */
+.ap .button.primary,.ap .ap-actions .button.primary,
+:is(.app-dialog) :is(.button.primary,.workspace-primary),
+.app-dialog .button.primary,.ap .ap-mini.is-fresh,.ap .ap-export-head{
+ background:var(--rm-lime)!important;color:var(--rm-ink)!important;
+ border:0!important;box-shadow:0 6px 18px rgba(17,17,17,.10)!important;
+ border-radius:var(--rm-r-ctl)!important;font-weight:900!important;
+}
+.ap .ap-mini.is-fresh{border-radius:var(--rm-r-chip)!important}
+@media (max-width:430px){
+ .ap .ap-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ap .ap-actions>*:first-child{grid-column:1/-1!important}
+ .ap .ap-actions>*:last-child{grid-column:auto!important}
+}
+
+/* phone: the view toggle and the export sit together, the lime action owns its own row */
+@media (max-width:430px){
+ .ap .ap-actions{grid-template-columns:1fr 1fr!important;gap:12px!important}
+ .ap .ap-actions>*:first-child{grid-column:auto!important}
+ .ap .ap-actions>*:last-child{grid-column:1/-1!important}
+ .ap .ap-actions>*{font-size:14px!important;white-space:nowrap!important;min-height:44px!important}
+ .ap .ap-actions .ap-toggle{width:100%!important;justify-content:space-between!important}
+ .ap .ap-actions .ap-toggle button{flex:1 1 0!important;min-width:0!important;padding:0 8px!important}
+}
+
+/* ---------- the last of the old !important rules, beaten at equal specificity ---------- */
+.ap .ap-days button,.ap .ap-toggle button{border-radius:var(--rm-r-ctl)!important;border:0!important}
+.ap .ap-days button[aria-pressed=true],.ap .ap-toggle button[aria-pressed=true]{
+ background:var(--rm-fill)!important;border:0!important;color:var(--rm-ink)!important;font-weight:900!important;
+}
+/* the filter panel is a card with its own padding: nothing inside it may touch an edge */
+.ap .ap-panel{
+ padding:20px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;gap:16px!important;
+}
+.ap .ap-panel>*{margin:0!important;max-width:100%!important;box-sizing:border-box!important}
+.ap .ap-panel>.ap-search{
+ width:100%!important;margin:0!important;border:0!important;padding:0 16px!important;
+ border-radius:var(--rm-r-ctl)!important;
+ box-shadow:inset 0 0 0 2px var(--rm-ink)!important;background:var(--rm-card)!important;
+}
+@media (max-width:430px){.ap .ap-panel{padding:16px!important;gap:16px!important}}
+
+/* the search input itself never draws a second ring inside the row */
+.ap .ap-search>input,.ap .ap-panel>.ap-search>input,.ap .ap-search input[type=search]{
+ border:0!important;box-shadow:none!important;outline:0!important;background:transparent!important;
+ border-radius:var(--rm-r-chip)!important;padding:0!important;height:100%!important;width:100%!important;
+}
+
+/* ============================================================
+   UR design system v1.2 - the token layer
+   Ten colours, spacing 4/8/12/16/24/32/40/48/64, radius by class,
+   four type roles. This section supersedes every earlier radius note.
+   ============================================================ */
+
+
+:root{
+ --ur-cobalt:#4169F5;--ur-lime:#D7FF35;--ur-black:#111111;--ur-white:#FFFFFF;
+ --ur-ivory:#F7F5F0;--ur-grey:#9998A6;--ur-pink:#EA87ED;--ur-cyan:#8EE5F0;
+ --ur-mint:#B6F5B9;--ur-yellow:#F9E99C;
+ --ur-xs:4px;--ur-sm:8px;--ur-md:12px;--ur-lg:16px;--ur-xl:24px;--ur-2xl:32px;--ur-3xl:40px;--ur-4xl:48px;--ur-5xl:64px;
+ --ur-r-card:28px;--ur-r-input:26px;--ur-r-btn:999px;
+ --ur-shadow:0 8px 24px rgba(17,17,17,.08);
+ --ur-shadow-soft:0 8px 16px rgba(17,17,17,.06);
+ --ur-display:'FunnelDisplay','Archivo',system-ui,sans-serif;
+ --ur-serif:Georgia,'Times New Roman',serif;
+ --ur-sans:'FunnelSans','Noto Sans',system-ui,sans-serif;
+ --ur-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+/* the working tokens now resolve to system values */
+:root{
+ --rm-page:var(--ur-ivory);--rm-grid:rgba(153,152,166,.18);
+ --rm-ink:var(--ur-black);--rm-ink-soft:var(--ur-grey);
+ --rm-blue:var(--ur-cobalt);--rm-lime:var(--ur-lime);
+ --rm-lime-pale:var(--ur-ivory);--rm-lav-pale:var(--ur-ivory);--rm-peach:var(--ur-ivory);
+ --rm-fill:var(--ur-ivory);--rm-line:rgba(153,152,166,.35);--rm-card:var(--ur-white);
+ --rm-r:var(--ur-r-card);--rm-radius:var(--ur-r-card);--rm-r-mid:var(--ur-r-card);--rm-r-inner:var(--ur-r-card);
+ --rm-r-ctl:var(--ur-r-btn);--rm-r-chip:var(--ur-r-btn);--rm-pill:var(--ur-r-btn);
+ --rm-display:var(--ur-display);--rm-script:var(--ur-serif);
+ --rm-shadow:var(--ur-shadow);--rm-shadow-soft:var(--ur-shadow-soft);
+ --rm-s1:var(--ur-xs);--rm-s2:var(--ur-sm);--rm-s3:var(--ur-md);--rm-s4:var(--ur-lg);--rm-s5:var(--ur-xl);--rm-s6:var(--ur-2xl);
+ --surface-page:var(--ur-ivory);--surface-base:var(--ur-ivory);--surface-row:var(--ur-ivory);
+ --surface-line:rgba(153,152,166,.35);
+}
+/* type roles: condensed titles, serif italic emphasis, sans body, mono meta */
+body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
+.ap h1,.ap h2,.ap h3,.page-head h1,.page-head h2,.ap-sheet-block h3,.ap-sheet-block h3 span,
+.app-dialog-heading,.ap-tile b,.ap-list-row b,.ap .ap-identity b{
+ font-family:var(--ur-display)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;
+}
+.rm-script{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:var(--ur-cobalt)!important}
+.rm-eyebrow,.ap-sync b,.ap-days-label,.ap-list-head span,.ap-sheet-facts dt,.ap-count,
+.ap .ap-renewal>span,.dx-chip small,.ap .ap-identity small,.ap-filters-toggle span{
+ font-family:var(--ur-mono)!important;text-transform:uppercase!important;letter-spacing:.06em!important;font-size:12px!important;
+}
+/* radius by class */
+.button,.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,.ap-actions>*,
+.ap-row-actions>*,.workspace-primary,.ap-sheet button,.app-dialog button,
+.ap .ap-icon-btn,.ap .ap-actions>*,.ap .ap-row-actions>*,.ap .ap-mini.is-fresh{
+ border-radius:var(--ur-r-btn)!important;
+}
+.ap-tile,.ap-panel,.ap-sync,.ap-figures article,.ap-list-row,.ap-sheet,.dx-card,.dx-profile,
+.dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.app-dialog{
+ border-radius:var(--ur-r-card)!important;
+}
+.ap .ap-search,.ap .ap-panel>.ap-search,.ap .ap-search>input,
+.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea),
+.ap :is(input[type=search],select),.kit-select-field select{
+ border-radius:var(--ur-r-input)!important;
+}
+/* a pill needs horizontal room to read as a pill, never as a circle */
+.ap .ap-days button,.ap .ap-toggle button{min-width:64px!important;padding:0 var(--ur-xl)!important;min-height:40px!important}
+.ap .ap-days button[aria-pressed=true],.ap .ap-toggle button[aria-pressed=true]{
+ background:var(--ur-black)!important;color:var(--ur-white)!important;border:0!important;
+}
+.ap .ap-days button[aria-pressed=false],.ap .ap-toggle button[aria-pressed=false]{
+ background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:0!important;
+}
+/* spacing: only the scale */
+.ap{gap:var(--ur-lg)!important}
+.ap .ap-panel{padding:var(--ur-xl)!important;gap:var(--ur-lg)!important}
+.ap .ap-sync{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}
+.ap .ap-actions{gap:var(--ur-md)!important}
+.ap .ap-filters{gap:var(--ur-lg)!important}
+.app-dialog .ap-sheet-facts{row-gap:var(--ur-xl)!important;column-gap:var(--ur-xl)!important}
+.app-dialog .ap-sheet-facts dd{margin:var(--ur-xs) 0 0!important}
+.ap .ap-renewal>span{padding:var(--ur-xs) var(--ur-md)!important}
+@media (max-width:430px){.ap .ap-panel{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}}
+/* buttons carry a trailing arrow, as the sheet draws them */
+.ap .button.primary::after,.ap .ap-actions .button.primary::after,
+.ap .ap-actions .live-secondary::after,.ap .ap-export-head::after{
+ content:'\2192';display:inline-block;width:auto;height:auto;border-radius:0;background:none;
+ color:inherit;font-family:var(--ur-sans);font-size:1em;line-height:1;margin-left:var(--ur-sm);vertical-align:middle;
+}
+/* states: focused is a cobalt ring, disabled is dimmed */
+.ap :is(input,select,textarea):focus-visible,.app-dialog :is(input,select,textarea):focus,
+.ap .ap-search:focus-within{
+ outline:2px solid var(--ur-cobalt)!important;outline-offset:2px!important;border-color:var(--ur-cobalt)!important;
+ box-shadow:none!important;
+}
+.ap button:disabled,.app-dialog button:disabled{opacity:.45!important;cursor:not-allowed!important}
+
+/* the search input draws no second shape inside the row */
+.ap .ap-panel>.ap-search>input,.ap .ap-search>input,.ap .ap-search input[type=search]{
+ border:0!important;border-width:0!important;box-shadow:none!important;outline:0!important;
+ background:transparent!important;border-radius:0!important;padding:0!important;height:40px!important;
+ -webkit-appearance:none!important;appearance:none!important;
+}
+/* tile and row meta is monospace, as the sheet's meta role */
+.ap-tile small,.ap-list-row small{font-family:var(--ur-mono)!important;letter-spacing:.02em!important}
+
+/* the search input: no shape of its own, the row draws the one ring */
+.ap .ap-panel>.ap-search>input[type=search],.ap .ap-panel>.ap-search>input,
+.ap .ap-search>input[type=search]{
+ border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;
+ background:transparent!important;padding:0 0 0 var(--ur-sm)!important;height:40px!important;
+}
+
+/* secondary is an outlined pill; the attention state is yellow, not an invented outline */
+.ap .ap-actions .live-secondary,.ap .ap-export-head,.ap .live-secondary,
+.ap .ap-row-actions .live-secondary,.app-dialog .button:not(.primary){
+ background:var(--ur-white)!important;color:var(--ur-black)!important;
+ border:1px solid var(--ur-black)!important;box-shadow:none!important;
+}
+.ap .ap-renewal>span.ap-neutral,.ap .ap-renewal>span.ap-unpaid{
+ background:var(--ur-yellow)!important;color:var(--ur-black)!important;border:0!important;
+}
+/* the sheet's one action owns the width on a phone */
+@media (max-width:430px){
+ .app-dialog .ap-sheet>button,.app-dialog .ap-sheet .ap-sheet-actions button{width:100%!important}
+}
+
+/* phone: long action labels wrap inside their pill instead of running off the page */
+@media (max-width:430px){
+ .ap .ap-actions>*{white-space:normal!important;font-size:12px!important;line-height:1.25!important;
+  padding:0 var(--ur-md)!important;min-height:44px!important;text-align:center!important;overflow-wrap:anywhere!important}
+}
+
+/* one action per row on a phone: every label fits on a single line */
+@media (max-width:430px){
+ .ap .ap-actions{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-actions>*{grid-column:1/-1!important;font-size:14px!important;white-space:nowrap!important;overflow-wrap:normal!important}
+}
+
+/* the sheet's one action is the width of the sheet on a phone */
+@media (max-width:430px){.app-dialog .button.primary,.app-dialog .workspace-primary{width:100%!important}}
+
+/* ---------- the four faults from the 1280/768 review ---------- */
+/* 1: at tablet width the header is two rows, title then controls */
+@media (min-width:431px) and (max-width:900px){
+ .ap-head{flex-direction:column!important;align-items:stretch!important;gap:var(--ur-lg)!important}
+ .ap-head>div:first-child{width:100%!important}
+ .ap-head .ap-actions{width:100%!important;justify-content:flex-start!important}
+}
+/* 2: one segmented control, one selected treatment: pale ivory pill vs black pill */
+.ap-toggle{
+ display:inline-flex!important;align-items:center!important;gap:var(--ur-xs)!important;
+ background:var(--ur-white)!important;border:1px solid rgba(17,17,17,.12)!important;
+ padding:var(--ur-xs)!important;border-radius:var(--ur-r-btn)!important;
+}
+.ap .ap-toggle button{background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:0!important;min-height:36px!important}
+.ap .ap-toggle button[aria-pressed=true]{background:var(--ur-black)!important;color:var(--ur-white)!important}
+/* 3: the paused badge sits inside the card's padding, clear of the corner curve */
+.ap .ap-tile.is-paused::after{top:var(--ur-xl)!important;right:var(--ur-xl)!important}
+.ap .ap-tile{overflow:visible!important}
+/* 4: a visible track, and a fill that is never invisible when there is progress */
+.ap .ap-progress{
+ background:var(--ur-ivory)!important;box-shadow:inset 0 0 0 1px rgba(17,17,17,.10)!important;
+ height:8px!important;border-radius:var(--ur-r-btn)!important;overflow:hidden!important;
+}
+.ap .ap-progress span{background:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;min-width:var(--ur-sm)!important;display:block!important;height:100%!important}
+.ap .ap-progress.is-empty span{min-width:0!important;background:transparent!important}
+/* 5: the filter row keeps the shown count on the same line, aligned to the controls */
+.ap .ap-filters{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:var(--ur-lg)!important}
+.ap .ap-filters>*{flex:0 0 auto!important}
+.ap .ap-count{margin-left:auto!important;align-self:flex-end!important}
+
+/* the unselected segment is a pale ivory pill you can actually see */
+.ap .ap-toggle button[aria-pressed=false]{background:var(--ur-ivory)!important;box-shadow:inset 0 0 0 1px rgba(17,17,17,.10)!important}
+/* tablet: controls size to their content instead of stretching */
+@media (min-width:431px) and (max-width:900px){
+ .ap-head .ap-actions{display:flex!important;flex-wrap:wrap!important;gap:var(--ur-md)!important}
+ .ap-head .ap-actions>*{width:auto!important;flex:0 0 auto!important}
+}
+/* the filter card's own rows carry no extra margins */
+.ap .ap-days,.ap .ap-filters,.ap .ap-search{margin-top:0!important;margin-bottom:0!important}
+.ap .ap-count{align-self:center!important}
+
+/* the filter row stays collapsed until its toggle opens it */
+.ap .ap-panel:not(.is-filters-open) .ap-filters{display:none!important}
+.ap .ap-panel.is-filters-open .ap-filters{display:flex!important}
+
+/* the collapse applies to the phone accordion only; wide widths always show the filters */
+@media (min-width:431px){.ap .ap-filters{display:flex!important}}
+@media (max-width:430px){
+ .ap .ap-panel:not(.is-filters-open) .ap-filters{display:none!important}
+ .ap .ap-panel.is-filters-open .ap-filters{display:flex!important}
+}
+
+/* wide widths always show the filter row, whatever the collapsed class says */
+@media (min-width:431px){
+ .ap .ap-panel:not(.is-filters-open) .ap-filters,
+ .ap .ap-panel .ap-filters{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:var(--ur-lg)!important}
+}
+
+/* ============================================================
+   Grouped rows: one card per group, inset hairlines between rows,
+   a mono label outside the card. Sheet and players list both use it.
+   ============================================================ */
+.ap-group{display:flex!important;flex-direction:column!important;gap:var(--ur-sm)!important;margin:0!important}
+.ap-group-label{
+ margin:0!important;font-family:var(--ur-mono)!important;font-size:12px!important;font-weight:500!important;
+ text-transform:uppercase!important;letter-spacing:.08em!important;color:#111111!important;
+ padding:0 var(--ur-xl)!important;
+}
+/* the sheet's field groups */
+.app-dialog .ap-sheet{gap:var(--ur-xl)!important}
+.app-dialog .ap-sheet-facts{
+ display:block!important;background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:0 var(--ur-xl)!important;margin:0!important;
+ column-gap:0!important;row-gap:0!important;
+}
+.app-dialog .ap-sheet-facts>div{position:relative;padding:var(--ur-lg) 0!important;margin:0!important}
+.app-dialog .ap-sheet-facts>div::after{
+ content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(17,17,17,.20);
+}
+.app-dialog .ap-sheet-facts>div:last-child::after{display:none}
+.app-dialog .ap-sheet-facts dt{
+ font-family:var(--ur-sans)!important;font-size:14px!important;font-weight:700!important;
+ text-transform:none!important;letter-spacing:0!important;color:var(--ur-black)!important;margin:0!important;
+}
+.app-dialog .ap-sheet-facts dd{
+ font-family:var(--ur-sans)!important;font-size:14px!important;color:#111111!important;
+ margin:var(--ur-xs) 0 0!important;line-height:1.35!important;
+}
+/* the players list is one card of rows, not a card per player, and it has no columns at any width:
+   tile, bold name with the code beside it, grey subtitle lines, one trailing control */
+.ap .ap-list-head{display:none!important}
+.ap .ap-list>ul{
+ background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:0 var(--ur-xl)!important;margin:0!important;
+ list-style:none!important;
+}
+.ap .ap-list-row{
+ display:flex!important;grid-template-columns:none!important;align-items:center!important;
+ gap:var(--ur-lg)!important;min-height:72px!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ position:relative!important;padding:var(--ur-md) 0!important;margin:0!important;
+}
+.ap .ap-list-row::after{content:'';position:absolute;left:56px;right:0;bottom:0;height:1px;background:rgba(17,17,17,.10)}
+.ap .ap-list-row:last-child::after{display:none}
+@media (hover:hover) and (pointer:fine){.ap .ap-list-row:hover{background:var(--ur-ivory)!important}}
+.ap .ap-list-row>.ap-icon-btn{flex:0 0 auto!important;margin-left:auto!important}
+/* the row's own text: no underline, no border, no clamped column */
+.ap .ap-row-main{display:grid!important;gap:2px!important;min-width:0!important;flex:1 1 auto!important}
+.ap .ap-row-name{
+ display:flex!important;align-items:baseline!important;gap:var(--ur-sm)!important;
+ margin:0!important;padding:0!important;border:0!important;background:none!important;min-width:0!important;
+}
+.ap .ap-row-name b{
+ font-family:var(--ur-sans)!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important;
+ color:var(--ur-black)!important;border:0!important;background:none!important;padding:0!important;
+ text-decoration:none!important;box-shadow:none!important;white-space:nowrap!important;
+}
+.ap .ap-row-name small{
+ font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:#111111!important;
+ border:0!important;background:none!important;padding:0!important;text-decoration:none!important;box-shadow:none!important;
+}
+.ap .ap-row-sub{
+ margin:0!important;padding:0!important;border:0!important;
+ font-family:var(--ur-sans)!important;font-size:14px!important;line-height:1.35!important;
+ color:#111111!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+}
+/* state pills: mint with dark text when a thing is on */
+.ap .ap-paid{background:var(--ur-mint)!important;color:var(--ur-black)!important;border:0!important;padding:var(--ur-xs) var(--ur-md)!important}
+@media (max-width:430px){
+ .ap .ap-list-row::after{left:0!important}
+ .ap .ap-list>ul{padding:0 var(--ur-lg)!important}
+}
+
+/* ---------- sheet: reference proportions on a desktop, and an edge that never slices a card ---------- */
+@media (min-width:900px){
+ dialog.app-dialog:has(.ap-sheet){width:min(560px,calc(100vw - 28px))!important}
+}
+dialog.app-dialog:has(.ap-sheet){padding-bottom:var(--ur-xl)!important}
+/* there is more below: fade the last 40px so the edge reads as scrollable, not as the end of the sheet */
+dialog.app-dialog[data-scroll-end="more"]{
+ -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),rgba(0,0,0,.10) 100%);
+ mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),rgba(0,0,0,.10) 100%);
+}
+/* the middle of the package line drops on a phone so one row height holds at every width */
+/* The session state used to be hidden on a phone, so the tile said "12 left"
+   and the list row said nothing at all. Both views now show it; the line wraps
+   instead of dropping the field. */
+@media (max-width:480px){.ap .ap-row-sub-x{display:inline!important}}
+/* on a phone the timing joins the sheet instead of wrapping the row to a second line */
+/* The training time was hidden on a phone too, so the tile showed the timing
+   and the list row showed only the days. Both views show it now. */
+@media (max-width:480px){.ap .ap-row-sub-t{display:inline!important}}
+
+/* ---------- sheet on a desktop: two columns, PROFILE and CONTACT beside each other, PACKAGE across ---------- */
+@media (min-width:900px){
+ dialog.app-dialog:has(.ap-sheet){width:min(920px,calc(100vw - 28px))!important}
+ .app-dialog .ap-sheet{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:var(--ur-xl)!important;row-gap:var(--ur-xl)!important;align-items:stretch!important;
+ }
+ .app-dialog .ap-sheet>*{min-width:0!important}
+ .app-dialog .ap-sheet>.ap-sheet-head{grid-column:1/-1!important}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(1){grid-column:1!important;grid-row:2!important}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(2){grid-column:2!important;grid-row:2!important}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3){grid-column:1/-1!important;grid-row:3!important}
+ .app-dialog .ap-sheet>.ap-sheet-block{grid-column:1/-1!important;grid-row:4!important}
+ /* the two cards in a row end on the same line, so neither leaves a gap under its last value */
+ .app-dialog .ap-sheet>.ap-group{height:100%!important}
+ .app-dialog .ap-sheet>.ap-group>.ap-sheet-facts{flex:1 1 auto!important}
+}
+
+/* ---------- PACKAGE at desktop width: 2x2 cells, label above value, rules between the cells ---------- */
+@media (min-width:900px){
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:var(--ur-xl)!important;row-gap:0!important;
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div{padding:var(--ur-lg) 0!important}
+ /* one continuous rule under the top row: a single line spanning both columns and the gutter,
+   so there is no seam and no overlap where the cells meet */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(1)::after{
+  left:0!important;right:auto!important;width:calc(200% + var(--ur-xl))!important;
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(n+2)::after{display:none!important}
+ /* one continuous rule between the columns, in the centre of the gutter, stopping 1px clear of the
+   horizontal rule so the crossing is a clean plus and not a darker patch */
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(even)::before{
+  content:'';position:absolute;left:calc(-1 * var(--ur-xl) / 2);width:1px;background:rgba(17,17,17,.20);
+ }
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(2)::before{top:var(--ur-lg);bottom:1px}
+ .app-dialog .ap-sheet>.ap-group:nth-of-type(3) .ap-sheet-facts>div:nth-child(4)::before{top:1px;bottom:var(--ur-lg)}
+}
+
+/* ---------- top bar: cream slab on the grid paper, active item on a black pill ---------- */
+.tb-bar{
+ background:var(--ur-ivory)!important;border:2px solid var(--ur-black)!important;box-shadow:none!important;
+}
+/* on cream the terracotta and green mark sits directly on the bar, no disc */
+.tb-bar .tb-brand .accadon-brand{color:var(--ur-black)!important}
+.tb-bar .tb-brand .accadon-brand>span{color:var(--ur-black)!important}
+.tb-bar .accadon-brand-mark{
+ background:transparent!important;border-radius:0!important;padding:0!important;
+ width:32px!important;height:32px!important;
+}
+.tb-bar .tb-nav>button,.tb-bar .tb-more>button{
+ color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;
+ background:transparent!important;font-weight:600!important;
+}
+.tb-bar .tb-nav>button:hover,.tb-bar .tb-more>button:hover{
+ background:rgba(17,17,17,.06)!important;color:var(--ur-black)!important;
+}
+.tb-bar .tb-nav>button[aria-current=page],.tb-bar .tb-more>button[aria-expanded=true]{
+ background:var(--ur-black)!important;color:var(--ur-white)!important;
+}
+/* the bell and the sun are black outline icons on cream, not filled discs */
+.tb-bar .tb-icon,.tb-bar .tb-account-btn,.tb-bar .tb-menu{
+ background:transparent!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;
+}
+.tb-bar .tb-account-btn{border-color:transparent!important}
+.tb-bar .tb-icon:hover,.tb-bar .tb-menu:hover{background:rgba(17,17,17,.06)!important}
+/* the notification bell is its own component, so it gets the same outline treatment */
+.tb-bar .notif-button{
+ background:transparent!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;
+ border-radius:var(--ur-r-btn)!important;height:34px!important;min-width:38px!important;
+}
+.tb-bar .notif-button:hover{background:rgba(17,17,17,.06)!important;border-color:var(--ur-black)!important}
+.tb-bar .notif-count{background:var(--ur-black)!important;color:var(--ur-white)!important}
+.tb-bar .tb-avatar{background:var(--ink-strong)!important;color:var(--action-ink)!important}
+.tb-bar .tb-account-id b{color:var(--ur-black)!important}
+.tb-bar .tb-account-id small{color:#111111!important}
+/* the drawers and menus hang below the bar, so they stay light cards with dark text */
+.tb-more-menu,.tb-drawer{background:var(--ur-white)!important;border:0!important;box-shadow:var(--ur-shadow)!important;border-radius:var(--ur-r-card)!important}
+
+/* dashboard figures: the number stays heaviest, the mono label under it, and one real line below */
+.dx-stats .dx-stat-note{
+ display:block;margin-top:var(--ur-xs);font-family:var(--ur-mono);font-style:normal;
+ font-size:12px;line-height:1.3;letter-spacing:.02em;color:#111111;
+ white-space:normal;overflow-wrap:anywhere;
+}
+@media (max-width:650px){
+ .dx-stats .dx-stat-note{font-size:12px;line-height:1.25;margin-top:2px}
+}
+
+/* ---------- dashboard: the serif italic emphasis role, and one accent per card ---------- */
+/* the emphasised word keeps the head's own size and colour, only the face changes */
+.dx h1 em.dx-em,.dx h2 em.dx-em,.dx-welcome h1 em.dx-em{
+ font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;
+ text-transform:none!important;letter-spacing:-.01em!important;color:inherit!important;font-size:1em!important;
+}
+/* meters carry their own state colour */
+.dx .dx-chip.is-cobalt .dx-meter span{background:var(--ur-cobalt)!important}
+.dx .dx-chip.is-mint .dx-meter span{background:var(--ur-mint)!important}
+.dx .dx-chip.is-yellow .dx-meter span{background:var(--ur-yellow)!important}
+/* figure tiles: one accent each */
+.dx .dx-stats article.is-mint .dx-stat-icon{background:var(--ur-mint)!important;color:var(--ur-black)!important}
+.dx .dx-stats article.is-cyan .dx-stat-icon{background:var(--ur-cyan)!important;color:var(--ur-black)!important}
+.dx .dx-stats article.is-yellow .dx-stat-icon{background:var(--ur-yellow)!important;color:var(--ur-black)!important}
+/* roster readiness: the paid bar is the card's one accent; overdue keeps its untouched error colour */
+.dx .dx-seg-track.is-paid i{background:var(--ur-mint)!important}
+.dx .dx-seg-track.is-renew i{background:var(--ur-grey)!important}
+/* needs attention: the count carries the accent, the row dots keep their own state colours */
+.dx .dx-navy header b{background:var(--ur-yellow)!important;color:var(--ur-black)!important}
+/* this week: the session count chip carries the accent */
+.dx .dx-event-count{background:var(--ur-cyan)!important;color:var(--ur-black)!important}
+
+/* ---------- dashboard density: the lower half of the 4/8/12/16/24 scale ---------- */
+.dx{gap:var(--ur-xl)!important}
+.dx-grid,.dx-col{gap:var(--ur-xl)!important}
+.dx-welcome{padding:var(--ur-lg) var(--ur-xl) var(--ur-xl)!important}
+.dx-welcome h1{font-size:38px!important;line-height:1.02!important;margin:0!important}
+.dx-welcome p{margin:var(--ur-sm) 0 0!important;font-size:14px!important;line-height:1.3!important}
+.dx-card{padding:var(--ur-lg)!important}
+.dx-card:has(.dx-bars),.dx-card:has(.dx-ring){padding:20px!important}
+.dx-chips{padding:var(--ur-lg)!important;gap:var(--ur-lg)!important}
+.dx-chip{gap:var(--ur-xs)!important}
+.dx-meter{height:6px!important}
+.dx-stats{gap:var(--ur-lg)!important}
+.dx-stats article{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ gap:var(--ur-lg)!important;padding:var(--ur-md) var(--ur-lg)!important;min-height:76px!important;
+}
+.dx-profile-photo{height:140px!important}
+.dx-week{padding:var(--ur-lg)!important}
+/* the right side of a figure card carries real data, not white space */
+.dx-stat-main{display:flex;align-items:center;gap:var(--ur-md);min-width:0}
+.dx-stat-viz{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--ur-xs)}
+.dx-spark svg{display:block}
+.dx-spark-ends{display:flex;justify-content:space-between;width:88px}
+.dx-spark-ends small{font-family:var(--ur-mono);font-size:12px;color:#111111}
+.dx-weekstrip{display:flex;gap:4px;align-items:center}
+.dx-weekstrip i{
+ width:16px;height:22px;border-radius:6px;background:var(--ur-ivory);color:#111111;
+ font-style:normal;font-family:var(--ur-mono);font-size:12px;display:flex;align-items:center;justify-content:center;
+}
+.dx-weekstrip i.is-on{background:var(--ur-cyan);color:var(--ur-black)}
+.dx-weekstrip i.is-today{box-shadow:inset 0 0 0 2px var(--ur-black)}
+.dx-split{width:120px}
+.dx-split>span{display:flex;height:10px;border-radius:var(--ur-r-btn);overflow:hidden;background:var(--ur-ivory)}
+.dx-split i{display:block;height:100%}
+.dx-split i.is-paid{background:var(--ur-mint)}
+.dx-split i.is-due{background:var(--ur-yellow)}
+.dx-split-legend{font-family:var(--ur-mono);font-size:12px;color:#111111}
+@media (max-width:899px){.dx-stat-viz{display:none!important}}
+
+/* ---------- figure tiles: design weight, one accent shape each, icon in a bordered tile ---------- */
+.dx-stats article{
+ position:relative!important;overflow:hidden!important;align-items:stretch!important;
+ min-height:84px!important;padding:var(--ur-md) var(--ur-lg)!important;
+}
+.dx-stat-main{align-items:flex-start!important}
+.dx-stat-viz{margin-top:auto!important;justify-content:flex-end!important}
+/* the accent shape enters the top-right corner, clipped by the card so it reads as part of the tile */
+.dx-stats article::after{content:'';position:absolute;right:-22px;top:-22px;width:72px;height:72px;border-radius:50%;pointer-events:none}
+.dx-stats article.is-mint::after{background:var(--ur-mint)}
+.dx-stats article.is-cyan::after{background:var(--ur-cyan)}
+.dx-stats article.is-yellow::after{background:var(--ur-yellow)}
+/* the icon sits in a solid accent tile with the emphasised 2px black border */
+.dx .dx-stats .dx-stat-icon{
+ width:44px!important;height:44px!important;flex:0 0 44px!important;border:2px solid var(--ur-black)!important;
+ border-radius:14px!important;
+}
+.dx .dx-stats .dx-stat-icon .kit-icon-art{width:20px!important;height:20px!important}
+/* the numeral is the graphic of the card */
+.dx .dx-stats b{
+ font-family:var(--ur-display)!important;font-weight:800!important;font-size:34px!important;line-height:1!important;
+ letter-spacing:-.02em!important;
+}
+
+/* figure tiles: the strip is a row, the card keeps its height, the accent shape clears the data */
+.dx-stats article{align-items:center!important;min-height:84px!important}
+.dx-stat-main{align-items:center!important}
+.dx-stat-viz{margin-top:0!important;justify-content:center!important}
+.dx-weekstrip{flex-direction:row!important;align-items:center!important}
+.dx-weekstrip i{flex:0 0 auto!important}
+.dx-stats article::after{width:48px!important;height:48px!important;right:-14px!important;top:-14px!important}
+.dx-stats article>.dx-stat-viz{margin-right:var(--ur-sm)!important}
+
+/* the paid-against-pending bar needs its own width, and the tiles lose a little more air */
+.dx-split>span{width:100%!important;height:10px!important;display:flex!important}
+.dx-stats article{padding:10px var(--ur-lg)!important;min-height:80px!important}
+.dx-stats .dx-stat-note{margin-top:2px!important}
+.dx .dx-stats b{font-size:32px!important}
+
+/* figure tiles on a phone: the accent tile, the numeral and the note stack in the narrow card */
+@media (max-width:650px){
+ .dx-stats article{
+  flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;
+  gap:var(--ur-xs)!important;padding:var(--ur-sm)!important;min-height:0!important;
+ }
+ .dx .dx-stats .dx-stat-icon{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important}
+ .dx .dx-stats .dx-stat-icon .kit-icon-art{width:15px!important;height:15px!important}
+ .dx .dx-stats b{font-size:24px!important}
+ .dx-stat-main{gap:var(--ur-sm)!important;align-items:flex-start!important}
+ .dx-stats article::after{width:36px!important;height:36px!important;right:-12px!important;top:-12px!important}
+ .dx-stats .dx-stat-note{font-size:12px!important}
+}
+@media (max-width:650px){
+ .dx .dx-stats small{letter-spacing:.06em!important;font-size:12px!important;line-height:1.2!important}
+}
+
+/* figure tiles: short honest forms on the phone, never a wrapped label or value */
+.dx-narrow-only{display:none}
+@media (max-width:650px){
+ .dx-wide-only{display:none!important}
+ .dx-narrow-only{display:inline!important}
+ .dx .dx-stats small,.dx .dx-stats .dx-stat-note{white-space:nowrap!important}
+ .dx-stats article::after{width:28px!important;height:28px!important;right:-10px!important;top:-10px!important}
+}
+/* the accordion rows carry the same two-tone as every other head */
+.dx-acc-row button em.dx-em{font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;text-transform:none!important;color:inherit!important;font-size:1em!important;letter-spacing:0!important}
+
+/* ============================================================
+   ACADEMY PAGES: the dashboard's rules, carried to Players,
+   Assessments, Subscriptions and My account.
+   Two-tone heads, one accent per figure card, one card per
+   group of rows with inset hairlines, one trailing control.
+   ============================================================ */
+/* ---------- page head: condensed caps with the serif italic word ---------- */
+.ap .ap-head h1{
+ font-family:var(--ur-display)!important;font-weight:800!important;text-transform:uppercase!important;
+ font-size:34px!important;line-height:1.02!important;letter-spacing:-.01em!important;color:var(--ur-black)!important;margin:0!important;
+}
+.ap .ap-head h1 em.ap-em{
+ font-family:var(--ur-serif)!important;font-style:italic!important;font-weight:400!important;
+ text-transform:none!important;letter-spacing:0!important;font-size:1em!important;color:var(--ur-black)!important;
+}
+.ap .ap-head p{margin:var(--ur-xs) 0 0!important;font-size:14px!important;line-height:1.35!important;color:#111111!important}
+
+/* ---------- figure cards: mono label, display numeral, one accent shape each ---------- */
+.ap .ap-figures{gap:var(--ur-lg)!important}
+.ap .ap-figures article{
+ position:relative!important;overflow:hidden!important;
+ background:var(--ur-white)!important;border:0!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow-soft)!important;padding:var(--ur-lg)!important;gap:var(--ur-xs)!important;
+}
+.ap .ap-figures article small{
+ font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.2!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:#111111!important;font-weight:400!important;
+}
+.ap .ap-figures article strong{
+ font-family:var(--ur-display)!important;font-size:32px!important;line-height:1!important;font-weight:800!important;
+ letter-spacing:-.02em!important;color:var(--ur-black)!important;font-variant-numeric:tabular-nums!important;
+}
+.ap .ap-figures article span{
+ font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.3!important;letter-spacing:.02em!important;
+ color:#111111!important;margin-top:2px!important;
+}
+/* the accent enters the top-right corner and is clipped by the card */
+.ap .ap-figures article::after{
+ content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;border-radius:50%;pointer-events:none;
+ background:var(--ur-cobalt);
+}
+.ap .ap-figures article:nth-child(1)::after{background:var(--ur-cobalt)}
+.ap .ap-figures article:nth-child(2)::after{background:var(--ur-mint)}
+.ap .ap-figures article:nth-child(3)::after{background:var(--ur-cyan)}
+.ap .ap-figures article:nth-child(4)::after{background:var(--ur-yellow)}
+.ap .ap-figures article:nth-child(5)::after{background:var(--ur-cobalt)}
+.ap .ap-figures article:nth-child(5){grid-column:span 1}
+
+/* ---------- one card per group of rows, hairline between rows, no columns ---------- */
+.ap .ap-list>ul{padding:0 var(--ur-xl)!important}
+.ap .ap-list-row{gap:var(--ur-md)!important}
+.ap .ap-list-row .ap-row-main{flex:1 1 auto!important;min-width:0!important}
+.ap .ap-row-sub{font-size:12px!important}
+/* the row's right side: a value and a state, never a second control */
+.ap .ap-row-end{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;flex:0 0 auto!important}
+.ap .ap-row-end b{font-family:var(--ur-display)!important;font-size:15px!important;font-weight:800!important;color:var(--ur-black)!important;white-space:nowrap!important}
+.ap .ap-row-end .ap-count,.ap .ap-row-end .ap-paid,.ap .ap-row-end .ap-unpaid{margin:0!important;white-space:nowrap!important}
+.ap .ap-list-row>.ap-paid,.ap .ap-list-row>.ap-neutral{flex:0 0 auto!important;white-space:nowrap!important}
+.ap .ap-list-row>.ap-icon-btn{flex:0 0 auto!important;margin-left:0!important}
+
+/* ---------- my account ---------- */
+.ap .ap-acct{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:var(--ur-xl)!important;align-items:start!important}
+.ap .ap-acct>.ap-acct-card{display:flex!important;flex-direction:column!important;gap:var(--ur-xl)!important}
+.ap .ap-acct>.ap-acct-card>*{margin:0!important}
+.ap .ap-acct-side{display:flex!important;flex-direction:column!important;gap:var(--ur-xl)!important;min-width:0!important}
+.ap .ap-acct-card{
+ background:var(--ur-white)!important;border-radius:var(--ur-r-card)!important;box-shadow:var(--ur-shadow-soft)!important;
+ padding:20px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-md)!important;min-width:0!important;
+}
+.ap .ap-acct-card header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-md)!important;margin:0!important}
+.ap .ap-acct-card header h2{
+ margin:0!important;font-family:var(--ur-display)!important;font-size:15px!important;font-weight:800!important;
+ text-transform:uppercase!important;letter-spacing:.02em!important;color:var(--ur-black)!important;
+}
+.ap .ap-acct-who{display:flex!important;align-items:center!important;gap:var(--ur-lg)!important}
+.ap .ap-acct-who b{display:block!important;font-family:var(--ur-sans)!important;font-size:17px!important;font-weight:700!important;color:var(--ur-black)!important}
+.ap .ap-acct-who small{display:block!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important;margin-top:2px!important}
+.ap .ap-acct-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ur-md) var(--ur-lg)!important;margin:0!important}
+.ap .ap-acct-facts>div{min-width:0!important;border-top:1px solid rgba(17,17,17,.10)!important;padding-top:var(--ur-sm)!important}
+.ap .ap-acct-facts dt{font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
+.ap .ap-acct-facts dd{margin:2px 0 0!important;font-size:14px!important;line-height:1.3!important;color:var(--ur-black)!important;overflow-wrap:anywhere!important}
+.ap .ap-acct-form{display:flex!important;align-items:flex-end!important;gap:var(--ur-md)!important;margin:0!important;flex-wrap:wrap!important}
+.ap .ap-acct-form label{flex:1 1 220px!important;display:flex!important;flex-direction:column!important;gap:var(--ur-xs)!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#111111!important}
+.ap .ap-acct-form input{
+ min-height:44px!important;border:1.5px solid var(--ur-black)!important;border-radius:var(--ur-r-input)!important;
+ background:var(--ur-white)!important;padding:0 var(--ur-lg)!important;font-family:var(--ur-sans)!important;
+ font-size:14px!important;color:var(--ur-black)!important;text-transform:none!important;letter-spacing:0!important;
+}
+.ap .ap-acct-form .button{min-height:44px!important}
+.ap .ap-acct-plan{margin:0!important}
+.ap .ap-acct-plan b{display:block!important;font-family:var(--ur-display)!important;font-size:22px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:-.01em!important;color:var(--ur-black)!important}
+.ap .ap-acct-plan small{display:block!important;font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.04em!important;color:#111111!important;margin-top:2px!important}
+.ap .ap-acct-empty{margin:0!important;font-size:14px!important;line-height:1.4!important;color:#111111!important}
+.ap .ap-acct-signout{align-self:flex-start!important;min-height:44px!important}
+.ap .ap-flash{
+ margin:0!important;background:var(--ur-mint)!important;color:var(--ur-black)!important;
+ border-radius:var(--ur-r-btn)!important;padding:var(--ur-sm) var(--ur-lg)!important;
+ font-family:var(--ur-mono)!important;font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+}
+@media (max-width:899px){
+ .ap .ap-acct{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-acct-facts{grid-template-columns:minmax(0,1fr)!important}
+ .ap .ap-head h1{font-size:28px!important}
+ .ap .ap-list>ul{padding:0 var(--ur-lg)!important}
+ .ap .ap-row-end b{font-size:14px!important}
+}
+/* phone: every value stays on one line, at the size the narrow card can hold */
+@media (max-width:650px){
+ .ap .ap-figures article strong{font-size:24px!important}
+ .ap .ap-figures article span{font-size:12px!important}
+ .ap .ap-row-end b{font-size:14px!important}
+ .ap .ap-actions>*{white-space:nowrap!important}
+ .ap .ap-row-sub{font-size:12px!important}
+ .ap .ap-acct-facts{grid-template-columns:minmax(0,1fr)!important}
+}
+/* the state lives in the row on a desktop and inside the row's own text on a phone */
+.ap .ap-row-state-inline{display:none!important}
+/* the coach segment only leaves the line when the line truly cannot hold it, and it takes its separator with it */
+@media (max-width:650px){.ap .ap-row-seg-coach{display:none!important}}
+@media (max-width:650px){
+ .ap .ap-row-state{display:none!important}
+ .ap .ap-row-state-inline{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;margin-top:var(--ur-xs)!important}
+ .ap .ap-figures article strong{font-size:20px!important}
+}
+@media (max-width:650px){
+ .ap .ap-figures article{padding:var(--ur-md)!important}
+ .ap .ap-figures article strong{font-size:18px!important}
+ .ap .ap-row-name b{font-size:14px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
+/* the session card closes on one line: the paragraph and its control share the line */
+.ap .ap-acct-line{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#111111!important;display:block!important}
+.ap .ap-acct-line b{color:var(--ur-black)!important;font-weight:700!important;overflow-wrap:anywhere!important}
+.ap .ap-acct-line .ap-acct-signout{margin-left:var(--ur-md)!important;display:inline-flex!important;align-items:center!important;vertical-align:middle!important}
+/* five figure cards stay one consistent grid: no card stretches to fill a row */
+.ap .ap-figures article:nth-child(5){grid-column:auto!important}
+@media (max-width:899px){.ap .ap-figures{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:650px){.ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.ap .ap-acct-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-lg)!important;flex-wrap:wrap!important}
+.ap .ap-acct-line>span{flex:1 1 220px!important;min-width:0!important}
+.ap .ap-acct-line .ap-acct-signout{margin-left:auto!important;flex:0 0 auto!important}
+/* the phone chip is the same pill as the desktop one, sized to its own words */
+@media (max-width:650px){
+ .ap .ap-row-state-inline{justify-self:start!important;width:auto!important;max-width:100%!important;white-space:nowrap!important}
+}
+
+/* ---------- the dock's create sheet: same cards, same two type roles ---------- */
+.cr-backdrop{
+ position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;padding:var(--ur-lg);
+ background:rgba(17,17,17,var(--cr-tint,.22));backdrop-filter:blur(var(--cr-blur,6px));-webkit-backdrop-filter:blur(var(--cr-blur,6px));
+ transition:background 220ms ease,backdrop-filter 220ms ease;
+}
+/* the blur is a lens, so it softens as the viewport grows: 6px phone, 4px tablet, 3px desktop */
+@media (min-width:700px){.cr-backdrop{--cr-blur:4px;--cr-tint:.18}}
+@media (min-width:1100px){.cr-backdrop{--cr-blur:3px;--cr-tint:.14}}
+@media (min-width:900px){.cr-backdrop{align-items:center}}
+.cr-sheet{
+ background:var(--ur-white)!important;border:2.5px solid var(--ur-black)!important;border-radius:var(--ur-r-card)!important;
+ box-shadow:var(--ur-shadow);color:var(--ur-black)!important;
+ width:min(440px,100%);max-height:80vh;overflow:auto;padding:20px;
+ transition:transform 260ms cubic-bezier(.22,.9,.24,1);
+ will-change:transform;
+}
+.cr-sheet.is-dragging{transition:none}
+.cr-sheet::before{
+ content:'';display:block;width:44px;height:4px;border-radius:var(--rm-pill);background:rgba(17,17,17,.16);
+ margin:-6px auto 12px;
+}
+/* the page settles back under an overlay, and comes forward again when it closes */
+.app-content{transition:transform 280ms cubic-bezier(.22,.9,.24,1)}
+body:has(.cr-backdrop) .app-content,
+body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translateY(-4px)}
+@media (min-width:700px){:root{--settle:.99}}
+@media (min-width:1100px){:root{--settle:.994}}
+@media (prefers-reduced-motion:reduce){
+ .app-content{transition:none}
+ body:has(.cr-backdrop) .app-content,body:has(dialog[open]) .app-content{transform:none}
+ .cr-sheet{transition:none}
+ .cr-backdrop{transition:opacity 180ms ease}
+}
+.cr-sheet header{display:flex;align-items:center;justify-content:space-between;gap:var(--ur-md);margin:0 0 var(--ur-sm)}
+.cr-sheet h2{margin:0;font-family:var(--ur-display);font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--ur-black)}
+.cr-sheet .cr-sub{margin:0 0 var(--ur-lg);font-size:14px;line-height:1.4;color:#111111}
+.cr-sheet ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cr-sheet li+li{border-top:1px solid rgba(17,17,17,.10)}
+.cr-sheet li>button{
+ display:flex;align-items:center;gap:var(--ur-md);width:100%;text-align:left;
+ background:transparent;border:0;border-radius:var(--ur-r-btn);padding:var(--ur-md) var(--ur-sm);cursor:pointer;color:var(--ur-black);
+}
+@media (hover:hover) and (pointer:fine){.cr-sheet li>button:hover{background:var(--ur-ivory)}}
+.cr-sheet li>button>span{flex:1 1 auto;min-width:0}
+.cr-sheet li b{display:block;font-family:var(--ur-sans);font-size:15px;font-weight:700;color:var(--ur-black)}
+.cr-sheet li small{display:block;font-family:var(--ur-mono);font-size:12px;letter-spacing:.04em;color:#111111;margin-top:2px}
+.cr-sheet li svg{flex:0 0 auto;width:18px;height:18px;color:var(--ur-black)}
+
+/* ============================================================
+   CONCENTRIC CORNERS
+   A rounded surface sitting inside another rounded surface takes the outer
+   radius minus the gap between them, so the two curves run parallel. Clamped
+   at 6px so a small element never goes square.
+   Circles stay circles and pills stay pills: the rule is for nested surfaces,
+   not for round controls. Inputs and buttons keep the control radius.
+   ============================================================ */
+:root{
+ --ur-r-nested:max(6px,calc(var(--ur-r-card) - var(--ur-sm)));   /* 8px gap  */
+ --ur-r-nested-lg:max(6px,calc(var(--ur-r-card) - var(--ur-lg))); /* 16px gap */
+ --ur-r-nested-md:max(6px,calc(var(--ur-r-card) - var(--ur-md))); /* 12px gap */
+}
+/* figure tiles: the icon square sits 8px inside the card */
+.dx .dx-stats .dx-stat-icon{border-radius:var(--ur-r-nested)!important}
+/* accordion rows sit 16px inside their card */
+.dx .dx-accordion .dx-acc-row{border-radius:var(--ur-r-nested-lg)!important}
+/* week events sit 16px inside the week card */
+.dx .dx-week .dx-event{border-radius:var(--ur-r-nested-lg)!important}
+/* the player tile's own inner surface */
+.ap .ap-tile .ap-tile-open{border-radius:var(--ur-r-nested-md)!important}
+/* the search field sits 16px inside the filter panel */
+.ap .ap-panel .ap-search{border-radius:var(--ur-r-nested-lg)!important}
+
+/* ============================================================
+   RADIUS SCALE, KEYED TO THE ELEMENT'S OWN SIZE
+   The curve carries the same optical weight whatever the box is: a short box
+   gets a short curve, a tall card a wider one. Nothing inherits a neighbour's
+   number. Inside another rounded surface the value is the parent's radius minus
+   the gap, clamped so it never drops below the scale value for its own class.
+      chips in rows          12
+      icon squares           16
+      inputs and search      18
+      short cards (to 180)   24
+      tall cards (over 180)  32
+      sheet and dialogs      36
+      buttons                pill
+   ============================================================ */
+:root{
+ --ur-rs-chip:12px;--ur-rs-icon:16px;--ur-rs-input:18px;--ur-rs-card-short:24px;--ur-rs-card-tall:32px;--ur-rs-sheet:36px;--ur-rs-pill:999px;
+ --app-input-radius:var(--ur-rs-input);
+}
+/* the figure card's label and note take the card's full content width.
+   They used to sit in the narrow column beside the icon, so at 390 the third card's
+   "FEE PENDING" ran past the card's content box and was clipped mid-word. */
+.dx-stat-main{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon num" "label label" "note note";column-gap:var(--ur-md);row-gap:2px;align-items:center;min-width:0}
+.dx-stat-main>.dx-stat-icon{grid-area:icon}
+.dx-stat-main>div{display:contents}
+.dx-stat-main b{grid-area:num;min-width:0}
+.dx-stat-main small{grid-area:label;min-width:0}
+.dx-stat-main .dx-stat-note{grid-area:note;min-width:0}
+@media (max-width:650px){
+ .dx-stat-main{column-gap:var(--ur-sm)}
+ .dx .dx-stats small{font-size:12px!important;letter-spacing:.04em!important}
+ .dx-stats .dx-stat-note{font-size:9.5px!important}
+}
+.signin-as ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--ur-md)}
+.signin-as-card{height:100%}
+/* demo role picker, in the roam language: ivory paper, black ink, one cobalt
+   accent, no lavender anywhere */
+.signin-as{max-width:1100px;margin:0 auto;padding:var(--ur-2xl,32px) var(--ur-lg) var(--ur-4xl,48px)}
+.signin-as .eyebrow{font-family:var(--ur-mono);font-size:12px;letter-spacing:.14em;color:var(--ur-black);background:none;padding:0}
+.signin-as h1{font-family:var(--ur-display);font-size:clamp(34px,6vw,58px);line-height:1.02;color:var(--ur-black);margin:var(--ur-md) 0}
+.signin-as h1 em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
+.signin-as .signin-as-intro{font-family:var(--ur-sans);font-size:15px;line-height:1.6;color:#111111;max-width:62ch;margin:0 0 var(--ur-lg)}
+.signin-as .signin-as-actions{margin:0 0 var(--ur-xl,24px)}
+.signin-as .signin-as-actions .live-secondary{
+ background:var(--ur-ivory)!important;color:var(--ur-black)!important;border:2px solid var(--ur-black)!important;
+ border-radius:var(--ur-rs-pill)!important;padding:12px 22px!important;font-weight:800!important;font-family:var(--ur-sans)!important;box-shadow:none!important;
+}
+.signin-as .signin-as-group h2{
+ display:flex;align-items:center;gap:var(--ur-sm);font-family:var(--ur-display);font-size:20px;color:var(--ur-black);
+ text-transform:uppercase;letter-spacing:.04em;margin:0 0 var(--ur-md)
+}
+.signin-as .signin-as-group h2 span{
+ font-family:var(--ur-mono);font-size:12px;background:var(--ur-lime);color:var(--ur-black);
+ border-radius:var(--ur-rs-chip);padding:2px 8px;letter-spacing:0
+}
+.signin-as .signin-as-card{
+ display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;height:100%;
+ background:var(--ur-white,#fff);border:2px solid var(--ur-black);border-radius:var(--ur-rs-card-short);
+ padding:var(--ur-lg);box-shadow:var(--ur-shadow-soft);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease
+}
+.signin-as .signin-as-card:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--ur-shadow)}
+.signin-as .signin-as-card:disabled{opacity:.55;cursor:not-allowed}
+.signin-as .signin-as-card b{font-family:var(--ur-display);font-size:20px;color:var(--ur-black);letter-spacing:.01em}
+.signin-as .signin-as-card small{font-family:var(--ur-sans);font-size:12px;line-height:1.45;color:#111111}
+.signin-as .signin-as-card .signin-as-can{background:none!important;color:var(--ur-black)!important;font-size:14px!important;font-weight:600;padding:0!important;border-radius:0!important}
+.signin-as .signin-as-card span{
+ margin-top:auto;padding-top:var(--ur-sm);font-family:var(--ur-sans);font-size:14px;font-weight:800;color:var(--ur-black);
+ display:block;text-align:left
+}
+.signin-as .signin-as-card span::after{content:"";display:block;height:3px;width:44px;background:var(--ur-lime);border-radius:2px;margin-top:6px}
+.signin-as .signin-as-card:hover:not(:disabled) span{color:var(--ur-cobalt)}
+/* the page behind a short page: html carried the old lavender surface, so any
+   page shorter than the viewport showed #F7F2FF below the content. Body is ivory
+   already; the root is now ivory too. */
+html{background:var(--ur-ivory)!important}
+/* secondary lines carry enough contrast to read on white */
+.dx-stats .dx-stat-note{color:#111111!important}
+/* a dock label is never cut with an ellipsis: it wraps to a second line instead */
+.rm-dock>button>span,.rm-dock>button>small{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;line-height:1.1;font-size:12px!important;text-align:center}
+/* the app workspace (player, parent, family) in the roam language: mono black
+   eyebrow, black display headlines, white cards with a 2px black border, no shadow */
+.live-shell .eyebrow{font-family:var(--ur-mono)!important;color:var(--ur-black)!important;letter-spacing:.14em!important;background:none!important}
+.live-shell :is(h1,h2,h3,h4){color:var(--ur-black)!important}
+.live-shell :is(h1,h2) em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
+.live-shell :is(article,.live-record,.live-card,.live-stat,.tour-live-card,.live-empty,.live-form-card){
+ border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-card-short)!important;
+ box-shadow:var(--rm-shadow-soft)!important;background:var(--ur-white,#fff)!important
+}
+.live-shell :is(article,.live-record,.live-card,.live-stat) b,.live-shell .live-stat b{color:var(--ur-black)!important}
+.live-shell :is(article,.live-record,.live-card) small,.live-shell :is(.live-muted,.live-hint){color:#111111!important}
+.live-shell .live-secondary{border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-pill)!important;background:var(--ur-ivory)!important;color:var(--ur-black)!important;box-shadow:none!important}
+.live-shell :is(.live-tabs button,[role=tab]){border-radius:var(--ur-rs-pill)!important}
+.live-shell :is(.live-tabs button[aria-selected=true],[role=tab][aria-selected=true]){background:var(--ur-black)!important;color:var(--ur-white,#fff)!important}
+/* the live-read line wraps instead of clipping: it carries a count, so it must not be cut */
+.ap .ap-sync small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+/* 320 is the narrowest phone still in use: the dock must not overlap its own
+   centre button and the header must not run the wordmark into the controls */
+@media (max-width:380px){
+ .rm-dock{width:96vw;padding:8px 8px;gap:0}
+ .rm-dock>button{flex:1 1 0;min-width:0;max-width:none;padding:6px 2px;font-size:8px;letter-spacing:0}
+ .rm-dock>button>span,.rm-dock>button>small{font-size:8px!important;width:100%;text-align:center;overflow-wrap:anywhere}
+ .rm-dock .kit-icon-art{width:17px;height:17px}
+ .rm-dock>button.rm-dock-centre{width:48px;height:48px;flex:0 0 48px;margin-top:-20px}
+ .tb-bar{gap:4px!important;padding:6px 8px!important}
+ .tb-brand{min-width:0}
+ /* the wordmark text is dropped at 320 rather than clipped: the mark carries the brand */
+ .tb-brand .accadon-brand>span{display:none}
+ .tb-brand .accadon-brand{font-size:0}
+ .tb-menu{padding:0 6px!important;min-width:48px!important;justify-content:center;font-size:12px!important;letter-spacing:0}
+ .tb-brand .accadon-brand-mark{width:26px;height:26px;min-width:26px}
+ .tb-icon,.tb-menu,.notif-button{width:30px!important;height:30px!important;min-width:30px!important}
+}
+/* chips and small pills sitting in rows */
+.ap .ap-paid,.ap .ap-unpaid,.ap .ap-neutral,.ap .ap-count,.ap .ap-row-state,.ap .ap-row-state-inline,
+.dx .dx-pill,.dx .dx-event-count,.dx .dx-chip,.cr-sheet .ap-count{border-radius:var(--ur-rs-chip)!important}
+/* icon squares inside cards, and the outlined header controls */
+.dx .dx-stats .dx-stat-icon{border-radius:max(var(--ur-rs-icon),calc(var(--ur-rs-card-short) - var(--ur-sm)))!important}
+.tb-bar .tb-icon,.tb-bar .tb-menu,.tb-bar .notif-button{border-radius:var(--ur-rs-icon)!important}
+/* inputs and the search field */
+.tb-shell .ap .ap-acct-form input,.tb-shell .ap .ap-search input,.tb-shell .ap .ap-search,.ap .ap-search,.ap .ap-search input,.ap .ap-acct-card .ap-acct-form input,.ap .ap-acct-form input,.ap .ap-filters select,.app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:var(--ur-rs-input)!important}
+/* short cards: the figure tiles, the meters card, the week strip */
+.dx .dx-stats article,.dx .dx-card,.dx .dx-week,.dx .dx-accordion,.ap .ap-tile,.ap .ap-panel,.ap .ap-sync,.ap .ap-list>ul{border-radius:var(--ur-rs-card-short)!important}
+/* tall cards: a card that carries a chart, a list of rows or a whole account */
+.dx .dx-card:has(.dx-bars),.dx .dx-card:has(.dx-ring),.dx .dx-card:has(.dx-list),.ap .ap-acct-card,.ap .ap-sheet,.app-dialog:not(.cr-sheet){border-radius:var(--ur-rs-card-tall)!important}
+/* nested surfaces take the parent's radius minus the gap */
+.dx .dx-accordion .dx-acc-row{border-radius:max(6px,calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+.dx .dx-week .dx-event{border-radius:max(var(--ur-rs-chip),calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+.ap .ap-tile .ap-tile-open{border-radius:max(var(--ur-rs-chip),calc(var(--ur-rs-card-short) - var(--ur-md)))!important}
+.ap .ap-panel .ap-search{border-radius:max(var(--ur-rs-input),calc(var(--ur-rs-card-short) - var(--ur-lg)))!important}
+/* the create sheet */
+.cr-sheet{border-radius:var(--ur-rs-sheet)!important}
+
+/* The marketing header is a flat band: the page grid begins under its rule,
+   so no texture runs behind the wordmark or the menu. */
+.header,.pub-bar{background:var(--ur-ivory)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Workspace contrast floor, same as the public page: small text is black.
+   Grey #9998A6 is 2.6:1 on ivory, so it stays for large type and decoration. */
+.live-shell :is(p,small,span,dt,dd,b,em,li,label,strong) ,
+.live-shell :is(.live-muted,.tour-page-org,.tour-page-counts,.tour-ws-fixture-court,.wttx-ava,.ap-days-label,.ap-tile-meta,.ap-row-sub,.ap-row-seg-coach,.kit-select-field,.kit-date-field,.live-record small,.live-metrics span,.live-list-heading small,.live-page-heading p){color:#111111}
+
+/* the dark surfaces keep their own ink: the floor above is for text on light paper */
+.rm-dock :is(span,b,small,button){color:var(--ur-white)}
+.rm-dock .rm-dock-centre{color:var(--ur-black)}
+.tour-page-tabs button[aria-selected=true],.rm-tab.is-active,.live-tab.is-active{color:var(--ur-white)}
+
+/* labels and swap-row captions on light paper */
+.kit-select-field>span,.kit-date-field>span,.draw-swap-row span,.draw-swap-row label{color:#111111}
+/* a dark tile keeps its own ink */
+.ap-tile.is-dark,.ap-tile.is-dark :is(b,span,small),.ap-tile--ink,.ap-tile--ink :is(b,span,small){color:var(--ur-white)}
+
+/* Radius scale, applied at the source to what the audit named off-scale.
+   Chips 12, short cards 24, tall bars 32; an avatar is a circle, which is the
+   pill rule rather than a scale value. */
+.tb-bar{border-radius:var(--r-card)}
+.rm-dock{border-radius:var(--r-card-tall)}
+:is(.live-shell,.live-login) .ui-chip{border-radius:var(--r-chip)}
+.wttx-ava{border-radius:50%}
+.draw-seed-row{border-radius:var(--r-chip)}
+.live-stage-note{border-radius:var(--r-card)}
+
+
+/* A field label is text on the page, so it takes the page ink: the picker's own
+   span was still carrying the old grey at 2.84:1. */
+:is(.live-shell,.tb-shell) :is(.kit-select-field,.kit-date-field)>span{color:#111111!important}
+
+/* The dock's labels take the label step at every width. They are one word each now,
+   so the type does not have to shrink to 9 or 8 to fit, and they never wrap or break. */
+.rm-dock>button{font-size:12px!important;letter-spacing:.02em!important}
+.rm-dock>button>span,.rm-dock>button>small{
+ font-size:12px!important;line-height:1.15;white-space:nowrap!important;overflow-wrap:normal!important;
+ word-break:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;
+}
+
+/* Demo-only role buttons on the shared login page, and the demo marker that
+   rides in the top bar on every page while a demo account is signed in. The
+   buttons exist only in a build made with ACCADON_TEST_SIGNIN=1, and the routes
+   behind them exist only on a non-production server started with the same flag. */
+.demo-logins{margin:var(--ur-lg) 0 0;border-top:1px solid var(--surface-line);padding-top:var(--ur-md)}
+/* One block, full width, one sentence: no two-column split and no orphan word. */
+.demo-logins-head{font-size:15px;line-height:1.55;color:inherit;margin:0 0 var(--ur-md)}
+.demo-logins-head b{font-weight:700}
+.demo-logins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:var(--ur-sm)}
+/* The label step, in the build's own uppercase mono, one line each so the grid
+   never goes ragged: a label that would wrap is shortened, not wrapped. */
+.live-login .demo-logins .demo-login{width:100%;text-align:center;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-mono);text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.tb-demo{flex:none}
+
+/* Superadmin recovery: the code comes from the server environment, nothing is
+   emailed, and the control only appears when a code is configured. */
+.recovery-open{margin:var(--ur-md) 0 0;width:100%}
+.recovery-form{margin:var(--ur-md) 0 0;display:flex;flex-direction:column;gap:var(--ur-md)}
+.recovery-note{font-size:15px;line-height:1.55;color:inherit;margin:0}
+.recovery-form label{display:flex;flex-direction:column;gap:var(--ur-xs);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* The plan form and the feature lines it edits. One form for add and edit. */
+.plan-form{display:flex;flex-direction:column;gap:var(--ur-md)}
+.plan-features{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--ur-sm)}
+.plan-features legend{font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:0 0 var(--ur-xs)}
+.plan-feature-row{display:flex;gap:var(--ur-sm);align-items:center}
+.plan-feature-row input{flex:1}
+.plan-features-list{margin:var(--ur-sm) 0 0;padding-left:var(--ur-lg);font-size:14px;line-height:1.5}
+
+/* ---------- the four kit equivalents the old surfaces lean on ----------
+   live-secondary, live-error, live-muted and live-form-actions were the only old
+   class names still used inside converted pages. Rather than allowlist them in the
+   design check, they exist here on the kit: one secondary action, one honest error
+   line, one muted line, one action row. */
+.live-secondary,.ap-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:transparent;color:var(--ink-strong);font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}
+.live-secondary:disabled{opacity:.55;cursor:wait}
+.live-error{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:var(--action-ink);color:var(--ink-strong);font-size:14px;line-height:1.5;margin:16px 0}
+.live-muted{color:var(--ink-strong);opacity:.72;font-size:14px;line-height:1.6}
+.live-form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+/* the chip was carrying a lavender token, which is the leak that showed up in the
+   plan dialog: chips are ink on paper with a hairline, and the one accent is lime */
+.ui-chip,.ui-chip.green,.ui-chip.amber,.ui-chip.red{background:transparent;border:1px solid var(--ink-strong);color:var(--ink-strong);border-radius:var(--rm-r-chip)}
+.ui-chip.green{border-color:var(--ink-strong);box-shadow:inset 0 -3px 0 var(--rm-lime)}
+.ui-chip.amber{box-shadow:inset 0 -3px 0 var(--ink-strong)}
+.ui-chip.red{box-shadow:inset 0 -3px 0 var(--ink-strong);text-decoration:underline}
+
+/* ---------- the shell's own layout, on the kit ----------
+   .live-shell carried the two-column grid and it is an old rule, so the moment a
+   surface is marked kit the grid has to come from here instead. Same numbers. */
+.tb-shell.app-shell{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:80vh}
+@media(max-width:900px){.tb-shell.app-shell{grid-template-columns:185px minmax(0,1fr)}}
+@media(max-width:650px){.tb-shell.app-shell{display:block}}
+
+/* ---------- fallout the scoping exposed, on the kit ----------
+   These two were only ever styled by old rules, so they lost their skin the moment
+   a surface was marked kit: the skip link went from hidden to visible blue text, and
+   the console scope note lost its card. Same behaviour, kit tokens. */
+.skip-link{position:fixed;left:20px;top:-80px;clip-path:inset(50%);background:var(--ink-strong);color:var(--action-ink);padding:12px 16px;z-index:99;border-radius:var(--rm-r);font-size:14px}
+.skip-link:focus{top:12px;clip-path:none}
+.live-stage-note{display:block;padding:16px 18px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:transparent;margin:24px 0;font-size:14px;line-height:1.6}
+.live-stage-note b{display:block;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.live-stage-note p{margin:0;color:var(--ink-strong)}
+
+/* the console's create form sits in the same card as every other form on the kit */
+.live-form-card{background:transparent;border:1px solid var(--ink-strong);border-radius:var(--rm-r);padding:20px 18px;margin:20px 0}
+.live-form-card h2{font-size:20px;line-height:1.2;margin:0 0 14px}
+.live-form-card form{display:grid;gap:14px}
+.live-form-card label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--ink-strong)}
+
+/* ---------- the three moves from his reference, applied on the kit ----------
+   1. cards sit like stickers: hard offset shadow, no blur (the tokens carry it).
+   2. the accent appears once per screen. Status chips go neutral ink so the only
+      lime left on a list screen is the one primary action.
+   3. scale carries the hierarchy: a figure is display-size and heavy, its label is
+      small mono. */
+.ap-figures article,.ap-list-row,.live-form-card,.ap-acct-card{box-shadow:var(--rm-shadow-soft)!important}
+.ap-figures article strong{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.ap-figures article small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+
+/* the console's plan, tournament and account lists use the same tile as every
+   other card list: paper, hairline, the sticker offset, one label step */
+.ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.ap-tile{background:var(--rm-card);border:1px solid var(--ink-strong);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:18px 16px}
+.ap-tile h3{font-size:20px;line-height:1.2;margin:10px 0 6px}
+.ap-tile>p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0 0 10px}
+.ap-tile dl{display:grid;gap:6px;margin:12px 0 0}
+.ap-tile dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rm-line);padding-top:6px;font-size:14px}
+.ap-tile dt{opacity:.72}
+.ap-tile dd{margin:0;text-align:right;font-weight:600}
+.ap-tile .live-record-actions,.ap-tile .live-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* the page title is 34 at every width and breaks on word boundaries only: at 390 a
+   long word like SUBSCRIPTIONS must wrap rather than run off the page */
+.ap-head h1{font-size:34px!important;line-height:1.06;letter-spacing:-.02em;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%}
+.ap-head h1 .ap-em{font-size:inherit}
+
+/* the accent belongs to the action on the screen, not to the chrome: the dock's
+   centre button is permanent, so it is ink, and lime is spent once, on the primary
+   action of the page. The summary line under a tile title goes to full ink: at 72%
+   of the grey it measured 2.03:1 on paper, well under 4.5. */
+.rm-dock-centre{background:var(--ink-strong)!important;color:var(--action-ink)!important;border:1px solid var(--ink-strong)}
+.rm-dock-centre svg,.rm-dock-centre svg *{color:var(--action-ink)!important;fill:var(--action-ink)!important;stroke:var(--action-ink)!important}
+.ap-tile>p{color:var(--ink-strong)!important;opacity:1!important}
+
+/* the console's remaining old names, defined on the kit so a converted tab has no
+   class that only an old stylesheet knows */
+.live-record-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.live-notice{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);font-size:14px;margin:16px 0;color:var(--ink-strong)}
+.live-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 10px}
+.live-list-heading h2{font-size:20px;margin:0}
+
+/* the picker trigger was only ever styled by the old sheet, so it lost its shape on a
+   kit surface: the same rules live on the kit now */
+
+
+/* Kit select/date components used outside the .kit demo page (global rollout).
+   Mirrors the approved kit: light field, 3px energy-orange menu top, purple selected option. */
+.kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0;font-size:14px;color:var(var(--ink-strong));font-weight:600}
+
+.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,var(--rm-fill),var(--rm-fill));border:1px solid var(--rm-line)!important;border-radius:12px;padding:12px 14px;color:var(--rm-ink-soft);font-family:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+
+.kit-select-trigger:hover:not(:disabled),.kit-date-trigger:hover{border-color:var(--rm-line)}
+
+.kit-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+
+.kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid var(--rm-line);outline-offset:3px;border-color:var(--rm-ink-soft)}
+
+.kit-select-trigger .kit-icon-art,.kit-date-trigger .kit-icon-art{width:18px;height:18px;flex:none}
+
+.kit-select-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;min-width:min(230px,calc(100vw - 32px));z-index:40;max-height:240px;overflow-y:auto;background:var(--rm-fill);border:1px solid var(--rm-line);border-top:3px solid var(--brand-orange);border-radius:14px;padding:6px;box-shadow:inset 0 1px 0 var(--rm-ink-soft),0 22px 65px rgba(17,17,17,0.15),0 3px 12px rgba(17,17,17,0.08)}
+
+.kit-select-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px;border-radius:10px;color:var(--rm-ink-soft);text-align:left;font-size:15px;font-weight:550;cursor:pointer}
+
+.kit-select-menu button[aria-selected=true]{background:var(--rm-ink-soft);color:var(--rm-ink-soft)}
+
+.kit-select-menu button.is-focused:not([aria-selected=true]){background:var(--rm-fill);color:var(--rm-ink-soft)}
+
+.kit-select-menu button>span{display:flex;align-items:center;justify-content:center;flex:none}
+
+:is(.tf,.live-form-card,.parent-shell) :is(.kit-select-trigger,.kit-date-trigger)>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.draw-panel :is(.kit-select-trigger,.kit-date-trigger){min-height:38px;padding:8px 10px;font-size:14px}
+
+.app-dialog form label,.app-dialog form .kit-select{display:grid;gap:6px;font-weight:600;margin:0}
+
+/* the workspace frame's remaining names, defined on the kit so the frame renders on
+   one design: card lists, the wide form, the record head, the login panel, the
+   checkbox row (already handled), the success line, the danger action, and the
+   parent sections. */
+.live-record-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.live-record{background:var(--rm-card);border:1px solid var(--ink-strong);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:18px 16px}
+.live-record h3{font-size:20px;line-height:1.2;margin:10px 0 6px}
+.live-record>p{font-size:14px;color:var(--ink-strong);opacity:1;margin:0 0 10px}
+.live-record dl{display:grid;gap:6px;margin:12px 0 0}
+.live-record dl>div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rm-line);padding-top:6px;font-size:14px}
+.live-record dt{opacity:.72}
+.live-record dd{margin:0;text-align:right;font-weight:600}
+.live-record-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-record-top small{font-size:12px;opacity:.72}
+.live-wide-form{margin:16px 0}
+.live-login-intro{display:grid;gap:12px}
+.live-success{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:var(--rm-lime-pale);color:var(--ink-strong);font-size:14px;margin:16px 0}
+.live-danger{border:1px dashed var(--ink-strong);background:transparent;color:var(--ink-strong);border-radius:var(--rm-r);padding:0 16px;min-height:44px;cursor:pointer}
+.parent-child-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-top:1px solid var(--rm-line);padding:20px 0;flex-wrap:wrap}
+.parent-child-sections{display:grid;gap:16px}
+.parent-match-list{display:grid;gap:8px;margin:10px 0}
+.parent-match-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--rm-line);padding-top:8px;font-size:14px}
+.parent-training{margin-top:16px}
+.live-main{padding:0 16px 32px;min-width:0}
+.live-page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:24px 0}
+.live-page-heading h1{font-size:34px;line-height:1.06;letter-spacing:-.02em;margin:8px 0 6px}
+.live-page-heading p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0;max-width:60ch}
+
+/* picker: ink outline, ink ring, no lavender */
+.kit-select-trigger,.kit-date-trigger{background:var(--rm-card)!important;border:1px solid var(--rm-ink)!important;color:var(--rm-ink)!important;border-radius:18px!important}
+.kit-select-trigger:hover,.kit-date-trigger:hover{border-color:var(--rm-ink)!important}
+.kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid var(--rm-ink)!important;outline-offset:3px!important;border-color:var(--rm-ink)!important;box-shadow:none!important;background:var(--rm-card)!important}
+.kit-select-menu{background:var(--rm-card)!important;border:1px solid var(--rm-ink)!important;box-shadow:var(--rm-shadow-soft)!important}
+.kit-select-menu [role=option]{color:var(--rm-ink)!important}
+.kit-select-menu [role=option][aria-selected=true]{background:var(--rm-fill)!important;color:var(--rm-ink)!important;font-weight:700}
+.kit-select-menu [role=option].is-focused:not([aria-selected=true]){background:var(--rm-fill)!important;color:var(--rm-ink)!important}
+::selection{background:var(--rm-lime-pale);color:var(--rm-ink)}
+
+/* ---- the design page itself: reference blocks, never part of the app ---- */
+.ds-wrap{max-width:1120px;margin:0 auto;padding:24px 16px 64px;overflow-x:hidden}
+.ds-block,.ds-demo{min-width:0}
+.ds-table{display:block;overflow-x:auto;max-width:100%}
+.ds-block{border-top:1px solid var(--rm-line);padding:24px 0}
+.ds-block-head h2{font-size:24px;margin:0 0 6px}
+.ds-rule{font-size:14px;margin:0 0 16px;max-width:70ch}
+.ds-rule b{font-family:var(--ur-mono,monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ds-demo{display:grid;gap:16px}
+.ds-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ds-swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ds-swatches li{display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:center;font-size:14px}
+.ds-swatch{grid-row:span 3;width:36px;height:36px;border:1px solid var(--rm-ink);border-radius:12px}
+.ds-swatch-name{font-weight:700}
+.ds-swatches code{font-size:12px}
+.ds-swatches small{font-size:12px;opacity:.72}
+.ds-type{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ds-type li{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;border-bottom:1px solid var(--rm-line);padding-bottom:8px}
+.ds-type-sample{font-weight:800;letter-spacing:-.02em}
+.ds-type-meta{font-size:12px;font-family:var(--ur-mono,monospace);opacity:.72}
+.ds-space{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;max-width:100%}
+.ds-space span{display:block;height:40px;background:var(--rm-ink);border-radius:4px}
+.ds-radius{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+.ds-radius li{display:flex;align-items:center;gap:8px}
+.ds-radius-demo{width:44px;height:44px;border:1px solid var(--rm-ink);display:inline-block}
+.ds-shadows{display:flex;gap:16px;flex-wrap:wrap}
+.ds-shadow-card,.ds-shadow-soft{background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:18px;min-width:180px;font-size:14px}
+.ds-shadow-card{box-shadow:var(--rm-shadow)}
+.ds-shadow-soft{box-shadow:var(--rm-shadow-soft)}
+.ds-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:100%}
+.ds-fields label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.ds-fields input{border:1px solid var(--rm-ink);border-radius:18px;padding:12px 14px;font-size:14px;background:var(--rm-card)}
+.ds-scroll{max-height:220px;overflow:auto;border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:12px}
+.ds-scroll p{margin:0 0 8px;font-size:14px}
+.ds-note{font-size:14px;opacity:.72}
+.ds-fields .kit-select-menu{position:static;margin-top:6px}
+.ds-fields .kit-select-field{position:relative}
+.ds-bp{display:grid;gap:8px;font-size:14px}
+.ds-table{width:100%;border-collapse:collapse;font-size:14px}
+.ds-table th{text-align:left;font-family:var(--ur-mono,monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--rm-fill);padding:10px}
+.ds-table td{border-top:1px solid var(--rm-line);padding:10px}
+@keyframes ds-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ds-motion{animation:ds-rise 280ms ease-out both;border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:14px;font-size:14px}
+@media (prefers-reduced-motion: reduce){.ds-motion{animation:none}}
+/* the samples have to obey the rules they sit next to */
+.ap-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.ap-figures article{display:grid;grid-template-rows:auto auto auto;gap:2px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:14px;min-width:0}
+.ap-figures article small{display:block;font-family:var(--ur-mono,monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;overflow-wrap:anywhere}
+.ap-figures article strong{display:block;font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em;margin:6px 0 2px}
+.ap-figures article span{display:block;font-size:12px;line-height:1.3;opacity:.72;overflow-wrap:anywhere}
+.live-secondary,.ap-secondary{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--rm-ink)!important;border-radius:var(--rm-r);background:transparent;color:var(--rm-ink);font-size:14px;font-weight:600;cursor:pointer}
+.live-danger{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px dashed var(--rm-ink);border-radius:var(--rm-r);background:transparent;color:var(--rm-ink);font-size:14px;font-weight:600;cursor:pointer}
+.button.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-ink);color:var(--rm-card);font-size:14px;font-weight:600;cursor:pointer}
+.button.primary::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rm-lime)}
+.button.primary:disabled{opacity:.5;cursor:not-allowed}
+.button.primary:disabled::after{display:none}
+.kit-select-trigger{border:1px solid var(--rm-ink)!important;box-shadow:none!important;outline:none;border-radius:18px;background:var(--rm-card);color:var(--rm-ink);min-height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font-size:14px;cursor:pointer}
+.kit-select-menu{border:1px solid var(--rm-ink);border-radius:14px;background:var(--rm-card);box-shadow:var(--rm-shadow-soft);margin-top:6px;overflow:hidden}
+.kit-select-menu [role=option]{padding:12px 14px;font-size:14px;border-top:1px solid var(--rm-line)}
+.kit-select-menu [role=option]:first-child{border-top:0}
+.kit-select-menu [role=option][aria-selected=true]{background:var(--rm-fill);font-weight:700}
+.kit-date-trigger{border:1px solid var(--rm-ink)!important;box-shadow:none!important;border-radius:18px;background:var(--rm-card);min-height:46px;padding:0 14px;width:100%;text-align:left;font-size:14px;cursor:pointer}
+.kit-picker-surface{border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);padding:14px;box-shadow:var(--rm-shadow-soft)}
+.kit-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.kit-calendar-grid span{display:flex;align-items:center;justify-content:center;min-height:34px;font-size:14px;border-radius:10px;border:1px solid var(--rm-line)}
+.kit-calendar-header b{font-size:14px}
+.kit-calendar-actions{display:flex;gap:10px;justify-content:flex-end}
+/* the dock sample is a static picture of the dock, not the dock itself */
+.ds-dock{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--rm-ink);border-radius:var(--rm-pill);padding:8px 10px;width:100%;box-sizing:border-box}
+.ds-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1 1 0;min-width:0;background:transparent;border:0;color:var(--rm-card);font-size:12px;line-height:1.1;padding:4px 0;cursor:pointer}
+.ds-dock button span{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.ds-dock .ds-dock-centre{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--rm-ink);border:2px solid var(--rm-card);color:var(--rm-card);font-size:20px;line-height:1}
+
+
+/* ---------------------------------------------------------------
+   THE SAMPLE CARDS OWN THEIR LAYOUT.
+   They used to inherit the app's scoped `.ap ...` rules, which only
+   apply inside a .ap ancestor, so half of each card came from the app
+   and half from nowhere: the text sat above the white box and the
+   figure sub-line was clipped by the card edge. Everything the sample
+   needs is stated here, once.
+   --------------------------------------------------------------- */
+#cards .ap-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:start}
+#cards .ap-figures article{border:1px solid var(--rm-ink)!important;display:grid;box-sizing:border-box;grid-template-rows:auto auto auto;gap:2px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:14px 14px 16px;min-width:0;min-height:0;height:auto;clip-path:none;overflow:visible;position:static}
+#cards .ap-figures article span{display:block;padding-bottom:2px;line-height:1.35}
+#cards .ap-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+#cards .ap-list-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;box-sizing:border-box;max-width:100%;height:auto;min-height:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:14px;position:static;clip-path:none;overflow:visible;grid-template-columns:none}
+#cards .ap-row-main{display:grid;gap:2px;flex:1 1 auto;min-width:0;position:static;inset:auto}
+#cards .ap-row-name{font-size:14px;font-weight:700;line-height:1.3;color:var(--rm-ink);white-space:normal;overflow:visible;text-overflow:clip;position:static}
+#cards .ap-row-sub{font-size:12px;line-height:1.35;color:var(--rm-ink-soft);white-space:normal;overflow:visible;position:static}
+#cards .ap-row-end{flex:0 0 auto;display:flex;align-items:center;margin-left:auto}
+#cards .ap-tiles{display:grid;gap:12px;margin-top:12px}
+#cards .ap-tile{display:grid;box-sizing:border-box;max-width:100%;gap:10px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:16px;clip-path:none;position:static}
+#cards .ap-tile h3{font-size:17px;line-height:1.25;margin:0;text-transform:none;letter-spacing:0}
+#cards .ap-tile p{font-size:14px;line-height:1.35;margin:0;color:var(--rm-ink-soft)}
+
+/* ---------------- MOTION ----------------
+   One duration and one curve for everything the app does: 280ms,
+   cubic-bezier(.2,.8,.2,1). Press is faster, 140ms, because a press
+   has to feel immediate. All of it is CSS; the page still needs no
+   JavaScript, the two toggles are checkboxes.
+   ---------------------------------------- */
+:root{--ds-ease:cubic-bezier(.2,.8,.2,1);--ds-t:280ms}
+html{scroll-behavior:smooth}
+button,.ds-trigger{transition:transform 140ms var(--ds-ease),background-color 200ms var(--ds-ease),color 200ms var(--ds-ease),box-shadow 200ms var(--ds-ease)}
+button:active,.ds-trigger:active{transform:translateY(1px) scale(.985)}
+.live-secondary:hover{background:var(--rm-fill)}
+.button.primary:hover{transform:translateY(-1px);box-shadow:var(--rm-shadow-soft)}
+.button.primary:active{transform:translateY(1px) scale(.985)}
+
+/* the two demos */
+.ds-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:start}
+.ds-demo-cell{display:grid;gap:8px;min-width:0;align-content:start}
+.ds-demo-label{margin:0;font-family:var(--ur-mono,monospace);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.ds-toggle{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ds-picker{display:grid;gap:6px;min-width:0}
+.ds-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:18px;color:var(--rm-ink);font-size:14px;font-weight:600;cursor:pointer;box-sizing:border-box}
+.ds-trigger-val{flex:1 1 auto;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-ico{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--rm-lime-pale);flex:0 0 auto}
+.ds-ico svg{width:15px;height:15px}
+.ds-chev{flex:0 0 auto;transition:transform var(--ds-t) var(--ds-ease)}
+.ds-toggle:checked ~ .ds-picker .ds-chev{transform:rotate(180deg)}
+.ds-reveal{display:grid;grid-template-rows:0fr;margin-top:0;opacity:0;transform:translateY(-10px);visibility:hidden;transition:grid-template-rows var(--ds-t) var(--ds-ease),opacity 200ms var(--ds-ease),transform var(--ds-t) var(--ds-ease),margin-top var(--ds-t) var(--ds-ease),visibility 0s var(--ds-t)}
+.ds-reveal>div{min-height:0;overflow:hidden}
+.ds-toggle:checked ~ .ds-picker .ds-reveal{grid-template-rows:1fr;opacity:1;transform:none;margin-top:6px;visibility:visible}
+.ds-toggle:not(:checked) ~ .ds-picker .ds-sheet{transform:translateY(14px) scale(.985)}
+.ds-toggle:focus-visible ~ .ds-picker .ds-trigger,.ds-trigger:focus-visible{outline:2px solid var(--rm-ink);outline-offset:3px}
+.ds-menu{border-radius:14px;margin-top:0;position:static!important;top:auto!important;left:auto;right:auto;min-width:0;max-height:none;z-index:auto}
+.ds-menu [role=option]{display:flex;align-items:center;gap:10px;cursor:pointer;transition:background-color 160ms var(--ds-ease)}
+.ds-menu [role=option]:hover{background:var(--rm-fill)}
+.ds-opt-t{flex:1 1 auto;font-weight:600}
+.ds-opt-p{font-family:var(--ur-mono,monospace);font-size:12px;color:var(--rm-ink-soft)}
+.ds-tick{width:16px;height:16px;flex:0 0 auto;opacity:0}
+[role=option][aria-selected=true] .ds-tick{opacity:1}
+.ds-sheet{margin:0;padding:14px}
+.ds-cal-day{display:flex;align-items:center;justify-content:center;min-height:34px;font-size:14px;border-radius:10px;border:1px solid var(--rm-line);cursor:pointer;transition:background-color 140ms var(--ds-ease),border-color 140ms var(--ds-ease)}
+.ds-cal-day:hover{background:var(--rm-fill);border-color:var(--rm-ink)}
+.ds-cal-day[aria-current=true]{background:var(--rm-ink);color:var(--rm-card);border-color:var(--rm-ink)}
+
+/* the add button: it pops out of the box, with colour and an icon */
+.ds-add{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px 0 8px;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-ink);color:var(--rm-card);font-size:14px;font-weight:600;cursor:pointer;transition:transform 180ms var(--ds-ease),background-color 200ms var(--ds-ease),color 200ms var(--ds-ease),box-shadow 200ms var(--ds-ease)}
+.ds-add-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rm-lime);color:var(--rm-ink);transition:transform 220ms var(--ds-ease)}
+.ds-add:hover{transform:translateY(-2px) scale(1.03);box-shadow:var(--rm-shadow)}
+.ds-add:hover .ds-add-ico{transform:rotate(90deg) scale(1.08)}
+.ds-add:active{transform:translateY(1px) scale(.97)}
+@keyframes ds-pop{0%{transform:scale(.86)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ds-add{animation:ds-pop 420ms var(--ds-ease) 240ms both}
+
+/* the pitch: a ball off the crease, the one sport-shaped motion */
+.ds-pitch{position:relative;height:96px;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
+.ds-crease{position:absolute;left:12px;right:12px;bottom:22px;border-top:1px dashed var(--rm-ink-soft);opacity:.5}
+.ds-stumps{position:absolute;left:50%;bottom:22px;width:14px;height:26px;margin-left:-7px;border-left:2px solid var(--rm-ink);border-right:2px solid var(--rm-ink);box-sizing:border-box}
+.ds-stumps::after{content:'';position:absolute;left:0;right:0;top:-2px;border-top:2px solid var(--rm-ink)}
+.ds-ball{position:absolute;left:0;bottom:22px;width:12px;height:12px;border-radius:50%;background:var(--rm-lime);border:1px solid var(--rm-ink);animation:ds-ball 2600ms cubic-bezier(.35,0,.65,1) infinite}
+@keyframes ds-ball{
+  0%{transform:translate(8px,-4px) scale(1)}
+  22%{transform:translate(64px,-34px) scale(.96)}
+  45%{transform:translate(120px,0) scale(1.06)}
+  60%{transform:translate(150px,-16px) scale(.98)}
+  80%{transform:translate(196px,0) scale(1.04)}
+  92%{transform:translate(228px,-6px) scale(1)}
+  100%{transform:translate(244px,0) scale(1)}
+}
+.ds-motion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+.ds-motion-card{display:grid;gap:10px;align-content:start;justify-items:start;min-width:0}
+
+/* cards arrive as they come into view */
+@supports (animation-timeline: view()){
+  #cards .ap-figures article,#cards .ap-list-row,#cards .ap-tile{animation:ds-card-in linear both;animation-timeline:view();animation-range:entry 2% entry 55%}
+}
+@keyframes ds-card-in{from{opacity:.001;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+}
+</style></head>
+<body class="tb-shell app-shell" style="display:block;background:var(--rm-page)">
+<main class="ds-wrap">
+ <header class="ap-head"><div><div class="eyebrow">ACCADON / DESIGN</div><h1>The <em class="ap-em">design</em> page</h1>
+  <p>Every rule the product follows, shown on the real components. This file stands alone: no server, no login, no external asset. Open it at any width.</p></div></header>
+
+ <section class="ds-block" id="colour"><header class="ds-block-head"><h2>Colour</h2><p class="ds-rule"><b>Rule:</b> Ten colours. Cream and ink carry the page; the accent appears once per screen, on the action.</p></header><div class="ds-demo"><ul class="ds-swatches"><li><span class="ds-swatch" style="background:var(--rm-page)"></span><span class="ds-swatch-name">Page paper</span><code>--rm-page</code><small>Every page sits on this. Never a card.</small></li><li><span class="ds-swatch" style="background:var(--rm-card)"></span><span class="ds-swatch-name">Card paper</span><code>--rm-card</code><small>Cards, tiles and sheets. Never the page.</small></li><li><span class="ds-swatch" style="background:var(--rm-ink)"></span><span class="ds-swatch-name">Ink</span><code>--rm-ink</code><small>All text, all borders, all icons.</small></li><li><span class="ds-swatch" style="background:var(--rm-ink-soft)"></span><span class="ds-swatch-name">Soft ink</span><code>--rm-ink-soft</code><small>Secondary lines only, never the only copy on a surface.</small></li><li><span class="ds-swatch" style="background:var(--rm-line)"></span><span class="ds-swatch-name">Hairline</span><code>--rm-line</code><small>Rules between rows and sections.</small></li><li><span class="ds-swatch" style="background:var(--rm-fill)"></span><span class="ds-swatch-name">Fill</span><code>--rm-fill</code><small>Quiet backgrounds: table head, disabled field.</small></li><li><span class="ds-swatch" style="background:var(--rm-blue)"></span><span class="ds-swatch-name">Cobalt</span><code>--rm-blue</code><small>One italic word in a headline. Nothing else.</small></li><li><span class="ds-swatch" style="background:var(--rm-lime)"></span><span class="ds-swatch-name">Lime</span><code>--rm-lime</code><small>The one action on a screen. Once.</small></li><li><span class="ds-swatch" style="background:var(--rm-lime-pale)"></span><span class="ds-swatch-name">Lime wash</span><code>--rm-lime-pale</code><small>A positive chip behind its word.</small></li><li><span class="ds-swatch" style="background:var(--rm-peach)"></span><span class="ds-swatch-name">Peach wash</span><code>--rm-peach</code><small>A negative chip behind its word.</small></li></ul></div></section>
+ <section class="ds-block" id="type"><header class="ds-block-head"><h2>Type</h2><p class="ds-rule"><b>Rule:</b> Eight steps, nothing between them, nothing below 12. The page title is 34 at every width and breaks on word boundaries only.</p></header><div class="ds-demo"><ul class="ds-type"><li><span class="ds-type-sample" style="font-size:44px">Accadon</span><span class="ds-type-meta"><b>44</b> · Display · one per page at most, marketing only</span></li><li><span class="ds-type-sample" style="font-size:34px">Accadon</span><span class="ds-type-meta"><b>34</b> · Page title · every page head, at every width</span></li><li><span class="ds-type-sample" style="font-size:24px">Accadon</span><span class="ds-type-meta"><b>24</b> · Section · a block heading inside a page</span></li><li><span class="ds-type-sample" style="font-size:20px">Accadon</span><span class="ds-type-meta"><b>20</b> · Card title · a tile or row group title</span></li><li><span class="ds-type-sample" style="font-size:17px">Accadon</span><span class="ds-type-meta"><b>17</b> · Lead · the line under a page title</span></li><li><span class="ds-type-sample" style="font-size:15px">Accadon</span><span class="ds-type-meta"><b>15</b> · Body · long copy</span></li><li><span class="ds-type-sample" style="font-size:14px">Accadon</span><span class="ds-type-meta"><b>14</b> · UI · buttons, fields, rows</span></li><li><span class="ds-type-sample" style="font-size:12px">Accadon</span><span class="ds-type-meta"><b>12</b> · Label · mono caps labels and chips</span></li></ul></div></section>
+ <section class="ds-block" id="space"><header class="ds-block-head"><h2>Space and radius</h2><p class="ds-rule"><b>Rule:</b> Spacing is only these steps. Radius follows the nested rule: an inner element is its container minus the gap.</p></header><div class="ds-demo"><div class="ds-space"><span style="width:4px" title="4px"></span><span style="width:8px" title="8px"></span><span style="width:12px" title="12px"></span><span style="width:16px" title="16px"></span><span style="width:24px" title="24px"></span><span style="width:32px" title="32px"></span><span style="width:40px" title="40px"></span><span style="width:48px" title="48px"></span><span style="width:64px" title="64px"></span></div><ul class="ds-radius"><li><span class="ds-radius-demo" style="border-radius:12px"></span><b>12</b> · chip, inner element</li><li><span class="ds-radius-demo" style="border-radius:14px"></span><b>14-16</b> · icon square</li><li><span class="ds-radius-demo" style="border-radius:18px"></span><b>18</b> · input</li><li><span class="ds-radius-demo" style="border-radius:20px"></span><b>20</b> · card (--rm-r)</li><li><span class="ds-radius-demo" style="border-radius:24px"></span><b>24-32</b> · card tall</li><li><span class="ds-radius-demo" style="border-radius:32px"></span><b>32-36</b> · sheet</li><li><span class="ds-radius-demo" style="border-radius:var(--rm-pill)"></span><b>pill</b> · buttons</li></ul></div></section>
+ <section class="ds-block" id="shadow"><header class="ds-block-head"><h2>Shadow</h2><p class="ds-rule"><b>Rule:</b> Soft blur, two values only: card 0 10px 30px at 7% ink, soft 0 4px 14px at 5%. Never a hard offset.</p></header><div class="ds-demo"><div class="ds-shadows"><div class="ds-shadow-card">Card shadow</div><div class="ds-shadow-soft">Soft shadow</div></div></div></section>
+ <section class="ds-block" id="buttons"><header class="ds-block-head"><h2>Buttons</h2><p class="ds-rule"><b>Rule:</b> One primary per view and it holds the lime. Secondary is ink outline, danger is dashed, disabled keeps its shape and drops its weight.</p></header><div class="ds-demo"><div class="ds-row"><button class="button primary">Primary action</button><button class="live-secondary">Secondary</button><button class="live-danger">Danger</button><button class="button primary" disabled>Disabled</button></div></div></section>
+ <section class="ds-block" id="fields"><header class="ds-block-head"><h2>Fields, select and calendar</h2><p class="ds-rule"><b>Rule:</b> Every field is a label above an 18px-radius input. The picker is a trigger that opens the app sheet, never a native select. The menu drops open in 280ms and the date sheet rises into place, both on the same curve.</p></header><div class="ds-demo">
+ <div class="ds-demo-grid">
+  <div class="ds-demo-cell">
+   <p class="ds-demo-label">Dropdown · tap the trigger</p>
+   <input type="checkbox" id="ds-plan" class="ds-toggle" checked>
+   <div class="ds-picker">
+    <span class="kit-select-label">Plan</span>
+    <label for="ds-plan" class="ds-trigger" role="button" tabindex="0" aria-expanded="true">
+     <span class="ds-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16M4 14h10M4 20h6"/></svg></span>
+     <span class="ds-trigger-val">Free · ₹0/mo</span>
+     <svg class="ds-chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </label>
+    <div class="ds-reveal"><div class="kit-select-menu ds-menu" role="listbox">
+      <div role="option" aria-selected="true"><span class="ds-opt-t">Free</span><span class="ds-opt-p">₹0/mo</span><svg class="ds-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12l6 6L20 6"/></svg></div>
+      <div role="option"><span class="ds-opt-t">Starter</span><span class="ds-opt-p">₹599/mo</span><svg class="ds-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12l6 6L20 6"/></svg></div>
+      <div role="option"><span class="ds-opt-t">Developing</span><span class="ds-opt-p">₹999/mo</span><svg class="ds-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12l6 6L20 6"/></svg></div>
+    </div></div>
+   </div>
+  </div>
+  <div class="ds-demo-cell">
+   <p class="ds-demo-label">Date sheet · tap the field</p>
+   <input type="checkbox" id="ds-date" class="ds-toggle" checked>
+   <div class="ds-picker">
+    <span class="kit-select-label">Session date</span>
+    <label for="ds-date" class="ds-trigger" role="button" tabindex="0" aria-expanded="true">
+     <span class="ds-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+     <span class="ds-trigger-val">12 Dec 2026</span>
+     <svg class="ds-chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </label>
+    <div class="ds-reveal"><div class="kit-picker-surface ds-sheet">
+      <div class="kit-calendar-header"><b>December 2026</b></div>
+      <div class="kit-calendar-grid"><span class="ds-cal-day">1</span><span class="ds-cal-day">2</span><span class="ds-cal-day">3</span><span class="ds-cal-day">4</span><span class="ds-cal-day">5</span><span class="ds-cal-day">6</span><span class="ds-cal-day">7</span><span class="ds-cal-day">8</span><span class="ds-cal-day">9</span><span class="ds-cal-day">10</span><span class="ds-cal-day">11</span><span class="ds-cal-day" aria-current="true">12</span><span class="ds-cal-day">13</span><span class="ds-cal-day">14</span><span class="ds-cal-day">15</span><span class="ds-cal-day">16</span><span class="ds-cal-day">17</span><span class="ds-cal-day">18</span><span class="ds-cal-day">19</span><span class="ds-cal-day">20</span><span class="ds-cal-day">21</span><span class="ds-cal-day">22</span><span class="ds-cal-day">23</span><span class="ds-cal-day">24</span><span class="ds-cal-day">25</span><span class="ds-cal-day">26</span><span class="ds-cal-day">27</span><span class="ds-cal-day">28</span><span class="ds-cal-day">29</span><span class="ds-cal-day">30</span></div>
+      <div class="kit-calendar-actions"><button class="live-secondary">Cancel</button><button class="button primary">Set date</button></div>
+    </div></div>
+   </div>
+  </div>
+ </div>
+ <p class="ds-note" style="margin:16px 0 0">Both open on load so you can see them; tap either trigger to watch it close and open again. The menu drops from its trigger, the sheet rises from below it, and the chevron turns over.</p>
+</div></section>
+ <section class="ds-block" id="cards"><header class="ds-block-head"><h2>Cards, rows and figures</h2><p class="ds-rule"><b>Rule:</b> A figure is a display numeral over a mono caps label. A row is one name, one sub-line, one end. A tile is the same content standing up.</p></header><div class="ds-demo">
+ <section class="ap-figures"><article><small>Academies</small><strong>4</strong><span>3 live · 1 onboarding</span></article><article><small>Accounts</small><strong>61</strong><span>6 staff · 48 players</span></article></section>
+ <div class="ap-list"><div class="ap-list-row"><div class="ap-row-main"><div class="ap-row-name">CreaseLine Cricket Academy</div><div class="ap-row-sub">Bengaluru · Developing · 42 active</div></div><div class="ap-row-end"><button class="live-secondary">Open</button></div></div>
+ <div class="ap-list-row"><div class="ap-row-main"><div class="ap-row-name">SpinCity Table Tennis Academy</div><div class="ap-row-sub">Indiranagar · Starter · 18 active</div></div><div class="ap-row-end"><button class="live-secondary">Open</button></div></div></div>
+ <div class="ap-tiles"><article class="ap-tile"><h3>Professional · ₹3999/mo</h3><p>Unlimited students · Website · Custom domain</p><div class="live-record-actions"><button class="live-secondary">Edit plan</button></div></article></div></div></section>
+ <section class="ds-block" id="table"><header class="ds-block-head"><h2>Table</h2><p class="ds-rule"><b>Rule:</b> A table is for numbers that must line up. Head is mono caps on the fill colour, rows are separated by a hairline.</p></header><div class="ds-demo"><table class="ds-table"><thead><tr><th>Academy</th><th>Plan</th><th>Students</th></tr></thead><tbody><tr><td>CreaseLine</td><td>Developing</td><td>42</td></tr><tr><td>SpinCity</td><td>Starter</td><td>18</td></tr></tbody></table></div></section>
+ <section class="ds-block" id="chips"><header class="ds-block-head"><h2>Chips and status</h2><p class="ds-rule"><b>Rule:</b> A chip always carries its word, so colour is never the only signal. Green is live or paid, amber is pending, red is stopped.</p></header><div class="ds-demo"><div class="ds-row"><span class="ui-chip green">Live</span><span class="ui-chip amber">Pending approval</span><span class="ui-chip red">Switched off</span><span class="ui-chip">Draft</span></div></div></section>
+ <section class="ds-block" id="empty"><header class="ds-block-head"><h2>Empty state</h2><p class="ds-rule"><b>Rule:</b> An empty section says so in the design language. It never renders a bare gap.</p></header><div class="ds-demo"><div class="ap-empty"><h3>No academies yet</h3><p>Create one above, or approve a registration from the partner portal.</p></div></div></section>
+ <section class="ds-block" id="head"><header class="ds-block-head"><h2>Page head</h2><p class="ds-rule"><b>Rule:</b> One page title, one lead line, actions on the right. The title is 34 at every width; the italic accent is one word, and a one-word title stays ink.</p></header><div class="ds-demo"><header class="ap-head"><div><div class="eyebrow">SUPERADMIN / ACADEMIES</div><h1>Every <em class="ap-em">academy</em></h1><p>Every academy on the platform. Open one to edit it or manage its subscription.</p></div><div class="ap-actions"><button class="button primary">Primary</button></div></header></div></section>
+ <section class="ds-block" id="dock"><header class="ds-block-head"><h2>Dock</h2><p class="ds-rule"><b>Rule:</b> Four labels and a raised centre action, one word each, so nothing collides at 320 or 390.</p></header><div class="ds-demo"><nav class="ds-dock" aria-label="Example shortcuts"><button><span>home</span></button><button><span>clubs</span></button><button class="ds-dock-centre" aria-label="Create">+</button><button><span>plans</span></button><button><span>events</span></button></nav></div></section>
+ <section class="ds-block" id="scroll"><header class="ds-block-head"><h2>Scroll and motion</h2><p class="ds-rule"><b>Rule:</b> One duration and one curve: 280ms on cubic-bezier(.2,.8,.2,1). A press is faster at 140ms because a press has to feel immediate. A sheet scrolls inside itself, cards arrive as they come into view, and everything stops when the reader asks for reduced motion.</p></header><div class="ds-demo"><div class="ds-scroll"><p>Row 1 inside a scrolling region</p><p>Row 2 inside a scrolling region</p><p>Row 3 inside a scrolling region</p><p>Row 4 inside a scrolling region</p><p>Row 5 inside a scrolling region</p><p>Row 6 inside a scrolling region</p><p>Row 7 inside a scrolling region</p><p>Row 8 inside a scrolling region</p><p>Row 9 inside a scrolling region</p><p>Row 10 inside a scrolling region</p><p>Row 11 inside a scrolling region</p><p>Row 12 inside a scrolling region</p></div>
+ <div class="ds-motion">This block rises 8px in 280ms when the page loads.</div>
+ <div class="ds-motion-grid">
+  <div class="ds-motion-card"><p class="ds-demo-label">Press · 140ms</p><button class="button primary">Tap me</button></div>
+  <div class="ds-motion-card"><p class="ds-demo-label">Add · pops out of the box</p><button class="ds-add"><span class="ds-add-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></span>New academy</button></div>
+  <div class="ds-motion-card"><p class="ds-demo-label">Sports · the ball off the crease</p><div class="ds-pitch"><span class="ds-crease"></span><span class="ds-stumps"></span><span class="ds-ball"></span></div></div>
+ </div>
+ <p class="ds-note">Hover the add button and it lifts, the plus turns, the lime fills the icon. Cards further up the page arrive as you scroll them into view. All of it is CSS: the two toggles above are checkboxes, and there is no JavaScript on this page.</p></div></section>
+ <section class="ds-block" id="breakpoints"><header class="ds-block-head"><h2>What changes by width</h2><p class="ds-rule"><b>Rule:</b> The layout changes, the language does not. Phone is one column, the sidebar becomes a drawer and the dock carries four words. Tablet is two columns. Desktop is the sidebar plus a 1120px content column.</p></header><div class="ds-demo"><div class="ds-bp"><p><b>320 and 390:</b> one column, dock with four one-word labels, sheets full height, tables scroll horizontally.</p><p><b>768:</b> two columns for tiles and figures, dock still present, sidebar becomes a drawer.</p><p><b>1280:</b> fixed sidebar, content max 1120, figures in four, rows keep one line.</p></div></div></section>
+</main>
+</body></html>
