@@ -5,7 +5,7 @@
  "hardcoded-colour|src/concept-dashboard.css": 11,
  "hardcoded-colour|src/kit-workspace.css": 21,
  "hardcoded-colour|src/roam-theme.css": 73,
- "hardcoded-colour|src/tournament-workspace.css": 25,
+ "hardcoded-colour|src/tournament-workspace.css": 24,
  "hit-area-under-44px|src/app-theme.css": 3,
  "native-select|src/AcademyPages.tsx": 1,
  "native-select|src/TournamentWizard.tsx": 10,

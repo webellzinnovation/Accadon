@@ -6,7 +6,7 @@
 .tour-ws-tabs{margin:0;scroll-snap-type:x proximity;min-width:0;overflow-x:auto}
 .tour-ws-tabs button{scroll-snap-align:start;white-space:nowrap}
 .tour-ws-cats{display:flex;flex-wrap:wrap;gap:8px}
-.tour-ws-cats .ui-chip{cursor:pointer;border:1px solid rgba(17,17,17,.12);background:var(--ur-white);color:#111111;padding:8px 14px;border-radius:12px;font-weight:600}
+.tour-ws-cats .ui-chip{cursor:pointer;border:1px solid var(--rm-line);background:var(--rm-card);color:var(--rm-ink);padding:8px 14px;border-radius:12px;font-weight:600}
 .tour-ws-cats .ui-chip.green{border-color:var(--ur-black);background:var(--ur-ivory);color:var(--ur-black)}
 .tour-ws-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
 .tour-ws-home h3{margin:16px 0 8px;font-size:15px;color:#111111}

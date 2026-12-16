@@ -50,6 +50,23 @@ for(const f of css){
  const hits=[...read(f).matchAll(/#[0-9a-fA-F]{3,8}\b/g)].length;
  if(hits)add('hardcoded-colour',f,`${hits} literal colour${hits>1?'s':''}`);
 }
+// 7. A status chip's colour comes from a token, never a literal, and every chip
+//    carries a word, so colour is never the only signal.
+const colourLiteral=/#[0-9a-fA-F]{3,8}\b|rgba?\(/;
+for(const f of css){
+ for(const m of read(f).matchAll(/([^{}]*\.ui-chip[^{}]*)\{([^}]*)\}/g)){
+  const decl=m[2];
+  for(const prop of ['background','background-color','color','border-color']){
+   const hit=decl.match(new RegExp(prop+'\\s*:\\s*([^;}]+)'));
+   if(hit&&colourLiteral.test(hit[1])&&!/var\(/.test(hit[1]))add('chip-colour-not-a-token',f,m[1].trim().slice(0,50)+' → '+prop+': '+hit[1].trim().slice(0,24));
+  }
+ }
+}
+for(const f of tsx){
+ for(const m of read(f).matchAll(/<span[^>]*className=(?:"[^"]*\bui-chip\b[^"]*"|\{[^}]*ui-chip[^}]*\})[^>]*\/>/g)){
+  add('chip-without-text',f,m[0].slice(0,60));
+ }
+}
 /* The ratchet. tests/design-rules.baseline.json holds the violations that existed
    when the check was wired into the build, keyed rule + file with a count. The build
    fails only on violations NOT in it, so a converted page cannot drift back and

@@ -116,7 +116,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 }
 .ui-chip.green{background:var(--rm-lime-pale);color:var(--rm-ink)}
 .ui-chip.amber{background:var(--rm-peach);color:var(--rm-ink)}
-.ui-chip.red{background:rgba(217,45,32,.10);color:var(--rm-ink)}
+.ui-chip.red{background:var(--rm-peach);color:var(--rm-ink)}
 .ap-unpaid{background:rgba(217,45,32,.10)}
 .ap-paid{background:var(--rm-lime-pale)}
 .ap-count{background:var(--rm-fill)}

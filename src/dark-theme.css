@@ -30,7 +30,7 @@ body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary){ba
 body.glass-on .live-shell.glass-theme :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(17,17,17,.5)}
 body.glass-on .live-shell.glass-theme :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink);color-scheme:dark}
 body.glass-on .live-shell.glass-theme .live-sidebar nav button[aria-current=page] span{color:var(--dg-neon)}
-body.glass-on .live-shell.glass-theme .ui-chip{background:rgba(255,255,255,.08);border-color:var(--dg-edge);color:var(--dg-ink)}
+body.glass-on .live-shell.glass-theme .ui-chip{background:transparent;border-color:var(--dg-edge);color:var(--dg-ink)}
 body.glass-on .live-shell.glass-theme .ui-chip.green{color:var(--palette-7dffb0)}
 @media(max-width:650px){body.glass-on .live-shell.glass-theme{padding:12px;gap:12px}}
 @media (prefers-reduced-transparency:reduce){body.glass-on .live-shell.glass-theme :is(.live-sidebar,.live-topbar,.live-record,.live-metrics article){backdrop-filter:none;background:var(--palette-24143f)}}
@@ -63,7 +63,7 @@ body.pub-dark .pub-panel :is(.pub-t-info,.pub-t-reg,.pub-card){background:none;b
 body.glass-on .header :is(.menu-toggle,button){color:var(--palette-fff);border-color:var(--dg-edge)}
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid var(--app-line);border-radius:12px;background:var(--app-tint);color:var(--app-ink);cursor:pointer;transition:border-color .3s cubic-bezier(.22,1,.36,1),box-shadow .3s cubic-bezier(.22,1,.36,1)}
 .theme-toggle:hover{border-color:var(--brand-orange);box-shadow:0 0 14px rgba(17,17,17,.35)}
-body.glass-on .theme-toggle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:var(--palette-fff)}
+body.glass-on .theme-toggle{background:transparent;border-color:rgba(255,255,255,.14);color:var(--palette-fff)}
 .header nav .theme-toggle{margin-left:12px}
 html[data-vt=reveal]::view-transition-old(root),html[data-vt=reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
 @media(min-width:1001px) and (max-width:1220px){.header nav{gap:14px}.header nav .theme-toggle{margin-left:0}.header nav .login-link{padding-inline:12px}}
@@ -82,14 +82,14 @@ body.glass-on:not(.pub-dark) .home-concept-note .eyebrow,body.glass-on:not(.pub-
 body.glass-on:not(.pub-dark) :is(.showcase-card,.academy-network article,.academy-network button,.academy-network a,.compact-live-board button,.live-board article,.system-diagram *){background:var(--dg-glass)!important;border-color:var(--dg-edge)!important;color:var(--dg-ink)!important}
 body.glass-on:not(.pub-dark) :is(.showcase-card,.live-board article,.academy-network a) :is(h2,h3,h4,strong,b,span,p,small,dt,dd,time){color:inherit!important}
 body.glass-on:not(.pub-dark) .showcase-card *{color:var(--dg-ink)!important}
-body.glass-on :is(main,.simple-page) :is(input,select,textarea){background:rgba(255,255,255,.08)!important;color:var(--dg-ink)!important;border-color:var(--dg-edge)!important}
+body.glass-on :is(main,.simple-page) :is(input,select,textarea){background:transparent!important;color:var(--dg-ink)!important;border-color:var(--dg-edge)!important}
 body.glass-on footer{background:transparent;color:var(--dg-mute)}
 body.glass-on footer :is(.accadon-brand,.accadon-brand *){color:var(--palette-fff)}
 body.glass-on footer :is(p,a,small,span){color:var(--dg-mute)}
 body.glass-on .login-menu-panel{background:var(--palette-24143f);border-color:var(--dg-edge);box-shadow:0 18px 40px rgba(0,0,0,.45)}
 body.glass-on .login-menu-panel a{color:var(--dg-ink)}
 body.glass-on .login-menu-panel a small{color:var(--dg-mute)}
-body.glass-on .login-menu-panel a:hover,body.glass-on .login-menu-panel a:focus-visible{background:rgba(255,255,255,.08)}
+body.glass-on .login-menu-panel a:hover,body.glass-on .login-menu-panel a:focus-visible{background:transparent}
 @media(max-width:1000px){body.glass-on .header nav.open{background:var(--palette-1c1030);border-color:var(--dg-edge)}body.glass-on .header nav.open a:not(.login-link){color:var(--dg-ink)}}
 @media(max-width:1000px){.header nav .theme-toggle{margin:12px 0 0}}
 
@@ -110,7 +110,7 @@ body.glass-on .live-shell.console-shell :is(.live-secondary,.live-danger):hover{
 body.glass-on .live-shell.console-shell :is(.button.primary,.workspace-primary){background:var(--dg-neon);color:var(--palette-1b0d00);border-color:var(--dg-neon)}
 body.glass-on .live-shell.console-shell :is(.button.primary,.workspace-primary):hover{box-shadow:0 0 22px rgba(17,17,17,.5)}
 body.glass-on .live-shell.console-shell :is(input,select,textarea){background:rgba(255,255,255,.07);border:1px solid var(--dg-edge);color:var(--dg-ink);color-scheme:dark}
-body.glass-on .live-shell.console-shell .ui-chip{background:rgba(255,255,255,.08);border-color:var(--dg-edge);color:var(--dg-ink)}
+body.glass-on .live-shell.console-shell .ui-chip{background:transparent;border-color:var(--dg-edge);color:var(--dg-ink)}
 body.glass-on .live-shell.console-shell .ui-chip.green{color:var(--palette-7dffb0)}
 body.glass-on .live-shell.console-shell :is(h1,h2,h3,h4,strong,b,label,dd){color:var(--dg-ink)}
 body.glass-on .live-shell.console-shell .live-topbar{align-items:center;padding:10px 20px}
