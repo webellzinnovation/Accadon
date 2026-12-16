@@ -2586,6 +2586,60 @@ html{background:var(--ur-ivory)!important}
 .button,.button.primary,.live-secondary,.live-danger{
  font-size:15px!important;letter-spacing:.01em!important;text-transform:none!important;padding-left:20px!important;padding-right:20px!important;
 }
+
+.ds-page-band{margin:0 -16px 20px}
+/* ---------------- THE SHELL ----------------
+   The page itself runs on the shell. From 768 up a rail sits on the left with
+   the product's six items, the band runs across the top of the content, and a
+   footer closes the page. Under 768 the rail goes away and the dock carries the
+   navigation. Same tokens, same label face, same motion set.
+   ----------------------------------------- */
+.ds-rail{display:none}
+.ds-rail-brand{display:flex;align-items:baseline;gap:6px;padding:6px 10px 16px;text-decoration:none;color:var(--rm-ink)}
+.ds-rail-brand b{font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:22px;letter-spacing:-.01em;text-transform:uppercase;line-height:1}
+.ds-rail-brand em{font-family:var(--ur-serif);font-style:italic;font-size:23px;color:var(--rm-blue)}
+.ds-rail-item{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:1px solid transparent;border-radius:14px;color:var(--rm-ink);text-decoration:none;
+ font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:15px;letter-spacing:.01em;
+ transition:transform 140ms var(--ds-ease),background-color 160ms var(--ds-ease),border-color 160ms var(--ds-ease)}
+.ds-rail-item svg{width:20px;height:20px;flex:0 0 auto}
+.ds-rail-item:hover{background:var(--rm-fill)}
+.ds-rail-item:active{transform:scale(.99)}
+.ds-rail-item.is-on{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink)}
+.ds-rail-spacer{flex:1 1 auto}
+.ds-rail-note{margin:0;padding:10px 12px 0;font-family:var(--ur-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+@media (min-width:768px){
+ .ds-rail{display:flex;flex-direction:column;gap:2px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:60;
+  background:var(--rm-card);border-right:1px solid var(--rm-line);padding:16px 12px 14px;overflow:auto}
+ body.tb-shell{padding-left:232px}
+}
+@media (min-width:768px) and (max-width:1023px){
+ .ds-rail{width:72px;align-items:center;padding-left:8px;padding-right:8px}
+ .ds-rail-item{justify-content:center;padding:0;width:44px}
+ .ds-rail-item span,.ds-rail-brand em,.ds-rail-note{display:none}
+ .ds-rail-brand{padding:6px 0 16px}
+ .ds-rail-brand b{font-size:15px}
+ body.tb-shell{padding-left:72px}
+}
+/* the footer */
+.ds-foot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;
+ margin-top:40px;padding:18px 0 24px;border-top:1px solid var(--rm-line);color:var(--rm-ink-soft);font-size:13px}
+.ds-foot-links{display:flex;flex-wrap:wrap;gap:18px}
+.ds-foot a{color:var(--rm-ink-soft);text-decoration:underline;transition:color 140ms var(--ds-ease)}
+.ds-foot a:hover{color:var(--rm-ink)}
+.ds-foot-ver{font-family:var(--ur-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+@media (max-width:767px){.ds-foot{padding-bottom:24px}}
+/* demos inside the shell section */
+.ds-rail-demo{display:flex;flex-direction:column;gap:2px;width:232px;padding:12px;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card)}
+.ds-rail-demo--tight{width:72px;align-items:center;padding:12px 8px}
+.ds-rail-demo--tight .ds-rail-item{justify-content:center;padding:0;width:44px}
+.ds-rail-demo--tight .ds-rail-item span{display:none}
+.ds-rail-demo--tight .ds-rail-brand em{display:none}
+.ds-shell-demo{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.ds-spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:14px 0 0;padding:0;list-style:none}
+.ds-spec li{display:grid;gap:2px}
+.ds-spec b{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rm-ink-soft);font-weight:700}
+.ds-spec span{font-size:14px;color:var(--rm-ink)}
+
 /* ---------------- MOTION ----------------
    One set for everything on the page that opens or closes: the accordion rows,
    the dropdown reveal, the plus menu, the sheet, the dialog and its scrim. The
@@ -2909,7 +2963,9 @@ html{scroll-behavior:smooth}
 .ds-dock-avatar i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rm-fill);color:var(--rm-ink);font-style:normal;font-size:11px;font-weight:800;border:1px solid var(--rm-card)}
 </style></head>
 <body class="tb-shell app-shell" style="display:block;background:var(--rm-page)">
+<aside class="ds-rail" aria-label="App navigation"><a class="ds-rail-brand" href="#shell"><b>Accadon</b><em>design</em></a><a class="ds-rail-item is-on" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span>Home</span></a><a class="ds-rail-item" href="#players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg><span>Players</span></a><a class="ds-rail-item" href="#sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M4 10.5h16M9 4v3M15 4v3"/></svg><span>Sessions</span></a><a class="ds-rail-item" href="#plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 11h17"/></svg><span>Plans</span></a><a class="ds-rail-item" href="#students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12.2V17c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.8"/></svg><span>Students</span></a><a class="ds-rail-item" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a><div class="ds-rail-spacer"></div><p class="ds-rail-note">v1.2 · test</p></aside>
 <main class="ds-wrap">
+ <div class="ds-page-band"><div class="ds-topbar"><span class="ds-brand"><b>Accadon</b><em>design</em></span><button class="ds-topbar-action" type="button" aria-label="Open settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
  <header class="ap-head ds-page-head"><div><div class="eyebrow">ACCADON / DESIGN</div><h1>The design <em class="ap-em">page</em></h1>
   <p>Every rule the product follows, shown on the real components. This file stands alone: no server, no login, no external asset. Open it at any width.</p></div></header>
 
@@ -2919,6 +2975,7 @@ html{scroll-behavior:smooth}
   <a href="#space">Space and radius</a>
   <a href="#shadow">Shadow</a>
   <a href="#topbar">Header bar</a>
+  <a href="#shell">Shell</a>
   <a href="#buttons">Buttons</a>
   <a href="#fields">Fields</a>
   <a href="#sheet">Sheet</a>
@@ -2939,6 +2996,44 @@ html{scroll-behavior:smooth}
  <section class="ds-block" id="space"><header class="ds-block-head"><h2>Space and radius</h2><p class="ds-rule"><b>Rule:</b> Spacing is only these steps. Radius follows the nested rule: an inner element is its container minus the gap.</p></header><div class="ds-demo"><div class="ds-space"><span style="width:4px" title="4px"></span><span style="width:8px" title="8px"></span><span style="width:12px" title="12px"></span><span style="width:16px" title="16px"></span><span style="width:24px" title="24px"></span><span style="width:32px" title="32px"></span><span style="width:40px" title="40px"></span><span style="width:48px" title="48px"></span><span style="width:64px" title="64px"></span></div><ul class="ds-radius"><li><span class="ds-radius-demo" style="border-radius:12px"></span><b>12</b> · chip, inner element</li><li><span class="ds-radius-demo" style="border-radius:14px"></span><b>14-16</b> · icon square</li><li><span class="ds-radius-demo" style="border-radius:18px"></span><b>18</b> · input</li><li><span class="ds-radius-demo" style="border-radius:20px"></span><b>20</b> · card (--rm-r)</li><li><span class="ds-radius-demo" style="border-radius:24px"></span><b>24-32</b> · card tall</li><li><span class="ds-radius-demo" style="border-radius:32px"></span><b>32-36</b> · sheet</li><li><span class="ds-radius-demo" style="border-radius:var(--rm-pill)"></span><b>pill</b> · buttons</li></ul></div></section>
  <section class="ds-block" id="shadow"><header class="ds-block-head"><h2>Shadow</h2><p class="ds-rule"><b>Rule:</b> Soft blur, two values only: card 0 10px 30px at 7% ink, soft 0 4px 14px at 5%. Never a hard offset.</p></header><div class="ds-demo"><div class="ds-shadows"><div class="ds-shadow-card">Card shadow</div><div class="ds-shadow-soft">Soft shadow</div></div></div></section>
  <section class="ds-block" id="topbar"><header class="ds-block-head"><h2>Header bar</h2><p class="ds-rule"><b>Rule:</b> One solid cobalt band across the top, its lower edge cut into a row of shallow scallops. The wordmark is the heavy condensed caps word plus one italic serif word in lime, and the only control is a white circle on the right. Proportions come from the reference bar: the band is 14% of its width tall, the wordmark cap sits at 4.6% of the width, the circle is 7% wide with a 12% inset from the right, and the lower edge is cut into teeth 4px deep on a 16px pitch. No shadow, no second row.</p></header><div class="ds-demo"><div class="ds-topbar"><span class="ds-brand"><b>Accadon</b><em>design</em></span><button class="ds-topbar-action" type="button" aria-label="Open settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div></section>
+ <section class="ds-block" id="shell"><header class="ds-block-head"><h2>Shell</h2><p class="ds-rule"><b>Rule:</b> Every screen sits in the same shell: a rail on the left from 768 up, the band across the top of the content, a footer at the end. Under 768 the rail is gone and the dock carries the navigation. This page runs on that shell, so what follows is the real thing, not a picture of it.</p></header>
+  <div class="ds-demo">
+   <div class="ds-demo-label">Header · the band, at phone and desktop scale</div>
+   <div class="ds-topbar"><span class="ds-brand"><b>Accadon</b><em>design</em></span><button class="ds-topbar-action" type="button" aria-label="Open settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+   <ul class="ds-spec">
+    <li><b>Height</b><span>44px at 320, the crop's proportion to 390, capped at 104px from 768 up</span></li>
+    <li><b>Wordmark</b><span>heavy condensed caps plus one italic serif word in lime; cap 15px at the phone, 30px from 768</span></li>
+    <li><b>Control</b><span>one white circle: 20px at 320, 24px at 390, 44px from 768, always a 44px hit area</span></li>
+    <li><b>Edge</b><span>teeth 5px deep on a 16px pitch, fixed in px at every width</span></li>
+    <li><b>Insets</b><span>wordmark 24px from the left, circle 40px from the right, fixed from 768 up</span></li>
+    <li><b>Colour</b><span>--ur-cobalt band, --ur-white wordmark, --ur-lime italic word</span></li>
+   </ul>
+   <div class="ds-demo-label" style="margin-top:24px">Sidebar · expanded 232px, collapsed 72px, gone under 768</div>
+   <div class="ds-shell-demo">
+    <div class="ds-rail-demo"><a class="ds-rail-brand" href="#shell"><b>Accadon</b><em>design</em></a><a class="ds-rail-item is-on" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span>Home</span></a><a class="ds-rail-item" href="#players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg><span>Players</span></a><a class="ds-rail-item" href="#sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M4 10.5h16M9 4v3M15 4v3"/></svg><span>Sessions</span></a><a class="ds-rail-item" href="#plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 11h17"/></svg><span>Plans</span></a><a class="ds-rail-item" href="#students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12.2V17c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.8"/></svg><span>Students</span></a><a class="ds-rail-item" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+    <div class="ds-rail-demo ds-rail-demo--tight"><a class="ds-rail-brand" href="#shell"><b>A</b><em>design</em></a><a class="ds-rail-item is-on" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg><span>Home</span></a><a class="ds-rail-item" href="#players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.6.3 4.5 2.1 4.5 5.4"/></svg><span>Players</span></a><a class="ds-rail-item" href="#sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M4 10.5h16M9 4v3M15 4v3"/></svg><span>Sessions</span></a><a class="ds-rail-item" href="#plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 11h17"/></svg><span>Plans</span></a><a class="ds-rail-item" href="#students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12.2V17c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.8"/></svg><span>Students</span></a><a class="ds-rail-item" href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></a></div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Width</b><span>232px expanded, 72px collapsed between 768 and 1023, none under 768</span></li>
+    <li><b>Row</b><span>44px, 14px radius, 12px side padding, 12px gap to a 20px icon</span></li>
+    <li><b>Label</b><span>the one label face: condensed 700, 15px, .01em</span></li>
+    <li><b>Active</b><span>lime at 34% on white with an ink border, the only lime in the rail</span></li>
+    <li><b>Press</b><span>scale .99 over 140ms, hover fills with --ur-ivory</span></li>
+    <li><b>Under 768</b><span>hidden; the dock is the navigation, with the same six destinations</span></li>
+   </ul>
+   <div class="ds-demo-label" style="margin-top:24px">Footer · the end of a page</div>
+   <footer class="ds-foot" style="margin-top:0"><div>© 2026 Accadon</div><div class="ds-foot-links"><a href="#shell">Privacy</a><a href="#shell">Terms</a><a href="#shell">Status</a></div><div class="ds-foot-ver">v1.2 · design build</div></footer>
+   <ul class="ds-spec">
+    <li><b>Height</b><span>64px of content, 18px above the legal line, hairline on top</span></li>
+    <li><b>Left</b><span>the copyright line, 13px, soft ink</span></li>
+    <li><b>Middle</b><span>Privacy, Terms, Status as underlined links, 18px apart</span></li>
+    <li><b>Right</b><span>version and build in mono caps, 12px</span></li>
+    <li><b>Suppressed</b><span>never inside a sheet or a dialog, and not on the dock screens where the bar owns the bottom</span></li>
+    <li><b>Phone</b><span>stacks into two rows, the version under the legal line</span></li>
+   </ul>
+  </div>
+ </section>
+
  <section class="ds-block" id="buttons"><header class="ds-block-head"><h2>Buttons</h2><p class="ds-rule"><b>Rule:</b> One primary per view and it holds the lime. Secondary is ink outline, danger is dashed, disabled keeps its shape and drops its weight.</p></header><div class="ds-demo"><div class="ds-btn-pair"><button class="ds-pill ds-pill--ink" type="button">create a tournament<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button><button class="ds-pill ds-pill--line" type="button">invite an academy<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button></div><p class="ds-note-line">Unlimited free tournaments. No card, no trial clock.</p><div class="ds-row" style="margin-top:24px"><button class="button primary">Primary action</button><button class="live-secondary">Secondary</button><button class="live-danger">Danger</button><button class="button primary" disabled>Disabled</button></div></div></section>
  <section class="ds-block" id="fields"><header class="ds-block-head"><h2>Fields, select and calendar</h2><p class="ds-rule"><b>Rule:</b> Every field is a label above an 18px-radius input. The picker is a trigger that opens the app sheet, never a native select. The menu drops open over the shared 240ms and the date sheet rises into place on the same curve, and both animate shut again rather than cutting.</p></header><div class="ds-demo">
  <div class="ds-demo-grid">
@@ -3033,6 +3128,7 @@ html{scroll-behavior:smooth}
   <div class="ds-motion-card"><p class="ds-demo-label">Sports · the ball off the crease</p><div class="ds-pitch"><span class="ds-crease"></span><span class="ds-stumps"></span><span class="ds-ball"></span></div></div>
  </div>
  <p class="ds-note">Hover the add button and it lifts, the plus turns, the lime fills the icon. Cards further up the page arrive as you scroll them into view. All of it is CSS: the two toggles above are checkboxes, and there is no JavaScript on this page.</p></div></section>
- <section class="ds-block" id="breakpoints"><header class="ds-block-head"><h2>What changes by width</h2><p class="ds-rule"><b>Rule:</b> The layout changes, the language does not. Phone is one column, the sidebar becomes a drawer and the dock carries four words. Tablet is two columns. Desktop is the sidebar plus a 1120px content column.</p></header><div class="ds-demo"><div class="ds-bp"><p><b>320 and 390:</b> one column, dock with four one-word labels, sheets full height, tables scroll horizontally.</p><p><b>768:</b> two columns for tiles and figures, dock still present, sidebar becomes a drawer.</p><p><b>1280:</b> fixed sidebar, content max 1120, figures in four, rows keep one line.</p></div></div></section>
+ <section class="ds-block" id="breakpoints"><header class="ds-block-head"><h2>What changes by width</h2><p class="ds-rule"><b>Rule:</b> The layout changes, the language does not. Phone is one column, the rail is gone and the dock carries the five slots. Tablet is the rail at 72px, icons only, with two columns of content. Desktop is the rail at 232px plus a 1120px content column, and the footer closes every page.</p></header><div class="ds-demo"><div class="ds-bp"><p><b>320 and 390:</b> one column, no rail, the dock carries the navigation, sheets full height, the plan column folds into the academy cell.</p><p><b>768:</b> the rail appears at 72px with icons only, two columns for tiles and figures, the band at its desktop scale.</p><p><b>1280:</b> the rail at 232px with its labels, content max 1120, figures in four, rows keep one line, footer closed at the end.</p></div></div></section>
+<footer class="ds-foot"><div>© 2026 Accadon</div><div class="ds-foot-links"><a href="#shell">Privacy</a><a href="#shell">Terms</a><a href="#shell">Status</a></div><div class="ds-foot-ver">v1.2 · design build</div></footer>
 </main>
 </body></html>
