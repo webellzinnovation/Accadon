@@ -56,3 +56,32 @@ for(const [rule,list] of Object.entries(out)){
 }
 console.log(`\n${failed} violation(s) across ${Object.keys(out).length} rule(s).`);
 process.exit(failed?1:0);
+
+// 5. A converted surface cannot use an old class. The list in src/design/surfaces.ts
+//    is the single source: a component whose every surface says kit is enforced.
+const surfacesSrc=read('src/design/surfaces.ts');
+const entries=[...surfacesSrc.matchAll(/\{id:'([^']+)',component:'([^']+)',design:'(kit|legacy)'/g)]
+ .map(m=>({id:m[1],component:m[2],design:m[3]}));
+const byComponent=new Map();
+for(const e of entries)byComponent.set(e.component,[...(byComponent.get(e.component)||[]),e.design]);
+const converted=[...byComponent].filter(([,d])=>d.length&&d.every(x=>x==='kit')).map(([c])=>c);
+const KIT_CSS=['src/design-system.css','src/kit-workspace.css','src/kit-v2.css','src/academy-dashboard.css','src/academy-dashboard-v2.css','src/kit-motion.css','src/shell-topbar.css','src/roam-theme.css','src/kit-tokens.css'];
+const LEGACY_CSS_FILES=['src/styles.css','src/app-theme.css','src/glass-theme.css','src/dark-theme.css','src/overview-concept.css','src/concept-dashboard.css'];
+const classesIn=f=>new Set([...read(f).matchAll(/\.([a-z][a-z0-9-]{3,})/g)].map(m=>m[1]));
+const kitClasses=new Set(KIT_CSS.flatMap(f=>[...classesIn(f)]));
+const legacyClasses=new Set(LEGACY_CSS_FILES.flatMap(f=>[...classesIn(f)]));
+for(const f of converted){
+ const used=new Set([...read(f).matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)]
+  .flatMap(m=>(m[1]||m[2]||'').split(/\s+/)).filter(Boolean));
+ for(const c of used){
+  if(legacyClasses.has(c)&&!kitClasses.has(c))add('old-class-on-converted-surface',f,c);
+ }
+}
+// 6. No colour outside the ten, on a converted surface's own inline colours.
+const tokens=read('src/kit-tokens.css');
+const ten=new Set([...tokens.matchAll(/#[0-9a-fA-F]{3,8}/g)].map(m=>m[0].toLowerCase()));
+for(const f of converted){
+ for(const m of read(f).matchAll(/(?:color|background|border(?:Top|Bottom|Left|Right)?)[=:]\s*['"]?(#[0-9a-fA-F]{3,8})/g)){
+  if(!ten.has(m[1].toLowerCase()))add('off-palette-colour',f,m[1]);
+ }
+}

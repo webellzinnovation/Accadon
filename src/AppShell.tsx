@@ -1,6 +1,7 @@
 import {useState,useRef,useEffect,type ReactNode} from 'react';
 import {Brand} from './Brand';
 import {KitIcon} from './KitIcon';
+import {designOf} from './design/surfaces';
 import {CelebrationHost} from './KitFeedback';
 import {CREATE_ACTIONS,createForRoute,createHref,type CreateAction} from './CreateActions';
 
@@ -22,9 +23,12 @@ const DOCK_LABEL:Record<string,string>={dashboard:'Home',overview:'Home',entries
 const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','plans & subscriptions':'Plans','users & roles':'People','academy plan':'Academy',academy:'Academy'};
 const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||DOCK_WORD[label.trim().toLowerCase()]||label;
 
-export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create}:{
+export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create,scope}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
- user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean;create?:boolean}){
+ user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean;create?:boolean;scope?:string}){
+ /* the surface's design comes from one list, and the old stylesheets only match
+    under [data-design="legacy"], so a converted surface cannot inherit an old rule */
+ useEffect(()=>{document.documentElement.dataset.design=designOf((scope?scope+':':'')+active)},[scope,active]);
  const [drawer,setDrawer]=useState(false),[more,setMore]=useState(false),[account,setAccount]=useState(false),[createOpen,setCreateOpen]=useState(false);
  /* the plus: one create action for this page, or the short list when the page has none */
  const here=typeof window!=='undefined'?window.location.pathname:'';
