@@ -2354,7 +2354,7 @@ html{background:var(--ur-ivory)!important}
 
 /* the console's plan, tournament and account lists use the same tile as every
    other card list: paper, hairline, the sticker offset, one label step */
-.ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:16px 0}
+.ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px;margin:16px 0}
 .ap-tile{background:var(--rm-card);border:1px solid var(--ink-strong);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:18px 16px}
 .ap-tile h3{font-size:20px;line-height:1.2;margin:10px 0 6px}
 .ap-tile>p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0 0 10px}
@@ -2759,6 +2759,34 @@ html{background:var(--ur-ivory)!important}
 .ds-gtable.is-settling .ds-grow:nth-child(4){animation-delay:120ms}
 @keyframes ds-settle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
+
+/* the game and match banners: the same rise and fade as every other panel */
+.ds-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:var(--rm-r);
+ background:var(--rm-ink);color:var(--rm-card);font-family:var(--ur-cond);font-stretch:88%;font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:-.01em;
+ opacity:0;transform:translateY(10px);transition:opacity var(--ds-t) var(--ds-ease),transform var(--ds-t) var(--ds-ease)}
+.ds-banner em{font-family:var(--ur-mono);font-style:normal;font-size:13px;letter-spacing:.06em;color:var(--ur-lime)}
+#ds-gb:checked ~ .ds-banner-stack .ds-banner--game{opacity:1;transform:none}
+#ds-mb:checked ~ .ds-banner-stack .ds-banner--match{opacity:1;transform:none}
+.ds-banner-stack{display:grid;gap:10px}
+.ds-banner-row{display:flex;gap:10px;flex-wrap:wrap}
+
+
+/* containment: every card is border-box and never wider than its column, and a
+   grid item is allowed to shrink, so nothing crosses its parent's padding box */
+.ds-demo{grid-template-columns:minmax(0,1fr)}
+.ds-demo>*{min-width:0}
+.ds-demo-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.ds-tcards{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.ds-form,.ds-confirm,.ds-login,.ds-board,.ds-umpire,.ds-tcard,.ds-entries,.ds-table-card,.ds-trows,.ds-gtable,.ds-fixture,.ds-scorecard,.ds-sheet-demo{box-sizing:border-box;max-width:100%}
+.ds-form{width:100%;max-width:520px}
+.ds-confirm{width:100%;max-width:420px}
+.ds-login{width:100%}
+.ds-field,.ds-field input,.ds-field .ds-trigger,.ds-spec,.ds-spec li{min-width:0}
+.ds-bracket{min-width:0}
+.ds-bracket-col{min-width:0}
+.ds-match,.ds-match-row{min-width:0}
+.ds-match-row b{overflow-wrap:anywhere}
+
 /* ---------------- MOTION ----------------
    One set for everything on the page that opens or closes: the accordion rows,
    the dropdown reveal, the plus menu, the sheet, the dialog and its scrim. The
@@ -2813,7 +2841,7 @@ button:active,.ds-trigger:active{transform:translateY(1px) scale(.985)}
 .ds-add{animation:ds-pop 420ms var(--ds-ease) 240ms both}
 
 /* the pitch: a ball off the crease, the one sport-shaped motion */
-.ds-pitch{position:relative;height:96px;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
+.ds-pitch{position:relative;box-sizing:border-box;height:96px;border:1px solid var(--rm-ink);border-radius:var(--rm-r);background:var(--rm-card);overflow:hidden}
 .ds-crease{position:absolute;left:12px;right:12px;bottom:22px;border-top:1px dashed var(--rm-ink-soft);opacity:.5}
 .ds-stumps{position:absolute;left:50%;bottom:22px;width:14px;height:26px;margin-left:-7px;border-left:2px solid var(--rm-ink);border-right:2px solid var(--rm-ink);box-sizing:border-box}
 .ds-stumps::after{content:'';position:absolute;left:0;right:0;top:-2px;border-top:2px solid var(--rm-ink)}
@@ -3250,6 +3278,26 @@ html{scroll-behavior:smooth}
     <li><b>States</b><span>done, on court and to be played live in the mono note, not in a colour</span></li>
    </ul>
 
+
+   <div class="ds-demo-label" style="margin-top:24px">Byes · a team that advances without playing</div>
+   <div class="ds-bracket" style="grid-template-columns:1fr 1fr">
+    <div class="ds-bracket-col">
+     <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div>
+      <div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note">QF 1 · done</p></div>
+     <div class="ds-match"><div class="ds-match-row is-win"><b>Kingsway</b><span class="ds-match-score">—</span></div>
+      <div class="ds-match-row"><b>Bye</b><span class="ds-match-score">—</span></div><p class="ds-match-note">QF 2 · bye, Kingsway advances</p></div>
+    </div>
+    <div class="ds-bracket-col">
+     <div class="ds-match"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">—</span></div>
+      <div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">—</span></div><p class="ds-match-note">SF 1 · court 2</p></div>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Bye</b><span>the word takes the team slot and the note says who advances; nothing is coloured</span></li>
+    <li><b>Draw</b><span>a bye keeps its match card, so every round has the same shape</span></li>
+    <li><b>Path</b><span>the winner's name is underlined in the next round, which is the path from round to round</span></li>
+   </ul>
+
    <div class="ds-demo-label" style="margin-top:24px">League standings · the same table rules as students</div>
    <div class="ds-table-card"><table class="ds-table"><colgroup><col class="ds-col-plan"><col class="ds-col-num"></colgroup><thead><tr><th scope="col">Academy</th><th scope="col" style="text-align:right">Points</th></tr></thead><tbody><tr><td><span class="ds-cell-name">Northgate</span></td><td class="ds-num">18</td></tr><tr><td><span class="ds-cell-name">Riverside</span></td><td class="ds-num">15</td></tr><tr><td><span class="ds-cell-name">St. Anne's</span></td><td class="ds-num">11</td></tr><tr><td><span class="ds-cell-name">Hillcrest</span></td><td class="ds-num">7</td></tr></tbody></table></div>
    <ul class="ds-spec">
@@ -3293,6 +3341,29 @@ html{scroll-behavior:smooth}
     <li><b>Field</b><span>a condensed caps label over an 18px-radius input, 44px tall</span></li>
     <li><b>Submit</b><span>the ink pill with the lime arrow chip, full width of the form</span></li>
     <li><b>Confirmation</b><span>the same card with the status chip and the facts repeated back, one next action</span></li>
+   </ul>
+
+
+   <div class="ds-demo-label" style="margin-top:24px">Edit a tournament · the same form, with the way out</div>
+   <div class="ds-demo-grid">
+    <div class="ds-form">
+     <ol class="ds-steps"><li class="is-now">2 · Format</li><li>3 · Entries</li><li>4 · Publish</li></ol>
+     <div class="ds-field"><label for="ds-t-name2">Tournament name</label><input id="ds-t-name2" value="Winter cup"></div>
+     <div class="ds-field"><label for="ds-t-format2">Format</label><span class="ds-trigger" role="button" tabindex="0" aria-expanded="false"><span class="ds-trigger-val">Knockout · 16 teams</span></span></div>
+     <div class="ds-field"><label for="ds-t-cap">Capacity</label><input id="ds-t-cap" value="24 teams"></div>
+     <button class="ds-pill ds-pill--ink" type="button">save the changes<span class="ds-pill-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></span></button>
+     <button class="ds-pill ds-pill--line" type="button" style="min-height:44px">cancel the tournament</button>
+    </div>
+    <div class="ds-confirm">
+     <span class="ds-st ds-st--live">Running</span>
+     <b>Changes are locked</b>
+     <p class="ds-tmeta">A running tournament keeps its format and capacity until the last fixture is done. You can still edit the venue and the notes.</p>
+    </div>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Same form</b><span>create and edit are one card; only the submit label and the step chip change</span></li>
+    <li><b>Lock</b><span>a running tournament says what is locked and what is still editable, in the card beside it</span></li>
+    <li><b>Cancel</b><span>the destructive action is the outlined pill under the ink one, never beside it</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">Player entry and check-in · what the desk taps on the day</div>
@@ -3436,6 +3507,24 @@ html{scroll-behavior:smooth}
     <li><b>Point</b><span>the side that is serving is the lime button; the other is outlined</span></li>
     <li><b>Press</b><span>the shared press scale, 140ms, so a tap feels like every other tap</span></li>
     <li><b>End</b><span>game and match are secondary and sit below the point row, never beside it</span></li>
+   </ul>
+
+
+   <div class="ds-demo-label" style="margin-top:24px">Game and match · the banner that announces them</div>
+   <div class="ds-banner-stack">
+    <input type="checkbox" id="ds-gb" class="ds-flow" aria-label="Show the game banner">
+    <div class="ds-banner ds-banner--game"><span>Game 2 · Northgate</span><em>21 · 18</em></div>
+    <input type="checkbox" id="ds-mb" class="ds-flow" aria-label="Show the match banner">
+    <div class="ds-banner ds-banner--match"><span>Match · Northgate win</span><em>2 games to 1</em></div>
+   </div>
+   <div class="ds-banner-row">
+    <label for="ds-gb" class="ds-pill ds-pill--line" style="min-height:44px;display:inline-flex">show the game banner</label>
+    <label for="ds-mb" class="ds-pill ds-pill--line" style="min-height:44px;display:inline-flex">show the match banner</label>
+   </div>
+   <ul class="ds-spec">
+    <li><b>Banner</b><span>the ink band, condensed caps, the result in lime mono on the right</span></li>
+    <li><b>Arrive</b><span>rises 10px and fades in over 240ms, the same as every other panel</span></li>
+    <li><b>When</b><span>a game ends it announces the game; a match ends it announces the match and the games</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">Group table · rows settle in, and a moved row carries its change</div>
