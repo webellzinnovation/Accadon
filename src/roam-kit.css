@@ -670,3 +670,25 @@ html[data-design="kit"] .rk-dash{align-items:start}
 @media(max-width:760px){html[data-design="kit"] .tb-main{padding-bottom:96px}}
 /* the day and time line is content, so it wraps instead of ending in an ellipsis */
 html[data-design="kit"] .ap-tile-line>span,html[data-design="kit"] .ap-tile-pack b{overflow:visible;white-space:normal;text-overflow:clip}
+/* ---------- the console's own furniture ----------
+   The console laid itself out under .console-shell, a class the page no longer
+   carries: every one of those rules matched nothing, so the filters stacked into
+   one column and the user list fell back to whatever the tiles did. The console
+   layout lives here now, once. */
+html[data-design="kit"] .console-filters{
+ display:grid;grid-template-columns:minmax(150px,auto) minmax(180px,auto) minmax(0,1fr) auto;
+ gap:var(--rk-s3);align-items:end;margin:0 0 var(--rk-s4)}
+html[data-design="kit"] .console-filters input{min-height:44px}
+html[data-design="kit"] .console-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--rk-s4);align-items:start}
+html[data-design="kit"] .console-activity{list-style:none;margin:0;padding:0;display:grid;gap:0;font-size:14px}
+html[data-design="kit"] .console-activity>li{padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .console-activity>li:first-child{border-top:0}
+html[data-design="kit"] .console-user-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+/* a status that is the same on every row is not the screen's accent */
+html[data-design="kit"] .console-user-list .ui-chip.green{background:var(--rk-fill);border-color:var(--rk-line);color:var(--rk-soft);box-shadow:none}
+@media(max-width:760px){
+ html[data-design="kit"] .console-filters{grid-template-columns:1fr}
+ html[data-design="kit"] .console-columns{grid-template-columns:1fr}
+}
+/* a chip is a label, not a band: inside a stacked tile it keeps its own width */
+html[data-design="kit"] .ap-tile>.ui-chip{align-self:flex-start}
