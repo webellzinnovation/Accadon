@@ -55,7 +55,13 @@ export function SubscriptionCard({sub,used,studentsUsed}:{sub:Subscription;used?
 function ConsoleHead({eyebrow,title,sub,actions}:{eyebrow:string;title:React.ReactNode;sub:string;actions?:React.ReactNode}){
  return <header className="ap-head"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{sub}</p></div>{actions&&<div className="ap-actions">{actions}</div>}</header>;
 }
-const emph=(t:string)=><>{t.split(' ').map((w,i,a)=>i===a.length-1?<em key={i} className="ap-em">{w}</em>:<span key={i}>{w} </span>)}</>;
+/* one italic accent word per headline, never the whole line: a single-word title
+   stays ink, because italicising it would make the entire heading the accent. */
+const emph=(t:string)=>{
+ const w=t.split(' ');
+ if(w.length<2)return <>{t}</>;
+ return <>{w.map((x,i)=>i===w.length-1?<em key={i} className="ap-em">{x}</em>:<span key={i}>{x} </span>)}</>;
+};
 export function SuperConsole({user,signOut}:{user:User;signOut:()=>Promise<void>}){
  const [view,setView]=useState<string>('overview'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [overview,setOverview]=useState<{academies:{total:number;live:number;onboarding:number};users:{total:number;players:number;parents:number;staff:number};tournaments:{total:number;published:number};organizers:{total:number}}|null>(null);

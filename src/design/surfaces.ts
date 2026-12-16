@@ -13,12 +13,12 @@ export type Surface={id:string;component:string;design:Design;note?:string};
 export const SURFACES:Surface[]=[
  /* Superadmin console, one tab at a time. */
  {id:'console:overview',component:'src/SuperConsole.tsx',design:'kit'},
- {id:'console:academies',component:'src/SuperConsole.tsx',design:'legacy'},
- {id:'console:academy-detail',component:'src/SuperConsole.tsx',design:'legacy'},
- {id:'console:plans',component:'src/SuperConsole.tsx',design:'legacy'},
- {id:'console:tournaments',component:'src/SuperConsole.tsx',design:'legacy'},
- {id:'console:users',component:'src/SuperConsole.tsx',design:'legacy'},
- {id:'console:account',component:'src/SuperConsole.tsx',design:'legacy'},
+ {id:'console:academies',component:'src/SuperConsole.tsx',design:'kit'},
+ {id:'console:academy-detail',component:'src/SuperConsole.tsx',design:'kit'},
+ {id:'console:plans',component:'src/SuperConsole.tsx',design:'kit'},
+ {id:'console:tournaments',component:'src/SuperConsole.tsx',design:'kit'},
+ {id:'console:users',component:'src/SuperConsole.tsx',design:'kit'},
+ {id:'console:account',component:'src/SuperConsole.tsx',design:'kit'},
  /* Academy, coach, family, player and organizer workspace: the frame is old, the
    pages inside it are already on the kit, so the surfaces stay legacy until the
    frame is converted. */

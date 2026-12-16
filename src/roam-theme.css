@@ -1637,5 +1637,44 @@ html{background:var(--ur-ivory)!important}
 .rm-dock-centre{background:var(--ink-strong)!important;color:var(--action-ink)!important;border:1px solid var(--ink-strong)}
 .rm-dock-centre svg,.rm-dock-centre svg *{color:var(--action-ink)!important;fill:var(--action-ink)!important;stroke:var(--action-ink)!important}
 .ap-tile>p{color:var(--ink-strong)!important;opacity:1!important}
-/* the avatar is chrome too: ink on paper, so the one lime on a screen is the action */
-.tb-avatar{background:var(--ink-strong)!important;color:var(--action-ink)!important}
+
+/* the console's remaining old names, defined on the kit so a converted tab has no
+   class that only an old stylesheet knows */
+.live-record-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.live-notice{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);font-size:14px;margin:16px 0;color:var(--ink-strong)}
+.live-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 10px}
+.live-list-heading h2{font-size:20px;margin:0}
+
+/* the picker trigger was only ever styled by the old sheet, so it lost its shape on a
+   kit surface: the same rules live on the kit now */
+
+
+/* Kit select/date components used outside the .kit demo page (global rollout).
+   Mirrors the approved kit: light field, 3px energy-orange menu top, purple selected option. */
+.kit-select-field,.kit-date-field{display:flex;flex-direction:column;gap:6px;position:relative;min-width:0;font-size:14px;color:var(var(--ink-strong));font-weight:600}
+
+.kit-select-trigger,.kit-date-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;background:linear-gradient(120deg,var(--palette-f4ecfc),var(--palette-eaddf5));border:1px solid var(--palette-d6bee9)!important;border-radius:12px;padding:12px 14px;color:var(--palette-61417d);font-family:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
+
+.kit-select-trigger:hover:not(:disabled),.kit-date-trigger:hover{border-color:var(--palette-b38bcf)}
+
+.kit-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+
+.kit-select-trigger:focus-visible,.kit-select-trigger[aria-expanded=true],.kit-date-trigger:focus-visible{outline:2px solid var(--palette-a57bc8);outline-offset:3px;border-color:var(--palette-9a6cbd)}
+
+.kit-select-trigger .kit-icon-art,.kit-date-trigger .kit-icon-art{width:18px;height:18px;flex:none}
+
+.kit-select-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;min-width:min(230px,calc(100vw - 32px));z-index:40;max-height:240px;overflow-y:auto;background:var(--palette-f8f2fc);border:1px solid var(--palette-d6bee9);border-top:3px solid var(--brand-orange);border-radius:14px;padding:6px;box-shadow:inset 0 1px 0 var(--palette-fff),0 22px 65px var(--palette-37214e26),0 3px 12px var(--palette-70508c14)}
+
+.kit-select-menu button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px;border-radius:10px;color:var(--palette-735b89);text-align:left;font-size:15px;font-weight:550;cursor:pointer}
+
+.kit-select-menu button[aria-selected=true]{background:var(--palette-8054aa);color:var(--palette-fff)}
+
+.kit-select-menu button.is-focused:not([aria-selected=true]){background:var(--palette-e2d2ef);color:var(--palette-62437d)}
+
+.kit-select-menu button>span{display:flex;align-items:center;justify-content:center;flex:none}
+
+:is(.tf,.live-form-card,.parent-shell) :is(.kit-select-trigger,.kit-date-trigger)>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+.draw-panel :is(.kit-select-trigger,.kit-date-trigger){min-height:38px;padding:8px 10px;font-size:14px}
+
+.app-dialog form label,.app-dialog form .kit-select{display:grid;gap:6px;font-weight:600;margin:0}

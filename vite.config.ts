@@ -15,7 +15,7 @@ const demo = process.env.ACCADON_TEST_SIGNIN === '1';
    plain CSS, so no browser feature is needed. html, body, *, :root, keyframe stops and
    @-rule preludes stay global. The file gate uses the rule's own source, and every
    transformed file is named once on the console so a silent no-op cannot pass. */
-const LEGACY_CSS=/\/src\/(styles|app-theme|glass-theme|dark-theme|overview-concept|concept-dashboard|kit-workspace)\.css$/;
+const LEGACY_CSS=/\/src\/(styles|app-theme|glass-theme|dark-theme|overview-concept|concept-dashboard)\.css$/;
 const seen=new Set<string>();
 const legacyScope={postcssPlugin:'accadon-legacy-scope',Once(root:any){
  const file=String(root.source?.input?.file||'');
