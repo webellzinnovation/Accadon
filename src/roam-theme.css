@@ -23,8 +23,8 @@
  --rm-pill:var(--rm-r);
  --rm-display:'Archivo','Noto Sans',system-ui,sans-serif;
  --rm-script:'Caveat','Georgia','Times New Roman',serif;
- --rm-shadow:0 10px 30px rgba(17,17,17,.07);
- --rm-shadow-soft:0 4px 14px rgba(17,17,17,.05);
+ --rm-shadow:4px 4px 0 var(--rm-ink);
+ --rm-shadow-soft:2px 2px 0 var(--rm-ink);
  --surface-page:#f7f5ef;--surface-base:#f7f5ef;--surface-row:#f1eee3;--surface-line:#e7e4d9;
 }
 
@@ -645,8 +645,8 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
  --ur-mint:#B6F5B9;--ur-yellow:#F9E99C;
  --ur-xs:4px;--ur-sm:8px;--ur-md:12px;--ur-lg:16px;--ur-xl:24px;--ur-2xl:32px;--ur-3xl:40px;--ur-4xl:48px;--ur-5xl:64px;
  --ur-r-card:28px;--ur-r-input:26px;--ur-r-btn:999px;
- --ur-shadow:0 8px 24px rgba(17,17,17,.08);
- --ur-shadow-soft:0 8px 16px rgba(17,17,17,.06);
+ --ur-shadow:4px 4px 0 var(--rm-ink);
+ --ur-shadow-soft:2px 2px 0 var(--rm-ink);
  --ur-display:'FunnelDisplay','Archivo',system-ui,sans-serif;
  --ur-serif:Georgia,'Times New Roman',serif;
  --ur-sans:'FunnelSans','Noto Sans',system-ui,sans-serif;
@@ -1601,3 +1601,14 @@ html{background:var(--ur-ivory)!important}
 .live-form-card h2{font-size:20px;line-height:1.2;margin:0 0 14px}
 .live-form-card form{display:grid;gap:14px}
 .live-form-card label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--ink-strong)}
+
+/* ---------- the three moves from his reference, applied on the kit ----------
+   1. cards sit like stickers: hard offset shadow, no blur (the tokens carry it).
+   2. the accent appears once per screen. Status chips go neutral ink so the only
+      lime left on a list screen is the one primary action.
+   3. scale carries the hierarchy: a figure is display-size and heavy, its label is
+      small mono. */
+.ap-figures article,.ap-list-row,.live-form-card,.ap-acct-card{box-shadow:var(--rm-shadow-soft)!important}
+.ap-figures article strong{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.ap-figures article small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ui-chip,.ui-chip.green,.ui-chip.amber,.ui-chip.red{background:transparent;border:1px solid var(--ink-strong);box-shadow:none;text-decoration:none;color:var(--ink-strong)}
