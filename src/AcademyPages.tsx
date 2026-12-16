@@ -43,6 +43,16 @@ type Detail={player:{id:string;name:string;dob:string|null;gender:string|null;ph
 const WEEKDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAY_CHIPS=['Any',...WEEKDAYS];
 
+/* The tile and the list are two views of the same player, so the session state
+   is computed once here and printed by both. They used to disagree: a player
+   with sessions left but no package read "4 left" in the tile and nothing at
+   all in the list, and a player with an allowance but no sessions_left read
+   "Not tracked" in the tile and "3 of 8 used" in the list. */
+function sessionState(p:Player){
+ if(p.sessions_left===null||p.sessions_left===undefined)
+  return p.monthly_sessions?`${p.sessions_used??0} of ${p.monthly_sessions} used`:'Not tracked';
+ return `${p.sessions_left} left`;
+}
 function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
  const used=p.sessions_used??0,total=p.monthly_sessions??0;
  const done=p.sessions_left!==null&&p.sessions_left!==undefined?total-p.sessions_left:used;
@@ -60,7 +70,7 @@ function PlayerTile({p,onOpen}:{p:Player;onOpen:(p:Player)=>void}){
   <p className="ap-tile-meta" title={meta}>{meta}</p>
   <div className="ap-tile-pack">
    <b title={p.package_name||''}>{p.package_name?p.package_name+(total?' ('+total+' sessions)':''):'No package yet'}</b>
-   <span>{p.sessions_left!==null?p.sessions_left+' left':'Not tracked'}</span>
+   <span>{sessionState(p)}</span>
   </div>
   <div className={'ap-progress'+(total?'':' is-empty')} role="img" aria-label={total?used+' of '+total+' sessions used':'No session allowance set'}><span style={{width:total?pct+'%':'100%'}}/></div>
   <p className="ap-tile-line" title={rhythm}><KitIcon name="calendar"/><span>{rhythm}</span></p>
@@ -137,7 +147,7 @@ export function PlayersPage(){
      <Avatar name={p.name} gender={p.gender} size={28}/>
      <div className="ap-row-main">
       <p className="ap-row-name"><b>{p.name}</b><small>{p.code}</small></p>
-      <p className="ap-row-sub">{p.package_name||'No package yet'}{p.monthly_sessions?<span className="ap-row-sub-x">{' · '+p.sessions_used+' of '+p.monthly_sessions+' used'}</span>:' · sessions not tracked'}{p.package_name&&p.monthly_sessions&&p.sessions_left!==null?' · '+p.sessions_left+' left':''}</p>
+      <p className="ap-row-sub">{p.package_name||'No package yet'}<span className="ap-row-sub-x">{' · '+sessionState(p)}</span></p>
       <p className="ap-row-sub">{p.days.length?p.days.join(', '):'No training days set'}{p.timing?<span className="ap-row-sub-t">{' · '+p.timing}</span>:''}</p>
      </div>
      <button type="button" className="ap-icon-btn" aria-label={'View info and history for '+p.name} title="View info & history" onClick={()=>setSheet(p)}><KitIcon name="clock"/></button>

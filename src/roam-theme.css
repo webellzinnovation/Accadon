@@ -915,9 +915,14 @@ dialog.app-dialog[data-scroll-end="more"]{
  mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),rgba(0,0,0,.10) 100%);
 }
 /* the middle of the package line drops on a phone so one row height holds at every width */
-@media (max-width:480px){.ap .ap-row-sub-x{display:none!important}}
+/* The session state used to be hidden on a phone, so the tile said "12 left"
+   and the list row said nothing at all. Both views now show it; the line wraps
+   instead of dropping the field. */
+@media (max-width:480px){.ap .ap-row-sub-x{display:inline!important}}
 /* on a phone the timing joins the sheet instead of wrapping the row to a second line */
-@media (max-width:480px){.ap .ap-row-sub-t{display:none!important}}
+/* The training time was hidden on a phone too, so the tile showed the timing
+   and the list row showed only the days. Both views show it now. */
+@media (max-width:480px){.ap .ap-row-sub-t{display:inline!important}}
 
 /* ---------- sheet on a desktop: two columns, PROFILE and CONTACT beside each other, PACKAGE across ---------- */
 @media (min-width:900px){
