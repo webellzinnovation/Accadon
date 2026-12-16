@@ -51,69 +51,40 @@ for(const f of css){
  if(hits)add('hardcoded-colour',f,`${hits} literal colour${hits>1?'s':''}`);
 }
 /* The ratchet. tests/design-rules.baseline.json holds the violations that existed
-   when the check was wired into the build. The build fails only on violations that
-   are NOT in it, so a converted page cannot drift back and nothing new can be added,
-   while the known debt stays visible. The baseline only shrinks: a fixed violation
-   shows up as stale and must be removed in the same commit. Adding to it is a
-   review stop, not a fix. Regenerate deliberately with: node tests/design-rules.mjs --update-baseline */
+   when the check was wired into the build, keyed rule + file with a count. The build
+   fails only on violations NOT in it, so a converted page cannot drift back and
+   nothing new can be added, while the known debt stays visible. The baseline only
+   ever shrinks: a fixed violation shows up as stale and must be removed in the same
+   commit. Adding to it is a review stop. Regenerate deliberately with
+   node tests/design-rules.mjs --update-baseline */
 import {existsSync,writeFileSync} from 'node:fs';
 const BASELINE='tests/design-rules.baseline.json';
-const counts={};
-for(const [rule,list] of Object.entries(out))for(const d of list){const k=rule+'|'+d;counts[k]=(counts[k]||0)+1}
+const tally={},samples={};
+for(const [rule,list] of Object.entries(out))for(const d of list){
+ const cut=d.indexOf(': ');const file=cut>0?d.slice(0,cut):d;const key=rule+'|'+file;
+ const m=d.match(/(\d+) literal colou?rs?$/);const n=m?Number(m[1]):1;
+ tally[key]=(tally[key]||0)+n;(samples[key]??=[]).push(d);
+}
+const total=Object.values(tally).reduce((a,b)=>a+b,0);
 if(process.argv.includes('--update-baseline')){
- const sorted=Object.fromEntries(Object.keys(counts).sort().map(k=>[k,counts[k]]));
+ const sorted=Object.fromEntries(Object.keys(tally).sort().map(k=>[k,tally[k]]));
  writeFileSync(BASELINE,JSON.stringify(sorted,null,1)+'\n');
- console.log(`baseline written: ${Object.keys(sorted).length} entries, ${Object.values(sorted).reduce((a,b)=>a+b,0)} violations → ${BASELINE}`);
+ console.log(`baseline written: ${Object.keys(sorted).length} entries, ${total} violations → ${BASELINE}`);
  process.exit(0);
 }
 const base=existsSync(BASELINE)?JSON.parse(read(BASELINE)):{};
 const fresh=[],stale=[];
-for(const [k,n] of Object.entries(counts)){
- const have=base[k]||0;
- if(n>have)fresh.push({k,n:n-have});
-}
-for(const [k,n] of Object.entries(base)){
- if((counts[k]||0)<n)stale.push({k,n:n-(counts[k]||0)});
-}
-const total=Object.values(counts).reduce((a,b)=>a+b,0);
+for(const [k,n] of Object.entries(tally)){const have=base[k]||0;if(n>have)fresh.push({k,extra:n-have,what:samples[k].slice(0,4)})}
+for(const [k,n] of Object.entries(base)){if((tally[k]||0)<n)stale.push({k,fixed:n-(tally[k]||0)})}
 console.log(`\n${total} violation(s) on disk, ${Object.values(base).reduce((a,b)=>a+b,0)} in the baseline.`);
 if(stale.length){
- console.log(`\n${stale.length} baseline entr${stale.length===1?'y is':'ies are'} no longer present — remove ${stale.length===1?'it':'them'} from ${BASELINE} in this commit:`);
- stale.slice(0,8).forEach(s=>console.log('  fixed: '+s.k));
+ console.log(`\n${stale.length} baseline entr${stale.length===1?'y':'ies'} shrank — lower or remove in this commit:`);
+ stale.slice(0,8).forEach(s=>console.log(`  fixed: ${s.k} (${s.fixed})`));
 }
 if(fresh.length){
  console.log(`\n${fresh.length} NEW violation(s) — the build fails on these:`);
- fresh.forEach(f=>console.log('  new: '+f.k+(f.n>1?' ×'+f.n:'')));
+ fresh.forEach(f=>{console.log(`  new: ${f.k} (+${f.extra})`);f.what.forEach(w=>console.log('       '+w))});
  process.exit(1);
 }
 console.log('\nno new violations.');
 process.exit(0);
-
-// 5. A converted surface cannot use an old class. The list in src/design/surfaces.ts
-//    is the single source: a component whose every surface says kit is enforced.
-const surfacesSrc=read('src/design/surfaces.ts');
-const entries=[...surfacesSrc.matchAll(/\{id:'([^']+)',component:'([^']+)',design:'(kit|legacy)'/g)]
- .map(m=>({id:m[1],component:m[2],design:m[3]}));
-const byComponent=new Map();
-for(const e of entries)byComponent.set(e.component,[...(byComponent.get(e.component)||[]),e.design]);
-const converted=[...byComponent].filter(([,d])=>d.length&&d.every(x=>x==='kit')).map(([c])=>c);
-const KIT_CSS=['src/design-system.css','src/kit-workspace.css','src/kit-v2.css','src/academy-dashboard.css','src/academy-dashboard-v2.css','src/kit-motion.css','src/shell-topbar.css','src/roam-theme.css','src/kit-tokens.css'];
-const LEGACY_CSS_FILES=['src/styles.css','src/app-theme.css','src/glass-theme.css','src/dark-theme.css','src/overview-concept.css','src/concept-dashboard.css'];
-const classesIn=f=>new Set([...read(f).matchAll(/\.([a-z][a-z0-9-]{3,})/g)].map(m=>m[1]));
-const kitClasses=new Set(KIT_CSS.flatMap(f=>[...classesIn(f)]));
-const legacyClasses=new Set(LEGACY_CSS_FILES.flatMap(f=>[...classesIn(f)]));
-for(const f of converted){
- const used=new Set([...read(f).matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)]
-  .flatMap(m=>(m[1]||m[2]||'').split(/\s+/)).filter(Boolean));
- for(const c of used){
-  if(legacyClasses.has(c)&&!kitClasses.has(c))add('old-class-on-converted-surface',f,c);
- }
-}
-// 6. No colour outside the ten, on a converted surface's own inline colours.
-const tokens=read('src/kit-tokens.css');
-const ten=new Set([...tokens.matchAll(/#[0-9a-fA-F]{3,8}/g)].map(m=>m[0].toLowerCase()));
-for(const f of converted){
- for(const m of read(f).matchAll(/(?:color|background|border(?:Top|Bottom|Left|Right)?)[=:]\s*['"]?(#[0-9a-fA-F]{3,8})/g)){
-  if(!ten.has(m[1].toLowerCase()))add('off-palette-colour',f,m[1]);
- }
-}

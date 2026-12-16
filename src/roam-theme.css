@@ -1567,17 +1567,17 @@ html{background:var(--ur-ivory)!important}
    class names still used inside converted pages. Rather than allowlist them in the
    design check, they exist here on the kit: one secondary action, one honest error
    line, one muted line, one action row. */
-.live-secondary,.ap-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #111111;border-radius:var(--rm-r);background:transparent;color:#111111;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}
+.live-secondary,.ap-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:transparent;color:var(--ink-strong);font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}
 .live-secondary:disabled{opacity:.55;cursor:wait}
-.live-error{display:block;padding:12px 14px;border:1px solid #111111;border-radius:var(--rm-r);background:#fff;color:#111111;font-size:14px;line-height:1.5;margin:16px 0}
-.live-muted{color:#111111;opacity:.72;font-size:14px;line-height:1.6}
+.live-error{display:block;padding:12px 14px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:var(--action-ink);color:var(--ink-strong);font-size:14px;line-height:1.5;margin:16px 0}
+.live-muted{color:var(--ink-strong);opacity:.72;font-size:14px;line-height:1.6}
 .live-form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
 /* the chip was carrying a lavender token, which is the leak that showed up in the
    plan dialog: chips are ink on paper with a hairline, and the one accent is lime */
-.ui-chip,.ui-chip.green,.ui-chip.amber,.ui-chip.red{background:transparent;border:1px solid #111111;color:#111111;border-radius:var(--rm-r-chip)}
-.ui-chip.green{border-color:#111111;box-shadow:inset 0 -3px 0 var(--rm-lime)}
-.ui-chip.amber{box-shadow:inset 0 -3px 0 #111111}
-.ui-chip.red{box-shadow:inset 0 -3px 0 #111111;text-decoration:underline}
+.ui-chip,.ui-chip.green,.ui-chip.amber,.ui-chip.red{background:transparent;border:1px solid var(--ink-strong);color:var(--ink-strong);border-radius:var(--rm-r-chip)}
+.ui-chip.green{border-color:var(--ink-strong);box-shadow:inset 0 -3px 0 var(--rm-lime)}
+.ui-chip.amber{box-shadow:inset 0 -3px 0 var(--ink-strong)}
+.ui-chip.red{box-shadow:inset 0 -3px 0 var(--ink-strong);text-decoration:underline}
 
 /* ---------- the shell's own layout, on the kit ----------
    .live-shell carried the two-column grid and it is an old rule, so the moment a
@@ -1585,3 +1585,13 @@ html{background:var(--ur-ivory)!important}
 .tb-shell.app-shell{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:80vh}
 @media(max-width:900px){.tb-shell.app-shell{grid-template-columns:185px minmax(0,1fr)}}
 @media(max-width:650px){.tb-shell.app-shell{display:block}}
+
+/* ---------- fallout the scoping exposed, on the kit ----------
+   These two were only ever styled by old rules, so they lost their skin the moment
+   a surface was marked kit: the skip link went from hidden to visible blue text, and
+   the console scope note lost its card. Same behaviour, kit tokens. */
+.skip-link{position:fixed;left:20px;top:-80px;clip-path:inset(50%);background:var(--ink-strong);color:var(--action-ink);padding:12px 16px;z-index:99;border-radius:var(--rm-r);font-size:14px}
+.skip-link:focus{top:12px;clip-path:none}
+.live-stage-note{display:block;padding:16px 18px;border:1px solid var(--ink-strong);border-radius:var(--rm-r);background:transparent;margin:24px 0;font-size:14px;line-height:1.6}
+.live-stage-note b{display:block;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.live-stage-note p{margin:0;color:var(--ink-strong)}

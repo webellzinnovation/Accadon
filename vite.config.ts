@@ -10,8 +10,32 @@ import path from 'node:path';
    NODE_ENV is production. Nothing about this is readable or settable from the
    browser. */
 const demo = process.env.ACCADON_TEST_SIGNIN === '1';
+/* The old stylesheets are scoped to the surfaces still on the old design, at build
+   time: every selector in them is prefixed with html[data-design="legacy"]. Output is
+   plain CSS, so no browser feature is needed. html, body, *, :root, keyframe stops and
+   @-rule preludes stay global. The file gate uses the rule's own source, and every
+   transformed file is named once on the console so a silent no-op cannot pass. */
+const LEGACY_CSS=/\/src\/(styles|app-theme|glass-theme|dark-theme|overview-concept|concept-dashboard)\.css$/;
+const seen=new Set<string>();
+const legacyScope={postcssPlugin:'accadon-legacy-scope',Once(root:any){
+ const file=String(root.source?.input?.file||'');
+ if(!LEGACY_CSS.test(file))return;
+ let n=0;
+ root.walkRules((rule:any)=>{
+  const parent=rule.parent;
+  if(parent&&parent.type==='atrule'&&/keyframes/i.test(String(parent.name)))return;
+  rule.selectors=rule.selectors.map((sel:string)=>{
+   const t=sel.trim();
+   if(/^(html|body|\*|:root|from|to|\d+%)/i.test(t))return sel;
+   n++;return 'html[data-design="legacy"] '+sel;
+  });
+ });
+ if(!seen.has(file)){seen.add(file);console.log(`[legacy-scope] ${file.replace(process.cwd()+'/','')}: ${n} selectors scoped`)}
+}};
+
 export default defineConfig({
  plugins: [react()],
+ css:{postcss:{plugins:[legacyScope]}},
  resolve: { alias: { '#demo-logins': path.resolve(__dirname, demo ? 'src/DemoLogins.tsx' : 'src/DemoLoginsOff.tsx') } },
  server: { proxy: { '/api': 'http://127.0.0.1:3001' } }
 });
