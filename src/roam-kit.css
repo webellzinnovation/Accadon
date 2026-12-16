@@ -535,28 +535,6 @@ html[data-design="kit"] .tb-account-id small{font-size:12px;color:var(--roam-sof
    furniture collapsed: the figure band became three full-width stacked cards and
    the card actions became a column of buttons. The layout lives here now, once,
    for every role's pages. */
-html[data-design="kit"] .live-metrics{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- margin:0 0 var(--rk-s6);border:1px solid var(--rk-ink);border-radius:var(--rk-r);
- background:var(--rk-card);overflow:hidden}
-html[data-design="kit"] .live-metrics article{
- display:grid;gap:var(--rk-s2);align-content:start;padding:var(--rk-s4) var(--rk-s5);
- background:transparent;border:0;border-right:1px solid var(--rk-hair);border-radius:0;box-shadow:none}
-html[data-design="kit"] .live-metrics article:last-child{border-right:0}
-html[data-design="kit"] .live-metrics small{
- font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rk-soft)}
-html[data-design="kit"] .live-metrics strong{
- margin:0;font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em;
- color:var(--rk-ink);font-variant-numeric:tabular-nums}
-html[data-design="kit"] .live-metrics strong.is-text{font-family:var(--rk-cond);font-size:24px;letter-spacing:0}
-html[data-design="kit"] .live-metrics span{font-size:12px;line-height:1.45;color:var(--rk-soft);max-width:34ch}
-@media(max-width:760px){
- html[data-design="kit"] .live-metrics{grid-template-columns:1fr 1fr}
- html[data-design="kit"] .live-metrics article{padding:var(--rk-s3) var(--rk-s4);border-bottom:1px solid var(--rk-hair)}
- html[data-design="kit"] .live-metrics article:nth-child(2n){border-right:0}
- html[data-design="kit"] .live-metrics article:nth-last-child(-n+2){border-bottom:0}
- html[data-design="kit"] .live-metrics strong{font-size:28px}
-}
 /* one heading row: the title on the left, the one action on the right */
 html[data-design="kit"] .live-list-heading{
  display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s4);margin:var(--rk-s6) 0 var(--rk-s4);flex-wrap:wrap}
@@ -595,20 +573,34 @@ html[data-design="kit"] .live-empty p{margin:0;font-size:14px;color:var(--rk-sof
  html[data-design="kit"] .tb-brand{flex:0 0 auto;min-width:0}
  html[data-design="kit"] .tb-brand .accadon-brand{font-size:20px}
 }
-/* the figure band the console and the academy pages share: however many figures
-   there are, they fill the row and share it, never leave an empty fifth cell */
-html[data-design="kit"] .ap-figures{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;
- border:1px solid var(--rk-ink);border-radius:var(--rk-r);background:var(--rk-card);overflow:hidden;margin:0 0 var(--rk-s5)}
-html[data-design="kit"] .ap-figures article{background:transparent;border:0;border-right:1px solid var(--rk-hair);border-radius:0;box-shadow:none;padding:var(--rk-s4) var(--rk-s5);gap:var(--rk-s2)}
-html[data-design="kit"] .ap-figures article:last-child{border-right:0}
-html[data-design="kit"] .ap-figures small{font-family:var(--rk-label);font-size:12px;letter-spacing:.1em;color:var(--rk-soft)}
-html[data-design="kit"] .ap-figures article strong{font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em}
-html[data-design="kit"] .ap-figures article span{font-size:12px;line-height:1.45;color:var(--rk-soft)}
+/* figure cards: the design page's card, one recipe for every dashboard strip in
+   the app. Mono label, display numeral, one line of plain fact under it, and one
+   accent shape clipped into the top-right corner. */
+html[data-design="kit"] :is(.live-metrics,.ap-figures){
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--rk-s4);
+ margin:0 0 var(--rk-s6);border:0;background:none;overflow:visible}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article{
+ position:relative;overflow:hidden;display:flex;flex-direction:column;gap:var(--rk-s1);
+ margin:0;padding:var(--rk-s5);background:var(--rk-card);border:0;
+ border-radius:var(--ur-r-card);box-shadow:var(--ur-shadow-soft)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article::after{
+ content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;
+ border-radius:var(--ur-r-btn);background:var(--ur-cobalt);pointer-events:none}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(2)::after{background:var(--ur-mint)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(3)::after{background:var(--ur-cyan)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(4)::after{background:var(--ur-yellow)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures) small{
+ font-family:var(--rk-mono);font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures) strong{
+ margin:0;font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em;
+ color:var(--rk-ink);font-variant-numeric:tabular-nums}
+html[data-design="kit"] .live-metrics strong.is-text{font-size:24px;letter-spacing:0}
+html[data-design="kit"] :is(.live-metrics,.ap-figures) span{
+ font-family:var(--rk-mono);font-size:12px;line-height:1.35;color:var(--rk-soft);max-width:34ch}
 @media(max-width:760px){
- html[data-design="kit"] .ap-figures{grid-template-columns:1fr 1fr}
- html[data-design="kit"] .ap-figures article{padding:var(--rk-s3) var(--rk-s4);border-bottom:1px solid var(--rk-hair)}
- html[data-design="kit"] .ap-figures article:nth-child(2n){border-right:0}
- html[data-design="kit"] .ap-figures article strong{font-size:26px}
+ html[data-design="kit"] :is(.live-metrics,.ap-figures){grid-template-columns:1fr 1fr;gap:var(--rk-s3)}
+ html[data-design="kit"] :is(.live-metrics,.ap-figures)>article{padding:var(--rk-s4)}
+ html[data-design="kit"] :is(.live-metrics,.ap-figures) strong{font-size:26px}
 }
 
 /* ---------- the dashboard panel ----------
@@ -670,3 +662,11 @@ html[data-design="kit"] .ap-tile-meta,html[data-design="kit"] .ap-tile-line,html
 html[data-design="kit"] .ap-tile-pack{flex-wrap:wrap;gap:2px 10px;justify-content:flex-start}
 html[data-design="kit"] .ap-tile-pack span:first-child{flex:1 1 auto;min-width:0}
 @media(max-width:520px){html[data-design="kit"] .ap-tiles{grid-template-columns:1fr}}
+
+/* a panel is as tall as the rows in it: three panels side by side used to stretch
+   to the tallest one, which left a screen of empty card under a single row */
+html[data-design="kit"] .rk-dash{align-items:start}
+/* the floating dock is fixed, so the page has to end above it */
+@media(max-width:760px){html[data-design="kit"] .tb-main{padding-bottom:96px}}
+/* the day and time line is content, so it wraps instead of ending in an ellipsis */
+html[data-design="kit"] .ap-tile-line>span,html[data-design="kit"] .ap-tile-pack b{overflow:visible;white-space:normal;text-overflow:clip}

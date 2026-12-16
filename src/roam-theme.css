@@ -84,7 +84,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .ap-toggle button[aria-pressed=true]{background:var(--rm-card);border:2px solid var(--rm-ink);color:var(--rm-ink)}
 
 /* ---------- cards: white, big radius, soft shadow, no border ---------- */
-.dx-card,.dx-accordion,.dx-week,.dx-chips,.dx-stats article,.dx-col article,.ap-panel,.ap-sync,.ap-tile,.ap-sheet,.ap-figures article,.ap-list-row{
+.dx-card,.dx-accordion,.dx-week,.dx-chips,.dx-stats article,.dx-col article,.ap-panel,.ap-sync,.ap-tile,.ap-sheet,.ap-list-row{
  background:var(--rm-card);border:0;border-radius:var(--rm-radius);box-shadow:var(--rm-shadow-soft);
 }
 .dx-profile,.dx-navy{border:0;border-radius:var(--rm-radius);box-shadow:var(--rm-shadow)}
@@ -211,7 +211,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 .dx-card header,.dx-week header{margin-bottom:var(--rm-s4)}
 .dx-big{margin:0 0 var(--rm-s4)}
 .dx-bars{margin-top:var(--rm-s4)}
-.ap-sync,.ap-figures,.ap-panel{margin-top:var(--rm-s2)}
+.ap-sync,.ap-panel{margin-top:var(--rm-s2)}
 .dx-navy header,.dx-card header{align-items:center;gap:var(--rm-s3)}
 .dx-navy ul{margin:var(--rm-s3) 0 0;padding:0;display:flex;flex-direction:column;gap:var(--rm-s3)}
 .dx-acc-row button{padding:var(--rm-s3) 0}
@@ -294,7 +294,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
    stay circles: avatars, round icon buttons, the lime centre button. */
 .app-dialog,.ap-sheet,.kit-select-menu,.ap-filters-toggle,.ap-export-head{border-radius:var(--rm-r)}
 .tb-more-menu,.tb-account-menu,.tb-drawer{border-radius:var(--rm-r)}
-.ap-tile,.ap-panel,.ap-sync,.dx-card,.dx-profile,.dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.dx-event,.ap-figures article,.ap-list-row{border-radius:var(--rm-r)}
+.ap-tile,.ap-panel,.ap-sync,.dx-card,.dx-profile,.dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.dx-event,.ap-list-row{border-radius:var(--rm-r)}
 .button.primary,.workspace-primary,.live-secondary,.ap-mini,.ap-days button,.ap-toggle button,.rm-dock{border-radius:var(--rm-r)}
 .tb-shell input,.tb-shell select,.tb-shell textarea,.ap input,.ap select{border-radius:var(--rm-r)}
 .ui-chip,.dx-pill,.ap-count,.ap-paid,.ap-unpaid,.ap-neutral,.dx-delta,.dx-event-count{border-radius:var(--rm-r)}
@@ -473,7 +473,6 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
 @media (min-width:431px) and (max-width:900px){
  .ap .ap-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s3)!important}
  .ap .ap-actions>*{width:100%!important}
- .ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .ap .ap-renewal>span{white-space:normal!important}
 }
 
@@ -486,10 +485,6 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
 .button:not(.primary),.live-secondary,.ap-mini,.ap-toggle button,.ap-days button,
 .ap-row-actions .live-secondary{
  background:var(--rm-fill)!important;color:var(--rm-ink)!important;border:0!important;box-shadow:none!important;
-}
-.ap .ap-figures article,.ap-figures article{
- background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
- box-shadow:var(--rm-shadow-soft)!important;
 }
 /* one accent: state chips are neutral pale, attention is an outline, lime stays for the action */
 .ap .ap-renewal>span,.ap .ap-paid,.ap .ap-neutral,.ap .ap-unpaid{
@@ -554,7 +549,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
 .rm-dock>button.rm-dock-centre,.rm-dock-centre,.app-dialog .app-circle-button{border-radius:var(--rm-r-mid)!important}
 .app-dialog :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:var(--rm-r-ctl)!important}
 /* mid blocks: 16 */
-.dx-stats article,.ap-figures article,.ap-sheet-facts>div{border-radius:var(--rm-r-mid)!important}
+.dx-stats article,.ap-sheet-facts>div{border-radius:var(--rm-r-mid)!important}
 
 /* ---------- even vertical rhythm on the players page ---------- */
 .ap{display:flex!important;flex-direction:column!important;gap:16px!important}
@@ -684,7 +679,7 @@ body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
 .ap .ap-icon-btn,.ap .ap-actions>*,.ap .ap-row-actions>*,.ap .ap-mini.is-fresh{
  border-radius:var(--ur-r-btn)!important;
 }
-.ap-tile,.ap-panel,.ap-sync,.ap-figures article,.ap-list-row,.ap-sheet,.dx-card,.dx-profile,
+.ap-tile,.ap-panel,.ap-sync,.ap-list-row,.ap-sheet,.dx-card,.dx-profile,
 .dx-accordion,.dx-week,.dx-navy,.dx-chips,.dx-stats article,.app-dialog{
  border-radius:var(--ur-r-card)!important;
 }
@@ -1159,36 +1154,6 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 .ap .ap-head p{margin:var(--ur-xs) 0 0!important;font-size:14px!important;line-height:1.35!important;color:#111111!important}
 
-/* ---------- figure cards: mono label, display numeral, one accent shape each ---------- */
-.ap .ap-figures{gap:var(--ur-lg)!important}
-.ap .ap-figures article{
- position:relative!important;overflow:hidden!important;
- background:var(--ur-white)!important;border:0!important;border-radius:var(--ur-r-card)!important;
- box-shadow:var(--ur-shadow-soft)!important;padding:var(--ur-lg)!important;gap:var(--ur-xs)!important;
-}
-.ap .ap-figures article small{
- font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.2!important;letter-spacing:.06em!important;
- text-transform:uppercase!important;color:#111111!important;font-weight:400!important;
-}
-.ap .ap-figures article strong{
- font-family:var(--ur-display)!important;font-size:32px!important;line-height:1!important;font-weight:800!important;
- letter-spacing:-.02em!important;color:var(--ur-black)!important;font-variant-numeric:tabular-nums!important;
-}
-.ap .ap-figures article span{
- font-family:var(--ur-mono)!important;font-size:12px!important;line-height:1.3!important;letter-spacing:.02em!important;
- color:#111111!important;margin-top:2px!important;
-}
-/* the accent enters the top-right corner and is clipped by the card */
-.ap .ap-figures article::after{
- content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;border-radius:50%;pointer-events:none;
- background:var(--ur-cobalt);
-}
-.ap .ap-figures article:nth-child(1)::after{background:var(--ur-cobalt)}
-.ap .ap-figures article:nth-child(2)::after{background:var(--ur-mint)}
-.ap .ap-figures article:nth-child(3)::after{background:var(--ur-cyan)}
-.ap .ap-figures article:nth-child(4)::after{background:var(--ur-yellow)}
-.ap .ap-figures article:nth-child(5)::after{background:var(--ur-cobalt)}
-.ap .ap-figures article:nth-child(5){grid-column:span 1}
 
 /* ---------- one card per group of rows, hairline between rows, no columns ---------- */
 .ap .ap-list>ul{padding:0 var(--ur-xl)!important}
@@ -1250,8 +1215,6 @@ dialog.app-dialog[data-scroll-end="more"]{
 }
 /* phone: every value stays on one line, at the size the narrow card can hold */
 @media (max-width:650px){
- .ap .ap-figures article strong{font-size:24px!important}
- .ap .ap-figures article span{font-size:12px!important}
  .ap .ap-row-end b{font-size:14px!important}
  .ap .ap-actions>*{white-space:nowrap!important}
  .ap .ap-row-sub{font-size:12px!important}
@@ -1264,21 +1227,14 @@ dialog.app-dialog[data-scroll-end="more"]{
 @media (max-width:650px){
  .ap .ap-row-state{display:none!important}
  .ap .ap-row-state-inline{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;margin-top:var(--ur-xs)!important}
- .ap .ap-figures article strong{font-size:20px!important}
 }
 @media (max-width:650px){
- .ap .ap-figures article{padding:var(--ur-md)!important}
- .ap .ap-figures article strong{font-size:18px!important}
  .ap .ap-row-name b{font-size:14px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
 /* the session card closes on one line: the paragraph and its control share the line */
 .ap .ap-acct-line{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#111111!important;display:block!important}
 .ap .ap-acct-line b{color:var(--ur-black)!important;font-weight:700!important;overflow-wrap:anywhere!important}
 .ap .ap-acct-line .ap-acct-signout{margin-left:var(--ur-md)!important;display:inline-flex!important;align-items:center!important;vertical-align:middle!important}
-/* five figure cards stay one consistent grid: no card stretches to fill a row */
-.ap .ap-figures article:nth-child(5){grid-column:auto!important}
-@media (max-width:899px){.ap .ap-figures{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media (max-width:650px){.ap .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .ap .ap-acct-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:var(--ur-lg)!important;flex-wrap:wrap!important}
 .ap .ap-acct-line>span{flex:1 1 220px!important;min-width:0!important}
 .ap .ap-acct-line .ap-acct-signout{margin-left:auto!important;flex:0 0 auto!important}
@@ -1443,7 +1399,9 @@ html{background:var(--ur-ivory)!important}
 .live-shell .eyebrow{font-family:var(--ur-mono)!important;color:var(--ur-black)!important;letter-spacing:.14em!important;background:none!important}
 .live-shell :is(h1,h2,h3,h4){color:var(--ur-black)!important}
 .live-shell :is(h1,h2) em{font-family:var(--ur-serif);font-style:italic;color:var(--ur-cobalt)}
-.live-shell :is(article,.live-record,.live-card,.live-stat,.tour-live-card,.live-empty,.live-form-card){
+/* every card in the workspace carries the ink edge, except the figure strips: a
+   figure card is the design page's white card with one accent shape, no border. */
+.live-shell :is(article,.live-record,.live-card,.live-stat,.tour-live-card,.live-empty,.live-form-card):not(.ap-figures>*,.live-metrics>*){
  border:2px solid var(--ur-black)!important;border-radius:var(--ur-rs-card-short)!important;
  box-shadow:var(--rm-shadow-soft)!important;background:var(--ur-white,#fff)!important
 }
@@ -1608,9 +1566,7 @@ html{background:var(--ur-ivory)!important}
       lime left on a list screen is the one primary action.
    3. scale carries the hierarchy: a figure is display-size and heavy, its label is
       small mono. */
-.ap-figures article,.ap-list-row,.live-form-card,.ap-acct-card{box-shadow:var(--rm-shadow-soft)!important}
-.ap-figures article strong{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em}
-.ap-figures article small{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ap-list-row,.live-form-card,.ap-acct-card{box-shadow:var(--rm-shadow-soft)!important}
 
 
 /* the console's plan, tournament and account lists use the same tile as every
