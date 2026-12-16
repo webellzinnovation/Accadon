@@ -2628,10 +2628,7 @@ button:active,.ds-trigger:active{transform:translateY(1px) scale(.985)}
 .ds-motion-card>.ds-pitch{width:100%;min-width:0}
 
 /* cards arrive as they come into view */
-@supports (animation-timeline: view()){
-  #cards .ap-figures article,#cards .ap-list-row,#cards .ap-tile{animation:ds-card-in linear both;animation-timeline:view();animation-range:entry 2% entry 55%}
-}
-@keyframes ds-card-in{from{opacity:.001;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   html{scroll-behavior:auto}
@@ -2693,12 +2690,72 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .ds-pop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .ds-pop-actions>*{text-transform:none!important;letter-spacing:0;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.ds-dock-plus{animation:none;box-shadow:0 8px 20px rgba(17,17,17,.28),0 0 18px 4px rgba(215,255,53,.40)}}
+
+/* ---------------- SCROLL ----------------
+   In-page jumps glide instead of teleporting (scroll-behavior on the root,
+   plus a scroll-margin so a block never lands flush under the top edge), and
+   blocks rise 14px and fade in as they come into view. The entry motion is a
+   scroll-driven animation where the browser has one; where it does not, no
+   animation applies at all and everything is simply visible. That is the rule
+   that matters: the resting state is the visible one, and the animation only
+   decorates the arrival. Nothing here changes layout: opacity and transform.
+   ----------------------------------------- */
+html{scroll-behavior:smooth}
+.ds-block{scroll-margin-top:24px}
+/* overflow:clip clips like hidden but does NOT create a scroll container, so the
+   view() timeline measures against the page and not against this wrapper */
+.ds-wrap{overflow-x:clip!important;overflow-y:visible!important}
+.ds-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.ds-toc a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--rm-line);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);font-size:12px;font-weight:600;text-decoration:none;text-transform:none;letter-spacing:0;transition:border-color 160ms var(--ds-ease),transform 140ms var(--ds-ease)}
+.ds-toc a:hover{border-color:var(--rm-ink);transform:translateY(-1px)}
+@keyframes ds-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@supports (animation-timeline: view()){
+  .ds-block-head,
+  .ds-demo>:not(.ds-dock-stage):not(.ds-pop-layer):not(.ds-create-sheet):not(.ds-create-scrim):not(.ds-toggle):not(.ds-flow){
+    animation:ds-enter linear both;animation-duration:auto;
+    animation-timeline:view();
+    animation-range:entry 0% entry 100%;
+  }
+  /* a slight stagger inside a group, so a row of cards arrives as a row */
+  .ds-demo>:nth-child(2){animation-range:entry 8% entry 100%}
+  .ds-demo>:nth-child(3){animation-range:entry 16% entry 100%}
+  .ds-demo>:nth-child(4){animation-range:entry 24% entry 100%}
+  #cards .ap-figures article,#cards .ap-list-row,#cards .ap-tile,
+  .ds-motion-card,.ds-swatches li,.ds-type li,.ds-table tbody tr{
+    animation:ds-enter linear both;animation-duration:auto;animation-timeline:view();animation-range:entry 0% entry 100%;
+  }
+  #cards .ap-figures article:nth-child(2),#cards .ap-list-row:nth-child(2),.ds-motion-card:nth-child(2),.ds-swatches li:nth-child(2),.ds-type li:nth-child(2),.ds-table tbody tr:nth-child(2){animation-range:entry 8% entry 100%}
+  #cards .ap-list-row:nth-child(3),.ds-motion-card:nth-child(3),.ds-swatches li:nth-child(3),.ds-type li:nth-child(3),.ds-table tbody tr:nth-child(3){animation-range:entry 16% entry 100%}
+  .ds-swatches li:nth-child(4),.ds-type li:nth-child(4){animation-range:entry 24% entry 100%}
+  .ds-swatches li:nth-child(n+5),.ds-type li:nth-child(n+5){animation-range:entry 32% entry 100%}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto!important}
+  .ds-block-head,.ds-demo>*,#cards .ap-figures article,#cards .ap-list-row,#cards .ap-tile,.ds-motion-card,.ds-swatches li,.ds-type li,.ds-table tbody tr{animation:none!important;opacity:1!important;transform:none!important}
+}
 </style></head>
 <body class="tb-shell app-shell" style="display:block;background:var(--rm-page)">
 <main class="ds-wrap">
  <header class="ap-head"><div><div class="eyebrow">ACCADON / DESIGN</div><h1>The <em class="ap-em">design</em> page</h1>
   <p>Every rule the product follows, shown on the real components. This file stands alone: no server, no login, no external asset. Open it at any width.</p></div></header>
 
+ <nav class="ds-toc" aria-label="Contents">
+  <a href="#colour">Colour</a>
+  <a href="#type">Type</a>
+  <a href="#space">Space and radius</a>
+  <a href="#shadow">Shadow</a>
+  <a href="#buttons">Buttons</a>
+  <a href="#fields">Fields</a>
+  <a href="#cards">Cards and rows</a>
+  <a href="#table">Table</a>
+  <a href="#chips">Chips</a>
+  <a href="#empty">Empty</a>
+  <a href="#head">Page head</a>
+  <a href="#dock">Dock</a>
+  <a href="#popup">Popup</a>
+  <a href="#scroll">Scroll and motion</a>
+  <a href="#breakpoints">Breakpoints</a>
+ </nav>
  <section class="ds-block" id="colour"><header class="ds-block-head"><h2>Colour</h2><p class="ds-rule"><b>Rule:</b> Ten colours. Cream and ink carry the page; the accent appears once per screen, on the action.</p></header><div class="ds-demo"><ul class="ds-swatches"><li><span class="ds-swatch" style="background:var(--rm-page)"></span><span class="ds-swatch-name">Page paper</span><code>--rm-page</code><small>Every page sits on this. Never a card.</small></li><li><span class="ds-swatch" style="background:var(--rm-card)"></span><span class="ds-swatch-name">Card paper</span><code>--rm-card</code><small>Cards, tiles and sheets. Never the page.</small></li><li><span class="ds-swatch" style="background:var(--rm-ink)"></span><span class="ds-swatch-name">Ink</span><code>--rm-ink</code><small>All text, all borders, all icons.</small></li><li><span class="ds-swatch" style="background:var(--rm-ink-soft)"></span><span class="ds-swatch-name">Soft ink</span><code>--rm-ink-soft</code><small>Secondary lines only, never the only copy on a surface.</small></li><li><span class="ds-swatch" style="background:var(--rm-line)"></span><span class="ds-swatch-name">Hairline</span><code>--rm-line</code><small>Rules between rows and sections.</small></li><li><span class="ds-swatch" style="background:var(--rm-fill)"></span><span class="ds-swatch-name">Fill</span><code>--rm-fill</code><small>Quiet backgrounds: table head, disabled field.</small></li><li><span class="ds-swatch" style="background:var(--rm-blue)"></span><span class="ds-swatch-name">Cobalt</span><code>--rm-blue</code><small>One italic word in a headline. Nothing else.</small></li><li><span class="ds-swatch" style="background:var(--rm-lime)"></span><span class="ds-swatch-name">Lime</span><code>--rm-lime</code><small>The one action on a screen. Once.</small></li><li><span class="ds-swatch" style="background:var(--rm-lime-pale)"></span><span class="ds-swatch-name">Lime wash</span><code>--rm-lime-pale</code><small>A positive chip behind its word.</small></li><li><span class="ds-swatch" style="background:var(--rm-peach)"></span><span class="ds-swatch-name">Peach wash</span><code>--rm-peach</code><small>A negative chip behind its word.</small></li></ul></div></section>
  <section class="ds-block" id="type"><header class="ds-block-head"><h2>Type</h2><p class="ds-rule"><b>Rule:</b> Eight steps, nothing between them, nothing below 12. The page title is 34 at every width and breaks on word boundaries only.</p></header><div class="ds-demo"><ul class="ds-type"><li><span class="ds-type-sample" style="font-size:44px">Accadon</span><span class="ds-type-meta"><b>44</b> · Display · one per page at most, marketing only</span></li><li><span class="ds-type-sample" style="font-size:34px">Accadon</span><span class="ds-type-meta"><b>34</b> · Page title · every page head, at every width</span></li><li><span class="ds-type-sample" style="font-size:24px">Accadon</span><span class="ds-type-meta"><b>24</b> · Section · a block heading inside a page</span></li><li><span class="ds-type-sample" style="font-size:20px">Accadon</span><span class="ds-type-meta"><b>20</b> · Card title · a tile or row group title</span></li><li><span class="ds-type-sample" style="font-size:17px">Accadon</span><span class="ds-type-meta"><b>17</b> · Lead · the line under a page title</span></li><li><span class="ds-type-sample" style="font-size:15px">Accadon</span><span class="ds-type-meta"><b>15</b> · Body · long copy</span></li><li><span class="ds-type-sample" style="font-size:14px">Accadon</span><span class="ds-type-meta"><b>14</b> · UI · buttons, fields, rows</span></li><li><span class="ds-type-sample" style="font-size:12px">Accadon</span><span class="ds-type-meta"><b>12</b> · Label · mono caps labels and chips</span></li></ul></div></section>
  <section class="ds-block" id="space"><header class="ds-block-head"><h2>Space and radius</h2><p class="ds-rule"><b>Rule:</b> Spacing is only these steps. Radius follows the nested rule: an inner element is its container minus the gap.</p></header><div class="ds-demo"><div class="ds-space"><span style="width:4px" title="4px"></span><span style="width:8px" title="8px"></span><span style="width:12px" title="12px"></span><span style="width:16px" title="16px"></span><span style="width:24px" title="24px"></span><span style="width:32px" title="32px"></span><span style="width:40px" title="40px"></span><span style="width:48px" title="48px"></span><span style="width:64px" title="64px"></span></div><ul class="ds-radius"><li><span class="ds-radius-demo" style="border-radius:12px"></span><b>12</b> · chip, inner element</li><li><span class="ds-radius-demo" style="border-radius:14px"></span><b>14-16</b> · icon square</li><li><span class="ds-radius-demo" style="border-radius:18px"></span><b>18</b> · input</li><li><span class="ds-radius-demo" style="border-radius:20px"></span><b>20</b> · card (--rm-r)</li><li><span class="ds-radius-demo" style="border-radius:24px"></span><b>24-32</b> · card tall</li><li><span class="ds-radius-demo" style="border-radius:32px"></span><b>32-36</b> · sheet</li><li><span class="ds-radius-demo" style="border-radius:var(--rm-pill)"></span><b>pill</b> · buttons</li></ul></div></section>
