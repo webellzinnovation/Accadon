@@ -2942,6 +2942,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--ur-ivo
 .grp-mxbtn:focus-visible{outline:3px solid var(--ur-cobalt);outline-offset:2px}
 .grp-mxbtn svg{width:13px;height:13px;flex:none}
 @media (max-width:560px){.grp-head{gap:6px 10px;padding:11px 14px 10px}.grp-sub{order:3;flex:1 0 100%}.grp-mxbtn{order:2}}
+/* the academy league: a team row, not a player row - played, won, drawn, lost, points */
+.lg-head,.lg-row{display:grid;grid-template-columns:minmax(0,1fr) 34px 30px 30px 30px 54px;gap:6px;align-items:center}
+.lg-head{padding:10px 0 8px;border-bottom:1px solid var(--rm-line);font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.lg-head span:not(:first-child),.lg-row span:not(:first-child){text-align:right}
+.lg-row{padding:11px 0;border-bottom:1px solid var(--rm-line);font-family:var(--ur-mono);font-size:12px;color:var(--rm-ink)}
+.lg-row:last-child{border-bottom:0}
+.lg-name{font-family:var(--ur-sans);font-size:14px;font-weight:700;text-align:left!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-pts{font-weight:600}
+.lg-row.is-lead{background:var(--ur-lime);margin:0 -14px;padding:11px 14px;border-bottom:0}
+@media (max-width:400px){.lg-head,.lg-row{grid-template-columns:minmax(0,1fr) 26px 24px 24px 24px 42px;gap:4px}.lg-name{font-size:13px}}
+/* the fixture list is the draw's card at list size */
+.ds-match--sm{padding:10px 12px;gap:5px;border-radius:12px}
+.ds-match--sm .ds-match-row{font-size:13px}
+.ds-match--sm .ds-match-row b{font-size:13px}
+.ds-match--sm .ds-match-score{font-size:12px}
+.ds-match--sm .ds-match-note{font-size:10px;letter-spacing:.05em}
+.ds-match--sm .td-chip{font-size:8.5px;padding:2px 7px}
 /* the ties inside a group: the same match card as the draw, joined by one
    connector that means exactly one thing - the tie is played. Lit lime when it
    is, a grey hairline when it is not. A round robin has no tree to advance
@@ -3869,24 +3886,25 @@ html{scroll-behavior:smooth}
    
 
    <div class="ds-demo-label" style="margin-top:24px">League standings · the same table rules as students</div>
-   <div class="ds-table-card"><table class="ds-table"><colgroup><col class="ds-col-plan"><col class="ds-col-num"></colgroup><thead><tr><th scope="col">Academy</th><th scope="col" style="text-align:right">Points</th></tr></thead><tbody><tr><td><span class="ds-cell-name">Northgate</span></td><td class="ds-num">18</td></tr><tr><td><span class="ds-cell-name">Riverside</span></td><td class="ds-num">15</td></tr><tr><td><span class="ds-cell-name">St. Anne's</span></td><td class="ds-num">11</td></tr><tr><td><span class="ds-cell-name">Hillcrest</span></td><td class="ds-num">7</td></tr></tbody></table></div>
+      <section class="grp" aria-label="Academy league"><header class="grp-head"><h3 class="grp-title">Academies</h3><span class="grp-sub">inter-academy league · seven rounds · two points a win, one a draw</span></header><div class="lg-head"><span>Academy</span><span>P</span><span>W</span><span>D</span><span>L</span><span>Points</span></div><div class="lg-row is-lead"><span class="lg-name"><i class="ds-gs-rk">1</i>Northgate</span><span>7</span><span>6</span><span>0</span><span>1</span><span class="lg-pts">12</span></div><div class="lg-row"><span class="lg-name"><i class="ds-gs-rk">2</i>Riverside</span><span>7</span><span>5</span><span>0</span><span>2</span><span class="lg-pts">10</span></div><div class="lg-row"><span class="lg-name"><i class="ds-gs-rk">3</i>St. Anne's</span><span>7</span><span>3</span><span>2</span><span>2</span><span class="lg-pts">8</span></div><div class="lg-row"><span class="lg-name"><i class="ds-gs-rk">4</i>Hillcrest</span><span>7</span><span>2</span><span>1</span><span>4</span><span class="lg-pts">5</span></div></section>
    <ul class="ds-spec">
-    <li><b>Table</b><span>the card, the condensed head row, hairlines inside only</span></li>
-    <li><b>Number</b><span>right-aligned on tabular figures so the digits share an edge</span></li>
-    <li><b>Width</b><span>two columns breathe at 320; a third folds under the name</span></li>
+    <li><b>Row</b><span>an academy is a team, so the row carries played, won, drawn, lost and points, and nothing a player row carries</span></li>
+    <li><b>Leader</b><span>the top row is lit lime and bleeds to the card edge, exactly as a leader row does everywhere else</span></li>
+    <li><b>Points</b><span>two a win and one a draw, printed in the head line, so the row can be checked against itself and it agrees with the player groups</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">Fixture list · what feeds the draw</div>
    <div class="ds-demo-grid">
-    <a class="ds-fixture ds-fixture--link" href="#sc-qf1"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 09:00 · Court 1</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Riverside</span><span class="ds-fixture-score">14</span></div></div></a>
-    <a class="ds-fixture ds-fixture--link" href="#sc-qf3"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 10:30 · Court 2</span><span class="ds-st ds-st--done">Done</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Elmwood</span><span class="ds-fixture-score">21</span></div><div class="ds-fixture-team"><span>Kingsway</span><span class="ds-fixture-score">9</span></div></div></a>
-    <a class="ds-fixture ds-fixture--link" href="#sc-sf1"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 14:00 · Court 2</span><span class="ds-st ds-st--live">On court</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Northgate</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>Hillcrest</span><span class="ds-fixture-score">—</span></div></div></a>
-    <a class="ds-fixture ds-fixture--link" href="#sc-final"><div class="ds-fixture-top"><span class="ds-tnum">Sat 12 Jan · 16:30 · Court 1</span><span class="ds-st ds-st--open">Next</span></div><div class="ds-fixture-teams"><div class="ds-fixture-team"><span>Final</span><span class="ds-fixture-score">—</span></div><div class="ds-fixture-team"><span>TBC</span><span class="ds-fixture-score">—</span></div></div></a>
+    <a class="ds-match ds-match--link ds-match--sm is-done" href="#sc-qf1"><div class="ds-match-row is-win"><b>Northgate</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Riverside</b><span class="ds-match-score">14</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 09:00 · Court 1</span><span class="td-chip td-chip--done"><i></i>Done</span></p></a>
+    <a class="ds-match ds-match--link ds-match--sm is-done" href="#sc-qf3"><div class="ds-match-row is-win"><b>Elmwood</b><span class="ds-match-score">21</span></div><div class="ds-match-row"><b>Kingsway</b><span class="ds-match-score">9</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 10:30 · Court 2</span><span class="td-chip td-chip--done"><i></i>Done</span></p></a>
+    <a class="ds-match ds-match--link ds-match--sm is-live" href="#sc-sf1"><div class="ds-match-row"><b>Northgate</b><span class="ds-match-score">–</span></div><div class="ds-match-row"><b>Hillcrest</b><span class="ds-match-score">–</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 14:00 · Court 2</span><span class="td-chip td-chip--live"><i></i>On court</span></p></a>
+    <a class="ds-match ds-match--link ds-match--sm" href="#sc-final"><div class="ds-match-row"><b>Final</b><span class="ds-match-score">–</span></div><div class="ds-match-row"><b>TBC</b><span class="ds-match-score">–</span></div><p class="ds-match-note"><span class="ds-nl">Sat 12 Jan · 16:30 · Court 1</span><span class="td-chip td-chip--todo"><i></i>Next</span></p></a>
    </div>
    <ul class="ds-spec">
-    <li><b>Row</b><span>a card per fixture: mono day, time and court, the status chip, two team lines with the score on the right</span></li>
+    <li><b>Card</b><span>the draw's own card at list size: two stacked rows, the score right, the footer band with the date, the court and the status chip</span></li>
     <li><b>Score</b><span>mono, so 21 and 9 sit on the same edge</span></li>
     <li><b>Action</b><span>the whole card opens the fixture sheet, on the shared press scale</span></li>
+    <li><b>Size</b><span>smaller type and padding than a draw card, because this is a list and not the main event</span></li>
    </ul>
 
    <div class="ds-demo-label" style="margin-top:24px">Create a tournament · order, fields, confirmation</div>
