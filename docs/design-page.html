@@ -3033,29 +3033,45 @@ html{background:var(--ur-ivory)!important}
 .ds-sc-tbl tfoot td{padding-top:10px;border-bottom:0;border-top:1px solid rgba(215,255,53,.4);font-weight:600}
 .ds-sc-tbl td:last-child,.ds-sc-tbl th:last-child{font-family:var(--ur-cond-label);font-stretch:88%;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .ds-sc-tbl2{width:100%;border-collapse:collapse;table-layout:fixed}
-.ds-sc-tbl2 td{border-bottom:1px solid rgba(17,17,17,.12);padding:10px 0;vertical-align:middle;text-align:left}
+.ds-sc-tbl2 td{border-bottom:1px solid rgba(17,17,17,.12);padding:10px 0;vertical-align:top;text-align:left}
 .ds-sc-tbl2 tr:last-child td{border-bottom:0}
-.ds-sc-tbl2 td.tk{color:var(--ur-cobalt);font-family:var(--ur-mono);font-size:12px;line-height:1}
-.ds-sc-tbl2 td.nm{font-size:15px;font-weight:700;color:var(--rm-ink);padding-left:8px;white-space:nowrap}
-.ds-sc-tbl2 td.nm .ds-loc2{display:block;white-space:normal;font-family:var(--ur-sans);font-size:12px;font-weight:400;color:rgba(17,17,17,.6);line-height:1.35;margin-top:1px}
+.ds-sc-tbl2 td.tk{color:var(--ur-cobalt);font-family:var(--ur-mono);font-size:12px;line-height:20px}
+.ds-sc-tbl2 td.nm{font-size:15px;font-weight:700;color:var(--rm-ink);padding-left:8px;min-width:0}
+.ds-sc-tbl2 td.nm .ds-nm2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px}
+.ds-sc-tbl2 td.nm .ds-loc2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--ur-sans);font-size:12px;font-weight:400;color:rgba(17,17,17,.6);line-height:16px}
 .ds-sc-tbl2 tr.is-win td.nm{font-weight:800}
 .ds-sc-tbl2 td.sd{font-family:var(--ur-mono);font-size:12px;color:rgba(17,17,17,.6)}
 .ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
 .ds-bracket{gap:40px}
 .ds-sc-tbl2 .ds-sd{font-family:var(--ur-mono);font-size:12px;font-weight:400;color:rgba(17,17,17,.6);margin-left:2px}
-.ds-sc-tbl2 td.n{font-family:var(--ur-mono);font-size:13px;font-weight:600;color:var(--rm-ink);text-align:right;font-variant-numeric:tabular-nums}
+.ds-sc-tbl2 td.n{font-family:var(--ur-mono);font-size:13px;font-weight:600;color:var(--rm-ink);text-align:right;font-variant-numeric:tabular-nums;line-height:20px;padding-top:12px}
 .ds-sc-tbl2 td.n.is-pending{color:var(--ur-cobalt)}
 @media (max-width:480px){
-  .ds-sc-tbl2{table-layout:auto}
+  .ds-sc-tbl2 col{width:24px!important}
+  .ds-sc-tbl2 col:first-child{width:16px!important}
+  .ds-sc-tbl2 col:nth-child(2){width:auto!important}
+  .ds-sc-tbl2 td.tk{line-height:18px}
   .ds-sc-tbl2 td.nm{font-size:13px;padding-left:6px}
-  .ds-sc-tbl2 td.nm .ds-loc2{font-size:11px}
-  .ds-sc-tbl2 td.n{font-size:12px;padding-left:6px;padding-right:2px}
+  .ds-sc-tbl2 td.nm .ds-nm2{line-height:18px}
+  .ds-sc-tbl2 td.nm .ds-loc2{font-size:11px;line-height:15px}
+  .ds-sc-tbl2 td.n{font-size:12px;padding-left:4px;padding-right:2px;line-height:18px;padding-top:11px}
   .ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
 .ds-bracket{gap:40px}
 .ds-sc-tbl2 .ds-sd{font-size:10px}
 }
 .ds-sc-foot{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--rm-ink-soft)}
+@media (max-width:360px){
+  .ds-sc-tbl2 col{width:16px!important}
+  .ds-sc-tbl2 col:first-child{width:12px!important}
+  .ds-sc-tbl2 col:nth-child(2){width:auto!important}
+  .ds-sc-tbl2 td.nm{font-size:12px;padding-left:5px;padding-right:3px}
+  .ds-sc-tbl2 td.nm .ds-nm2{line-height:18px}
+  .ds-sc-tbl2 td.nm .ds-loc2{font-size:10px;line-height:14px}
+  .ds-sc-tbl2 td.n{font-size:11px;padding-left:2px;padding-right:0;line-height:18px;padding-top:11px}
+}
+@media (min-width:700px){.ds-sc-sheet{max-width:640px}}
 @media (max-width:420px){.ds-sc-sheet{padding:16px;border-radius:32px}.ds-sc-title{font-size:20px}.ds-sc-card{padding:12px}.ds-sc-tbl{font-size:12px}}
+@media (max-width:340px){.ds-sc-card{padding:10px}}
 
 /* containment: every card is border-box and never wider than its column, and a
    grid item is allowed to shrink, so nothing crosses its parent's padding box */
@@ -3907,7 +3923,7 @@ html{scroll-behavior:smooth}
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 1 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 1 · court 1</span><span class="ds-sc-total">4&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr class="is-win"><td class="tk">✓</td><td class="nm">Aarav Menon <span class="ds-sd">(1)</span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td></tr><tr><td class="tk"></td><td class="nm">Dev Reddy <span class="ds-sd">(8)</span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">6</td><td class="n">8</td><td class="n">11</td><td class="n">7</td><td class="n">5</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 1 · court 1</span><span class="ds-sc-total">4&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr class="is-win"><td class="tk">✓</td><td class="nm"><span class="ds-nm2">Aarav Menon <span class="ds-sd">(1)</span></span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td></tr><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Dev Reddy <span class="ds-sd">(8)</span></span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">6</td><td class="n">8</td><td class="n">11</td><td class="n">7</td><td class="n">5</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
  </div>
  <div class="ds-sc-layer" id="sc-qf2" role="dialog" aria-label="Scorecard, Quarter-final 2">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
@@ -3917,7 +3933,7 @@ html{scroll-behavior:smooth}
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 09:40 · Court 2 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 2 · court 2</span><span class="ds-sc-total">2&ndash;4</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm">Riya Nair <span class="ds-sd">(4)</span><span class="ds-loc2">(Coastal TT Academy, Kochi, KL)</span></td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">8</td><td class="n">11</td><td class="n">9</td></tr><tr class="is-win"><td class="tk">✓</td><td class="nm">Meera Iyer <span class="ds-sd">(5)</span><span class="ds-loc2">(Chennai Blades TT Academy, Chennai, TN)</span></td><td class="n">13</td><td class="n">9</td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 2 · court 2</span><span class="ds-sc-total">2&ndash;4</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Riya Nair <span class="ds-sd">(4)</span></span><span class="ds-loc2">(Coastal TT Academy, Kochi, KL)</span></td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">8</td><td class="n">11</td><td class="n">9</td></tr><tr class="is-win"><td class="tk">✓</td><td class="nm"><span class="ds-nm2">Meera Iyer <span class="ds-sd">(5)</span></span><span class="ds-loc2">(Chennai Blades TT Academy, Chennai, TN)</span></td><td class="n">13</td><td class="n">9</td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
  </div>
  <div class="ds-sc-layer" id="sc-qf3" role="dialog" aria-label="Scorecard, Quarter-final 3">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
@@ -3927,7 +3943,7 @@ html{scroll-behavior:smooth}
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 3 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 3 · court 3</span><span class="ds-sc-total">5&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr class="is-win"><td class="tk">✓</td><td class="nm">Kabir Shah <span class="ds-sd">(3)</span><span class="ds-loc2">(Deccan TT Academy, Hyderabad, TS)</span></td><td class="n">11</td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td></tr><tr><td class="tk"></td><td class="nm">Ananya Rao <span class="ds-sd">(6)</span><span class="ds-loc2">(Cauvery TT Academy, Mysuru, KA)</span></td><td class="n">6</td><td class="n">4</td><td class="n">8</td><td class="n">11</td><td class="n">9</td><td class="n">7</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 3 · court 3</span><span class="ds-sc-total">5&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr class="is-win"><td class="tk">✓</td><td class="nm"><span class="ds-nm2">Kabir Shah <span class="ds-sd">(3)</span></span><span class="ds-loc2">(Deccan TT Academy, Hyderabad, TS)</span></td><td class="n">11</td><td class="n">11</td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td></tr><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Ananya Rao <span class="ds-sd">(6)</span></span><span class="ds-loc2">(Cauvery TT Academy, Mysuru, KA)</span></td><td class="n">6</td><td class="n">4</td><td class="n">8</td><td class="n">11</td><td class="n">9</td><td class="n">7</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
  </div>
  <div class="ds-sc-layer" id="sc-qf4" role="dialog" aria-label="Scorecard, Quarter-final 4">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
@@ -3937,7 +3953,7 @@ html{scroll-behavior:smooth}
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 10:30 · Court 1 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 4 · court 1</span><span class="ds-sc-total">3&ndash;4</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm">Ishan Verma <span class="ds-sd">(2)</span><span class="ds-loc2">(Coimbatore TT Academy, Coimbatore, TN)</span></td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td><td class="n">11</td><td class="n">8</td><td class="n">9</td></tr><tr class="is-win"><td class="tk">✓</td><td class="nm">Tara Pillai <span class="ds-sd">(7)</span><span class="ds-loc2">(Trivandrum TT Academy, Thiruvananthapuram, KL)</span></td><td class="n">9</td><td class="n">11</td><td class="n">8</td><td class="n">13</td><td class="n">7</td><td class="n">11</td><td class="n">11</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">quarter-final 4 · court 1</span><span class="ds-sc-total">3&ndash;4</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Ishan Verma <span class="ds-sd">(2)</span></span><span class="ds-loc2">(Coimbatore TT Academy, Coimbatore, TN)</span></td><td class="n">11</td><td class="n">9</td><td class="n">11</td><td class="n">11</td><td class="n">11</td><td class="n">8</td><td class="n">9</td></tr><tr class="is-win"><td class="tk">✓</td><td class="nm"><span class="ds-nm2">Tara Pillai <span class="ds-sd">(7)</span></span><span class="ds-loc2">(Trivandrum TT Academy, Thiruvananthapuram, KL)</span></td><td class="n">9</td><td class="n">11</td><td class="n">8</td><td class="n">13</td><td class="n">7</td><td class="n">11</td><td class="n">11</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
  </div>
  <div class="ds-sc-layer" id="sc-sf1" role="dialog" aria-label="Scorecard, Semi-final 1">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
@@ -3947,7 +3963,7 @@ html{scroll-behavior:smooth}
     <a class="ds-sc-close" href="#tournaments" aria-label="Close">&times;</a>
    </div>
    <p class="ds-sc-meta">Sat 12 Jan · 14:00 · Court 2 · best of seven</p>
-   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 1 · court 2</span><span class="ds-sc-total">3&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm">Aarav Menon <span class="ds-sd">(1)</span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">11</td><td class="n">11</td><td class="n">8</td><td class="n">11</td><td class="n is-pending">6</td></tr><tr><td class="tk"></td><td class="nm">Meera Iyer <span class="ds-sd">(5)</span><span class="ds-loc2">(Chennai Blades TT Academy, Chennai, TN)</span></td><td class="n">9</td><td class="n">7</td><td class="n">11</td><td class="n">9</td><td class="n is-pending">5</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
+   <div class="ds-sc-card"><div class="ds-sc-top"><span class="ds-sc-round">semi-final 1 · court 2</span><span class="ds-sc-total">3&ndash;1</span></div><table class="ds-sc-tbl2"><colgroup><col style="width:20px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup><tbody><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Aarav Menon <span class="ds-sd">(1)</span></span><span class="ds-loc2">(Elitespin TT Academy, Bangalore, KA)</span></td><td class="n">11</td><td class="n">11</td><td class="n">8</td><td class="n">11</td><td class="n is-pending">6</td></tr><tr><td class="tk"></td><td class="nm"><span class="ds-nm2">Meera Iyer <span class="ds-sd">(5)</span></span><span class="ds-loc2">(Chennai Blades TT Academy, Chennai, TN)</span></td><td class="n">9</td><td class="n">7</td><td class="n">11</td><td class="n">9</td><td class="n is-pending">5</td></tr></tbody></table></div><p class="ds-sc-foot">The sheet opens over the draw so the bracket stays behind it, and closes back to the round you came from.</p></div>
  </div>
  <div class="ds-sc-layer" id="sc-sf2" role="dialog" aria-label="Scorecard, Semi-final 2">
   <a class="ds-sc-scrim" href="#tournaments" aria-label="Close the scorecard"></a>
