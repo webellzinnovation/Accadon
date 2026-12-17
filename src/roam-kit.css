@@ -1310,3 +1310,7 @@ html[data-design="kit"] :is(.pub-panel,.pub-t-info,.pub-draw-shell){overflow:vis
    border and no background of its own, so its columns start where the design
    page's columns start */
 html[data-design="kit"] .pub-panel:has(.pub-draw-shell){padding:0;border:0;background:none}
+
+/* the active tab on a page that carries the thick rule is the lime pill, the
+   way the tournament page draws it; a later ink rule was winning here */
+html[data-design="kit"] .pub-bar .pub-t-tabs button[aria-selected=true]{background:var(--rk-lime);color:var(--rk-ink);border-color:var(--rk-lime)}

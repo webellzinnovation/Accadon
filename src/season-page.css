@@ -1,0 +1,14 @@
+/* Seasons: the active category tab is the lime pill, as the tournament page
+   draws it. The generic tab rules in the kit lose to a later ink rule here, so
+   this one names the row itself. */
+html[data-design="kit"] .pub-bar .tour-detail-tabs.pub-t-tabs button[aria-selected="true"]{
+ background:var(--rk-lime);color:var(--rk-ink);border-color:var(--rk-ink);
+}
+html[data-design="kit"] .pub-bar .tour-detail-tabs.pub-t-tabs button[aria-selected="false"]{
+ background:var(--rk-card);color:var(--rk-ink);border:1px solid var(--rk-ink);
+}
+/* roam-theme forces every tab inside .live-shell to ink with !important; the
+   tournament page's lime pill has to win inside the workspace too. */
+html[data-design="kit"] .live-shell .pub-bar .tour-detail-tabs.pub-t-tabs button[aria-selected="true"]{
+ background:var(--rk-lime)!important;color:var(--rk-ink)!important;border-color:var(--rk-ink)!important;
+}
