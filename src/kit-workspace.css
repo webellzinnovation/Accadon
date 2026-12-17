@@ -65,11 +65,10 @@
    tournaments page: a pale lavender base, a purple patch along the top edge that
    deepens to the right, a lighter one behind it, and a faint patch at the bottom.
    Cards, type and components keep their own surfaces; only the page ground moves. */
-.app-shell[data-scope="workspace"]{background:
-  radial-gradient(980px 430px at 100% 150px, rgba(198,168,255,.62), rgba(198,168,255,0) 66%),
-  radial-gradient(860px 360px at 26% 120px, rgba(224,209,255,.72), rgba(224,209,255,0) 68%),
-  radial-gradient(760px 300px at 78% 102%, rgba(230,220,255,.75), rgba(230,220,255,0) 70%),
-  #f7f2ff}
+.app-shell[data-scope="workspace"]{background-color:var(--wash-lavender);background-image:
+  radial-gradient(980px 430px at 100% 150px, var(--wash-purple-62), var(--wash-purple-62-0) 66%),
+  radial-gradient(860px 360px at 26% 120px, var(--wash-purple-soft-72), var(--wash-purple-soft-72-0) 68%),
+  radial-gradient(760px 300px at 78% 102%, var(--wash-purple-pale-75), var(--wash-purple-pale-75-0) 70%)}
 /* the content column was painting the ivory page token over the wash; in the
    workspace it lets the shell ground show through. */
 .app-shell[data-scope="workspace"] .app-content{background:transparent}

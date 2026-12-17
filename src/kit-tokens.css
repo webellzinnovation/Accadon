@@ -9,6 +9,13 @@
  /* Colour — content */
  --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
  --meter-track:#e9e5f6;--meter-track-2:#f7f4fe;
+ /* the signed-in dashboard ground: a pale lavender wash with purple patches,
+    taken from the production tournaments page. The stops carry their own alpha so
+    the gradient is the same everywhere, without a literal colour in the layout file. */
+ --wash-lavender:#f7f2ff;
+ --wash-purple-62:rgba(198,168,255,.62);--wash-purple-62-0:rgba(198,168,255,0);
+ --wash-purple-soft-72:rgba(224,209,255,.72);--wash-purple-soft-72-0:rgba(224,209,255,0);
+ --wash-purple-pale-75:rgba(230,220,255,.75);--wash-purple-pale-75-0:rgba(230,220,255,0);
  --ink-strong:#111111;--ink-body:#111111;--ink-muted:#9998A6;--ink-faint:#9998A6;
  /* Colour — action and accent */
  --action:#111111;--action-ink:#ffffff;--brand-orange:#111111;--lime:#D7FF35;--lime-ink:#111111;
