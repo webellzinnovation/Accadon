@@ -1149,9 +1149,4 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
     showing a void above it: on a phone the columns start at the top instead */
  .ds-bracket{align-items:start}
  .ds-bracket-col{align-content:start}
- /* the panel is a viewport on a phone: the board is taller than any screen, so
-    the box is capped and the board scrolls inside it instead of the panel
-    growing to a thousand pixels with white space under the final. */
- .br-panel{max-height:78vh;display:flex;flex-direction:column}
- .br-panel .ds-draw-scroll{max-height:calc(78vh - 26px);overflow-y:auto}
-}
+ }
