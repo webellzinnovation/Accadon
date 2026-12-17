@@ -747,3 +747,7 @@
  --draw-cyan:#8ee5f0;
  --draw-mask-opaque:#000;
 }
+
+/* The lockup's own ink. The wordmark was finalised with production's original
+   #302044, so it keeps that value instead of the kit's text ink. */
+:root{--rk-brand-ink:#302044}
