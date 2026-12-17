@@ -10,6 +10,7 @@
    - Tables step drives the 3D arena only; table count persistence is slice B. */
 
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Arena3D} from './arena3d';
 import {AppDateInput} from './AppDateInput';
 import type {SeriesRow} from './TournamentForm';
@@ -327,7 +328,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const animClass=step!==prevStepRef.current?(dirRef.current==='fwd'?' in-right':' in-left'):'';
  prevStepRef.current=step;
 
- return <div className="wzw">
+ return createPortal(<div className="wzw">
   <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onCancel();}}>
    <div className="dlg wzw-dlg" id="wzDlg" role="dialog" aria-modal="true" aria-label="Create tournament">
     <div className="dlg-head"><b>Create tournament</b><button type="button" className="dlg-close" aria-label="Close" onClick={onCancel}>✕</button></div>
@@ -551,5 +552,5 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
     </div>
    </div>
   </div>
- </div>;
+ </div>,document.body);
 }

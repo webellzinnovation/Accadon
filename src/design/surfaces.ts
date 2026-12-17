@@ -23,6 +23,7 @@ export const SURFACES:Surface[]=[
    pages inside it are already on the kit, so the surfaces stay legacy until the
    frame is converted. */
  {id:'workspace:tournaments',component:'src/LiveWorkspace.tsx',design:'kit'},
+ {id:'workspace:seasons',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:entries',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:batches',component:'src/LiveWorkspace.tsx',design:'kit'},
  {id:'workspace:players',component:'src/LiveWorkspace.tsx',design:'kit'},

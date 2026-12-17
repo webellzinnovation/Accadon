@@ -191,9 +191,9 @@
 .wzw .dlg-head{flex:none;padding:16px 18px 12px}
 .wzw .wiz{display:block;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 22px;padding-bottom:80px}
 .wzw .panel{display:contents}
-.wzw .prog{position:sticky;top:0;background:var(--rm-ink);padding:14px 0;margin-bottom:0;z-index:5}
+.wzw .prog{position:sticky;top:0;background:var(--rm-fill);padding:14px 0;margin-bottom:0;z-index:5}
 .wzw .stepline{margin-bottom:14px}
-.wzw .actions{position:sticky;bottom:0;background:var(--rm-ink);border-top:1px solid rgba(255,255,255,.09);padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));margin:18px -18px 0;z-index:5}
+.wzw .actions{position:sticky;bottom:0;background:var(--rm-fill);border-top:1px solid var(--rm-line);padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));margin:18px -18px 0;z-index:5}
 .wzw .stage{position:static;margin-top:18px}
 .wzw #arena3d{height:320px}
 .wzw .sports{grid-template-columns:1fr}
@@ -215,3 +215,25 @@
    so the global grid must not reach them. */
 .wzw .steps{display:block!important;grid-template-columns:none!important;gap:0!important;padding:6px!important;margin:-6px!important;position:relative;overflow:hidden}
 .wzw .step{position:static!important;display:block!important;width:auto;grid-column:auto}
+
+/* The kit's dialog rule: "dialogs and everyday cards stay solid white - never
+   glass". The wizard was ported from the earlier dark mock, so the surface is
+   lifted to the light kit here: ink on ivory, white fields, ink primary button. */
+.wzw{--dink:var(--rm-ink);--dmut:var(--rm-ink-soft);--dfaint:var(--rm-ink-soft);--glass:var(--rm-card);--glass-line:var(--rm-line);--line:var(--rm-line)}
+.wzw .overlay{background:color-mix(in srgb,var(--rm-ink) 32%,transparent)}
+.wzw .dlg{background:var(--rm-fill);border:1px solid var(--rm-line);color:var(--rm-ink);box-shadow:0 30px 80px color-mix(in srgb,var(--rm-ink) 18%,transparent),inset 0 1px 0 color-mix(in srgb,var(--rm-card) 70%,transparent)}
+.wzw .dlg-head b{color:var(--rm-ink)}
+.wzw .dlg-close{background:var(--rm-card);border-color:var(--rm-line);color:var(--rm-ink)}
+.wzw .prog .track{background:color-mix(in srgb,var(--rm-ink) 8%,transparent)}
+.wzw .prog .fill{background:var(--rm-ink);box-shadow:none}
+.wzw .prog .plabel{color:var(--rm-ink-soft)}
+.wzw .stepline b{color:var(--rm-ink)}
+.wzw .seclabel,.wzw .etype b,.wzw .sport b{color:var(--rm-ink)}
+.wzw .stephint,.wzw .etype small,.wzw .sport small,.wzw .chkrow{color:var(--rm-ink-soft)}
+.wzw .etype,.wzw .sport{background:var(--rm-card);border-color:var(--rm-line)}
+.wzw .etype.on,.wzw .sport.on{background:var(--rm-card);border-color:var(--rm-ink);box-shadow:0 0 0 1px var(--rm-ink)}
+.wzw .btn.sec{background:var(--rm-card);border-color:var(--rm-line);color:var(--rm-ink)}
+.wzw .btn.pri{background:var(--rm-ink);border-color:var(--rm-ink);color:var(--rm-card);box-shadow:none}
+#wzDlg input.fld,#wzDlg select.sel,#wzDlg textarea.fld{background:var(--rm-card)!important;border-color:var(--rm-line)!important;color:var(--rm-ink)!important}
+#wzDlg input.fld::placeholder{color:var(--rm-ink-soft)!important}
+.wzw .sport .badge{background:var(--rm-ink);color:var(--rm-card);border-color:var(--rm-ink)}
