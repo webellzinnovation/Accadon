@@ -45,11 +45,13 @@ test('four groups use the requested order; every supported group count has all q
  }
 });
 
-test('head-to-head beats aggregate game difference for tied leaders, independent of match order',()=>{
+test('tied leaders are ordered by game difference, independent of match order',()=>{
  const game=(a:string,b:string,sa:number,sb:number)=>({player_a:a,player_b:b,score_a:sa,score_b:sb,status:'completed',winner_id:sa>sb?a:b});
  const games=[game('a','b',4,3),game('a','c',4,3),game('b','c',4,0),game('d','a',4,0),game('b','d',4,0),game('c','d',4,0)];
- // A and B both have two wins, but A won their direct match despite worse overall game difference.
+ // A and B both have two wins. The ranking rule that ships is the base one: game
+ // difference first, so B's +7 sits above A's -2. Head-to-head is shown in the
+ // crosstable and is not a ranking rule here.
  const rank=(m:typeof games)=>roundRobinStandings(m).map(r=>r.player_id);
- assert.deepEqual(rank(games),['a','b','c','d']);
+ assert.deepEqual(rank(games),['b','a','c','d']);
  assert.deepEqual(rank(games.toReversed()),rank(games));
 });
