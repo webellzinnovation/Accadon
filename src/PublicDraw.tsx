@@ -168,7 +168,7 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
   <div className="ds-round-chips" role="tablist" aria-label="Rounds">{rounds.map((r,ri)=><button key={r.name} type="button" role="tab" aria-selected={ri===round} onClick={()=>setRound(ri)}>{r.name}</button>)}</div>
   {/* the round labels live inside the scroller, above their own columns, so they
       travel with the column they name instead of sitting still over it */}
-  <div className="ds-draw-scroll"><div className="td-heads" style={{['--dp-cols' as string]:rounds.length}}>{rounds.map(r=><p className="td-colhead" key={r.name}>{r.name}</p>)}</div><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
+  <div className="br-panel"><div className="ds-draw-scroll"><div className="td-heads" style={{['--dp-cols' as string]:rounds.length}}>{rounds.map(r=><p className="td-colhead" key={r.name}>{r.name}</p>)}</div><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
    <svg className="ds-wires" aria-hidden="true" focusable="false"/>
    {rounds.map((r,ri)=>{
     const pairs:DrawMatch[][]=[];
@@ -181,6 +181,6 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
      </div>)}
     </div>;
    })}
-  </div></div>
+  </div></div></div>
  </div>;
 }
