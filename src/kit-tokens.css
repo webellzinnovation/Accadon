@@ -726,6 +726,7 @@
 :root{
  --roam-paper:#f7f5ef;--roam-card:#ffffff;--roam-fill:#f1efe6;--roam-line:#e7e4d9;
  --roam-ink:#111111;--roam-soft:#6b675e;--roam-lime:#d7ff35;--roam-cobalt:#2f5bff;
+ --roam-orange:#b64c24; /* the orange fill in public/accadon-logo.svg */
  --roam-pink:#ffe3d3;--roam-danger:#b00020;--roam-chip-red:#ffd0d0;
  --roam-hair:rgba(17,17,17,.14);--roam-grid:rgba(153,152,166,.18);
  --roam-on-ink-soft:rgba(255,255,255,.72);--roam-placeholder:rgba(17,17,17,.38);

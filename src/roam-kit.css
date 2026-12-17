@@ -9,7 +9,7 @@
 :root{
  --rk-paper:var(--roam-paper);--rk-grid:var(--roam-grid);--rk-card:var(--roam-card);--rk-fill:var(--roam-fill);
  --rk-ink:var(--roam-ink);--rk-soft:var(--roam-soft);--rk-line:var(--roam-line);--rk-hair:var(--roam-hair);
- --rk-lime:var(--roam-lime);--rk-cobalt:var(--roam-cobalt);--rk-pink:var(--roam-pink);
+ --rk-lime:var(--roam-lime);--rk-cobalt:var(--roam-cobalt);--rk-pink:var(--roam-pink);--rk-orange:var(--roam-orange);
  --rk-danger:var(--roam-danger);--rk-chip-red:var(--roam-chip-red);
  --rk-r:20px;--rk-r-in:12px;--rk-r-pill:999px;
  --rk-cond:'ACC Display','Archivo Narrow','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
@@ -945,7 +945,7 @@ html[data-design="kit"] .pub-status{
  border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);
  font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-ink)}
 html[data-design="kit"] .pub-status.live{background:var(--rk-lime)}
-html[data-design="kit"] .pub-status.s{border-color:var(--rk-hair);color:var(--rk-soft)}
+html[data-design="kit"] .pub-status.s{border-color:var(--rk-ink);background:var(--rk-orange);color:var(--rk-card)}
 html[data-design="kit"] .pub-brand-logo{max-height:44px;width:auto;margin:0 0 var(--rk-s2)}
 html[data-design="kit"] .pub-hero h1{
  margin:0;font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.98;
@@ -1043,8 +1043,9 @@ html[data-design="kit"] .live-login .live-form-card .button.primary:hover{backgr
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(1)::after{background:var(--rk-lime)}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(2)::after{background:var(--rk-mint,var(--ur-mint))}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(3)::after{background:var(--rk-cyan,var(--ur-cyan))}
-html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(4)::after{background:var(--rk-yellow,var(--ur-yellow))}
-html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(5)::after{background:var(--rk-pink)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(4)::after{background:var(--rk-orange)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(5)::after{background:var(--rk-yellow,var(--ur-yellow))}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(6)::after{background:var(--rk-pink)}
 /* the row that needs a decision is the panel's one highlight */
 html[data-design="kit"] .rk-panel li.is-lead{background:var(--rk-lime);color:var(--rk-ink)}
 /* the panel's trailing count reads as the state it describes */
