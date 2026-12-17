@@ -151,7 +151,7 @@ const PubGroups=({view}:{view:PDrawData})=>{
   {groups.filter(g=>String(g.group)===mx).map(g=>{
    const ties=matches.filter(m=>(m.group_label||'')===String(g.group));
    const {names,cell}=matrixOf(g,ties);
-   return <dialog key={g.group} className="app-dialog grp-dlg" open aria-labelledby={`mx-${g.group}-t`}>
+   return <dialog key={g.group} className="app-dialog grp-dlg" ref={el=>{if(el&&!el.open)el.showModal()}} onClose={()=>setMx(null)} aria-labelledby={`mx-${g.group}-t`}>
     <div className="grp-dlg-in">
      <div className="grp-dlg-top"><div><p className="grp-dlg-kicker">Group {g.group}</p><h3 className="grp-dlg-title" id={`mx-${g.group}-t`}>Head to <em>head</em></h3></div>
       <button className="grp-dlg-x" type="button" onClick={()=>setMx(null)} aria-label="Close the matrix">×</button></div>
