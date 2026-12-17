@@ -1331,3 +1331,14 @@ html[data-design="kit"] .pub-panel:has(.pub-draw-shell){padding:0;border:0;backg
 /* the active tab on a page that carries the thick rule is the lime pill, the
    way the tournament page draws it; a later ink rule was winning here */
 html[data-design="kit"] .pub-bar .pub-t-tabs button[aria-selected=true]{background:var(--rk-lime);color:var(--rk-ink);border-color:var(--rk-lime)}
+
+/* the date field's calendar trigger: the legacy rule lives in a scoped sheet, so
+   under the kit it landed as a bare button with no size or colour. One recipe,
+   same 34px control the select triggers use. */
+html[data-design="kit"] .app-date-field{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+html[data-design="kit"] .app-date-field input{padding-right:44px}
+html[data-design="kit"] .app-date-field .app-date-open{
+ position:absolute;right:5px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+ padding:0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--rk-ink);cursor:pointer}
+html[data-design="kit"] .app-date-field .app-date-open:hover{border-color:var(--rk-hair);background:var(--rk-fill)}
+html[data-design="kit"] .app-date-field .app-date-open .kit-icon-art{width:18px;height:18px;flex:none}

@@ -221,7 +221,7 @@ export function PlayersPage(){
 /* ---------------- Assessments ---------------- */
 export function AssessmentsPage(){
  type Row={id:string;name:string;gender:string|null;rating:number|null;level:string;logs:number;last_assessed:string|null;next_focus:string;last_coach:string|null;unlocked:boolean};
- const [d,setD]=useState<{rows:Row[];totals:{logs:number;assessed:number;never:number;this_week:number}}|null>(null);
+ const [d,setD]=useState<{rows:Row[];totals:{logs:number;assessed:number;never:number;this_week:number};viewer?:{role?:string}}|null>(null);
  const [error,setError]=useState(''),[only,setOnly]=useState<'all'|'week'|'never'>('all'),[levels,setLevels]=useState(false),[assessFor,setAssessFor]=useState<Row|null>(null);
  const [asked,setAsked]=useState(false);
  const load=async()=>{try{setD(await api('/academy/assessments') as typeof d)}catch(e){setError((e as Error).message)}};
@@ -250,7 +250,7 @@ export function AssessmentsPage(){
       <span className={'ap-row-state-inline '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
      </div>
      <span className={'ap-row-state '+(r.unlocked?'ap-paid':'ap-neutral')}>{r.unlocked?'Reviews open':'Reviews at Intermediate'}</span>
-     <button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>
+     {['coach','assistant_coach'].includes(d?.viewer?.role??'')&&<button type="button" className="ap-icon-btn" aria-label={'Assess '+r.name} title="Record an assessment" onClick={()=>setAssessFor(r)}><KitIcon name="edit"/></button>}
     </li>)}</ul>
    </div>}
   <footer className="ap-foot"><span>{plural(d.totals.logs,'log')} · {d.totals.assessed} of {plural(d.rows.length,'player')} assessed</span><span>{d.totals.this_week} recorded in the last 7 days</span><button type="button" className="button primary" onClick={()=>setAssessFor(rows[0]||null)}>Daily assess</button></footer>
