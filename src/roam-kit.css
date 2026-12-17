@@ -79,7 +79,9 @@ html[data-design="kit"] .menu-toggle{display:none}
 }
 html[data-design="kit"] footer{display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s4);flex-wrap:wrap;padding:var(--rk-s6);border-top:1px solid var(--rk-ink);background:var(--rk-paper);color:var(--rk-soft)}
 html[data-design="kit"] footer .wordmark{display:inline-flex;align-items:center;text-decoration:none}
-html[data-design="kit"] footer p,html[data-design="kit"] footer span,html[data-design="kit"] footer a{font-family:var(--rk-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-soft);text-decoration:none}
+/* the footer's mono small-caps styling stops at the logo: the lockup keeps its own
+   face, case and tracking */
+html[data-design="kit"] footer p,html[data-design="kit"] footer span:not(.accadon-brand,.accadon-brand span),html[data-design="kit"] footer a{font-family:var(--rk-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-soft);text-decoration:none}
 html[data-design="kit"] footer div{display:flex;gap:var(--rk-s4)}
 /* ---------- buttons ---------- */
 html[data-design="kit"] .button.primary{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:var(--rk-r-pill);background:var(--rk-ink);color:var(--rk-card);font-family:var(--rk-label);font-size:15px;font-weight:700;letter-spacing:.01em;text-decoration:none;box-shadow:none}
@@ -477,8 +479,22 @@ html[data-design="kit"] .simple-page .eyebrow{font-family:var(--rk-mono);font-si
 html[data-design="kit"] .simple-page .form-panel{margin-top:var(--rk-s4)}
 @media (max-width:560px){html[data-design="kit"] .simple-page{padding:var(--rk-s6) var(--rk-s4)}html[data-design="kit"] .simple-page h1{font-size:34px}}
 /* ---------- the small shared bits every surface needs ---------- */
-html[data-design="kit"] .accadon-brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--rk-label);font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--rk-ink);line-height:1.2}
-html[data-design="kit"] .accadon-brand-mark{display:block;width:32px;height:32px;min-width:32px;object-fit:contain;aspect-ratio:1}
+/* The logo lockup is the artwork he approved on 12-07 and it is what production
+   still serves: the supplied mark at 40px, a 7px gap, and the lowercase wordmark
+   in its own face at 27px, tight tracking. The kit's label font is the app's text
+   face and never sets the wordmark, so this rule names the logo's stack outright
+   instead of inheriting the kit tokens. */
+html[data-design="kit"] .accadon-brand{
+ display:inline-flex;align-items:center;gap:7px;
+ font-family:Archivo,'Noto Sans',Arial,Helvetica,sans-serif;
+ font-size:27px;font-weight:700;letter-spacing:-1.2px;line-height:1.2;color:var(--rk-ink);
+ text-transform:none;font-variant-caps:normal}
+html[data-design="kit"] .accadon-brand>span:last-child{font:inherit;letter-spacing:inherit;color:inherit}
+html[data-design="kit"] .accadon-brand-mark{display:block;width:40px;height:40px;min-width:40px;object-fit:contain;aspect-ratio:1}
+@media(max-width:900px){
+ html[data-design="kit"] .accadon-brand{font-size:25px}
+ html[data-design="kit"] .accadon-brand-mark{width:35px;height:35px;min-width:35px}
+}
 html[data-design="kit"] .skip-link{position:fixed;left:12px;top:-90px;z-index:200;padding:10px 16px;background:var(--rk-ink);color:var(--rk-card);border-radius:8px;font-size:14px}
 html[data-design="kit"] .skip-link:focus{top:12px}
 html[data-design="kit"] .reveal{opacity:1}
@@ -578,6 +594,7 @@ html[data-design="kit"] .live-empty p{margin:0;font-size:14px;color:var(--rk-sof
  html[data-design="kit"] .tb-right :is(.tb-icon,[aria-label="Settings"]){display:none}
  html[data-design="kit"] .tb-brand{flex:0 0 auto;min-width:0}
  html[data-design="kit"] .tb-brand .accadon-brand{font-size:20px}
+ html[data-design="kit"] .tb-brand .accadon-brand-mark{width:28px;height:28px;min-width:28px}
 }
 /* figure cards: the design page's card, one recipe for every dashboard strip in
    the app. Mono label, display numeral, one line of plain fact under it, and one

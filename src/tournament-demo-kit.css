@@ -1,0 +1,69 @@
+/* Demo event routes reuse the public tournament hierarchy, the public draw and
+   the kit's controls. Nothing here re-draws a component: it only sets the page
+   furniture around them. */
+.tournaments-page .tour-card-action{text-decoration:none}
+.tournaments-page .tour-card-meta .demo-chip{font-family:var(--rk-mono);font-size:var(--text-label);letter-spacing:.05em;color:var(--rk-soft);margin-left:auto}
+.demo-event-page{--ur-cond:var(--rk-cond);--ur-cond-label:var(--rk-label)}
+.demo-event-content,.demo-upcoming{margin-top:var(--rk-s4);min-width:0}
+.demo-event-page .pub-bar{padding-bottom:0}
+.demo-view-tabs{margin:var(--rk-s3) 0 var(--rk-s5)}
+/* two tab rows on one page: the category row owns the lime, the view row under it
+   is ink so only one thing in the block is highlighted */
+.demo-event-page .tour-detail-tabs button[aria-selected=false]{border:1px solid var(--rk-ink);background:var(--rk-card);color:var(--rk-ink)}
+.demo-event-page .tour-detail-tabs button[aria-selected=true]{border:1px solid var(--rk-ink);background:var(--rk-lime);color:var(--rk-ink)}
+.demo-event-page .demo-view-tabs button[aria-selected=true]{background:var(--rk-ink);color:var(--rk-card);border-color:var(--rk-ink)}
+.demo-event-page .competition-section-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--rk-s2) var(--rk-s4);border-bottom:1px solid var(--rk-line);margin-bottom:var(--rk-s4);padding-bottom:var(--rk-s3)}
+.demo-event-page .competition-section-heading h3,.demo-event-page .competition-stage-title{font-family:var(--rk-cond);font-weight:800;text-transform:uppercase;line-height:1.1;color:var(--rk-ink)}
+.demo-event-page .competition-section-heading h3{font-size:24px;margin:0}
+.demo-event-page :is(.competition-section-heading p,.competition-section-heading>span,.competition-count){font-size:var(--text-label);color:var(--rk-soft);margin:var(--rk-s2) 0}
+.demo-event-page .competition-stage-title{margin:var(--rk-s5) 0 var(--rk-s3);font-size:18px}
+.demo-event-page .competition-filter{display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,2fr);gap:var(--rk-s3);align-items:end;margin-bottom:var(--rk-s3)}
+.demo-event-page .competition-filter .kit-select-field{min-width:0;display:grid;gap:var(--rk-s2);font-family:var(--rk-mono);font-size:var(--text-label);letter-spacing:.04em;color:var(--rk-soft)}
+.demo-event-page .demo-match-search input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--rk-ink);border-radius:var(--radius-input);background:var(--rk-card);color:var(--rk-ink);padding:0 var(--rk-s3);font:400 14px var(--rk-sans);letter-spacing:normal}
+.demo-event-page .demo-match-search input:focus-visible{outline:2px solid var(--rk-cobalt);outline-offset:2px}
+/* the reference match grid, a touch wider so four game scores and the two names
+   never fight for the same pixels */
+.demo-event-page .pub-t-grid2{grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:var(--rk-s3)}
+/* the public draw hard-codes three rounds; a two-round demo tree takes its own
+   column count from the component so the final sits beside its two feeders */
+.demo-event-page :is(.ds-bracket,.td-heads){grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr))}
+.demo-event-page .demo-stage{margin:0 0 var(--rk-s4)}
+.demo-event-page .wttx-round{margin:0 0 var(--rk-s2)}
+/* one compact two-row card: meta line, two entrant rows, one status line */
+.demo-match{min-width:0;overflow:visible;padding:var(--rk-s2) var(--rk-s3)}
+.demo-match.demo-match-live{outline:2px solid var(--rk-lime);outline-offset:-2px}
+.demo-match .wttx-rows{border:0;border-radius:0;overflow:visible;padding:0}
+.demo-match .wttx-row{padding:3px var(--rk-s1);min-width:0}
+.demo-match .wttx-row .gs{gap:8px;flex:none}
+.demo-match :is(.demo-match-meta,.demo-match-foot,.demo-match-actions){display:flex;flex-wrap:wrap;align-items:center;gap:var(--rk-s1) var(--rk-s2);font-family:var(--rk-mono);font-size:var(--text-label);color:var(--rk-soft)}
+.demo-match .demo-match-meta{margin-bottom:var(--rk-s1);justify-content:space-between}
+.demo-match .demo-match-meta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-match .demo-match-foot{justify-content:space-between;border-top:1px solid var(--rk-line);margin-top:var(--rk-s1);padding-top:var(--rk-s1)}
+.demo-match .demo-match-state{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0;min-width:0}
+.demo-match .demo-match-state .td-chip{font-size:var(--text-label);padding:1px 7px}
+.demo-match .demo-marker{flex:none}
+.demo-match .demo-match-actions{justify-content:flex-end;margin-top:var(--rk-s1)}
+/* the card is the thing you open: a quiet text action, not a pill on every card */
+.demo-match .demo-mc{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;font-family:var(--rk-mono);font-size:var(--text-label);letter-spacing:.05em;text-transform:uppercase;color:var(--rk-ink);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.demo-match .demo-mc:hover{color:var(--rk-cobalt)}
+.demo-match .wttx-row.win{background:color-mix(in srgb,var(--rk-lime) 26%,var(--rk-card))}
+/* group tables: the public draw's Player / W-L / Points table inside one card */
+.demo-event-page .competition-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--rk-s3)}
+.demo-event-page .demo-standing{padding-bottom:var(--rk-s2)}
+.demo-event-page .demo-standing .ds-gs-row{padding:9px 0}
+.demo-event-page .demo-rule{font-family:var(--rk-sans);font-size:14px;line-height:1.55;color:var(--rk-soft);margin:0 0 var(--rk-s4)}
+.demo-event-page .demo-rule b{color:var(--rk-ink)}
+.demo-event-page .demo-standing-note{font-family:var(--rk-mono);font-size:var(--text-label);line-height:1.5;color:var(--rk-soft);margin:var(--rk-s2) 0 0}
+@media(max-width:650px){
+ .demo-event-page .competition-filter,.demo-event-page .competition-groups{grid-template-columns:minmax(0,1fr)}
+ .demo-event-page .pub-t-grid2{grid-template-columns:minmax(0,1fr)}
+}
+/* the tree itself: compact cards, one column per round, ink connectors */
+html[data-design="kit"] .demo-event-page .ds-bracket,
+html[data-design="kit"] .demo-event-page .td-heads{grid-template-columns:repeat(var(--dp-cols,3),minmax(0,340px));justify-content:start;gap:var(--rk-s6)}
+html[data-design="kit"] .demo-event-page .ds-wires path{fill:none;stroke:var(--rk-ink);stroke-width:1.5}
+html[data-design="kit"] .demo-event-page .ds-wires path.is-done{stroke:var(--rk-ink);stroke-width:2;filter:none}
+.demo-event-page .ds-match{padding:var(--rk-s3)}
+.demo-event-page .td-final-head{display:none}
+.demo-event-page .demo-standing{overflow:hidden}
+@media(max-width:900px){.demo-event-page .ds-draw-hint{display:block;margin:0 0 var(--rk-s2)}}

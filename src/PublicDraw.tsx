@@ -1,5 +1,5 @@
 import './public-draw.css';
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,type ReactNode} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
    ds-bracket-col, ds-pair, ds-match, ds-match-row, ds-loc, ds-match-score,
@@ -43,19 +43,19 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  </div>;
 }
 
-function Card({m,into,isFinal,next}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean}){
+function Card({m,into,isFinal,next,onOpen,crest,note}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean;onOpen?:(m:DrawMatch)=>void;crest:boolean;note?:ReactNode}){
  const state=m.status==='completed'||m.status==='bye'?'is-done':next?'is-live':'';
- return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#">
-  {isFinal&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}
+ return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#" onClick={onOpen?e=>{e.preventDefault();onOpen(m)}:undefined}>
+  {isFinal&&crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}
   {isFinal&&<p className="td-final-head">Final</p>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m)}</p>
+  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{note??(next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m))}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </a>;
 }
 
-export function PublicDraw({rounds}:{rounds:Round[]}){
+export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{rounds:Round[];onOpenMatch?:(m:DrawMatch)=>void;finalCrest?:boolean;stateNote?:(m:DrawMatch)=>ReactNode}){
  const wrap=useRef<HTMLDivElement>(null);
  /* the card that is up next, or on court now, is the one the design page rings:
    the earliest match that has not finished */
@@ -150,7 +150,7 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
     const isLast=ri===rounds.length-1;
     return <div className="ds-bracket-col" key={r.name}>
      {pairs.map((pair,pi)=><div className={`ds-pair${ri===0?' is-path':''}`} key={pi}>
-      {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch}
+      {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch} onOpen={onOpenMatch} crest={finalCrest} note={stateNote?.(m)}
         into={isLast?'':(rounds[ri+1]?.cards.length===1?'into the final':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`)}/>)}
      </div>)}
     </div>;

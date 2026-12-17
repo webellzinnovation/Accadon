@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TournamentHome } from './TournamentHome';
-import { TournamentsPage } from './TournamentsPage';
+import { TournamentDemoPage, TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
 import { OverviewConcept } from './OverviewConcept';
 import { InquiryForm } from './InquiryForm';
@@ -92,7 +92,7 @@ function App() {
      which design it is on, or it gets no old rule at all. One line, one map. */
   const shellRoute = ['/app','/app/login','/superadmin','/partner','/live-preview','/signin-as'].includes(route) || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
   const publicSurface = (r:string) => r === '/' ? 'public:home'
-    : r === '/tournaments' ? 'public:tournaments'
+    : (r === '/tournaments'||r.startsWith('/tournaments/')) ? 'public:tournaments'
     : r.startsWith('/t/') ? 'public:tournament'
     : r.startsWith('/sites/') ? 'public:site'
     : r === '/inquiry' ? 'public:inquiry'
@@ -114,6 +114,7 @@ function App() {
   else if (route === '/design-system') content = <DesignKit/>;
   else if (route === '/overview-concept') content = <OverviewConcept/>;
   else if (route === '/tournaments') content = <TournamentsPage/>;
+  else if (/^\/tournaments\/[a-z0-9-]+$/.test(route)) content = <TournamentDemoPage key={route} slug={route.slice('/tournaments/'.length)}/>;
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
   else if (route === '/privacy') content = <SimplePage><div className="eyebrow">DRAFT NOTICE / OWNER REVIEW REQUIRED</div><h1>Your inquiry<br/><em>details.</em></h1><p>This notice describes the phase-one inquiry form. It needs owner review before accepting real inquiries.</p><h2>What the form collects</h2><p>Your name, mobile number, academy or club name, sport or sports, city, role, software interest, consent and any optional email or message.</p><h2>Why it is collected</h2><p>To save your inquiry for Accadon to review and contact you about the academy software. An inquiry does not create an academy account, enroll a player or process payment. Do not include medical details, identity documents or payment information.</p><h2>Where it goes</h2><p>Inquiry details and a record of contact consent are stored in the configured Postgres database. This form does not send automatic email or WhatsApp messages. The website host handles network requests as part of serving this website.</p><h2>Before public launch</h2><p>The owner must approve this notice, configure a contact for privacy requests and decide retention and deletion practices. Those details are not yet configured. The site must not accept real personal information until that review is complete.</p></SimplePage>;
   else if (route.startsWith('/app/tournaments/')) content = <LiveWorkspace tournamentId={route.slice('/app/tournaments/'.length)}/>;
