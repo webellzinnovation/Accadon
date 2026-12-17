@@ -521,7 +521,7 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 
 /* Public tournament page v2: hero, sticky category + view tabs, one panel at a time.
    Kit tokens only (deep purple, base purple, neon lime accent, orange primary). */
-.pub-t.pub-t2{max-width:1120px;padding:32px 24px 90px}
+.pub-t.pub-t2{max-width:none;padding:32px clamp(16px,3.2vw,72px) 90px}
 .pub-t2>.secondary-link{display:inline-block;margin-bottom:18px}
 .pub-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--ur-xl);align-items:end;border-radius:var(--ur-rs-card-short);padding:var(--ur-2xl);color:var(--ur-black);background:var(--ur-white);border:2px solid var(--ur-black)}
 .pub-hero h1{font-family:var(--ur-display);font-size:clamp(30px,5vw,52px);line-height:1.02;letter-spacing:-.02em;margin:var(--ur-md) 0 var(--ur-lg);color:var(--ur-black);overflow-wrap:anywhere}
@@ -547,6 +547,9 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 .pub-bar .tour-detail-tabs button{flex:1;min-height:48px;padding:12px 8px;font-size:16px;font-weight:700;text-align:center;color:var(--app-muted)}
 .pub-bar .tour-detail-tabs button[aria-selected=true]{color:var(--app-purple);border-bottom:3px solid var(--app-action)}
 .pub-panel{min-height:240px}
+/* the page is full width; the sentences are not. Text keeps a readable measure
+   while tables, grids and boards take the whole width. */
+.pub-t2 .pub-panel :is(p,li,dd,dt){max-width:74ch}
 .pub-t-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 6px}
 .pub-t-round{margin:0 0 24px}
 .pub-t-round>h4{margin:0 0 10px}

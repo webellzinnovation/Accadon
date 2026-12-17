@@ -899,7 +899,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .td-panel[data-tab="standings"] .td-panel-top,.td-panel[data-tab="matches"] .td-panel-top,.td-panel[data-tab="stats"] .td-panel-top{display:none}
 .td-pane-lead{margin:0 0 16px;font-family:var(--ur-sans);font-size:13px;color:rgba(17,17,17,.62)}
 /* group tables */
-.td-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.td-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
 .td-groups--stack{grid-template-columns:minmax(0,1fr);gap:24px}
 .td-group{min-width:0;overflow:hidden;border:1px solid var(--rm-line);border-radius:16px;background:var(--rm-card);box-shadow:var(--rm-shadow-soft)}
 .td-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--rm-line)}
