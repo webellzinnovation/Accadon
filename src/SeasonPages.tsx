@@ -251,6 +251,9 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
               starts_on: newDate || null,
               ends_on: newDate || null,
               series_id: id,
+              /* the season carries the academy; without it an academy admin's create
+                 is refused as "Select your own academy" */
+              academy_id: (season as {academy_id?: string | null}).academy_id ?? null,
               entry_scope: 'open',
               entry_fee_paise: 0,
               description: '',

@@ -95,7 +95,9 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
    name:v.name,sport:v.sport,format:v.format,status:v.status,
    venue:v.venue||'',starts_on:v.starts_on||null,ends_on:v.ends_on||null,
    registration_opens:v.registration_opens||null,registration_closes:v.registration_closes||null,
-   series_id:seriesSel||null,academy_id:v.academy_id||null,
+   series_id:seriesSel||null,/* a disabled control is not submitted, so an edited tournament keeps its own
+      academy from the record rather than sending null */
+   academy_id:editing?.academy_id||v.academy_id||user.academy_id||null,
    entry_fee_paise:Math.max(0,Math.round(Number(v.entry_fee||0)*100)),
    entry_scope:v.entry_scope||'open',description:v.description||'',categories,prizes:prizes.map(prizePayload),
    ...(newSeries&&v.new_series_name?.trim()?{new_series:{name:v.new_series_name.trim(),sport:v.sport,ranking_standard:v.new_series_standard?.trim()||''}}:{}),
