@@ -3,10 +3,10 @@ import {KitIcon} from './KitIcon';
 
 /** One real tournament match on the home board. Every field comes from the
     public tournament payload: no sample dates, phases or progress invented here. */
-export type BoardFixture={sport:string;event:string;academy:string;city:string;stage:string;place:string;names:string[];scores:string[];detail:string;tag:string;initials:string;accent:string;sets?:{a:number;b:number}[];winner?:string};
+export type BoardFixture={sport:string;event:string;academy:string;city:string;stage:string;place:string;names:string[];scores:string[];detail:string;tag:string;initials:string;accent:string;sets?:{a:number;b:number}[];winner?:string;status?:string};
 
 export function LiveEventCard({fixture:f,expanded,onOpen,children,compact=false}:{fixture:BoardFixture;expanded:boolean;onOpen:()=>void;children?:ReactNode;compact?:boolean}){
- const finished=f.tag!=='In play';
+ const finished=f.status==='completed';
  return <article className={`home-event-card live-event-card tournament-event-card status-event-card ${compact?'compact-status-card':''} ${finished?'is-inplay':'is-inplay'}`} data-state={finished?'final':'in-play'}>
   <div className="event-card-top">
    <span className="board-sport"><span className="board-sport-icon"><SportIcon sport={f.sport}/></span>{f.sport}</span>
