@@ -47,7 +47,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  useEffect(()=>{if(!createOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setCreateOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[createOpen]);
  const inline=items.slice(0,6),overflow=items.slice(6);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
- return <main className="live-shell app-shell tb-shell">
+ return <main className="live-shell app-shell tb-shell" data-scope={scope||''}>
   <div className="tb-band" data-header={fullHeader ? 'full' : undefined}>
   <header className="tb-bar">
    <div className="tb-brand"><span className="tb-mark" role="img" aria-label={brand}><Brand/></span></div>
