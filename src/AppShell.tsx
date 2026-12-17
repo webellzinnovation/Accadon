@@ -45,17 +45,60 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  /* Escape and the back button both close the sheet, and the blur is derived from
     the sheet being present, so it cannot be left behind by either route. */
  useEffect(()=>{if(!createOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setCreateOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[createOpen]);
- const inline=items.slice(0,6),overflow=items.slice(6);
+ /* The nav can never paint under the icon cluster. It measures how many items
+    fit in the space the bar leaves it and keeps the rest under More; the nav also
+    clips, so a label can never draw over the bell even for the one frame before
+    the measurement lands. The bar's width is the only input, so the measurement
+    cannot feed back into itself. */
+ const navRef=useRef<HTMLElement|null>(null);
+ const barRef=useRef<HTMLElement|null>(null);
+ const [fit,setFit]=useState(items.length);
+ useEffect(()=>{
+  const nav=navRef.current,bar=barRef.current;if(!nav||!bar)return;
+  let frame=0;
+  const measure=()=>{
+   const btns=[...nav.querySelectorAll<HTMLElement>('[data-nav-item]')];
+   if(!btns.length)return;
+   const gap=parseFloat(getComputedStyle(nav).columnGap||'4')||4;
+   const more=nav.querySelector<HTMLElement>('[data-nav-more]');
+   const moreW=more&&more.offsetWidth?more.offsetWidth:92;
+   const avail=nav.clientWidth;
+   let used=0,count=0;
+   for(let i=0;i<btns.length;i++){
+    const next=used+(count?gap:0)+btns[i].offsetWidth;
+    const reserve=i===btns.length-1?0:moreW+gap;
+    if(next+reserve<=avail){used=next;count++}else break;
+   }
+   setFit(Math.max(1,count));
+  };
+  const reflow=()=>{cancelAnimationFrame(frame);setFit(items.length);frame=requestAnimationFrame(measure)};
+  reflow();
+  const ro=new ResizeObserver(reflow);ro.observe(bar);
+  document.fonts?.ready.then(()=>reflow()).catch(()=>{});
+  return()=>{cancelAnimationFrame(frame);ro.disconnect()};
+ },[items]);
+ const inline=items.slice(0,fit),overflow=items.slice(fit);
+ /* the dropdown is placed from the button's own rect, so the nav's clip cannot
+    cut it off and it stays under the button at any width */
+ const moreBtn=useRef<HTMLButtonElement|null>(null);
+ const [morePos,setMorePos]=useState<{left:number;top:number}|null>(null);
+ const toggleMore=()=>{
+  if(more){setMore(false);return}
+  const r=moreBtn.current?.getBoundingClientRect();
+  if(r)setMorePos({left:Math.max(8,Math.min(r.left,window.innerWidth-244-12)),top:r.bottom+6});
+  setMore(true);
+ };
+ useEffect(()=>{if(!more)return;const close=()=>setMore(false);window.addEventListener('scroll',close,{passive:true});window.addEventListener('resize',close);return()=>{window.removeEventListener('scroll',close);window.removeEventListener('resize',close)}},[more]);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell" data-scope={scope||''}>
   <div className="tb-band" data-header={fullHeader ? 'full' : undefined}>
-  <header className="tb-bar">
+  <header className="tb-bar" ref={barRef}>
    <div className="tb-brand"><span className="tb-mark" role="img" aria-label={brand}><Brand/></span></div>
-   <nav className="tb-nav" aria-label={role+' navigation'}>
-    {inline.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
+   <nav className="tb-nav" aria-label={role+' navigation'} ref={navRef}>
+    {inline.map(it=><button type="button" data-nav-item="" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
     {overflow.length>0&&<div className="tb-more">
-     <button type="button" aria-expanded={more} aria-haspopup="menu" onClick={()=>setMore(v=>!v)}>More<KitIcon name="down"/></button>
-     {more&&<div className="tb-more-menu" role="menu">{overflow.map(it=><button type="button" role="menuitem" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}</div>}
+     <button type="button" data-nav-more="" ref={moreBtn} aria-expanded={more} aria-haspopup="menu" onClick={toggleMore}>More<KitIcon name="down"/></button>
+     {more&&<div className="tb-more-menu" role="menu" style={morePos??undefined}>{overflow.map(it=><button type="button" role="menuitem" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}</div>}
     </div>}
    </nav>
    <div className="tb-right">

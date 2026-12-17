@@ -46,8 +46,7 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
 function Card({m,into,isFinal,next,onOpen,crest,note}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean;onOpen?:(m:DrawMatch)=>void;crest:boolean;note?:ReactNode}){
  const state=m.status==='completed'||m.status==='bye'?'is-done':next?'is-live':'';
  return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#" onClick={onOpen?e=>{e.preventDefault();onOpen(m)}:undefined}>
-  {isFinal&&crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}
-  {isFinal&&<p className="td-final-head">Final</p>}
+  {isFinal&&<div className="td-final-row">{crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
   <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{note??(next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m))}</p>

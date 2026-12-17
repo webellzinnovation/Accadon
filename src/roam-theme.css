@@ -5,17 +5,17 @@
    none. Undo by dropping the import at the end of main.tsx. */
 @font-face{font-family:'Caveat';src:url('/fonts/Caveat.ttf') format('truetype');font-weight:400 700;font-display:swap}
 :root{
- --rm-page:#f7f5ef;
+ --rm-page:var(--kit-surface-base);
  --rm-grid:rgba(153,152,166,.18);
  --rm-ink:#111111;
- --rm-ink-soft:#6b675e;
+ --rm-ink-soft:var(--kit-ink-muted);
  --rm-blue:#2f5bff;
  --rm-lime:#c8f24b;
  --rm-lime-pale:#eaf7c9;
  --rm-lav-pale:#ece9ff;
  --rm-peach:#ffe3d3;
- --rm-fill:#f1efe6;
- --rm-line:#e7e4d9;
+ --rm-fill:var(--kit-surface-row);
+ --rm-line:var(--kit-surface-line);
  --rm-card:#ffffff;
  --rm-r:20px;
  --rm-r-inner:12px;
@@ -25,7 +25,7 @@
  --rm-script:'Caveat','Georgia','Times New Roman',serif;
  --rm-shadow:0 10px 30px rgba(17,17,17,.07);
  --rm-shadow-soft:0 4px 14px rgba(17,17,17,.05);
- --surface-page:#f7f5ef;--surface-base:#f7f5ef;--surface-row:#f1eee3;--surface-line:#e7e4d9;
+ --surface-page:var(--kit-surface-base);--surface-base:var(--kit-surface-base);--surface-row:var(--kit-surface-row);--surface-line:var(--kit-surface-line);
 }
 
 /* page: off-white grid paper */
@@ -183,7 +183,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
    scale value, and a nested element takes its container's radius minus the gap,
    never below 6. */
 :root{
- --r-chip:12px;--r-icon:16px;--r-input:18px;--r-card:24px;--r-card-tall:32px;--r-sheet:36px;--r-nested-min:6px;
+ --r-chip:10px;--r-icon:12px;--r-input:12px;--r-card:16px;--r-card-tall:16px;--r-sheet:16px;--r-nested-min:6px;
  --r-scale:12px 16px 18px 24px 32px 36px;
 }
 @media (min-width:768px){:root{--rm-pad-x:32px}}
@@ -398,12 +398,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
  outline:2px solid var(--rm-ink)!important;outline-offset:2px;box-shadow:none!important;
 }
 
-/* ---------- dialogs and sheets (portalled, so not inside .ap) ---------- */
-.app-dialog{
- background:var(--rm-card)!important;border:0!important;border-radius:var(--rm-radius)!important;
- box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
-}
-.app-dialog::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
+/* dialogs and sheets are owned by kit-chrome.css */
 :is(.app-dialog) :is(.button.primary,.workspace-primary){
  background:var(--rm-lime)!important;color:var(--rm-ink)!important;
  border:2px solid var(--rm-ink)!important;border-radius:var(--rm-radius)!important;
@@ -425,15 +420,9 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 @media (max-width:767px){
  .dx-chips{padding:var(--rm-s4)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--rm-s4)!important}
 }
-/* the dialog panel itself: beat :is(dialog,[role=dialog]):not(.wzw-dlg) in app-theme:15 */
-dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
- background:var(--rm-card)!important;background-image:none!important;
- border:0!important;border-radius:var(--rm-radius)!important;
- box-shadow:0 30px 70px -30px rgba(17,17,17,.35)!important;color:var(--rm-ink)!important;
-}
-dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint,.22))}
-.app-dialog .app-circle-button,.cr-sheet .app-circle-button{background:var(--ur-white)!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;box-shadow:none!important}
-.app-dialog-heading{font-family:var(--rm-display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;color:var(--rm-ink)}
+/* the dialog panel, its scrim, its close control and its heading are owned by
+   kit-chrome.css: the kit's frosted popup on the kit's dimmed, blurred scrim. */
+.cr-sheet .app-circle-button{background:var(--ur-white)!important;border:1.5px solid var(--ur-black)!important;color:var(--ur-black)!important;border-radius:var(--ur-r-btn)!important;box-shadow:none!important}
 
 /* ---------- labels: the kit select label was old purple ---------- */
 .kit-select-field>span{color:var(--rm-ink-soft)!important}
@@ -639,7 +628,7 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
  --ur-ivory:#F7F5F0;--ur-grey:#9998A6;--ur-pink:#EA87ED;--ur-cyan:#8EE5F0;
  --ur-mint:#B6F5B9;--ur-yellow:#F9E99C;
  --ur-xs:4px;--ur-sm:8px;--ur-md:12px;--ur-lg:16px;--ur-xl:24px;--ur-2xl:32px;--ur-3xl:40px;--ur-4xl:48px;--ur-5xl:64px;
- --ur-r-card:28px;--ur-r-input:26px;--ur-r-btn:999px;
+ --ur-r-card:16px;--ur-r-input:12px;--ur-r-btn:12px;
  --ur-shadow:0 8px 24px rgba(17,17,17,.08);
  --ur-shadow-soft:0 8px 16px rgba(17,17,17,.06);
  --ur-display:'FunnelDisplay','Archivo',system-ui,sans-serif;
@@ -649,18 +638,18 @@ dialog.app-dialog:not(.wzw-dlg)::backdrop{background:rgba(17,17,17,var(--cr-tint
 }
 /* the working tokens now resolve to system values */
 :root{
- --rm-page:var(--ur-ivory);--rm-grid:rgba(153,152,166,.18);
- --rm-ink:var(--ur-black);--rm-ink-soft:var(--ur-grey);
+ --rm-page:#f8fafc;--rm-grid:rgba(153,152,166,.18);
+ --rm-ink:var(--ur-black);--rm-ink-soft:#64748b;
  --rm-blue:var(--ur-cobalt);--rm-lime:var(--ur-lime);
  --rm-lime-pale:var(--ur-ivory);--rm-lav-pale:var(--ur-ivory);--rm-peach:var(--ur-ivory);
- --rm-fill:var(--ur-ivory);--rm-line:rgba(153,152,166,.35);--rm-card:var(--ur-white);
+ --rm-fill:#f1f5f9;--rm-line:#e2e8f0;--rm-card:var(--ur-white);
  --rm-r:var(--ur-r-card);--rm-radius:var(--ur-r-card);--rm-r-mid:var(--ur-r-card);--rm-r-inner:var(--ur-r-card);
  --rm-r-ctl:var(--ur-r-btn);--rm-r-chip:var(--ur-r-btn);--rm-pill:var(--ur-r-btn);
  --rm-display:var(--ur-display);--rm-script:var(--ur-serif);
  --rm-shadow:var(--ur-shadow);--rm-shadow-soft:var(--ur-shadow-soft);
  --rm-s1:var(--ur-xs);--rm-s2:var(--ur-sm);--rm-s3:var(--ur-md);--rm-s4:var(--ur-lg);--rm-s5:var(--ur-xl);--rm-s6:var(--ur-2xl);
- --surface-page:var(--ur-ivory);--surface-base:var(--ur-ivory);--surface-row:var(--ur-ivory);
- --surface-line:rgba(153,152,166,.35);
+ --surface-page:#f8fafc;--surface-base:#f8fafc;--surface-row:#f1f5f9;
+ --surface-line:#e2e8f0;
 }
 /* type roles: condensed titles, serif italic emphasis, sans body, mono meta */
 body,.ap,.app-dialog,.tb-main{font-family:var(--ur-sans)!important}
@@ -1331,7 +1320,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
       buttons                pill
    ============================================================ */
 :root{
- --ur-rs-chip:12px;--ur-rs-icon:16px;--ur-rs-input:18px;--ur-rs-card-short:24px;--ur-rs-card-tall:32px;--ur-rs-sheet:36px;--ur-rs-pill:999px;
+ --ur-rs-chip:10px;--ur-rs-icon:12px;--ur-rs-input:12px;--ur-rs-card-short:16px;--ur-rs-card-tall:16px;--ur-rs-sheet:16px;--ur-rs-pill:12px;
  --app-input-radius:var(--ur-rs-input);
 }
 /* the figure card's label and note take the card's full content width.

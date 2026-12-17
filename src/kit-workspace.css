@@ -61,16 +61,12 @@
 .kit-sr-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* THE SHELL. One geometry for every role; only the items change. */
 .app-shell{display:grid;grid-template-columns:var(--shell-width) minmax(0,1fr);min-height:100vh;background:var(--surface-base)}
-/* The signed-in dashboard sits on the soft lavender wash from the production
-   tournaments page: a pale lavender base, a purple patch along the top edge that
-   deepens to the right, a lighter one behind it, and a faint patch at the bottom.
-   Cards, type and components keep their own surfaces; only the page ground moves. */
-.app-shell[data-scope="workspace"]{background-color:var(--wash-lavender);background-image:
-  radial-gradient(980px 430px at 100% 150px, var(--wash-purple-62), var(--wash-purple-62-0) 66%),
-  radial-gradient(860px 360px at 26% 120px, var(--wash-purple-soft-72), var(--wash-purple-soft-72-0) 68%),
-  radial-gradient(760px 300px at 78% 102%, var(--wash-purple-pale-75), var(--wash-purple-pale-75-0) 70%)}
-/* the content column was painting the ivory page token over the wash; in the
-   workspace it lets the shell ground show through. */
+/* The signed-in workspace sits on the kit's content base, flat. The hand-mixed
+   lavender wash with purple patches is gone: it was a colour nothing in the kit
+   names, and it read as a different purple from the header beside it. The kit's
+   page is the near-white base with white cards on it, so that is the ground. */
+.app-shell[data-scope="workspace"]{background-color:var(--surface-base);background-image:none}
+/* the content column keeps the shell ground showing through. */
 .app-shell[data-scope="workspace"] .app-content{background:transparent}
 .app-shell[data-scope="workspace"] .tb-main{background:transparent}
 :root{--shell-width:268px;--shell-row:var(--control-min);--shell-icon:18px}

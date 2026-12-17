@@ -11,7 +11,7 @@
  --rk-ink:var(--roam-ink);--rk-soft:var(--roam-soft);--rk-line:var(--roam-line);--rk-hair:var(--roam-hair);
  --rk-script:var(--roam-orange);--rk-lime:var(--roam-lime);--rk-cobalt:var(--roam-cobalt);--rk-pink:var(--roam-pink);--rk-orange:var(--roam-orange);
  --rk-danger:var(--roam-danger);--rk-chip-red:var(--roam-chip-red);
- --rk-r:20px;--rk-r-in:12px;--rk-r-pill:999px;
+ --rk-r:16px;--rk-r-in:12px;--rk-r-pill:12px;
  --rk-cond:'ACC Display','Archivo Narrow','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
  --rk-label:'ACC Label','Archivo Narrow','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
  --rk-serif:Georgia,'Times New Roman',serif;

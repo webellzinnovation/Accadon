@@ -27,6 +27,7 @@ import './dark-theme.css';
 import './overview-concept.css';
 import './roam-theme.css';
 import './roam-kit.css';
+import './kit-chrome.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
 import {ScrambleHead} from './kit/Scramble';

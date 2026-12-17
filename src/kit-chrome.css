@@ -1,0 +1,160 @@
+/* THE KIT CHROME — one owner for the app header and the shared dialog.
+   Every value here is read from the approved UI kit
+   (webellzinnovation.github.io/Accadon/ui-kit.html): the shell header is the
+   kit's lavender band with its var(--kit-shell-line) rule, every control in the header is one
+   44px control on the kit's 12px button radius, and the dialog is the kit's
+   frosted popup on the kit's dimmed, blurred scrim at the kit's 20px popup
+   radius. Where the kit and an older layer disagreed, the kit wins and the old
+   declaration was removed rather than left underneath. */
+
+/* ---------- the header band: the kit's sitehead ---------- */
+.tb-band{
+ background:var(--shell-header)!important;
+ border-bottom:1px solid var(--kit-shell-line)!important;
+ position:sticky;top:0;z-index:60;
+ padding:0!important;
+}
+.tb-bar{
+ background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ margin:0!important;padding:13px 26px!important;
+ min-height:64px!important;gap:26px!important;flex-wrap:nowrap!important;
+ align-items:center!important;
+}
+.tb-brand{flex:0 0 auto!important;min-width:0!important}
+
+/* ---------- the nav: it can never paint under the icon cluster ---------- */
+.tb-nav{
+ flex:1 1 auto!important;min-width:0!important;
+ overflow:hidden!important;
+ gap:4px!important;justify-content:flex-start!important;
+}
+.tb-nav>button,.tb-more>button{
+ flex:0 0 auto;
+ border:0!important;border-radius:8px!important;background:none!important;
+ font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;
+ letter-spacing:0!important;text-transform:none!important;
+ color:var(--kit-shell-ink)!important;
+ padding:0 12px!important;min-height:36px!important;
+}
+.tb-nav>button:hover,.tb-more>button:hover{background:rgba(35,17,57,.08)!important;color:var(--shell-sidebar)!important}
+.tb-nav>button[aria-current=page],.tb-more>button[aria-expanded=true]{background:var(--shell-sidebar)!important;color:var(--surface-card)!important}
+/* the dropdown escapes the nav's clip: it is positioned from the button's own
+   rect at open time, so it is never cut by the nav's overflow */
+.tb-more-menu{
+ position:fixed!important;z-index:70!important;
+ min-width:220px;max-width:min(320px,calc(100vw - 24px));
+ background:var(--surface-card)!important;border:1px solid var(--surface-line)!important;
+ border-radius:12px!important;box-shadow:0 14px 34px rgba(12,4,28,.18)!important;
+ padding:6px!important;display:grid!important;gap:2px!important;
+}
+.tb-more-menu button{
+ border:0!important;border-radius:8px!important;background:none!important;
+ font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important;
+ text-transform:none!important;letter-spacing:0!important;color:var(--ink-strong)!important;
+ text-align:left!important;min-height:40px!important;padding:0 12px!important;
+}
+.tb-more-menu button:hover{background:var(--surface-row)!important}
+.tb-more-menu button[aria-current=page]{background:var(--shell-header)!important;color:var(--shell-sidebar)!important}
+
+/* ---------- one control shape for the whole cluster ---------- */
+.tb-right{flex:0 0 auto!important;margin-left:auto!important;gap:8px!important}
+.tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle,.tb-avatar){
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ border-radius:12px!important;border:1px solid var(--kit-shell-line)!important;background:var(--surface-card)!important;
+ color:var(--shell-sidebar)!important;box-shadow:none!important;
+ align-items:center!important;justify-content:center!important;
+ padding:0!important;flex:0 0 auto!important;
+}
+/* the menu button keeps its own responsive display: it only shows under 520px */
+.tb-bar :is(.notif-button,.tb-icon,.tb-avatar,.theme-toggle){display:inline-flex!important}
+.tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle):hover{background:var(--shell-header)!important;border-color:var(--shell-sidebar)!important}
+.tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle) .kit-icon-art{width:18px!important;height:18px!important}
+.tb-bar .tb-menu{width:auto!important;min-width:44px!important;padding:0 14px!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
+.tb-account-btn{background:transparent!important;border:0!important;border-radius:12px!important;padding:0!important;gap:10px!important;min-height:44px!important}
+.tb-avatar{font-size:14px!important;font-weight:700!important;letter-spacing:0!important}
+.tb-account-id b{color:var(--shell-sidebar)!important;font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:14px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
+.tb-account-id small{color:var(--kit-shell-ink)!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important}
+.tb-bar .notif-count{background:var(--shell-sidebar)!important;color:var(--surface-card)!important;border:0!important}
+/* the phone keeps every control at the kit's 44px hit area: the space comes out
+   of the gaps and the account label, never out of the target */
+@media (max-width:520px){
+ .tb-bar{padding:10px 14px!important;gap:8px!important;min-height:60px!important}
+ .tb-bar .tb-nav{gap:2px!important}
+ .tb-account-id{display:none!important}
+ .tb-account-btn{gap:0!important}
+}
+
+/* ---------- the public header: the same band, the same controls ---------- */
+.header{
+ background:var(--shell-header)!important;
+ border-bottom:1px solid var(--kit-shell-line)!important;
+ min-height:64px!important;padding:0 26px!important;gap:20px!important;
+}
+/* the nav may shrink but a link can never paint outside its own box, so the
+   login control and the theme control are never drawn over */
+.header nav{flex:0 1 auto!important;min-width:0!important;gap:18px!important;justify-content:flex-end!important}
+.header nav>a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ color:var(--kit-shell-ink)!important;font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;
+ font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+.header nav>a:hover{color:var(--shell-sidebar)!important}
+.header .login-menu,.header .theme-toggle{flex:0 0 auto}
+html[data-design="kit"] .header .theme-toggle,
+html[data-design="kit"] .tb-bar .theme-toggle{
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ border-radius:12px!important;border:1px solid var(--kit-shell-line)!important;
+ background:var(--surface-card)!important;color:var(--shell-sidebar)!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+
+/* ---------- the dialog: the kit's frosted popup ---------- */
+dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{
+ position:relative;
+ background:rgba(255,255,255,.92)!important;
+ background-image:none!important;
+ -webkit-backdrop-filter:blur(22px) saturate(130%)!important;
+ backdrop-filter:blur(22px) saturate(130%)!important;
+ border:1px solid rgba(255,255,255,.65)!important;
+ border-radius:20px!important;
+ box-shadow:0 14px 34px rgba(12,4,28,.25)!important;
+ color:var(--ink-strong)!important;
+ padding:24px!important;
+}
+dialog.app-dialog::backdrop,dialog[role=dialog].app-dialog::backdrop{
+ background:rgba(18,7,38,.5)!important;
+ -webkit-backdrop-filter:blur(3px)!important;
+ backdrop-filter:blur(3px)!important;
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+ dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{background:var(--surface-card)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+ dialog.app-dialog:not(.wzw-dlg),dialog[role=dialog].app-dialog{background:var(--surface-card)!important}
+}
+/* the heading is the kit's display face; the close sits 12px in, so its corner
+   is concentric with the 20px panel: 20 - 12 = 8 */
+.app-dialog-heading{padding-right:56px!important;margin-bottom:18px!important}
+.app-dialog-heading h2{
+ font-family:'FunnelDisplay','Archivo',system-ui,sans-serif!important;
+ font-size:24px!important;font-weight:700!important;line-height:1.15!important;
+ letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink-strong)!important;
+}
+.app-dialog .app-dialog-close{
+ position:absolute!important;top:12px!important;right:12px!important;
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ border-radius:8px!important;border:1px solid var(--surface-line)!important;
+ background:var(--surface-card)!important;color:var(--ink-strong)!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;box-shadow:none!important;cursor:pointer;
+}
+.app-dialog .app-dialog-close:hover{background:var(--surface-row)!important}
+.app-dialog .app-dialog-close .kit-icon-art{width:18px!important;height:18px!important}
+/* body copy is the kit's body face at body size, never monospace */
+.app-dialog :is(p,li,dd,td,th,label,small,span:not(.app-dialog-close),input,select,textarea){
+ font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;
+}
+.app-dialog p,.app-dialog li,.app-dialog dd{font-size:15px!important;line-height:1.55!important;color:var(--ink-strong)!important}
+.app-dialog .ap-sheet-facts dt,.app-dialog .app-eyebrow{
+ font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;
+ letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--kit-ink-muted)!important;
+}
