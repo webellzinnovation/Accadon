@@ -73,7 +73,7 @@ html[data-design="kit"] .menu-toggle{display:none}
 @media (max-width:900px){
  html[data-design="kit"] .header{padding:0 var(--rk-s4);min-height:56px}
  html[data-design="kit"] .menu-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
- html[data-design="kit"] .header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-paper);border-bottom:1px solid var(--rk-ink);padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
+ html[data-design="kit"] .header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-card);border:1px solid var(--rk-ink);border-top:0;box-shadow:0 18px 40px rgba(17,17,17,.16);max-height:calc(100dvh - 96px);overflow:auto;padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
  html[data-design="kit"] .header nav.open{display:flex}
  html[data-design="kit"] .header nav>a{padding:14px 0;border-bottom:1px solid var(--rk-hair)}
 }
