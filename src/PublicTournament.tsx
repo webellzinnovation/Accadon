@@ -4,7 +4,8 @@ import {useEffect,useState} from 'react';
 import {dateLabel as dLabel,dateRangeLabel} from './format-date';
 import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
-import {WttBracket,wttInitials} from './components/WttBracket';
+import {wttInitials} from './components/WttBracket';
+import {PublicDraw} from './PublicDraw';
 
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
@@ -108,9 +109,13 @@ function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
  if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
  if(tab==='brackets'){
   if(data.format==='round_robin')return <p className="pub-t-note">This category runs as a league, so it has no bracket.</p>;
-  return <div className="pub-draw">
+  const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
+  return <div className="pub-draw-shell">
    <div className="pub-draw-head"><span>Swipe to see the full draw</span><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/></div>}
+   <div className="td-heads">{cols.map(c=><p className="td-colhead" key={c.name}>{c.name}</p>)}</div>
+   <PublicDraw rounds={cols}/>
+  </div>;
+ }
  if(tab==='points'){
   if(!(data.standings||data.groups))return <p className="pub-t-note">This category runs as a knockout, so it has no points table.</p>;
   return <div className="pub-t-grid2">
