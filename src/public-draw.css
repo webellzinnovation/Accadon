@@ -1148,4 +1148,5 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  /* a single-card final column centred in a tall board is what left the phone
     showing a void above it: on a phone the columns start at the top instead */
  .ds-bracket{align-items:start}
+ .ds-bracket-col{align-content:start}
 }
