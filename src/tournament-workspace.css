@@ -215,3 +215,5 @@
 .msheet-row:not(.is-win) .msheet-tick{color:transparent}
 
 @media (max-width:480px){.msheet-eyebrow{flex-direction:column;gap:2px}.msheet-eyebrow-dot{display:none}}
+
+.msheet-stage-part{white-space:nowrap}

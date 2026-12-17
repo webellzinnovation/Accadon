@@ -66,7 +66,7 @@ export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel}:{ma
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
  return <div className="msheet-head">
   <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{matchState(match)}</span></p>
-  <h2 className="msheet-title">{stageLabel?<span className="msheet-stage">{stageLabel}</span>:<>{round}{pos?<> <em>{pos}</em></>:null}</>}</h2>
+  <h2 className="msheet-title">{stageLabel?<span className="msheet-stage">{stageLabel.split(" · ").map((part,i)=><span className="msheet-stage-part" key={i}>{part.replace(/-/g,"\u2011")}{i<stageLabel.split(" · ").length-1?" · ":""}</span>)}</span>:<>{round}{pos?<> <em>{pos}</em></>:null}</>}</h2>
   {meta?<p className="msheet-metaline">{meta}</p>:null}
  </div>;
 }
