@@ -243,7 +243,10 @@ export function liveRouter(pool?:pg.Pool){
  /* Every tournament a visitor can open, so the public site lists the real events
     instead of only a demo card. Published and completed only, newest first. */
  router.get('/public/tournaments',async(_req,res,next)=>{try{
-  const rows=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city,(SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status='accepted') AS entries,(SELECT count(*)::int FROM tournament_draws d WHERE d.tournament_id=t.id AND d.status='active') AS draws FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.status IN ('published','completed') ORDER BY COALESCE(t.starts_on,t.created_at::date) DESC, t.created_at DESC LIMIT 60`)).rows;
+  const rows=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city,(SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status='accepted') AS entries,(SELECT count(*)::int FROM tournament_draws d WHERE d.tournament_id=t.id AND d.status='active') AS draws FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.status IN ('published','completed') AND t.name NOT ILIKE 'DEMO%'
+  /* the QA team's rehearsal event is not a public event: it is hidden by name
+     here until tournaments carry their own public flag. Nothing is deleted. */
+  ORDER BY COALESCE(t.starts_on,t.created_at::date) DESC, t.created_at DESC LIMIT 60`)).rows;
   res.json({tournaments:rows});
  }catch(e){next(e)}});
  router.get('/public/tournaments/:id',async(req,res,next)=>{try{
@@ -255,7 +258,7 @@ export function liveRouter(pool?:pg.Pool){
   const pubSponsors=(await pool!.query('SELECT id,name,url,logo,placement FROM tournament_sponsors WHERE tournament_id=$1 ORDER BY position,created_at',[id])).rows;
   const pubMedia=(await pool!.query('SELECT id,url,image,caption FROM tournament_media WHERE tournament_id=$1 AND published=true ORDER BY position,created_at',[id])).rows;
   const pubStreams=(await pool!.query("SELECT id,label,url,state FROM tournament_streams WHERE tournament_id=$1 AND state<>'offline' ORDER BY CASE state WHEN 'live' THEN 0 ELSE 1 END,position",[id])).rows;
-  if(!t||!['published','completed'].includes(t.status))throw new HttpError(404,'This tournament page is not available.');
+  if(!t||!['published','completed'].includes(t.status)||/^DEMO/i.test(String((t as {name?:string}).name||'')))throw new HttpError(404,'This tournament page is not available.');
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
   const buildView=async(draw:{id:string;format:string}|undefined)=>{
