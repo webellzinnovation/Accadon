@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {roundRobin,singleElimination,roundRobinStandings} from '../server/draws';
+import {roundRobin,singleElimination,roundRobinStandings,groupKnockoutSlots} from '../server/draws';
 const ids=(n:number)=>Array.from({length:n},(_,i)=>`p${i+1}`);
 test('round robin: everyone plays everyone exactly once, byes only on odd counts',()=>{
  for(const n of [2,3,4,5,6,7,8]){const ms=roundRobin(ids(n));
@@ -30,4 +30,26 @@ test('round robin standings: 2/1/0 points, difference tiebreak',()=>{
   {player_a:'b',player_b:null,score_a:null,score_b:null,status:'bye',winner_id:'b'}]);
  assert.deepEqual(t.map(r=>r.player_id),['c','a','b']);
  assert.equal(t[1].drawn,1);assert.equal(t[2].played,2,'bye does not count as played');
+});
+
+test('four groups use the requested order; every supported group count has all qualifiers and no same-group first match',()=>{
+ assert.deepEqual(groupKnockoutSlots(4),[1,7,2,8,5,3,6,4]);
+ for(let n=2;n<=8;n++){
+  const slots=groupKnockoutSlots(n), limit=2*n;
+  assert.equal(slots.length,2**Math.ceil(Math.log2(limit)));
+  assert.deepEqual(slots.filter(x=>x<=limit).sort((a,b)=>a-b),Array.from({length:limit},(_,i)=>i+1));
+  for(let i=0;i<slots.length;i+=2){const [a,b]=slots.slice(i,i+2);
+   assert(a<=limit||b<=limit,'no empty match');
+   if(a<=limit&&b<=limit)assert.notEqual((a-1)%n,(b-1)%n,'no same-group match');
+  }
+ }
+});
+
+test('head-to-head beats aggregate game difference for tied leaders, independent of match order',()=>{
+ const game=(a:string,b:string,sa:number,sb:number)=>({player_a:a,player_b:b,score_a:sa,score_b:sb,status:'completed',winner_id:sa>sb?a:b});
+ const games=[game('a','b',4,3),game('a','c',4,3),game('b','c',4,0),game('d','a',4,0),game('b','d',4,0),game('c','d',4,0)];
+ // A and B both have two wins, but A won their direct match despite worse overall game difference.
+ const rank=(m:typeof games)=>roundRobinStandings(m).map(r=>r.player_id);
+ assert.deepEqual(rank(games),['a','b','c','d']);
+ assert.deepEqual(rank(games.toReversed()),rank(games));
 });

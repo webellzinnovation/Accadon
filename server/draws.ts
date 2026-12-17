@@ -97,12 +97,18 @@ export function roundRobinStandings(matches:{player_a:string|null;player_b:strin
  }
  return rows.sort((x,y)=>y.points-x.points||(h2h.get(y.player_id)||0)-(h2h.get(x.player_id)||0)||(y.score_for-y.score_against)-(x.score_for-x.score_against)||(y.points_for-y.points_against)-(x.points_for-x.points_against)||x.player_id.localeCompare(y.player_id))}
 
-// Knockout slot order for a completed group stage: the winners of the first half of the
-// groups alternate with the runners-up of the second half, then the runners-up of the
-// first half alternate with the winners of the second half, so every first-round match is
-// a winner against another group's runner-up. Four groups: A1, C2, B1, D2, A2, C1, B2, D1.
+// One-based indices into groupQualifiers (winners, then runners). Unoccupied
+// seeds above 2G are byes. Four groups use the published crossover exactly.
 export function groupKnockoutSlots(groupCount:number):number[]{
- const half=Math.floor(groupCount/2),out:number[]=[];
- for(let i=0;i<half;i++)out.push(1+i,groupCount+1+half+i);
- for(let i=0;i<half;i++)out.push(groupCount+1+i,1+half+i);
- return out}
+ if(!Number.isInteger(groupCount)||groupCount<2||groupCount>8)throw new Error('Expected 2–8 groups');
+ if(groupCount===4)return [1,7,2,8,5,3,6,4];
+ const qualifiers=2*groupCount;
+ const order=bracketSeedOrder(2**Math.ceil(Math.log2(qualifiers)));
+ // Retain the standard bye positions, rotating runner-up assignments only if
+ // that is needed to avoid a same-group match in the first round.
+ for(let shift=0;shift<groupCount;shift++){
+  const slots=order.map(seed=>seed<=groupCount||seed>qualifiers?seed:groupCount+1+(seed-groupCount-1+shift)%groupCount);
+  if(slots.every((a,i)=>i%2===1||slots[i+1]>qualifiers||a>qualifiers||(a-1)%groupCount!==(slots[i+1]-1)%groupCount))return slots;
+ }
+ throw new Error('No cross-group seed order found');
+}

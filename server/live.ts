@@ -1,5 +1,5 @@
 import {siteTemplateIds} from './siteTemplates.js';
-import {roundRobin,singleElimination,groupsElimination,bracketSeedOrder,groupQualifiers,groupKnockoutSlots,roundRobinStandings,supportedDrawFormats} from './draws.js';import {profileTournamentHistory,profileTraining} from './history.js';
+import {roundRobin,singleElimination,groupsElimination,groupQualifiers,groupKnockoutSlots,roundRobinStandings,supportedDrawFormats} from './draws.js';import {profileTournamentHistory,profileTraining} from './history.js';
 import express from 'express';
 import {parentRouter} from './parent.js';
 import {notificationsRouter,notify} from './notifications.js';
@@ -475,13 +475,19 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
   let notice:null|{players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}=null;
   await transaction(pool!,async c=>{
-   const m=(await c.query('SELECT m.*,t.academy_id,t.owner_id,d.format AS format,t.id AS tournament_id,t.name AS tournament_name FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1 FOR UPDATE',[id])).rows[0];
+   // Serialize scoring within a draw so two final group results cannot both miss seeding.
+   await c.query('SELECT d.id FROM tournament_draws d JOIN tournament_matches m ON m.draw_id=d.id WHERE m.id=$1 FOR UPDATE OF d',[id]);
+   const m=(await c.query('SELECT m.*,t.academy_id,t.owner_id,d.format AS format,t.id AS tournament_id,t.name AS tournament_name FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1 FOR UPDATE OF m',[id])).rows[0];
    const manager=a.role==='superadmin'||(a.role==='academy_admin'&&m?.academy_id===a.academy_id)||(a.role==='organizer'&&m?.owner_id===a.id);
    const staff=m?await staffAllows(c,a.id,m.tournament_id,m.court):false;
    if(!m||(!manager&&!staff))throw new HttpError(404,'Match not found in your permitted workspace.');
    if(m.status==='bye')throw new HttpError(422,'A bye has no score to record.');
    if(!m.player_a||!m.player_b)throw new HttpError(422,'Both players must be known before a score is recorded.');
    const knockout=m.format==='single_elimination'||(m.format==='groups_elimination'&&m.group_label===null);
+   if(m.format==='groups_elimination'&&m.group_label!==null){
+    const seeded=await c.query("SELECT 1 FROM tournament_matches WHERE draw_id=$1 AND group_label IS NULL AND (player_a IS NOT NULL OR player_b IS NOT NULL OR status<>'scheduled') LIMIT 1",[m.draw_id]);
+    if(seeded.rowCount)throw new HttpError(409,'This group result is locked because the knockout has been seeded.');
+   }
    if(m.status==='completed'&&knockout){
     const nxt=(await c.query('SELECT id,status FROM tournament_matches WHERE draw_id=$1 AND round=$2 AND position=$3',[m.draw_id,m.round+1,Math.ceil(m.position/2)])).rows[0];
     if(nxt&&nxt.status==='completed')throw new HttpError(409,'The next round has already been played. This result is locked.')}
@@ -506,7 +512,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    let champion:string|null=null;
    if(m.format==='groups_elimination'&&m.group_label!==null){
     // group match scored: when every group match is complete, seed the knockout bracket
-    const left=(await c.query("SELECT count(*)::int AS n FROM tournament_matches WHERE draw_id=$1 AND group_label IS NOT NULL AND status<>'completed'",[m.draw_id])).rows[0].n;
+    const left=(await c.query("SELECT count(*)::int AS n FROM tournament_matches WHERE draw_id=$1 AND group_label IS NOT NULL AND status NOT IN ('completed','bye')",[m.draw_id])).rows[0].n;
     if(left===0){
      const gmatches=(await c.query("SELECT * FROM tournament_matches WHERE draw_id=$1 AND group_label IS NOT NULL",[m.draw_id])).rows;
      const byGroup=new Map<string,string[]>();
@@ -519,8 +525,8 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
      const order=groupKnockoutSlots(qualifiers.length/2);
      for(const km of k1){
       const pa=qualifiers[order[(km.position-1)*2]-1]||null,pb=qualifiers[order[(km.position-1)*2+1]-1]||null;
-      if(pa&&pb)await c.query('UPDATE tournament_matches SET player_a=$2,player_b=$3,updated_at=now() WHERE id=$1',[km.id,pa,pb]);
-      else if(pa||pb)await c.query("UPDATE tournament_matches SET player_a=$2,player_b=$3,status='bye',winner_id=$4,updated_at=now() WHERE id=$1",[km.id,pa,pb,pa||pb]);}
+      if(pa&&pb)await c.query('UPDATE tournament_matches SET player_a=$2,player_b=$3,updated_at=now() WHERE id=$1 AND player_a IS NULL AND player_b IS NULL AND status=\'scheduled\'',[km.id,pa,pb]);
+      else if(pa||pb)await c.query("UPDATE tournament_matches SET player_a=$2,player_b=$3,status='bye',winner_id=$4,updated_at=now() WHERE id=$1 AND player_a IS NULL AND player_b IS NULL AND status='scheduled'",[km.id,pa||pb,null,pa||pb]);}
      const k1b=(await c.query("SELECT id,position,player_a,player_b,winner_id FROM tournament_matches WHERE draw_id=$1 AND group_label IS NULL AND round=$2 AND status='bye'",[m.draw_id,kround])).rows;
      for(const b of k1b){const np=Math.ceil(b.position/2);await c.query(`UPDATE tournament_matches SET ${b.position%2?'player_a':'player_b'}=$3,updated_at=now() WHERE draw_id=$1 AND group_label IS NULL AND round=$2 AND position=$4`,[m.draw_id,kround+1,b.player_a||b.player_b,np]);}
     }

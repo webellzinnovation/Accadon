@@ -1,6 +1,6 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import request from 'supertest';import {PGlite} from '@electric-sql/pglite';import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';import type pg from 'pg';import {createApp} from '../server/app.js';import {hashPassword} from '../server/live.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import request from 'supertest';import {PGlite} from '@electric-sql/pglite';import {applyMigrations} from '../server/migrations.js';import {randomUUID} from 'node:crypto';import type pg from 'pg';import {createApp} from '../server/app.js';import {hashPassword} from '../server/live.js';
 const origin='http://127.0.0.1:5173';const pw='Synthetic-test-only-password';
-async function setup(format='round_robin',playerCount=4){const db=new PGlite();for(const f of ['003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching', '011_notifications', '012_payments', '013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth','023_onboarding','024_category_format','025_prizes','027_category_draws','028_entry_details','029_academy_approval','030_plan_tiers','031_free_tournaments','032_plan_cleanup'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;const a=randomUUID();await query("INSERT INTO academies(id,name) VALUES($1,'Draw academy')",[a]);const hash=await hashPassword(pw);const admin=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'admin@example.test','Admin',$2,'academy_admin',$3)",[admin,hash,a]);const players:string[]=[];for(let i=0;i<playerCount;i++){const p=randomUUID();players.push(p);await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[p,`p${i+1}@example.test`,`Player ${i+1}`,hash])}const t=randomUUID();await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status) VALUES($1,$2,$3,'Draw cup','badminton',$4,'published')",[t,a,admin,format]);for(const p of players)await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),t,p]);const app=createApp(undefined,pool);async function login(email:string,portal='partner'){const r=await request(app).post('/api/live/login').set('Origin',origin).send({email,password:pw,portal});assert.equal(r.status,200,JSON.stringify(r.body));return r.headers['set-cookie'][0].split(';')[0]}return{db,app,a,t,players,login}}
+async function setup(format='round_robin',playerCount=4){const db=new PGlite();await applyMigrations({query:async(sql,params)=>params?db.query<{name:string}>(sql,params):{rows:(await db.exec(sql)).at(-1)?.rows as {name:string}[]??[]}});const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;const a=randomUUID();await query("INSERT INTO academies(id,name) VALUES($1,'Draw academy')",[a]);const hash=await hashPassword(pw);const admin=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'admin@example.test','Admin',$2,'academy_admin',$3)",[admin,hash,a]);const players:string[]=[];for(let i=0;i<playerCount;i++){const p=randomUUID();players.push(p);await query(`INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')`,[p,`p${i+1}@example.test`,`Player ${i+1}`,hash])}const t=randomUUID();await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status) VALUES($1,$2,$3,'Draw cup','badminton',$4,'published')",[t,a,admin,format]);for(const p of players)await query("INSERT INTO tournament_entries(id,tournament_id,player_id,status) VALUES($1,$2,$3,'accepted')",[randomUUID(),t,p]);const app=createApp(undefined,pool);async function login(email:string,portal='partner'){const r=await request(app).post('/api/live/login').set('Origin',origin).send({email,password:pw,portal});assert.equal(r.status,200,JSON.stringify(r.body));return r.headers['set-cookie'][0].split(';')[0]}return{db,app,a,t,players,login}}
 
 test('draw generation: round robin from accepted entries, archived on regenerate',async()=>{const s=await setup();try{
  const admin=await s.login('admin@example.test');
@@ -96,3 +96,27 @@ test('per-category draws: each category draws from its own entries and format, a
  assert.equal(pub.body.category_draws.length,2);assert.equal(pub.body.category_draws.find((d:{category_id:string})=>d.category_id===catA).standings.length,3,'category A has its own standings');
  assert.equal((await request(s.app).get(`/api/live/tournaments/${s.t}/draw?category_id=${randomUUID()}`).set('Cookie',admin)).status,404);
 }finally{await s.db.close()}});
+
+test('group scoring seeds all six players with byes, and locks group corrections once seeded',async()=>{
+ const s=await setup('groups_elimination',9);
+ try {
+  const cookie=await s.login('admin@example.test');
+  const draw=await request(s.app).post(`/api/live/tournaments/${s.t}/draw`).set('Origin',origin).set('Cookie',cookie).send({groups:3});
+  assert.equal(draw.status,201,JSON.stringify(draw.body));
+  const list=async()=>{
+   const v=await request(s.app).get(`/api/live/tournaments/${s.t}/draw`).set('Cookie',cookie);
+   assert.equal(v.status,200,JSON.stringify(v.body)); return v.body.matches as {id:string;group_label:string|null;round:number;position:number;player_a:string|null;player_b:string|null;status:string}[];
+  };
+  const score=(id:string,reverse=false)=>request(s.app).post(`/api/live/matches/${id}/score`).set('Origin',origin).set('Cookie',cookie).send({score_a:reverse?0:3,score_b:reverse?3:0});
+  const games=(await list()).filter(m=>m.group_label&&m.status==='scheduled');
+  assert.equal(games.length,9);
+  for(const m of games){const r=await score(m.id);assert.equal(r.status,200,JSON.stringify(r.body));}
+  const k=(await list()).filter(m=>!m.group_label), first=k.filter(m=>m.round===Math.min(...k.map(m=>m.round)));
+  assert.equal(first.length,4);
+  assert.equal(first.filter(m=>m.status==='bye').length,2);
+  assert.equal(new Set(first.flatMap(m=>[m.player_a,m.player_b]).filter(Boolean)).size,6);
+  const r=await score(games[0].id,true);
+  assert.equal(r.status,409,JSON.stringify(r.body));
+  assert.deepEqual((await list()).filter(m=>!m.group_label),k);
+ } finally {await s.db.close();}
+});
