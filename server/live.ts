@@ -240,6 +240,12 @@ export function liveRouter(pool?:pg.Pool){
    pool!.query("SELECT name,sport,starts_on,venue FROM tournaments WHERE academy_id=$1 AND status='published' AND entry_scope='open' ORDER BY starts_on ASC NULLS LAST LIMIT 12",[aid]),
    pool!.query("SELECT display_name FROM app_users WHERE academy_id=$1 AND role IN('academy_admin','organizer') AND active=true ORDER BY created_at LIMIT 8",[aid])]);
   res.json({site:{template_id:site.template_id,sections:site.sections,slug:site.slug,name:site.name,city:site.city,sports:sports.rows.map((r:{sport:string})=>r.sport),tournaments:events.rows,coaches:coaches.rows.map((r:{display_name:string})=>r.display_name)}})}catch(e){next(e)}});
+ /* Every tournament a visitor can open, so the public site lists the real events
+    instead of only a demo card. Published and completed only, newest first. */
+ router.get('/public/tournaments',async(_req,res,next)=>{try{
+  const rows=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city,(SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status='accepted') AS entries,(SELECT count(*)::int FROM tournament_draws d WHERE d.tournament_id=t.id AND d.status='active') AS draws FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.status IN ('published','completed') ORDER BY COALESCE(t.starts_on,t.created_at::date) DESC, t.created_at DESC LIMIT 60`)).rows;
+  res.json({tournaments:rows});
+ }catch(e){next(e)}});
  router.get('/public/tournaments/:id',async(req,res,next)=>{try{
   const id=z.uuid().parse(req.params.id);
   const t=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.registration_opens,t.registration_closes,t.description,t.entry_fee_paise,t.entry_scope,t.auto_accept,t.entry_limit_per_player,t.brand_primary,t.brand_accent,t.brand_logo,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.id=$1`,[id])).rows[0];
