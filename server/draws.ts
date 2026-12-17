@@ -78,4 +78,31 @@ export function roundRobinStandings(matches:{player_a:string|null;player_b:strin
   if(m.score_a===m.score_b){a.drawn++;b.drawn++;a.points++;b.points++}
   else if(m.score_a>m.score_b){a.won++;a.points+=2;b.lost++}
   else{b.won++;b.points+=2;a.lost++}}
- return [...table.values()].sort((x,y)=>y.points-x.points||(y.score_for-y.score_against)-(x.score_for-x.score_against)||(y.points_for-y.points_against)-(x.points_for-x.points_against)||x.player_id.localeCompare(y.player_id))}
+ const rows=[...table.values()];
+ // Head to head first: players level on points are separated by the points they took in
+ // the matches between themselves, then game difference, then point difference, then the
+ // player id so the order never depends on the order the matches arrived in.
+ const h2h=new Map<string,number>();
+ const tied=new Map<number,string[]>();
+ for(const r of rows){const g=tied.get(r.points);if(g)g.push(r.player_id);else tied.set(r.points,[r.player_id])}
+ for(const ids of tied.values()){
+  if(ids.length<2)continue;
+  const inTie=new Set(ids);
+  for(const m of matches){
+   if(m.status!=='completed'||m.score_a===null||m.score_b===null)continue;
+   if(!m.player_a||!m.player_b||!inTie.has(m.player_a)||!inTie.has(m.player_b))continue;
+   if(m.score_a===m.score_b){h2h.set(m.player_a,(h2h.get(m.player_a)||0)+1);h2h.set(m.player_b,(h2h.get(m.player_b)||0)+1)}
+   else if(m.score_a>m.score_b)h2h.set(m.player_a,(h2h.get(m.player_a)||0)+2);
+   else h2h.set(m.player_b,(h2h.get(m.player_b)||0)+2);}
+ }
+ return rows.sort((x,y)=>y.points-x.points||(h2h.get(y.player_id)||0)-(h2h.get(x.player_id)||0)||(y.score_for-y.score_against)-(x.score_for-x.score_against)||(y.points_for-y.points_against)-(x.points_for-x.points_against)||x.player_id.localeCompare(y.player_id))}
+
+// Knockout slot order for a completed group stage: the winners of the first half of the
+// groups alternate with the runners-up of the second half, then the runners-up of the
+// first half alternate with the winners of the second half, so every first-round match is
+// a winner against another group's runner-up. Four groups: A1, C2, B1, D2, A2, C1, B2, D1.
+export function groupKnockoutSlots(groupCount:number):number[]{
+ const half=Math.floor(groupCount/2),out:number[]=[];
+ for(let i=0;i<half;i++)out.push(1+i,groupCount+1+half+i);
+ for(let i=0;i<half;i++)out.push(groupCount+1+i,1+half+i);
+ return out}

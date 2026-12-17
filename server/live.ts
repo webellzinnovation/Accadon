@@ -1,5 +1,5 @@
 import {siteTemplateIds} from './siteTemplates.js';
-import {roundRobin,singleElimination,groupsElimination,bracketSeedOrder,groupQualifiers,roundRobinStandings,supportedDrawFormats} from './draws.js';import {profileTournamentHistory,profileTraining} from './history.js';
+import {roundRobin,singleElimination,groupsElimination,bracketSeedOrder,groupQualifiers,groupKnockoutSlots,roundRobinStandings,supportedDrawFormats} from './draws.js';import {profileTournamentHistory,profileTraining} from './history.js';
 import express from 'express';
 import {parentRouter} from './parent.js';
 import {notificationsRouter,notify} from './notifications.js';
@@ -516,7 +516,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
      const qualifiers=groupQualifiers(byGroup);
      const kround=(await c.query("SELECT min(round) AS r FROM tournament_matches WHERE draw_id=$1 AND group_label IS NULL",[m.draw_id])).rows[0].r;
      const k1=(await c.query("SELECT id,position FROM tournament_matches WHERE draw_id=$1 AND group_label IS NULL AND round=$2 ORDER BY position",[m.draw_id,kround])).rows;
-     const order=bracketSeedOrder(k1.length*2);
+     const order=groupKnockoutSlots(qualifiers.length/2);
      for(const km of k1){
       const pa=qualifiers[order[(km.position-1)*2]-1]||null,pb=qualifiers[order[(km.position-1)*2+1]-1]||null;
       if(pa&&pb)await c.query('UPDATE tournament_matches SET player_a=$2,player_b=$3,updated_at=now() WHERE id=$1',[km.id,pa,pb]);

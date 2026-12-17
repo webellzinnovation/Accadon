@@ -137,15 +137,16 @@ const PubGroups=({view}:{view:PDrawData})=>{
     <header className="grp-head"><h3 className="grp-title">Group {g.group}</h3>
      <span className={`td-chip ${done?'td-chip--done':'td-chip--todo'}`}><i/>{done?'Done':'To play'}</span>
      <button className="grp-mxbtn" type="button" onClick={()=>setMx(String(g.group))} aria-haspopup="dialog">Matrix<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></header>
-    <div className="ds-gs-head"><span>Player</span><span>W-L</span><span>Points</span></div>
+    <div className="ds-gs-head"><span>Player</span><span>W-L</span><span>Points</span><span/></div>
     {rows.map((r,i)=>{
-     /* the leader carries the design page's lime row; both qualifiers carry the
-        design page's own lime mark behind the name (td-stats td.is-lead span) */
+     /* both qualifiers carry the same lime row and the same Qualified chip, so the two
+        rows read alike and say what they are */
      const qualified=i<2&&rows.length>1;
-     return <div className={`ds-gs-row${i===0?' is-lead':''}`} key={r.name}>
-      <span className={`ds-gs-name${qualified?' is-q':''}`}><i className="ds-gs-rk">{i+1}</i><span>{r.name}</span></span>
+     return <div className={`ds-gs-row${qualified?' is-lead is-q':''}`} key={r.name}>
+      <span className="ds-gs-name"><i className="ds-gs-rk">{i+1}</i>{r.name}</span>
       <span className="ds-gs-wl">{r.won}-{r.lost}</span>
       <span className="ds-gs-pts">{r.points}</span>
+      {qualified?<span className="td-chip td-chip--todo">Qualified</span>:null}
      </div>})}
    </section>})}
   {groups.filter(g=>String(g.group)===mx).map(g=>{
