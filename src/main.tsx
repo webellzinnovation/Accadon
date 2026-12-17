@@ -99,7 +99,8 @@ function App() {
     : r === '/inquiry' ? 'public:inquiry'
     : r === '/partner/register' ? 'public:partner'
     : r === '/partner/onboarding' ? 'public:onboarding'
-    : r === '/privacy' || r === '/onboarding' ? 'public:home'
+    : r === '/privacy' ? 'public:privacy'
+    : r === '/onboarding' ? 'public:coming-soon'
     : 'public:home';
   useEffect(() => {
     if (shellRoute && route !== '/app/login') return;

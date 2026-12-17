@@ -54,6 +54,12 @@ export const SURFACES:Surface[]=[
    inquiry, the partner register and onboarding. The old stylesheets only match
    under [data-design="legacy"], so a surface is one or the other, never both. */
  {id:'public:home',component:'src/main.tsx',design:'kit'},
+ /* routes the router serves that had no entry of their own */
+ {id:'public:privacy',component:'src/main.tsx',design:'kit'},
+ {id:'public:coming-soon',component:'src/main.tsx',design:'kit'},
+ {id:'workspace:login',component:'src/LiveWorkspace.tsx',design:'kit'},
+ {id:'design:system',component:'src/DesignSystem.tsx',design:'kit'},
+ {id:'design:kit-v2',component:'src/KitV2.tsx',design:'kit'},
  {id:'public:tournaments',component:'src/TournamentsPage.tsx',design:'kit'},
  {id:'public:tournament',component:'src/PublicTournament.tsx',design:'legacy'},
  {id:'public:site',component:'src/SitePage.tsx',design:'legacy',note:'the academy\'s published site renders the template the academy picked in Website; its colours, type and layout are the customer\'s, not the kit\'s'},
