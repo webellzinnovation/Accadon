@@ -91,17 +91,20 @@ function App() {
   /* The old stylesheets only match under html[data-design="legacy"], and the
      signed-in shell sets that itself. Every surface outside the shell has to say
      which design it is on, or it gets no old rule at all. One line, one map. */
-  const shellRoute = ['/app','/app/login','/superadmin','/partner','/partner/register','/partner/onboarding','/live-preview','/signin-as'].includes(route) || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
+  const shellRoute = ['/app','/app/login','/superadmin','/partner','/live-preview','/signin-as'].includes(route) || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
   const publicSurface = (r:string) => r === '/' ? 'public:home'
     : r === '/tournaments' ? 'public:tournaments'
     : r.startsWith('/t/') ? 'public:tournament'
     : r.startsWith('/sites/') ? 'public:site'
     : r === '/inquiry' ? 'public:inquiry'
+    : r === '/partner/register' ? 'public:partner'
+    : r === '/partner/onboarding' ? 'public:onboarding'
     : r === '/privacy' || r === '/onboarding' ? 'public:home'
     : 'public:home';
   useEffect(() => {
-    if (shellRoute) return;
-    const design = route.startsWith('/design') || route === '/overview-concept' ? 'kit' : designOf(publicSurface(route));
+    if (shellRoute && route !== '/app/login') return;
+    const design = route.startsWith('/design') || route === '/overview-concept' || route === '/app/login'
+      ? 'kit' : designOf(publicSurface(route));
     document.documentElement.dataset.design = design;
   }, [route, shellRoute]);
   const interest = new URLSearchParams(location.hash.startsWith('#/') ? location.hash.split('?')[1] || '' : location.search).get('interest');

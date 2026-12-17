@@ -57,9 +57,9 @@ export const SURFACES:Surface[]=[
  {id:'public:tournaments',component:'src/TournamentsPage.tsx',design:'kit'},
  {id:'public:tournament',component:'src/PublicTournament.tsx',design:'legacy'},
  {id:'public:site',component:'src/SitePage.tsx',design:'legacy'},
- {id:'public:inquiry',component:'src/InquiryForm.tsx',design:'legacy'},
- {id:'public:partner',component:'src/PartnerRegister.tsx',design:'legacy'},
- {id:'public:onboarding',component:'src/PartnerOnboarding.tsx',design:'legacy'}
+ {id:'public:inquiry',component:'src/InquiryForm.tsx',design:'kit'},
+ {id:'public:partner',component:'src/PartnerRegister.tsx',design:'kit'},
+ {id:'public:onboarding',component:'src/PartnerOnboarding.tsx',design:'kit'}
 ];
 
 export const designOf=(id:string):Design=>SURFACES.find(s=>s.id===id)?.design??'legacy';

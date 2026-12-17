@@ -841,3 +841,89 @@ html[data-design="kit"] .tour-context-rail p{margin:0;font-size:12px;line-height
  html[data-design="kit"] .tour-detail-heading h2{font-size:26px}
  html[data-design="kit"] .tour-demo-state{text-align:left}
 }
+
+/* ---------- the simple public pages: inquiry, register, onboarding ---------- */
+html[data-design="kit"] .simple-page{padding:var(--rk-s6) var(--rk-s6) var(--rk-s9)}
+html[data-design="kit"] .simple-page>.secondary-link{margin:0 0 var(--rk-s5)}
+html[data-design="kit"] .simple-page>.eyebrow{
+ margin:0 0 var(--rk-s2);font-family:var(--rk-mono);font-size:12px;font-weight:500;letter-spacing:.08em;
+ text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .simple-page h1{
+ margin:0;font-family:var(--rk-cond);font-weight:800;font-size:44px;line-height:.98;letter-spacing:-.01em;
+ text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .simple-page h1 em{
+ font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;
+ font-size:1.04em;color:var(--rk-cobalt)}
+html[data-design="kit"] .simple-page>p{margin:var(--rk-s3) 0 0;font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:62ch}
+/* an optional marker rides on the label line instead of pushing its field down */
+html[data-design="kit"] .form-panel label small{display:inline;margin-left:var(--rk-s1);letter-spacing:0;text-transform:none}
+html[data-design="kit"] .form-panel label>span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--rk-s1)}
+html[data-design="kit"] .form-panel .kit-select-field>span,
+html[data-design="kit"] .form-panel .kit-select>span{
+ font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+@media(max-width:760px){
+ html[data-design="kit"] .simple-page{padding:var(--rk-s4) var(--rk-s4) var(--rk-s7)}
+ html[data-design="kit"] .simple-page h1{font-size:34px}
+}
+
+/* ---------- the public forms: sign in, partner register, academy setup ----------
+   One page shape for all three: the words on the left, the card on the right. */
+html[data-design="kit"] .live-login{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:var(--rk-s8);align-items:start;
+ max-width:1200px;margin:0 auto;padding:var(--rk-s8) var(--rk-s6)}
+html[data-design="kit"] .live-login-intro{display:grid;gap:var(--rk-s3);align-content:start}
+html[data-design="kit"] .live-login-intro .eyebrow{
+ margin:0;font-family:var(--rk-mono);font-size:12px;font-weight:500;letter-spacing:.08em;
+ text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .live-login-intro h1{
+ margin:0;font-family:var(--rk-cond);font-weight:800;font-size:44px;line-height:.98;
+ letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .live-login-intro h1 em{
+ font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;
+ font-size:1.04em;color:var(--rk-cobalt)}
+html[data-design="kit"] .live-login-intro p{margin:0;font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:52ch}
+html[data-design="kit"] .live-login-intro>a{
+ justify-self:start;padding-bottom:2px;border-bottom:1px solid var(--rk-ink);
+ font-family:var(--rk-label);font-size:13px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .live-login .live-form-card{
+ margin:0;padding:var(--rk-s6);background:var(--rk-card);border:1px solid var(--rk-ink);
+ border-radius:var(--rk-r);display:grid;gap:var(--rk-s3);align-content:start}
+html[data-design="kit"] .live-login .live-form-card h2{
+ margin:0;font-family:var(--rk-cond);font-size:24px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}
+html[data-design="kit"] .live-login .live-form-card form{display:grid;gap:var(--rk-s3)}
+html[data-design="kit"] .live-login .live-form-card label{
+ display:grid;gap:var(--rk-s1);font-family:var(--rk-label);font-size:12px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .live-login .live-form-card :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ min-height:44px;padding:0 var(--rk-s4);border:1px solid var(--rk-ink);border-radius:var(--rk-r-in);
+ background:var(--rk-card);font-family:var(--rk-sans,inherit);font-size:15px;letter-spacing:0;
+ text-transform:none;color:var(--rk-ink)}
+html[data-design="kit"] .live-login .live-form-card label small{
+ display:block;margin:0;letter-spacing:0;text-transform:none;font-weight:400;color:var(--rk-soft)}
+html[data-design="kit"] .live-login .live-form-card .button.primary{min-height:44px}
+html[data-design="kit"] .live-login .live-form-card .live-checkbox{
+ display:flex;align-items:center;gap:var(--rk-s2);font-size:14px;font-weight:400;
+ letter-spacing:0;text-transform:none;color:var(--rk-ink)}
+html[data-design="kit"] .live-onboarding{grid-template-columns:minmax(0,1fr);max-width:780px}
+html[data-design="kit"] .onboarding-steps{
+ display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:0;padding:0;list-style:none;
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .onboarding-steps li{padding:4px 10px;border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill)}
+html[data-design="kit"] .onboarding-steps li.current{background:var(--rk-ink);border-color:var(--rk-ink);color:var(--rk-card)}
+html[data-design="kit"] .onboarding-review{display:grid;gap:0;margin:0}
+html[data-design="kit"] .onboarding-review>div{
+ display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:var(--rk-s3);
+ padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .onboarding-review dt{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .onboarding-review dd{margin:0;font-size:14px}
+@media(max-width:900px){
+ html[data-design="kit"] .live-login{grid-template-columns:minmax(0,1fr);padding:var(--rk-s5) var(--rk-s4);gap:var(--rk-s5)}
+ html[data-design="kit"] .live-login-intro h1{font-size:34px}
+ html[data-design="kit"] .live-login .live-form-card{padding:var(--rk-s4)}
+}
+/* a state chip sits at its own width, and a select label reads like every other label */
+html[data-design="kit"] .live-login .live-form-card>.ui-chip{justify-self:start}
+html[data-design="kit"] .live-login .live-form-card .kit-select-field>span,
+html[data-design="kit"] .live-login .live-form-card .kit-select>span{
+ font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
