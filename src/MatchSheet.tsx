@@ -59,6 +59,16 @@ export function matchState(m:SheetMatch){
 
 const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):'';
 
+/* A result below the games the category's format needs is not a finished match,
+   so nothing on the sheet may call it one - neither the win nor the state. */
+export function shortOfFormat(match:SheetMatch,bestOf?:number|null){
+ const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
+ if(!need||match.status!=='completed')return false;
+ const sets=match.sets||[];
+ const won=Math.max(sets.filter(s=>s.a>s.b).length,sets.filter(s=>s.b>s.a).length);
+ return won<need;
+}
+
 export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,bestOf}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;bestOf?:number|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
@@ -72,7 +82,7 @@ export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,best
     when the record carries no date or court */
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
  return <div className="msheet-head">
-  <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{matchState(match)}</span></p>
+  <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{shortOfFormat(match,bestOf)?'Result incomplete':matchState(match)}</span></p>
   <h2 className="msheet-title">{stageLabel?<span className="msheet-stage">{stageLabel.split(" · ").map((part,i)=><span className="msheet-stage-part" key={i}>{part.replace(/-/g,"\u2011")}{i<stageLabel.split(" · ").length-1?" · ":""}</span>)}</span>:<>{round}{pos?<> <em>{pos}</em></>:null}</>}</h2>
   {meta?<p className="msheet-metaline">{meta}</p>:null}
  </div>;
