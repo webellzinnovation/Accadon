@@ -927,3 +927,121 @@ html[data-design="kit"] .live-login .live-form-card>.ui-chip{justify-self:start}
 html[data-design="kit"] .live-login .live-form-card .kit-select-field>span,
 html[data-design="kit"] .live-login .live-form-card .kit-select>span{
  font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+
+/* ---------- the public tournament page ---------- */
+html[data-design="kit"] .pub-t{max-width:1180px;margin:0 auto;padding:0 var(--rk-s6) var(--rk-s9)}
+html[data-design="kit"] .pub-t>.secondary-link{margin:var(--rk-s4) 0}
+html[data-design="kit"] .pub-hero{
+ display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--rk-s6);align-items:start;
+ padding:var(--rk-s4) 0 var(--rk-s6);border-bottom:1px solid var(--rk-ink)}
+html[data-design="kit"] .pub-hero-top{display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:0 0 var(--rk-s3)}
+html[data-design="kit"] .pub-status{
+ display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .pub-status.live{background:var(--rk-lime)}
+html[data-design="kit"] .pub-status.s{border-color:var(--rk-hair);color:var(--rk-soft)}
+html[data-design="kit"] .pub-brand-logo{max-height:44px;width:auto;margin:0 0 var(--rk-s2)}
+html[data-design="kit"] .pub-hero h1{
+ margin:0;font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.98;
+ letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .pub-facts{
+ display:flex;flex-wrap:wrap;gap:var(--rk-s2) var(--rk-s4);margin:var(--rk-s3) 0 0;padding:0;list-style:none;
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .pub-facts li{display:inline-flex;align-items:center;gap:6px}
+html[data-design="kit"] .pub-facts :is(svg,.kit-icon-art){width:14px;height:14px;flex:none}
+html[data-design="kit"] :is(.pub-t-info,.pub-card,.pub-panel){
+ padding:var(--rk-s5);background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r)}
+/* one card per panel: a card inside a panel is a section, not a second box */
+html[data-design="kit"] .pub-panel{display:grid;gap:var(--rk-s4)}
+html[data-design="kit"] .pub-panel .pub-card{padding:0;border:0;border-radius:0;background:none}
+html[data-design="kit"] .pub-t-reg{margin:0;padding:var(--rk-s2) 0 0;font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] :is(.pub-card,.pub-panel) h2,
+html[data-design="kit"] :is(.pub-t-info,.pub-t-reg) h2{
+ margin:0 0 var(--rk-s2);font-family:var(--rk-cond);font-size:20px;font-weight:800;text-transform:uppercase}
+html[data-design="kit"] .pub-t-tabs{display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:var(--rk-s4) 0}
+html[data-design="kit"] .pub-t-tabs button{
+ min-height:36px;padding:0 var(--rk-s3);border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);
+ background:var(--rk-card);color:var(--rk-ink);font-family:var(--rk-label);font-size:12px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html[data-design="kit"] .pub-t-tabs button[aria-selected=true]{background:var(--rk-ink);color:var(--rk-card);border-color:var(--rk-ink)}
+html[data-design="kit"] .pub-t-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--rk-s4)}
+html[data-design="kit"] .pub-t-cats{display:grid;gap:0;margin:0;padding:0;list-style:none}
+html[data-design="kit"] .pub-t-cat{
+ display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--rk-s2) var(--rk-s3);
+ padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair);font-size:14px}
+html[data-design="kit"] .pub-t-cat:first-child{border-top:0}
+html[data-design="kit"] .pub-t-desc{font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:70ch}
+html[data-design="kit"] .pub-t-cta-note{font-family:var(--rk-mono);font-size:12px;line-height:1.4;color:var(--rk-soft)}
+html[data-design="kit"] .pub-t-foot{
+ margin-top:var(--rk-s7);padding-top:var(--rk-s4);border-top:1px solid var(--rk-hair);
+ font-family:var(--rk-mono);font-size:12px;line-height:1.5;letter-spacing:.02em;color:var(--rk-soft)}
+html[data-design="kit"] .pub-prizes{display:grid;gap:0;margin:0;padding:0;list-style:none}
+html[data-design="kit"] .pub-prizes li{
+ display:flex;justify-content:space-between;gap:var(--rk-s3);padding:var(--rk-s2) 0;
+ border-top:1px solid var(--rk-hair);font-size:14px}
+html[data-design="kit"] .pub-share{
+ display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 var(--rk-s4);
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);box-shadow:none;
+ font-family:var(--rk-label);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+ color:var(--rk-ink);cursor:pointer}
+/* the draw, the match rows and the standings the page shares with the workspace */
+html[data-design="kit"] :is(.wttx-table-scroll,.wttx-rows,.wttx-group,.wttx-match,.wttx-sched,
+ .competition-match,.competition-group){border:1px solid var(--rk-hair);border-radius:var(--rk-r-in);background:var(--rk-card)}
+html[data-design="kit"] :is(.wttx-group,.wttx-match,.competition-group,.competition-match){padding:var(--rk-s3)}
+html[data-design="kit"] :is(.wttx-rows,.wttx-table-scroll){padding:0;overflow-x:auto}
+html[data-design="kit"] :is(.wttx-meta,.wttx-foot){font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] :is(.wttx-round,.pub-t-round){font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .draw-bye{font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .pub-t-standings{width:100%;border-collapse:collapse;font-size:14px}
+html[data-design="kit"] .pub-t-standings th{
+ padding:8px 0;border-bottom:1px solid var(--rk-ink);font-family:var(--rk-mono);font-size:12px;
+ font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--rk-soft);text-align:left}
+html[data-design="kit"] .pub-t-standings td{padding:10px 0;border-bottom:1px solid var(--rk-hair);vertical-align:baseline}
+html[data-design="kit"] .pub-t-standings .pts{text-align:right;font-family:var(--rk-mono);font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ html[data-design="kit"] .pub-t{padding:0 var(--rk-s4) var(--rk-s7)}
+ html[data-design="kit"] .pub-hero{grid-template-columns:minmax(0,1fr);gap:var(--rk-s4)}
+ html[data-design="kit"] .pub-hero h1{font-size:32px}
+}
+
+/* ---------- the accent, used where the eye should land ----------
+   Lime is the primary highlight. Cyan, mint, yellow and pink are the secondary
+   ones the design page already shows. One highlighted thing per block: the active
+   control, the live state, the leading figure, the action on the card you are
+   looking at. Never a wash of colour. */
+html[data-design="kit"] .tour-status-tabs button[aria-pressed=true],
+html[data-design="kit"] .tournaments-page .home-sport-filters button[aria-pressed=true],
+html[data-design="kit"] .tour-detail-tabs button[aria-selected=true],
+html[data-design="kit"] .pub-t-tabs button[aria-selected=true],
+html[data-design="kit"] .onboarding-steps li.current{
+ background:var(--rk-lime);border-color:var(--rk-ink);color:var(--rk-ink)}
+/* the live badge is the one state on a card that means something now */
+html[data-design="kit"] .tour-card-meta>span:last-child{
+ padding:2px 8px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);
+ background:var(--rk-lime);color:var(--rk-ink);font-weight:500}
+html[data-design="kit"] .tour-list-card .tour-card-meta>span:last-child{
+ letter-spacing:.04em}
+/* the leading score carries the highlight: it is the thing the card is about */
+html[data-design="kit"] .event-mini-score>div:first-child b{
+ padding:0 6px;border-radius:var(--rk-r-in);background:var(--rk-lime);color:var(--rk-ink)}
+/* the action on the card you are looking at is filled, the rest stay outlined */
+html[data-design="kit"] .tour-card-action.is-current{background:var(--rk-lime);border-color:var(--rk-ink);color:var(--rk-ink)}
+html[data-design="kit"] .tour-card-action.is-current:hover{background:var(--rk-lime);color:var(--rk-ink)}
+/* the primary action on a public form is the page's one accent */
+html[data-design="kit"] .form-panel .button.primary,
+html[data-design="kit"] .live-login .live-form-card .button.primary{
+ background:var(--rk-lime);border:1px solid var(--rk-ink);color:var(--rk-ink);box-shadow:none}
+html[data-design="kit"] .form-panel .button.primary:hover,
+html[data-design="kit"] .live-login .live-form-card .button.primary:hover{background:var(--rk-lime);color:var(--rk-ink)}
+/* the figure the panel is about takes the primary accent; the rest take one each */
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(1)::after{background:var(--rk-lime)}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(2)::after{background:var(--rk-mint,var(--ur-mint))}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(3)::after{background:var(--rk-cyan,var(--ur-cyan))}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(4)::after{background:var(--rk-yellow,var(--ur-yellow))}
+html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(5)::after{background:var(--rk-pink)}
+/* the row that needs a decision is the panel's one highlight */
+html[data-design="kit"] .rk-panel li.is-lead{background:var(--rk-lime);color:var(--rk-ink)}
+/* the panel's trailing count reads as the state it describes */
+html[data-design="kit"] .rk-panel>header>span{
+ padding:2px 8px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-lime);color:var(--rk-ink)}
