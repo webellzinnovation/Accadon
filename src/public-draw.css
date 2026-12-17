@@ -1099,3 +1099,16 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
    wires already say where a winner goes */
 .dp.pub-draw .ds-into{display:none}
 @media (max-width:900px){.dp.pub-draw .ds-into{display:block}}
+/* final word on the phone: the draw scrolls sideways inside its own box, the
+   rounds stay side by side and the next one sits off to the right, exactly as the
+   design page does it. The box, not the page, is what scrolls. */
+.dp.pub-draw{min-width:0;max-width:100%}
+.dp.pub-draw .ds-draw-scroll{min-width:0;max-width:100%;overflow-x:auto}
+@media (max-width:900px){
+ .dp.pub-draw .ds-bracket{width:calc(300% - 124px);grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr));gap:var(--ur-4xl)}
+ .dp.pub-draw .ds-into{display:none}
+}
+/* the phone scroll, with the specificity to beat every earlier width rule */
+@media (max-width:900px){
+ .dp.pub-draw .ds-draw-scroll>.ds-bracket{width:calc(300% - 124px);max-width:none;grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr))}
+}

@@ -1299,3 +1299,9 @@ html[data-design="kit"] .pub-draw-shell .td-heads{grid-template-columns:repeat(v
 @media (prefers-reduced-motion:reduce){.route-in{animation:none}}
 /* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
 @media(min-width:901px){html[data-design="kit"] .pub-draw-head>span{display:none}}
+/* the tournament page keeps its own width at every viewport: border-box, no
+   double padding, and no control wider than the page */
+html[data-design="kit"] .pub-t.simple-page{box-sizing:border-box;width:100%;max-width:1180px}
+html[data-design="kit"] .pub-t.simple-page .button{max-width:100%}
+html[data-design="kit"] .pub-t.simple-page{overflow-x:clip}
+html[data-design="kit"] .pub-t.simple-page .button{box-sizing:border-box;max-width:100%}

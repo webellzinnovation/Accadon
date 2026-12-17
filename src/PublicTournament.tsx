@@ -188,15 +188,18 @@ function PubDetails({data}:{data:PData}){
  </div>;
 }
 
-export function PublicTournament({id}:{id:string}){
- const [data,setData]=useState<PData|null>(null);
+/* demoData renders the page from a fixture instead of the API, so the same
+   component can be published as a static page that behaves exactly like the app.
+   Nothing else changes: same markup, same draw, same tabs. */
+export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
+ const [data,setData]=useState<PData|null>(demoData??null);
  const [error,setError]=useState('');
- const [loading,setLoading]=useState(true);
+ const [loading,setLoading]=useState(!demoData);
  const [cats,setCats]=useState<string[]|null>(null);
  const [tabSel,setTabSel]=useState<Tab|''>('');
  const [copied,setCopied]=useState(false);
  useEffect(()=>{setPublicPage(true);return()=>setPublicPage(false)},[]);
- useEffect(()=>{let off=false;(async()=>{try{
+ useEffect(()=>{if(demoData)return;let off=false;(async()=>{try{
   const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
   if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
   const d=await r.json();if(!off)setData(d)
