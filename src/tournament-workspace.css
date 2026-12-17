@@ -171,3 +171,21 @@
 /* the sheet needs room for two names, an academy line and the set table */
 .app-dialog:has(.msheet){width:min(660px,calc(100vw - 24px))}
 .app-dialog:has(.msheet) .app-dialog-heading{align-items:flex-start}
+
+/* the shared dialog's close control drew its icon in the page's paper colour,
+   so every dialog showed an empty circle. Ink on the button's own fill. */
+.app-dialog .app-circle-button{color:var(--rk-ink)}
+.app-dialog .app-circle-button .kit-icon-art{width:16px;height:16px;stroke:currentColor}
+
+/* heading stays put and the body scrolls, so the close control is always reachable */
+.app-dialog .app-dialog-heading{flex-wrap:nowrap}
+.app-dialog .app-dialog-heading h2{flex:1 1 auto;min-width:0}
+.app-dialog .app-circle-button{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.app-dialog:has(.msheet){display:flex;flex-direction:column;max-height:86dvh;overflow:hidden}
+.app-dialog:has(.msheet) .app-dialog-heading{flex:0 0 auto}
+.app-dialog:has(.msheet) .msheet{flex:1 1 auto;min-height:0;overflow:auto}
+
+/* the close control sits top right of the heading whatever the header's display is */
+.app-dialog:has(.msheet){position:relative}
+.app-dialog:has(.msheet) .app-dialog-heading{position:relative;padding-right:46px}
+.app-dialog:has(.msheet) .app-circle-button{position:absolute;top:0;right:0}
