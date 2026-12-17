@@ -156,12 +156,13 @@ export function PlayersPage(){
    </div>}
   {adding&&<AppDialog title="Add a player" onClose={()=>setAdding(false)}>
    <form className="tf" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);setFormError('');void (async()=>{try{
-     const made=await api('/academy/players','POST',{name:String(f.get('name')||'').trim(),date_of_birth:String(f.get('date_of_birth')||'')||null,phone:String(f.get('phone')||''),email:String(f.get('email')||''),sport:String(f.get('sport')||'table_tennis'),gender:String(f.get('gender')||'')||null,package_id:String(f.get('package_id')||'')||null}) as {code:string};
+     const made=await api('/academy/players','POST',{name:String(f.get('name')||'').trim(),date_of_birth:String(f.get('date_of_birth')||'')||null,phone:String(f.get('phone')||''),email:String(f.get('email')||''),sport:String(f.get('sport')||'table_tennis'),gender:String(f.get('gender')||'')||null,state:String(f.get('state')||'').trim(),package_id:String(f.get('package_id')||'')||null}) as {code:string};
      setAdding(false);await load();setFlash((made?.code?made.code+' added':'Player added'));celebrate('player_added')}catch(err){setFormError((err as Error).message)}})()}}>
     <label>Full name<input name="name" required maxLength={100} placeholder="Player name"/></label>
     <DateFormField label="Date of birth" name="date_of_birth"/>
     <label>Phone<input name="phone" maxLength={30} placeholder="+91"/></label>
     <label>Email<input name="email" type="email" maxLength={200} placeholder="name@example.com"/></label>
+    <label>State<input name="state" maxLength={60} placeholder="Karnataka"/></label>
     <KitFormSelect label="Sport" name="sport" defaultValue="table_tennis" options={sportDefinitions.filter(d=>sportEnabled(d.id)).map(d=>({value:d.id,label:d.name}))}/>
     <KitFormSelect label="Gender (sets Mens or Womens for an adult)" name="gender" defaultValue="" options={[{value:'',label:'Not recorded'},{value:'male',label:'Male'},{value:'female',label:'Female'}]}/>
     <KitFormSelect label="First package" name="package_id" defaultValue="" options={[{value:'',label:'No package yet'},...(d.package_options||[]).map(pk=>({value:pk.id,label:pk.name+' ('+pk.monthly_sessions+' sessions)'}))]}/>

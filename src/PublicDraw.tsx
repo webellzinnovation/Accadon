@@ -8,7 +8,7 @@ import {useEffect,useRef,type ReactNode} from 'react';
 export type DrawMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;
  sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;
  player_a_name:string|null;player_b_name:string|null;winner_name:string|null;
- player_a_academy?:string|null;player_a_city?:string|null;player_b_academy?:string|null;player_b_city?:string|null};
+ player_a_academy?:string|null;player_a_city?:string|null;player_a_state?:string|null;player_b_academy?:string|null;player_b_city?:string|null;player_b_state?:string|null};
 type Round={name:string;cards:DrawMatch[]};
 
 const stateOf=(m:DrawMatch)=>m.status==='completed'?'done':m.status==='bye'?'done':'todo';
@@ -24,8 +24,8 @@ const when=(m:DrawMatch)=>{
  const time=d?d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';
  return [day,time,m.court].filter(Boolean).join(' · ');
 };
-const loc=(name:string|null,academy?:string|null,city?:string|null)=>{
- const bits=[academy,city].filter(Boolean);
+const loc=(name:string|null,academy?:string|null,city?:string|null,state?:string|null)=>{
+ const bits=[academy,city,state].filter(Boolean);
  return name&&bits.length?`(${bits.join(', ')})`:'';
 };
 
@@ -34,8 +34,9 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  const score=side==='a'?m.score_a:m.score_b;
  const acad=side==='a'?m.player_a_academy:m.player_b_academy;
  const city=side==='a'?m.player_a_city:m.player_b_city;
+ const state=side==='a'?m.player_a_state:m.player_b_state;
  const win=!!m.winner_name&&m.winner_name===name;
- const sub=loc(name,acad,city);
+ const sub=loc(name,acad,city,state);
  return <div className={`ds-match-row${win?' is-win':''}`}>
   <b>{name||(side==='b'&&m.status==='bye'?'Bye':'To be decided')}</b>
   {sub?<i className="ds-loc">{sub}</i>:null}
