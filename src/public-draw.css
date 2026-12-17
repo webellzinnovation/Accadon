@@ -1157,7 +1157,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  .ds-round-chips button{flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--rm-line);border-radius:10px;
   background:var(--rm-card);color:var(--rm-ink);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
  .ds-round-chips button[aria-selected="true"]{background:var(--rm-ink);border-color:var(--rm-ink);color:var(--rm-card)}
- .ds-draw-hint{display:none}
+ .ds-draw-hint,.td-panel .ds-draw-hint,.br-panel .ds-draw-hint{display:none!important}
  .td-heads{display:none!important}
  .ds-bracket{display:block!important;width:auto!important;max-width:100%!important;min-width:0!important}
  .ds-bracket-col{display:none!important;width:100%;min-width:0}
