@@ -1,4 +1,6 @@
 import {useState} from 'react';
+import {MatchSheet,MatchSheetHead} from './MatchSheet';
+import {AppDialog} from './AppDialog';
 import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 
@@ -35,6 +37,9 @@ function ScoreForm({match,onSaved}:{match:Match;onSaved:()=>Promise<void>}){
 
 export function OfficiatingDesk({rows,onScored}:{rows:OfficiatingRow[];onScored:()=>Promise<void>}){
  const [open,setOpen]=useState<string|null>(null);
+ /* the same sheet as everywhere else, so a fixture at the umpire's table can be
+    read in full before it is scored */
+ const [sheet,setSheet]=useState<{m:OfficiatingRow['matches'][number];last:number;event:string}|null>(null);
  if(!rows.length)return <div className="live-empty"><h3>You are not umpiring anywhere yet</h3>
   <p>An organiser adds you to an event from the tournament's Settings → Roles, with the table you own. Once they do, the fixtures waiting at your table appear here and you score them from this page.</p></div>;
  return <div className="off-desk">
@@ -45,11 +50,14 @@ export function OfficiatingDesk({rows,onScored}:{rows:OfficiatingRow[];onScored:
    </header>
    {!r.matches.length?<p className="live-muted">{r.role==='co_organiser'?'Every fixture on this event has been played.':'No fixture at your table is ready yet. A fixture appears here once both players are known and it has not been played.'}</p>:
     <ul className="off-fixtures">{r.matches.map(m=><li key={m.id}>
-     <div className="off-fixture-main"><b>{m.player_a_name} <em>v</em> {m.player_b_name}</b>
-      <span>Round {m.round}{m.court?` · ${m.court}`:''}{m.scheduled_at?` · ${fmtWhen(m.scheduled_at)}`:' · time not set'}</span></div>
+     <button type="button" className="off-fixture-main" onClick={()=>setSheet({m,last:Math.max(m.round,...r.matches.map(x=>x.round)),event:r.tournament_name})} aria-label={`Open the sheet for ${m.player_a_name} against ${m.player_b_name}`}><b>{m.player_a_name} <em>v</em> {m.player_b_name}</b>
+      <span>Round {m.round}{m.court?` · ${m.court}`:''}{m.scheduled_at?` · ${fmtWhen(m.scheduled_at)}`:' · time not set'}</span></button>
      {open===m.id?<ScoreForm match={m} onSaved={async()=>{setOpen(null);await onScored()}}/>:
       <button type="button" className="button primary" onClick={()=>setOpen(m.id)}>Enter score</button>}
     </li>)}</ul>}
   </section>)}
+  {sheet&&<AppDialog title={`${sheet.m.player_a_name||'To be decided'} vs ${sheet.m.player_b_name||'To be decided'}`} heading={<MatchSheetHead match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>
+  </AppDialog>}
  </div>;
 }

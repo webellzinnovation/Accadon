@@ -58,13 +58,13 @@ const PrizeList=({prizes}:{prizes:PPrize[]})=><ul className="pub-prizes">{prizes
 const catMeta=(c:PCat)=>[c.event_type!=='singles'?c.event_type:null,c.gender,c.max_age!=null?`Under ${c.max_age+1}`:c.min_age!=null?`${c.min_age}+`:null,c.max_entries?`${c.max_entries} spots`:null].filter(Boolean).join(' · ');
 const matchPrefix=(format:string,maxRound:number,m:PMatch)=>format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
 
-function PubMatch({m,format,maxRound}:{m:PMatch;format:string;maxRound:number}){
+function PubMatch({m,format,maxRound,onOpen}:{m:PMatch;format:string;maxRound:number;onOpen?:(m:PMatch)=>void}){
  const aWin=!!m.winner_name&&m.winner_name===m.player_a_name;
  const bWin=!!m.winner_name&&m.winner_name===m.player_b_name;
  const label=`${matchPrefix(format,maxRound,m)}${m.position}`;
  /* a bye is not a match: one line, no opponent slot, no score dashes, no chip */
  if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye <small>{label}</small></div>;
- return <article className="competition-match wttx-match">
+ return <article className="competition-match wttx-match" role={onOpen?'button':undefined} tabIndex={onOpen?0:undefined} onClick={onOpen?()=>onOpen(m):undefined} onKeyDown={onOpen?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpen(m)}}:undefined}>
   <div className="wttx-meta"><span><b>{label}</b></span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
   <div className="wttx-rows">
    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
@@ -202,8 +202,8 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
   {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
  </div>}
  if(tab==='league')return <div className="pub-t-matches">
-  {data.groups&&data.groups.map(g=>[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><section className="pub-t-round" key={g.group+r}><h4 className="wttx-round">Group {g.group} · Round {r}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax}/>)}</div></section>))}
-  {!data.groups&&rounds.map(r=><section className="pub-t-round" key={r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div></section>)}
+  {data.groups&&data.groups.map(g=>[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><section className="pub-t-round" key={g.group+r}><h4 className="wttx-round">Group {g.group} · Round {r}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax} onOpen={onOpenMatch}/>)}</div></section>))}
+  {!data.groups&&rounds.map(r=><section className="pub-t-round" key={r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound} onOpen={onOpenMatch}/>)}</div></section>)}
  </div>;
  return null;
 }
