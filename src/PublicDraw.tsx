@@ -139,7 +139,10 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
   return()=>{ro.disconnect();root.removeEventListener('animationend',again);clearTimeout(t)};
  },[rounds]);
  return <div className="dp pub-draw td-panel" ref={wrap}>
-  <div className="ds-draw-scroll"><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
+  <p className="ds-draw-hint">Swipe to see the full draw</p>
+  {/* the round labels live inside the scroller, above their own columns, so they
+      travel with the column they name instead of sitting still over it */}
+  <div className="ds-draw-scroll"><div className="td-heads" style={{['--dp-cols' as string]:rounds.length}}>{rounds.map(r=><p className="td-colhead" key={r.name}>{r.name}</p>)}</div><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
    <svg className="ds-wires" aria-hidden="true" focusable="false"/>
    {rounds.map((r,ri)=>{
     const pairs:DrawMatch[][]=[];

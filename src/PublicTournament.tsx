@@ -102,7 +102,7 @@ const drawGeo=(data:PDrawData)=>{
  const kRounds=[...new Set(kMatches.map(m=>m.round))].sort((a,b)=>a-b);
  const kMax=kRounds.length?kRounds[kRounds.length-1]:0;
  const top=data.format==='groups_elimination'?kMax:maxRound;
- const roundName=(r:number)=>data.format!=='round_robin'?(r===top?'Final':r===top-1?'Semi-finals':r===top-2?'Quarter-finals':data.format==='groups_elimination'?`Knockout round ${r}`:`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
+ const roundName=(r:number)=>data.format!=='round_robin'?(r===top?'Final':r===top-1?'Semi-finals':r===top-2?'Quarter-finals':`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
  return {rounds,maxRound,kMatches,kRounds,kMax,roundName};
 };
 /* The tabs follow the format the event actually runs, not a fixed list: a league
@@ -122,9 +122,8 @@ function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
  if(tab==='brackets'){
   if(data.format==='round_robin')return <p className="pub-t-note">This category runs as a league, so it has no bracket.</p>;
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
-  return <div className="pub-draw-shell td-panel">
-   <div className="pub-draw-head"><p className="ds-draw-hint">Swipe to see the full draw</p><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <div className="td-heads" style={{['--dp-cols' as string]:cols.length}}>{cols.map(c=><p className="td-colhead" key={c.name}>{c.name}</p>)}</div>
+  return <div className="pub-draw-shell">
+   <div className="pub-draw-head"><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
    <PublicDraw rounds={cols}/>
   </div>;
  }
