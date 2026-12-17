@@ -39,8 +39,8 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     <p className="tph-status"><span className={statusChip(t.status)}>{t.status}</span></p>
     <h1>{t.name}</h1>
     <p className="tour-page-org">Organised by {t.academy_name}</p>
-    <p className="tph-meta"><span>{t.sport.replaceAll('_',' ')}</span><span>{fmt(t.format)}</span>{t.entry_scope==='club'?<span>Club event</span>:null}</p>
-    <dl className="tph-facts">
+    <p className="tour-ws-meta"><span>{t.sport.replaceAll('_',' ')}</span><span>{fmt(t.format)}</span>{t.entry_scope==='club'?<span>Club event</span>:null}</p>
+    <dl className="tour-ws-facts">
      <div><dt>Dates</dt><dd>{t.starts_on?dateLabel(t.starts_on):'Start date not set'}{t.ends_on?` – ${dateLabel(t.ends_on)}`:''}</dd></div>
      <div><dt>Venue</dt><dd>{t.venue||'Venue not set'}</dd></div>
      <div><dt>Entry fee</dt><dd>{entryFee}</dd></div>
@@ -48,8 +48,8 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     </dl>
    </div>
    <div className="tph-figure">
-    <p className="tph-hero"><strong>{entries.length}</strong><small>{entries.length===1?'entry':'entries'}</small></p>
-    <dl className="tph-split">
+    <p className="tour-ws-hero"><strong>{entries.length}</strong><small>{entries.length===1?'entry':'entries'}</small></p>
+    <dl className="tour-ws-facts">
      <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
      <div><dt>Waiting</dt><dd>{pending.length}</dd></div>
     </dl>

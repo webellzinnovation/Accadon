@@ -33,3 +33,28 @@
    design page's panel box comes off while its descendant rules stay. The class stays on
    the block because the draw's match cards are styled through .td-panel. */
 .pub-cat-block.td-panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:0}
+
+/* ---------- public header menu at phone width ----------
+   The login panel is positioned for the desktop bar; inside the phone drawer it
+   came out as one continuous underlined block with no rows and no padding, and
+   the login button sat against the theme toggle. Here it becomes a list of rows
+   with its own padding, separated by hairlines, and the two controls get space. */
+@media(max-width:760px){
+ .header nav .login-menu{display:block;width:100%;margin-top:14px}
+ .header nav .login-menu-trigger{width:100%;justify-content:space-between}
+ .header nav .login-menu-panel{position:static;right:auto;top:auto;min-width:0;width:100%;margin-top:10px;padding:8px;gap:0;background:var(--app-surface);border:1px solid var(--app-line);border-radius:14px;box-shadow:none}
+ .header nav .login-menu-panel a{padding:12px 12px;border-radius:8px;text-decoration:none;color:var(--app-ink);border-bottom:1px solid var(--app-line)}
+ .header nav .login-menu-panel a:last-child{border-bottom:0}
+ .header nav .login-menu-panel a b{display:block;font-size:15px;font-weight:700}
+ .header nav .login-menu-panel a small{display:block;margin-top:2px;font-size:12px;color:var(--app-muted)}
+ .header nav .theme-toggle{margin:14px 0 0;display:inline-flex}
+}
+
+/* ---------- featured match card at phone width ----------
+   Two-digit scores were running into the card's right border; the score row gets a
+   real inset so a score can never touch or cross it. */
+@media(max-width:560px){
+ html[data-design="kit"] .featured-score{padding:var(--rk-s4);min-width:0}
+ html[data-design="kit"] .score-competitors>div{padding:11px 16px;gap:10px}
+ html[data-design="kit"] .score-competitors b{flex:none;padding-left:6px}
+}

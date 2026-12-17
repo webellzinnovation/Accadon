@@ -171,21 +171,22 @@
 /* the sheet needs room for two names, an academy line and the set table */
 .app-dialog:has(.msheet){width:min(660px,calc(100vw - 24px))}
 .app-dialog:has(.msheet) .app-dialog-heading{align-items:flex-start}
-
-/* the shared dialog's close control drew its icon in the page's paper colour,
-   so every dialog showed an empty circle. Ink on the button's own fill. */
-.app-dialog .app-circle-button{color:var(--rk-ink)}
-.app-dialog .app-circle-button .kit-icon-art{width:16px;height:16px;stroke:currentColor}
-
-/* heading stays put and the body scrolls, so the close control is always reachable */
-.app-dialog .app-dialog-heading{flex-wrap:nowrap}
-.app-dialog .app-dialog-heading h2{flex:1 1 auto;min-width:0}
-.app-dialog .app-circle-button{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
 .app-dialog:has(.msheet){display:flex;flex-direction:column;max-height:86dvh;overflow:hidden}
 .app-dialog:has(.msheet) .app-dialog-heading{flex:0 0 auto}
 .app-dialog:has(.msheet) .msheet{flex:1 1 auto;min-height:0;overflow:auto}
 
-/* the close control sits top right of the heading whatever the header's display is */
-.app-dialog:has(.msheet){position:relative}
-.app-dialog:has(.msheet) .app-dialog-heading{position:relative;padding-right:46px}
-.app-dialog:has(.msheet) .app-circle-button{position:absolute;top:0;right:0}
+/* one fact row: label left, value right, never a value orphaned under its label */
+.tour-ws-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tour-ws-facts dd{text-align:right}
+.tour-ws-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--rk-soft)}
+.tour-ws-meta span+span::before{content:' · ';margin-right:8px}
+.tour-ws-hero{display:flex;align-items:baseline;gap:.4em;margin:0}
+.tour-ws-hero strong{font-size:34px;line-height:1}
+
+/* One close control for every dialog: a real X in the title's ink, top right,
+   with a 44px tap target. Unscoped, because the dialog is shared by every surface. */
+.app-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.app-dialog-heading h2{flex:1 1 auto;min-width:0;margin:0}
+.app-dialog-close{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:-6px -6px 0 0;background:transparent;border:0;border-radius:12px;color:var(--rk-ink);cursor:pointer}
+.app-dialog-close:hover{background:var(--rk-line)}
+.app-dialog-close .kit-icon-art{width:20px;height:20px;stroke:currentColor;color:currentColor}

@@ -15,7 +15,10 @@ export const sportDefinitions:SportDefinition[]=[
    demo tournaments across table tennis, badminton, football, cricket and pickleball.
    This list stays the single switch if a surface ever needs narrowing, but the
    directory itself is not narrowed. */
-export const ENABLED_SPORT_IDS: readonly string[] = ['table_tennis','badminton','football','cricket','pickleball'];
+/* His instruction, 2026-12-17: finish table tennis before anything else. The other
+   four sports stay defined above with their rules and code paths; turning one back
+   on is adding its id to this list. */
+export const ENABLED_SPORT_IDS: readonly string[] = ['table_tennis'];
 
 export const SPORT_NAMES: Record<string, string> = {
   table_tennis: 'Table tennis',
