@@ -324,7 +324,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
  const tabLabel=(x:Tab)=>x==='details'?'Details':(drawnViews.find(v=>v.id===x)?.label||FORMAT_NAMES[data.format]||fmt(data.format));
  const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
 
- const phase=phaseOf(t,data.drawn,finalStateOf(data));
+ const phase=phaseOf(t,data.drawn,finalStateOf((data.category_draws&&data.category_draws.length?data.category_draws[0]:data) as never));
  const chipCls=phase==='completed'?'g':phase==='running'?'live':'a';
  const chipText=phase==='completed'?'Completed'
   :phase==='running'?'In progress'
