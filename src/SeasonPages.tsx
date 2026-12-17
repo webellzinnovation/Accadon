@@ -160,7 +160,7 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
   return <div className="pub-t pub-t2 season-page">
     <nav className="pub-crumb" aria-label="Breadcrumb">
       <a className="pub-back" href="#seasons" onClick={e => { e.preventDefault(); onBack(); }} aria-label="Back to seasons"><KitIcon name="left"/></a>
-      <span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b>{season.name}</b></span>
+      <span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b><span className="crumb-long">{season.name}</span><span className="crumb-short">Season</span></b></span>
     </nav>
     <header className="pub-hero">
       <div className="pub-hero-main">

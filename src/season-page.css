@@ -41,3 +41,11 @@ html[data-design="kit"] .season-page .grp-mxbtn{margin-left:auto;flex:none}
  html[data-design="kit"] .season-page .grp-mxbtn{padding:0 10px;font-size:12px;gap:4px;order:3;margin-top:0}
  html[data-design="kit"] .season-page .grp-title{flex:1 1 100%;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:normal;word-break:normal}
 }
+
+/* The crumb keeps the page's own name on a desk; on a phone it says "Season",
+   so the row never cuts the name in half. */
+html[data-design="kit"] .season-page .crumb-short{display:none}
+@media(max-width:420px){
+ html[data-design="kit"] .season-page .crumb-long{display:none}
+ html[data-design="kit"] .season-page .crumb-short{display:inline}
+}
