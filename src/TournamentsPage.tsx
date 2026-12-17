@@ -1,8 +1,6 @@
 import {KitIcon} from './KitIcon';
 import {useEffect,useRef,useState} from 'react';
 import gsap from 'gsap';
-import {OfficialsDesk} from './OfficialsDesk';
-import {AllTournamentMatches,TournamentDraw,TournamentEntrants,TournamentResults} from './TournamentCompetition';
 import {enabledSportNames,sportEnabled} from './config/sports';
 import './tournament-demo-kit.css';
 const sports=['All sports',...enabledSportNames];
@@ -11,7 +9,6 @@ const _upcomingAll=[
  {sport:'Badminton',event:'Featherline Junior Open',academy:'Featherline Sports',city:'Chennai',date:'Sun, 25 Oct 2026',time:'08:30 IST',venue:'Sample Indoor Centre',category:'U17 singles & doubles',format:'Single elimination',note:'Draw size and seeding require organizer confirmation.',initials:'FS'},
  {sport:'Pickleball',event:'Rally Yard Weekend',academy:'Rally Yard',city:'Mumbai',date:'Sun, 25 Oct 2026',time:'16:00 IST',venue:'Sample Community Courts',category:'Mixed doubles',format:'Pools → knockout',note:'Pool size, qualification and tie-breaks are not configured.',initials:'RY'},
 ]; const upcoming:{sport:string;event:string;academy:string;city:string;date:string;time:string;venue:string;category:string;format:string;note:string;initials:string}[]=[];
-const tabs=['Matches','Draw','Players','Results','Officials'] as const;
 const slugOf=(name:string)=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const directoryUrl=()=>`${import.meta.env.BASE_URL}${import.meta.env.BASE_URL==='/'?'':'#/'}tournaments`;
 const eventUrl=(name:string)=>`${directoryUrl()}/${slugOf(name)}`;
@@ -37,34 +34,4 @@ export function TournamentsPage(){
  <div className="tour-directory-grid">{status==='Current'?current.map(x=><article className="tour-list-card" key={x.event}><div className="tour-card-meta"><span>{x.sport}</span><span className="tour-live-chip">{x.detail==='Completed'?'Final':x.detail==='Open for entries'?'Open':'Live'}</span></div><h2>{x.event}</h2><p>{[x.city,x.when].filter(Boolean).join(' · ')}</p><div className="tour-academy-line"><span className={`academy-avatar ${x.accent}`}>{x.initials}</span><b>{x.academy}</b></div><div className="tour-card-round">{x.stage} · {x.place}</div><div className="event-mini-score">{x.names.map((n,i)=><div key={n}><span>{n}</span><b>{x.scores[i]}</b></div>)}</div><div className="tour-card-state">{x.detail}</div><a className="tour-card-action is-current" href={x.href}>Open tournament <span><KitIcon name="arrow"/></span></a></article>):future.map(x=><article className="tour-list-card" key={x.event}><div className="tour-card-meta"><span>{x.sport}</span><span className="tour-live-chip">Open</span><span>Upcoming</span></div><h2>{x.event}</h2><div className="tour-date-block"><b>{x.date}</b><span>{x.time} · Illustrative schedule</span></div><div className="tour-academy-line"><span className="academy-avatar">{x.initials}</span><b>{x.academy}<small>{x.city}</small></b></div><p>{x.category}</p><p>{x.venue}</p><a className="tour-card-action" href={x.href}>Preview event <span><KitIcon name="arrow"/></span></a></article>)}</div>{(status==='Current'?current.length:future.length)===0&&<div className="tour-empty"><h2>No matching events.</h2><p>Try another sport, academy or city.</p><button onClick={()=>{setQuery('');setSport('All sports')}}>Clear filters</button></div>}
  </section>
  </main>
-}
-
-export function TournamentDemoPage({slug}:{slug:string}){
- const upcomingEvent=upcoming.find(x=>slugOf(x.event)===slug);
- const f=currentEvents.find(x=>slugOf(x.event)===slug);
- const [categoryOpen,setCategoryOpen]=useState(true);
- const [tab,setTab]=useState<(typeof tabs)[number]>('Matches');
- const [expanded,setExpanded]=useState(false);
- const back=<a className="pub-back" href={directoryUrl()} aria-label="Back to tournaments"><KitIcon name="left"/></a>;
- if(!f&&!upcomingEvent)return <main id="main" className="simple-page pub-t pub-t2 demo-event-page"><nav className="pub-crumb" aria-label="Breadcrumb">{back}<span><a href={directoryUrl()}>Tournaments</a></span></nav><h1>Tournament not found</h1><p>This address does not match a tournament in the directory.</p></main>;
- const event=(f||upcomingEvent)!;
- const words=event.event.split(/\s+/), last=words.pop()!;
- const selected:number=-1; /* there is no fixture list to select from any more */
- const category=f?f.stage.split(' · ')[0]:upcomingEvent!.category;
- return <main id="main" className="simple-page pub-t pub-t2 demo-event-page">
-  <nav className="pub-crumb" aria-label="Breadcrumb">{back}<span><a href={directoryUrl()}>Tournaments</a><i>/</i><b>{event.event}</b></span></nav>
-  <header className="pub-hero"><div className="pub-hero-main"><h1>{words.join(' ')} <em>{last}</em></h1><div className="pub-hero-summary"><p>{event.academy} · {event.city}</p><span className="pub-sum-chips"><span className={`pub-status${f?' live':''}`}>{f&&<i className="pub-dot" aria-hidden="true"/>}{f?'In progress':'Upcoming'}</span></span></div><ul className="pub-facts"><li><KitIcon name="target"/>{event.sport}</li><li>{category}</li><li><KitIcon name="calendar"/>{upcomingEvent?.date||'Thu, 15 Oct 2026 · Sample date'}</li>{upcomingEvent&&<li><KitIcon name="pin"/>{upcomingEvent.venue}</li>}</ul></div><div className="pub-hero-cta"><span className="td-chip td-chip--todo">Fictional demo</span></div></header>
-  <div className="pub-bar">{f&&<div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament categories"><button id="demo-tab-details" role="tab" aria-controls="demo-event-panel" aria-selected={!categoryOpen} onClick={()=>setCategoryOpen(false)}>Details</button><button id="demo-tab-category" role="tab" aria-controls="demo-event-panel" aria-selected={categoryOpen} onClick={()=>{setCategoryOpen(true);setTab('Matches')}}>{category}</button></div>}</div>
-  {upcomingEvent?<article className="grp demo-upcoming" aria-label="Event details"><header className="grp-head"><h2 className="grp-title">Event details</h2></header><ul className="pub-t-facts"><li><span>Format</span><b>{upcomingEvent.format}</b></li><li><span>Time</span><b>{upcomingEvent.time} · Illustrative schedule</b></li></ul><p>{upcomingEvent.note}</p><p>Entry dates, fees and eligibility are not configured. No real registration is available.</p></article>:f&&<section id="demo-event-panel" role="tabpanel" aria-labelledby={categoryOpen?'demo-tab-category':'demo-tab-details'} className="demo-event-content">
-  {categoryOpen&&<div className="demo-view-tabs tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Category views">{tabs.map((t,i)=><button key={t} role="tab" id={`demo-view-${t}`} aria-controls="demo-view-panel" aria-selected={tab===t} tabIndex={tab===t?0:-1} onClick={()=>setTab(t)} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];setTab(next);document.getElementById(`demo-view-${next}`)?.focus()}}}>{t}</button>)}</div>}
- {!categoryOpen&&<div className="tour-match-layout"><article className="tour-live-card"><div className="tour-card-meta"><span>{f.stage} · {f.place}</span></div><div className="score-competitors">{f.names.map((n,i)=><div key={n}><span className="player-number">0{i+1}</span><strong>{n}</strong><b>{f.scores[i]}</b></div>)}</div><p className="tour-score-context">{f.detail}</p><div className="tour-state-note"><b>In progress · Demo</b><span>Not submitted. Not certified. No live update channel.</span></div><button className="tour-card-action" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Hide score detail':'Expand score detail'} <span>{expanded?'−':'+'}</span></button>{expanded&&<div className="tour-score-breakdown">{selected===0?<><b>Completed games / current game</b><div className="tour-game-row tour-game-labels"><span>Player</span><b>G1</b><b>G2</b><b>G3</b><b>G4*</b></div><div className="tour-game-row"><span>Aarav K.</span><b>11</b><b>8</b><b>11</b><b>9*</b></div><div className="tour-game-row"><span>Vihaan S.</span><b>7</b><b>11</b><b>6</b><b>7*</b></div><p>*Game 4 in progress. Fictional scores, not an official result.</p></>:selected===1?<><b>Completed / current game</b><div className="tour-game-row two-games tour-game-labels"><span>Pair</span><b>G1</b><b>G2*</b></div><div className="tour-game-row two-games"><span>Maya / Tara</span><b>21</b><b>18*</b></div><div className="tour-game-row two-games"><span>Diya / Riya</span><b>17</b><b>16*</b></div><p>*Game 2 in progress. Illustrative 21-point profile, pending event adoption.</p></>:selected===2?<><b>Match clock</b><p>64 minutes · Second half. Goal-event timeline has not been supplied for this example.</p></>:selected===3?<><b>Second innings / chase</b><p>Boundary XI: 142/4 after 18.0 overs. Willow XI: 156/7. Target 157; 15 required from 12 legal balls. Ball-by-ball data is not supplied.</p></>:<><b>Game 1 snapshot</b><p>8–6. Serve, side-out sequence and scoring profile are not supplied. No automatic winner determination.</p></>}</div>}</article><aside className="tour-context-rail"><h3>At the tournament desk</h3><dl><div><dt>Category</dt><dd>{f.stage.split(' · ')[0]}</dd></div><div><dt>Stage</dt><dd>{f.stage.split(' · ')[1]}</dd></div><div><dt>Allocation</dt><dd>{f.place}</dd></div><div><dt>Freshness</dt><dd>Static demo, no timestamped feed</dd></div><div><dt>Result</dt><dd>Featured match not certified</dd></div></dl><p>Score submission and organizer certification are separate workflow steps.</p></aside></div>}
-  {categoryOpen&&<div role="tabpanel" id="demo-view-panel" aria-labelledby={`demo-view-${tab}`} className="route-in" key={tab}>
-   {tab==='Matches'&&<AllTournamentMatches selected={selected}/>}
-   {tab==='Draw'&&<TournamentDraw selected={selected}/>}
-   {tab==='Players'&&<TournamentEntrants selected={selected}/>}
-   {tab==='Results'&&<TournamentResults selected={selected}/>}
-   {tab==='Officials'&&<OfficialsDesk selected={selected}/>}
-  </div>}
-  </section>}
- </main>;
 }
