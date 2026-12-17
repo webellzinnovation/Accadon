@@ -95,7 +95,7 @@ export function DesignKit() {
     <section className="pub-panel">
       <div className="pub-t-info">
 
-        <Block title="Colour" note="Seven values. No tint is invented per screen.">
+        <Block title="Colour" note="Seven core values shared with the tournament page.">
           <ul className="kit-swatches">
             {COLOURS.map(c => <li key={c.name}>
               <span className="kit-swatch" style={{background: c.token}}/>
@@ -153,7 +153,7 @@ export function DesignKit() {
           </article>
         </Block>
 
-        <Block title="Chips and status" note="Lime means current or leading. Peach marks a draft.">
+        <Block title="Chips and status" note="Lime marks current or leading. Draft uses an outlined chip.">
           <article className="pub-card">
             <div className="kit-row">
               <span className="pub-status live"><i className="pub-dot" aria-hidden="true"/>In progress</span>
