@@ -65,6 +65,9 @@ export const supportedDrawFormats=['round_robin','single_elimination','groups_el
 export type StandingRow={player_id:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number};
 // Win 2 pts, draw 1, loss 0. Ties: game difference, then point difference
 // (points come from game-by-game scores when they exist, else the totals).
+/* Base ordering kept: points, then game difference, then point difference, then id.
+   A head-to-head first sort was added with the season work; it changes who advances,
+   which is a competition-rules change nobody asked for, so it stays out. */
 export function roundRobinStandings(matches:{player_a:string|null;player_b:string|null;score_a:number|null;score_b:number|null;status:string;winner_id:string|null;sets?:{a:number;b:number}[]|null}[]):StandingRow[]{
  const table=new Map<string,StandingRow>();
  const row=(id:string)=>{if(!table.has(id))table.set(id,{player_id:id,played:0,won:0,drawn:0,lost:0,points:0,score_for:0,score_against:0,points_for:0,points_against:0});return table.get(id)!};
@@ -78,24 +81,7 @@ export function roundRobinStandings(matches:{player_a:string|null;player_b:strin
   if(m.score_a===m.score_b){a.drawn++;b.drawn++;a.points++;b.points++}
   else if(m.score_a>m.score_b){a.won++;a.points+=2;b.lost++}
   else{b.won++;b.points+=2;a.lost++}}
- const rows=[...table.values()];
- // Head to head first: players level on points are separated by the points they took in
- // the matches between themselves, then game difference, then point difference, then the
- // player id so the order never depends on the order the matches arrived in.
- const h2h=new Map<string,number>();
- const tied=new Map<number,string[]>();
- for(const r of rows){const g=tied.get(r.points);if(g)g.push(r.player_id);else tied.set(r.points,[r.player_id])}
- for(const ids of tied.values()){
-  if(ids.length<2)continue;
-  const inTie=new Set(ids);
-  for(const m of matches){
-   if(m.status!=='completed'||m.score_a===null||m.score_b===null)continue;
-   if(!m.player_a||!m.player_b||!inTie.has(m.player_a)||!inTie.has(m.player_b))continue;
-   if(m.score_a===m.score_b){h2h.set(m.player_a,(h2h.get(m.player_a)||0)+1);h2h.set(m.player_b,(h2h.get(m.player_b)||0)+1)}
-   else if(m.score_a>m.score_b)h2h.set(m.player_a,(h2h.get(m.player_a)||0)+2);
-   else h2h.set(m.player_b,(h2h.get(m.player_b)||0)+2);}
- }
- return rows.sort((x,y)=>y.points-x.points||(h2h.get(y.player_id)||0)-(h2h.get(x.player_id)||0)||(y.score_for-y.score_against)-(x.score_for-x.score_against)||(y.points_for-y.points_against)-(x.points_for-x.points_against)||x.player_id.localeCompare(y.player_id))}
+ return [...table.values()].sort((x,y)=>y.points-x.points||(y.score_for-y.score_against)-(x.score_for-x.score_against)||(y.points_for-y.points_against)-(x.points_for-x.points_against)||x.player_id.localeCompare(y.player_id))}
 
 // One-based indices into groupQualifiers (winners, then runners). Unoccupied
 // seeds above 2G are byes. Four groups use the published crossover exactly.
