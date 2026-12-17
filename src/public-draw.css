@@ -198,7 +198,7 @@
 /* the bracket is a sideways board, not a fit-to-width grid: every round sits in one
    row at a fixed card width and the whole thing scrolls, so a column can never
    wrap under another one and a card is never sliced at the frame edge. */
-.ds-bracket{display:grid;grid-auto-flow:column;grid-auto-columns:345px;grid-template-columns:none;gap:24px;align-items:center;width:max-content}
+.ds-bracket{display:grid;grid-auto-flow:column;grid-auto-columns:var(--br-col);grid-template-columns:none;gap:var(--br-gap);align-items:center;width:max-content}
 .ds-bracket-col{display:grid;gap:12px;align-content:center}
 .ds-match{display:grid;gap:6px;padding:12px 14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:14px;text-decoration:none}
 .ds-bracket a,.ds-bracket a *{text-decoration:none}
@@ -330,7 +330,6 @@
 @media (max-width:899px){
   .ds-tcard .ds-draw-hint{display:block}
   .ds-draw-scroll{overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-  .ds-bracket{gap:24px}
   .ds-match-row{gap:6px}
   .ds-match-row b{font-size:13px;flex:1 1 auto;letter-spacing:0}
   .ds-flag{min-width:26px;font-size:var(--text-label);padding:0 3px;letter-spacing:.02em;border-radius:3px;height:16px}
@@ -354,7 +353,7 @@
    segment from the bus's midpoint onto the parent card's left edge. One weight,
    ink, square caps and joins. Nothing paints when the draw stacks to one column. */
 .ds-bracket{position:relative}
-.ds-draw-scroll{min-width:0;max-width:100%;width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
+.ds-draw-scroll{--br-col:345px;--br-gap:40px;min-width:0;max-width:100%;width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
 /* the wrappers around the board must be allowed to shrink, or they grow to the
    board's width and the board has nothing to scroll inside: that was the column
    running off the frame. */
@@ -374,7 +373,7 @@
 .ds-glit i{position:absolute;left:50%;top:40%;width:5px;height:8px;border-radius:1px;background:var(--ur-lime);opacity:0;transform:translate(-50%,-50%) rotate(var(--r))}
 #ds-gl:checked ~ .ds-tcard .ds-glit i{animation:ds-glit var(--dur-med) var(--ds-ease) both}
 .ds-gl-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-@media (max-width:767px){.ds-bracket{gap:20px}}
+@media (max-width:767px){.ds-draw-scroll{--br-gap:20px}}
 /* ---------- umpire board ----------
    Built to the idea of a physical table scoreboard: a games digit at each end, the
    sets and the serve in the middle, the team names in caps, and the toss and the
@@ -524,7 +523,7 @@
 .ds-sc-tbl2 tr.is-win td.nm{font-weight:800}
 .ds-sc-tbl2 td.sd{font-family:var(--ur-mono);font-size:12px;color:rgba(17,17,17,.6)}
 .ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
-.ds-bracket{gap:40px}
+.ds-draw-scroll{--br-gap:40px}
 .ds-sc-tbl2 .ds-sd{font-family:var(--ur-mono);font-size:12px;font-weight:400;color:rgba(17,17,17,.6);margin-left:2px}
 .ds-sc-tbl2 td.n{font-family:var(--ur-mono);font-size:13px;font-weight:600;color:var(--rm-ink);text-align:right;font-variant-numeric:tabular-nums;line-height:20px;padding-top:12px}
 .ds-sc-tbl2 td.n.is-pending{color:var(--ur-cobalt)}
@@ -538,7 +537,7 @@
   .ds-sc-tbl2 td.nm .ds-loc2{font-size:var(--text-label);line-height:15px}
   .ds-sc-tbl2 td.n{font-size:12px;padding-left:4px;padding-right:2px;line-height:18px;padding-top:11px}
   .ds-loc{grid-column:1 / -1;grid-row:2;font-family:var(--ur-sans);font-style:normal;font-size:12px;font-weight:400;color:rgba(17,17,17,.6);white-space:normal;min-width:0;line-height:1.35}
-.ds-bracket{gap:40px}
+.ds-draw-scroll{--br-gap:40px}
 .ds-sc-tbl2 .ds-sd{font-size:var(--text-label)}
 }
 .ds-sc-foot{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--rm-ink-soft)}
@@ -859,7 +858,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 /* the round headings are the board's first row, not a grid of their own: same
    column definition as the cards, so FINAL sits over the final column and no
    heading can ever wrap into the row below. */
-.td-heads{display:grid;grid-auto-flow:column;grid-auto-columns:345px;grid-template-columns:none;gap:24px;margin:0 0 20px;width:max-content}
+.td-heads{display:grid;grid-auto-flow:column;grid-auto-columns:var(--br-col);grid-template-columns:none;gap:var(--br-gap);margin:0 0 20px;width:max-content}
 .td-colhead{position:relative;margin:0;padding:0 0 10px;border-bottom:1px solid var(--rm-line);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:var(--text-label);letter-spacing:.14em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .td-colhead--final{border-bottom:0}
 .td-colhead--final::after{content:'';position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid var(--rm-line)}
@@ -1093,8 +1092,9 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .ds-round-chips{display:none}
 @media (max-width:559px){
  .ds-draw-scroll{overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
- .ds-bracket{grid-auto-columns:300px!important;gap:16px!important;width:max-content!important;min-width:0!important;max-width:none!important;display:grid!important;grid-template-columns:none!important}
- .td-heads{grid-auto-columns:300px!important;gap:16px!important;width:max-content!important;grid-template-columns:none!important;display:grid!important}
+ .ds-draw-scroll{--br-col:300px;--br-gap:16px}
+ .ds-bracket{width:max-content!important;min-width:0!important;max-width:none!important;display:grid!important;grid-template-columns:none!important}
+ .td-heads{width:max-content!important;grid-template-columns:none!important;display:grid!important}
  .ds-bracket-col{display:grid!important;min-width:0;width:auto;padding:0}
  .ds-bracket-col>*{min-width:0!important;max-width:100%!important}
  .ds-match,.ds-match-row{width:100%!important;min-width:0!important;max-width:100%!important}
