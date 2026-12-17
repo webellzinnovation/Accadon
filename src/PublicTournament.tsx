@@ -181,8 +181,8 @@ const PubCategory=({view,tournament}:{view:PDrawData;tournament?:string|null})=>
  return <div className="pub-cat-block td-panel">
   <PubGroups view={view} onOpenMatch={setSheet}/>
   {hasKnockout?<PubPanel data={view} tab="brackets" onOpenMatch={setSheet}/>:null}
-  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
-   <MatchSheet match={sheet} lastRound={lastRound} sport="table_tennis"/>
+  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead stageLabel={sheet.group_label?`Group ${sheet.group_label}`:undefined} match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet stageLabel={sheet.group_label?`Group ${sheet.group_label}`:undefined} match={sheet} lastRound={lastRound} sport="table_tennis"/>
   </AppDialog>}
  </div>;
 };
