@@ -110,28 +110,66 @@ const drawGeo=(data:PDrawData)=>{
    category tab carries that category's whole competition: its league tables
    first, then the knockout those tables feed. */
 const PubGroups=({view}:{view:PDrawData})=>{
+ const [mx,setMx]=useState<string|null>(null);
  const groups=view.groups||[];
  if(!groups.length)return null;
  const matches=view.matches||[];
+ /* the head-to-head grid behind the Matrix button: one row and one column per
+   player in the group, the set score in every cell, the self-play diagonal out */
+ const matrixOf=(g:{group:string;rows:{name:string}[]},ties:PMatch[])=>{
+  const names=(g.rows||[]).map(r=>r.name);
+  const cell=(a:string,b:string)=>{
+   if(a===b)return {txt:'–',cls:'is-self'};
+   const m=ties.find(x=>(x.player_a_name===a&&x.player_b_name===b)||(x.player_a_name===b&&x.player_b_name===a));
+   if(!m||m.status!=='completed')return {txt:'·',cls:''};
+   const mine=m.player_a_name===a?m.score_a:m.score_b, theirs=m.player_a_name===a?m.score_b:m.score_a;
+   return {txt:`${mine}–${theirs}`,cls:(mine??0)>(theirs??0)?'is-win-score':'is-loss-score'};
+  };
+  return {names,cell};
+ };
  return <div className="td-groups">
   {groups.map(g=>{
    const rows=g.rows||[];
    const ties=matches.filter(m=>(m.group_label||'')===String(g.group));
    const done=ties.length>0&&ties.every(m=>m.status==='completed');
+   const mxData=matrixOf(g,ties);
    return <section className="grp" key={g.group} aria-label={`Group ${g.group} league table`}>
     <header className="grp-head"><h3 className="grp-title">Group {g.group}</h3>
-     <span className={`td-chip ${done?'td-chip--done':'td-chip--todo'}`}><i/>{done?'Done':'To play'}</span></header>
+     <span className={`td-chip ${done?'td-chip--done':'td-chip--todo'}`}><i/>{done?'Done':'To play'}</span>
+     <button className="grp-mxbtn" type="button" onClick={()=>setMx(String(g.group))} aria-haspopup="dialog">Matrix<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></header>
     <div className="ds-gs-head"><span>Player</span><span>W-L</span><span>MP</span><span>Win %</span><span/></div>
     {rows.map((r,i)=>{
      const pct=r.played?Math.round((r.won/r.played)*100):0;
-     return <div className={`ds-gs-row${i===0?' is-lead':''}`} key={r.name}>
+     /* the leader carries the design page's lime row; the second row carries the
+        same chip the design page uses for a settled state, reading Through */
+     const through=i===1&&rows.length>1;
+     return <div className={`ds-gs-row${i===0?' is-lead':''}${through?' is-through':''}`} key={r.name}>
       <span className="ds-gs-name"><i className="ds-gs-rk">{i+1}</i>{r.name}</span>
       <span className="ds-gs-wl">{r.won}-{r.lost}</span>
       <span className="ds-gs-pts">{r.points}</span>
       <span className="ds-gs-bar"><i style={{['--p' as string]:`${pct}%`}}/></span>
       <span className="ds-gs-pct">{pct}%</span>
+      {through?<span className="td-chip td-chip--done"><i/>Through</span>:null}
      </div>})}
    </section>})}
+  {groups.filter(g=>String(g.group)===mx).map(g=>{
+   const ties=matches.filter(m=>(m.group_label||'')===String(g.group));
+   const {names,cell}=matrixOf(g,ties);
+   return <dialog key={g.group} className="app-dialog grp-dlg" open aria-labelledby={`mx-${g.group}-t`}>
+    <div className="grp-dlg-in">
+     <div className="grp-dlg-top"><div><p className="grp-dlg-kicker">Group {g.group}</p><h3 className="grp-dlg-title" id={`mx-${g.group}-t`}>Head to <em>head</em></h3></div>
+      <button className="grp-dlg-x" type="button" onClick={()=>setMx(null)} aria-label="Close the matrix">×</button></div>
+     <p className="grp-dlg-meta">round robin · {names.length} players · the set score in every cell</p>
+     <div className="grp-dlg-scroll"><table className="ds-mx">
+      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co">{i+1}</th>)}</tr></thead>
+      <tbody>{names.map((n,i)=>{const row=(g.rows||[])[i];return <tr key={n}>
+       <th scope="row"><i className="ds-mx-n">{i+1}</i><span className="ds-mx-full">{n}</span><span className="ds-mx-short">{n.split(' ')[0]}</span></th>
+       {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.txt}</td>})}
+       <td className="ds-mx-sum">{row?.won??0}</td><td className="ds-mx-sum">{row?.lost??0}</td><td className="ds-mx-sum">{row?.points??0}</td><td className="ds-mx-sum ds-mx-rank">{i+1}</td>
+      </tr>})}</tbody>
+     </table></div>
+    </div>
+   </dialog>})}
  </div>;
 };
 const PubCategory=({view}:{view:PDrawData})=>{

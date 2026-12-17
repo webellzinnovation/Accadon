@@ -1075,3 +1075,8 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .grp-dlg .ds-mx-full{display:inline}
 .grp-dlg .ds-mx-short{display:none}
 .grp-dlg .ds-mx-n{display:inline-block}
+/* one extra cell for the Through chip on the second qualifier; the five design
+   columns keep their widths and the chip sits at the right edge */
+.ds-gs-row.is-through{grid-template-columns:minmax(0,1fr) 40px 30px minmax(48px,20%) 36px auto}
+@media (max-width:420px){.ds-gs-row.is-through{grid-template-columns:minmax(0,1fr) 34px 24px minmax(52px,26%) 32px}.ds-gs-row.is-through .td-chip{grid-column:1/-1;justify-self:end;margin-top:2px}}
+@media (max-width:360px){.ds-gs-row.is-through{grid-template-columns:minmax(0,1fr) 30px 22px minmax(44px,24%) 30px auto}}
