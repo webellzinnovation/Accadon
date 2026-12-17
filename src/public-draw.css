@@ -1095,3 +1095,20 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  .ds-bracket-col>*{min-width:0!important;max-width:100%!important}
  .ds-match,.ds-match-row{width:100%!important;min-width:0!important;max-width:100%!important}
 }
+
+/* ---------- the round-robin matrix is a set of doors ----------
+   A played cell opens that pair's match sheet: it reads as a control (cursor,
+   hover underline, ink focus ring) without borrowing a colour the kit does not
+   have, and it keeps the sideways swipe free by letting the gesture through. */
+.ds-mx-cell{display:block;width:100%;min-height:34px;padding:0;border:0;background:none;font:inherit;color:inherit;
+ font-variant-numeric:tabular-nums;cursor:pointer;border-radius:6px;touch-action:pan-x pan-y}
+.ds-mx-cell:hover{background:color-mix(in srgb,var(--rm-ink) 8%,transparent);text-decoration:underline;text-underline-offset:2px}
+.ds-mx-cell:focus-visible{outline:2px solid var(--rm-ink);outline-offset:-2px}
+/* the column number names its player on hover and on focus, inside the cell, so
+   the grid never gets wider */
+.ds-mx-co{position:relative;cursor:help}
+.ds-mx-co:focus-visible{outline:2px solid var(--rm-ink);outline-offset:-2px}
+.ds-mx-co::after{content:attr(data-name);position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);
+ z-index:3;padding:4px 8px;border-radius:6px;background:var(--rm-ink);color:var(--rm-card);font-size:var(--text-label,12px);line-height:1.2;
+ white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--dur-fast,150ms) var(--ds-ease,ease)}
+.ds-mx-co:hover::after,.ds-mx-co:focus-visible::after{opacity:1}

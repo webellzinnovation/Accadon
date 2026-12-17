@@ -111,7 +111,7 @@ const drawGeo=(data:PDrawData)=>{
    them: Details first, then one tab per category, named by the category. A
    category tab carries that category's whole competition: its league tables
    first, then the knockout those tables feed. */
-const PubGroups=({view}:{view:PDrawData})=>{
+const PubGroups=({view,onOpenMatch}:{view:PDrawData;onOpenMatch?:(m:PMatch)=>void})=>{
  const [mx,setMx]=useState<string|null>(null);
  const groups=view.groups||[];
  if(!groups.length)return null;
@@ -123,9 +123,9 @@ const PubGroups=({view}:{view:PDrawData})=>{
   const cell=(a:string,b:string)=>{
    if(a===b)return {txt:'–',cls:'is-self'};
    const m=ties.find(x=>(x.player_a_name===a&&x.player_b_name===b)||(x.player_a_name===b&&x.player_b_name===a));
-   if(!m||m.status!=='completed')return {txt:'·',cls:''};
+   if(!m||m.status!=='completed')return {txt:'·',cls:'',match:null as PMatch|null};
    const mine=m.player_a_name===a?m.score_a:m.score_b, theirs=m.player_a_name===a?m.score_b:m.score_a;
-   return {txt:`${mine}–${theirs}`,cls:(mine??0)>(theirs??0)?'is-win-score':'is-loss-score'};
+   return {txt:`${mine}–${theirs}`,cls:(mine??0)>(theirs??0)?'is-win-score':'is-loss-score',match:m};
   };
   return {names,cell};
  };
@@ -159,10 +159,12 @@ const PubGroups=({view}:{view:PDrawData})=>{
       <button className="grp-dlg-x" type="button" onClick={()=>setMx(null)} aria-label="Close the matrix">×</button></div>
      <p className="grp-dlg-meta">round robin · {names.length} players · the set score in every cell</p>
      <div className="grp-dlg-scroll"><table className="ds-mx">
-      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co">{i+1}</th>)}<th scope="col" className="ds-mx-sum">Wins</th><th scope="col" className="ds-mx-sum">Losses</th><th scope="col" className="ds-mx-sum">Match Points</th><th scope="col" className="ds-mx-sum">Rank</th></tr></thead>
+      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co" tabIndex={0} data-name={n} title={n} aria-label={`Column ${i+1}, ${n}`}>{i+1}</th>)}<th scope="col" className="ds-mx-sum">Wins</th><th scope="col" className="ds-mx-sum">Losses</th><th scope="col" className="ds-mx-sum">Match Points</th><th scope="col" className="ds-mx-sum">Rank</th></tr></thead>
       <tbody>{names.map((n,i)=>{const row=(g.rows||[])[i];return <tr key={n}>
        <th scope="row"><i className="ds-mx-n">{i+1}</i><span className="ds-mx-full">{n}</span><span className="ds-mx-short">{n.split(' ')[0]}</span></th>
-       {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.txt}</td>})}
+       {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.match
+         ?<button type="button" className="ds-mx-cell" onClick={()=>onOpenMatch?.(c.match!)} aria-label={`${n} against ${b}, ${c.txt.replace('–',' games to ')}. Open the match sheet`}>{c.txt}</button>
+         :c.txt}</td>})}
        <td className="ds-mx-sum">{row?.won??0}</td><td className="ds-mx-sum">{row?.lost??0}</td><td className="ds-mx-sum">{row?.points??0}</td><td className="ds-mx-sum ds-mx-rank">{i+1}</td>
       </tr>})}</tbody>
      </table></div>
@@ -177,7 +179,7 @@ const PubCategory=({view,tournament}:{view:PDrawData;tournament?:string|null})=>
  const [sheet,setSheet]=useState<PMatch|null>(null);
  const lastRound=view.matches.length?Math.max(...view.matches.map(m=>m.round)):0;
  return <div className="pub-cat-block td-panel">
-  <PubGroups view={view}/>
+  <PubGroups view={view} onOpenMatch={setSheet}/>
   {hasKnockout?<PubPanel data={view} tab="brackets" onOpenMatch={setSheet}/>:null}
   {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
    <MatchSheet match={sheet} lastRound={lastRound} sport="table_tennis"/>
