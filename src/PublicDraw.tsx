@@ -1,4 +1,5 @@
 import './public-draw.css';
+import './public-draw-layout.css';
 import {useEffect,useRef,useState} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
@@ -89,7 +90,7 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
  },[rounds]);
  const w=(wires as unknown as {d:string;done:boolean}[]);
  return <div className="dp pub-draw td-panel" ref={wrap}>
-  <div className="ds-bracket">
+  <div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
    <svg className="ds-wires" aria-hidden="true" focusable="false">{w.map((p,i)=><path key={i} d={p.d} className={p.done?'is-done':undefined}/>)}</svg>
    {rounds.map((r,ri)=>{
     const pairs:DrawMatch[][]=[];

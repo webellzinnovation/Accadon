@@ -1,0 +1,16 @@
+/* The design page draws one fixed three-column bracket for its own example. A real
+   draw has as many columns as the format runs, so the column count follows the
+   rounds rendered instead of the demo's fixed three, and the draw scrolls rather
+   than squeezing names. Below the stacking breakpoint it becomes the design
+   page's own stacked behaviour: rounds one after another, wires off, and the
+   "into semi-final 1" line that says where the winner goes. */
+.dp .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(230px,1fr));grid-auto-flow:column;gap:0 var(--ur-5xl)}
+.dp .ds-draw-scroll{overflow-x:auto}
+.dp .ds-match-row b,.dp .ds-nl{overflow:visible;text-overflow:clip;white-space:normal}
+@media (max-width:900px){
+ .dp .ds-bracket{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:0}
+ .dp .ds-bracket-col{width:100%;min-width:0}
+ .dp .ds-wires{display:none}
+ .dp .ds-into{display:block}
+ .dp .ds-pair{gap:var(--ur-md)}
+}
