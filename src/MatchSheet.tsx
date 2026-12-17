@@ -79,12 +79,19 @@ export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,best
 }
 
 export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,bestOf}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;actions?:ReactNode;bestOf?:number|null}){
- const aWon=!!match.winner_name&&match.winner_name===match.player_a_name;
- const bWon=!!match.winner_name&&match.winner_name===match.player_b_name;
  const round=roundName(match.round,lastRound);
  const court=courtLine(match.court);
  const sets=match.sets||[];
  const games=sets.length;
+ /* the category's length decides whether a result is complete: a match is won
+    only when the winner has the games the format needs, so a record short of
+    them is shown as incomplete instead of crowning someone. With no length on
+    the record nothing is inferred and the sheet behaves as it always has. */
+ const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
+ const gamesA=sets.filter(s=>s.a>s.b).length,gamesB=sets.filter(s=>s.b>s.a).length;
+ const short=need>0&&match.status==='completed'&&Math.max(gamesA,gamesB)<need;
+ const aWon=!short&&!!match.winner_name&&match.winner_name===match.player_a_name;
+ const bWon=!short&&!!match.winner_name&&match.winner_name===match.player_b_name;
  const where=[match.group_label?`Group ${match.group_label}`:'',court].filter(Boolean).join(' · ');
  const score=match.score_a!=null&&match.score_b!=null?`${match.score_a}-${match.score_b}`:'';
  const line=(name:string|null|undefined,academy:string|null|undefined,city:string|null|undefined,state:string|null|undefined)=>{
@@ -114,7 +121,7 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,
    </div>
    {games===0&&(match.score_a==null||match.score_b==null)?<p className="msheet-nogames">{match.status==='bye'?'A bye: no match is played in this slot.':matchState(match)==='Upcoming'?'No games played yet.':'No game scores recorded.'}</p>:null}
   </div>
-  {games>0||match.status==='bye'||match.status==='walkover'||match.status==='completed'?<p className="msheet-status">{match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):'Walkover recorded.'}</p>:null}
+  {games>0||match.status==='bye'||match.status==='walkover'||match.status==='completed'?<p className="msheet-status">{short?`Incomplete \u00b7 ${Math.max(gamesA,gamesB)} of ${need} games`:match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):'Walkover recorded.'}</p>:null}
   {actions&&<div className="msheet-actions">{actions}</div>}
  </div>;
 }

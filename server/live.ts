@@ -587,6 +587,16 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    if(!m||(!manager&&!staff))throw new HttpError(404,'Match not found in your permitted workspace.');
    if(m.status==='bye')throw new HttpError(422,'A bye has no score to record.');
    if(!m.player_a||!m.player_b)throw new HttpError(422,'Both players must be known before a score is recorded.');
+   /* A result has to satisfy the category's format: best of three is won at two
+    games, so a score short of that is refused with the requirement in words
+    rather than stored as a completed match. A category with no length on
+    record is left alone - nothing is inferred from the sport. */
+   const catBestOf=(await c.query('SELECT cat.best_of FROM tournament_draws d JOIN tournament_categories cat ON cat.id=d.category_id WHERE d.id=$1',[m.draw_id])).rows[0]?.best_of as number|null|undefined;
+   if(catBestOf&&catBestOf>1&&i.result_type==='played'&&i.sets&&i.sets.length){
+    const need=Math.ceil(catBestOf/2);
+    const won_a=i.sets.filter((x:{a:number;b:number})=>x.a>x.b).length,won_b=i.sets.filter((x:{a:number;b:number})=>x.b>x.a).length;
+    if(Math.max(won_a,won_b)<need)throw new HttpError(422,`This event is best of ${catBestOf}, so a match is won at ${need} games. The score entered has ${Math.max(won_a,won_b)}.`);
+   }
    const knockout=m.format==='single_elimination'||(m.format==='groups_elimination'&&m.group_label===null);
    if(m.format==='groups_elimination'&&m.group_label!==null){
     const seeded=await c.query("SELECT 1 FROM tournament_matches WHERE draw_id=$1 AND group_label IS NULL AND (player_a IS NOT NULL OR player_b IS NOT NULL OR status<>'scheduled') LIMIT 1",[m.draw_id]);
