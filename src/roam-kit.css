@@ -470,7 +470,9 @@ html[data-design="kit"] .simple-page{display:block;max-width:820px;margin:0 auto
 html[data-design="kit"] .simple-page h1{margin:var(--rk-s3) 0 var(--rk-s3);font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.96;text-transform:uppercase;letter-spacing:-.015em;color:var(--rk-ink)}
 html[data-design="kit"] .simple-page h1 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-script);font-size:1.02em}
 html[data-design="kit"] .simple-page h2{margin:var(--rk-s5) 0 var(--rk-s2);font-family:var(--rk-cond);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--rk-ink)}
-html[data-design="kit"] .simple-page p{font-size:15px;line-height:1.6;color:var(--rk-soft)}
+/* the design page's own type must win inside its own components: the wrapper is
+   matched at zero specificity so any component class that sets a size keeps it */
+:where(html[data-design="kit"] .simple-page) p{font-size:15px;line-height:1.6;color:var(--rk-soft)}
 html[data-design="kit"] .simple-page .eyebrow{font-family:var(--rk-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .simple-page .form-panel{margin-top:var(--rk-s4)}
 @media (max-width:560px){html[data-design="kit"] .simple-page{padding:var(--rk-s6) var(--rk-s4)}html[data-design="kit"] .simple-page h1{font-size:34px}}
