@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client';
+import './roam-theme.css';
 import './roam-kit.css';
 import './kit-tokens.css';
 import {PublicTournament} from './PublicTournament';
