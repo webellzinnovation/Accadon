@@ -15,7 +15,7 @@ const statusChip=(s:string)=>'ui-chip '+(s==='published'?'green':s==='draft'?'am
 const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
 const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 
-export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;onBack:()=>void;onEdit:()=>void;onDelete:()=>void}){
+export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T;role:string;onBack:()=>void;onEdit:()=>void;onDelete:()=>void;refreshKey?:number}){
  const [cats,setCats]=useState<Cat[]>([]),[prizes,setPrizes]=useState<Prize[]>([]);
  const [entries,setEntries]=useState<Entry[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[copied,setCopied]=useState(false);
@@ -26,7 +26,9 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete}:{t:T;role:string;
   const [c,e]=await Promise.all([api('/tournaments/'+t.id+'/categories') as Promise<{categories:Cat[];tournament_prizes:Prize[]}>,api('/entries') as Promise<{entries:Entry[]}>]);
   setCats(c.categories);setPrizes(c.tournament_prizes||[]);setEntries(e.entries.filter(x=>x.tournament_id===t.id));
  }
- useEffect(()=>{window.scrollTo(0,0);void run(load)},[t.id]);
+ /* the page keeps its own copy of the entries, so the workspace refresh has to reach it:
+   refreshKey changes when the person presses Refresh, and the list reloads with it. */
+ useEffect(()=>{window.scrollTo(0,0);void run(load)},[t.id,refreshKey]);
  const accepted=entries.filter(e=>e.status==='accepted'),pending=entries.filter(e=>e.status==='submitted'),rejected=entries.filter(e=>e.status==='rejected'||e.status==='withdrawn');
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
  const entryFee=t.entry_fee_paise?inr(t.entry_fee_paise):'Free entry';

@@ -12,7 +12,7 @@ export function PartnerRegister(){
   <label>Your name<input name="display_name" required minLength={2} maxLength={100}/></label>
   <label>Email<input name="email" type="email" required autoComplete="username" maxLength={254}/></label>
   <label>Password<input name="password" type="password" required autoComplete="new-password" minLength={12} maxLength={128}/><small>At least 12 characters.</small></label>
-  <label className="live-checkbox"><input name="consent" type="checkbox" required/>I agree to create this {kind==='owner'?'academy':'organizer'} account.</label>
+  <label className="live-checkbox"><input name="consent" type="checkbox" required onInvalid={e=>{e.preventDefault();setError('Tick the consent box to create this account.')}} onChange={()=>setError('')}/>I agree to create this {kind==='owner'?'academy':'organizer'} account.</label>
   <button className="button primary" disabled={busy}>{busy?'Please wait…':kind==='owner'?'Register academy ↗':'Create organizer account ↗'}</button>
  </form>}<p className="live-muted">Players and parents sign up on the main workspace page. Organizers run their own tournaments; academies run theirs.</p></section></main>;
 }
