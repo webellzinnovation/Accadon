@@ -1,5 +1,5 @@
 import './public-draw.css';
-import {useEffect,useRef,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
    ds-bracket-col, ds-pair, ds-match, ds-match-row, ds-loc, ds-match-score,
@@ -60,6 +60,9 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
  /* the card that is up next, or on court now, is the one the design page rings:
    the earliest match that has not finished */
  const all=rounds.flatMap(r=>r.cards);
+ /* the phone shows one round at a time, picked from the round chips; the tree,
+    its wires and the sideways drag stay for the wide layout */
+ const [round,setRound]=useState(0);
  const nextMatch=all.find(m=>m.status==='live')||all.find(m=>m.status==='scheduled')||null;
  useEffect(()=>{
   const root=wrap.current;if(!root)return;
@@ -140,6 +143,7 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
  },[rounds]);
  return <div className="dp pub-draw" ref={wrap}>
   <p className="ds-draw-hint">Swipe to see the full draw</p>
+  <div className="ds-round-chips" role="tablist" aria-label="Rounds">{rounds.map((r,ri)=><button key={r.name} type="button" role="tab" aria-selected={ri===round} onClick={()=>setRound(ri)}>{r.name}</button>)}</div>
   {/* the round labels live inside the scroller, above their own columns, so they
       travel with the column they name instead of sitting still over it */}
   <div className="ds-draw-scroll"><div className="td-heads" style={{['--dp-cols' as string]:rounds.length}}>{rounds.map(r=><p className="td-colhead" key={r.name}>{r.name}</p>)}</div><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
@@ -148,7 +152,7 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
     const pairs:DrawMatch[][]=[];
     for(let i=0;i<r.cards.length;i+=2)pairs.push(r.cards.slice(i,i+2));
     const isLast=ri===rounds.length-1;
-    return <div className="ds-bracket-col" key={r.name}>
+    return <div className="ds-bracket-col" key={r.name} data-on={ri===round?1:0}>
      {pairs.map((pair,pi)=><div className={`ds-pair${ri===0?' is-path':''}`} key={pi}>
       {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch} onOpen={onOpenMatch} crest={finalCrest} note={stateNote?.(m)}
         into={isLast?'':(rounds[ri+1]?.cards.length===1?'into the final':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`)}/>)}

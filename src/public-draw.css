@@ -1077,3 +1077,21 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 /* the design page has no chip variant for a filled row, so the marker keeps the outlined
    pill's shape and its border and label go to ink so it holds on the lime row */
 .td-chip.td-chip--qual{border-color:var(--rm-ink);color:var(--rm-ink)}
+
+/* ---------- the phone bracket: one round at a time ----------
+   Under 560 the tree, its connector wires and the sideways drag are gone. The
+   round names become a row of chips and only the chosen round is on screen, so
+   a card is never sliced at the edge and nothing has to be dragged. */
+.ds-round-chips{display:none}
+@media (max-width:559px){
+ .ds-draw-scroll{overflow:visible}
+ .ds-bracket{display:block;min-width:0}
+ .ds-wires,.td-heads,.ds-draw-hint{display:none!important}
+ .ds-bracket-col{display:none;min-width:0;width:100%;padding:0}
+ .ds-bracket-col[data-on="1"]{display:block}
+ .ds-round-chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin:0;scrollbar-width:none}
+ .ds-round-chips::-webkit-scrollbar{display:none}
+ .ds-round-chips button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--rm-line);border-radius:10px;background:var(--rm-card);color:var(--rm-ink);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+ .ds-round-chips button[aria-selected="true"]{background:var(--rm-ink);border-color:var(--rm-ink);color:var(--rm-card)}
+ .ds-match{width:100%}
+}
