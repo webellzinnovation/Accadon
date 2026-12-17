@@ -22,11 +22,18 @@ async function setup(){const db=new PGlite();for(const f of MIGRATIONS)await db.
  await query("INSERT INTO profile_sports(profile_id,sport_id) VALUES($1,'badminton')",[kid]);
  const app=createApp(undefined,pool);
  async function login(email:string,portal='workspace'){const r=await request(app).post('/api/live/login').set('Origin',origin).send({email,password:pw,portal});assert.equal(r.status,200,JSON.stringify(r.body));return r.headers['set-cookie'][0].split(';')[0]}
- async function mkPlayer(name:string){const u=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')",[u,`${name.toLowerCase().replace(/ /g,'')}@example.test`,name,hash]);return u}
+ async function mkPlayer(name:string){const u=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,'player')",[u,`${name.toLowerCase().replace(/ /g,'')}@example.test`,name,hash]);return u;await query('INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)',[randomUUID(),u,name]);return u}
  async function mkTournament(name:string,format:string){const t=randomUUID();await query("INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on) VALUES($1,$2,$3,$4,'badminton',$5,'published','Hall','2026-12-01')",[t,acad,admin,name,format]);return t}
  async function entry(t:string,who:string,status='accepted',profile:string|null=null){const e=randomUUID();await query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,status) VALUES($1,$2,$3,$4,$5)",[e,t,who,profile,status]);return e}
  async function draw(t:string,format:string){const d=randomUUID();await query("INSERT INTO tournament_draws(id,tournament_id,format,status,created_by) VALUES($1,$2,$3,'active',$4)",[d,t,format,admin]);return d}
- async function match(d:string,round:number,position:number,a:string,b:string,sa:number,sb:number,winner:string){await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,score_a,score_b,status,winner_id,played_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'completed',$9,now())",[randomUUID(),d,round,position,a,b,sa,sb,winner])}
+ async function match(d:string,round:number,position:number,a:string,b:string,sa:number,sb:number,winner:string){
+  /* 044 makes a match name an entrant profile, not the account that paid: resolve
+     each account through its entry in this tournament, then through its profile. */
+  const tid=(await query('SELECT tournament_id FROM tournament_draws WHERE id=$1',[d])).rows[0].tournament_id as string;
+  const asProfile=async(id:string)=>{const e=(await query('SELECT profile_id FROM tournament_entries WHERE tournament_id=$1 AND player_id=$2 AND profile_id IS NOT NULL',[tid,id])).rows[0];if(e?.profile_id)return e.profile_id as string;const p=(await query('SELECT id FROM player_profiles WHERE account_id=$1',[id])).rows[0];if(p?.id)return p.id as string;const made=randomUUID();await query('INSERT INTO player_profiles(id,account_id,display_name) SELECT $1,$2,display_name FROM app_users WHERE id=$2',[made,id]);return made};
+  const A=await asProfile(a),B=await asProfile(b),W=await asProfile(winner);
+  await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,score_a,score_b,status,winner_id,played_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'completed',$9,now())",[randomUUID(),d,round,position,A,B,sa,sb,W]);
+ }
  return{db,query,app,acad,admin,parent,kid,login,mkPlayer,mkTournament,entry,draw,match}}
 
 test('child history returns round robin matches, final standing, batches and assessments',async()=>{
