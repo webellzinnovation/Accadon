@@ -19,7 +19,7 @@ const COLOURS: {name: string; token: string; use: string}[] = [
   {name: 'Orange', token: 'var(--roam-orange)', use: 'The second word of a display title, italic serif. Nothing else.'},
   {name: 'Card', token: 'var(--rm-card)', use: 'Card and table surfaces.'},
   {name: 'Line', token: 'var(--rm-line)', use: 'Hairlines: table rows, card outlines.'},
-  {name: 'Soft', token: 'var(--rm-soft)', use: 'Secondary text: meta, labels, notes.'},
+  {name: 'Soft', token: 'var(--rm-ink-soft)', use: 'Secondary text: meta, labels, notes.'},
 ];
 
 const STEPS = [
@@ -138,7 +138,7 @@ export function DesignKit() {
           <article className="pub-card">
             <div className="kit-row">
               <button className="button primary">Register</button>
-              <button className="button">Share</button>
+              <button className="pub-share">Share</button>
               <button className="grp-mxbtn">Matrix<KitIcon name="grid"/></button>
               <button className="kit-iconbtn" aria-label="Notifications"><KitIcon name="people"/></button>
               <a className="pub-back" href="#kit" aria-label="Back"><KitIcon name="arrow"/></a>
@@ -147,19 +147,19 @@ export function DesignKit() {
               <li><span>Filled</span><b>the one main action on a page</b></li>
               <li><span>Outline</span><b>everything beside it</b></li>
               <li><span>Card action</span><b>bordered, inside a card header strip</b></li>
-              <li><span>Icon only</span><b>one icon, square, labelled for screen readers</b></li>
+              <li><span>Icon only</span><b>one icon, labelled for screen readers</b></li>
               <li><span>Round back</span><b>top left, above the title</b></li>
             </ul>
           </article>
         </Block>
 
-        <Block title="Chips and status" note="Lime means current or leading. Amber means waiting.">
+        <Block title="Chips and status" note="Lime means current or leading. Peach marks a draft.">
           <article className="pub-card">
             <div className="kit-row">
               <span className="pub-status live"><i className="pub-dot" aria-hidden="true"/>In progress</span>
               <span className="td-chip td-chip--done"><i/>Done</span>
               <span className="td-chip td-chip--todo">To play</span>
-              <span className="td-chip td-chip--qual">Qualified</span>
+              <span className="td-chip td-chip--todo td-chip--qual">Qualified</span>
               <span className="ui-chip green">Published</span>
               <span className="ui-chip amber">Draft</span>
               <span className="ui-chip">Table tennis</span>

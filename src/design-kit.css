@@ -1,7 +1,11 @@
 /* The UI kit page's own scaffolding only: section wrappers, swatches and
    measuring strips. Every component inside them is the tournament page's own
    class. Tokens only, no new colour, no new size. */
-.kit-page{max-width:1240px;margin:0 auto;padding:var(--rk-s6) var(--rk-s6) var(--rk-s9);min-height:100dvh;background:var(--rk-paper)}
+/* Group and draw examples use the shared tournament styles; connect their tokens to the kit. */
+.kit-page{
+ --ur-cond:var(--rk-cond);--ur-cond-label:var(--rk-label);
+ --glow-lime:drop-shadow(0 0 1px color-mix(in srgb,var(--ur-lime) 75%,transparent)) drop-shadow(0 0 3px color-mix(in srgb,var(--ur-lime) 40%,transparent)) drop-shadow(0 0 6px color-mix(in srgb,var(--ur-lime) 22%,transparent));
+ max-width:1240px;margin:0 auto;padding:var(--rk-s6) var(--rk-s6) var(--rk-s9);min-height:100dvh;background:var(--rk-paper)}
 .kit-block{margin:0 0 var(--rk-s7)}
 .kit-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--rk-s3);flex-wrap:wrap;margin:0 0 var(--rk-s3);padding:0 0 var(--rk-s2);border-bottom:1px solid var(--rk-line)}
 .kit-block-head h2{margin:0;font-family:var(--rk-cond);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--rk-ink)}
