@@ -3,7 +3,7 @@ import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
 import {AppDialog} from './AppDialog';
-import {MatchSheet,type SheetMatch} from './MatchSheet';
+import {MatchSheet,MatchSheetHead,type SheetMatch} from './MatchSheet';
 import {plural} from './plural';
 import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
@@ -197,8 +197,8 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     :<div className="tour-ws-knockout"><p className="live-muted">A knockout event has no table. The bracket decides who advances; the winner is the champion.</p>{results.champion?<p className="tour-ws-champion">Champion: <b>{results.champion}</b></p>:null}</div>}
   </section>:null}
 
-  {sheetMatch&&<AppDialog title={`${sheetMatch.player_a_name||'To be decided'} vs ${sheetMatch.player_b_name||'To be decided'}`} onClose={()=>setSheetMatch(null)}>
-   <MatchSheet match={sheetMatch} lastRound={totalRounds} sport={t.sport}/>
+  {sheetMatch&&<AppDialog title={`${sheetMatch.player_a_name||'To be decided'} vs ${sheetMatch.player_b_name||'To be decided'}`} heading={<MatchSheetHead match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>} onClose={()=>setSheetMatch(null)}>
+   <MatchSheet match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>
   </AppDialog>}
   {tab==='results'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>All results</h2><span className="tour-page-counts">{allResults.length} played</span></div>
    {!allResults.length?<Empty title="No results recorded" copy="Every completed match appears here with its score, in reverse round order."/>:

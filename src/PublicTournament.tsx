@@ -6,6 +6,8 @@ import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
 import {wttInitials} from './components/WttBracket';
 import {PublicDraw} from './PublicDraw';
+import {MatchSheet,MatchSheetHead} from './MatchSheet';
+import {AppDialog} from './AppDialog';
 
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
@@ -170,12 +172,19 @@ const PubGroups=({view}:{view:PDrawData})=>{
 };
 const PubCategory=({view}:{view:PDrawData})=>{
  const hasKnockout=view.format!=='round_robin'&&view.matches.some(m=>!m.group_label);
+ /* the sheet opens over the draw, so the bracket stays behind it and closing
+    returns to the round that was on screen */
+ const [sheet,setSheet]=useState<PMatch|null>(null);
+ const lastRound=view.matches.length?Math.max(...view.matches.map(m=>m.round)):0;
  return <div className="pub-cat-block td-panel">
   <PubGroups view={view}/>
-  {hasKnockout?<PubPanel data={view} tab="brackets"/>:null}
+  {hasKnockout?<PubPanel data={view} tab="brackets" onOpenMatch={setSheet}/>:null}
+  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={sheet} lastRound={lastRound} sport="table_tennis" tournament={null}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet match={sheet} lastRound={lastRound} sport="table_tennis"/>
+  </AppDialog>}
  </div>;
 };
-function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
+function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m:PMatch)=>void}){
  const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
  if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
  if(tab==='brackets'){
@@ -183,7 +192,7 @@ function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
    <div className="pub-draw-head"><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <PublicDraw rounds={cols}/>
+   <PublicDraw rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
   </div>;
  }
  if(tab==='points'){

@@ -3,7 +3,7 @@ import {api} from './LiveWorkspace';
 import {KitSelect} from './KitPickers';
 import {WttBracket,wttInitials} from './components/WttBracket';
 import {AppDialog} from './AppDialog';
-import {MatchSheet} from './MatchSheet';
+import {MatchSheet,MatchSheetHead} from './MatchSheet';
 type GameSet={a:number;b:number};
 type Match={id:string;round:number;position:number;player_a:string|null;player_b:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;score_a:number|null;score_b:number|null;sets:GameSet[]|null;result_type:string;status:string;scheduled_at:string|null;court:string;group_label?:string|null};
 type Draw={id:string;format:string;status:string;created_at:string};
@@ -127,8 +127,8 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage,onChange
  </article>)}</div>
  </div>)}</>}
  {sheet&&(()=>{const m=matches.find(x=>x.id===sheet);if(!m)return null;const lastRound=matches.length?Math.max(...matches.map(x=>x.round)):0;
-  return <AppDialog title={`${m.player_a_name||'To be decided'} vs ${m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}`} onClose={()=>setSheet(null)}>
-   <MatchSheet match={m} lastRound={lastRound} sport={sport} actions={canManage&&m.status==='scheduled'?<>
+  return <AppDialog title={`${m.player_a_name||'To be decided'} vs ${m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={m} lastRound={lastRound} sport={sport} tournament={tournamentName}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet match={m} lastRound={lastRound} sport={sport} tournament={tournamentName} actions={canManage&&m.status==='scheduled'?<>
     {m.player_a&&m.player_b&&<button type="button" className="button primary" onClick={()=>{setSheet(null);setDock({id:m.id,mode:'result'})}}>Record result</button>}
     <button type="button" className="live-secondary" onClick={()=>{setSheet(null);setDock({id:m.id,mode:'fixture'})}}>Set time and court</button>
    </>:undefined}/>

@@ -158,3 +158,27 @@ dialog.app-dialog::backdrop,dialog[role=dialog].app-dialog::backdrop{
  font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;
  letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--kit-ink-muted)!important;
 }
+
+/* ---------- nothing the kit does not define is visible ----------
+   A browser default showing through has cost three rounds now: the native select,
+   the default link colour, and the scrollbar. These rules take the last of them
+   away - links, focus rings, buttons, table borders, placeholders, scrollbars. */
+a{color:inherit}
+a:not(.button):not(.live-secondary):not(.btn):not(.rk-icon-btn):not(.tour-card-action):not(.event-open){
+ color:var(--ink-strong);
+ text-decoration:underline;
+ text-decoration-color:var(--kit-shell-line);
+ text-decoration-thickness:1px;
+ text-underline-offset:3px;
+}
+a:not(.button):not(.live-secondary):not(.btn):hover{color:var(--shell-sidebar);text-decoration-color:var(--shell-sidebar)}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--shell-sidebar);outline-offset:2px}
+button{font-family:inherit;color:inherit}
+table{border-collapse:collapse}
+::placeholder{color:var(--kit-ink-muted);opacity:1}
+*{scrollbar-width:thin;scrollbar-color:var(--kit-shell-line) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--kit-shell-line);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--shell-sidebar)}
