@@ -1,16 +1,17 @@
 /* THE KIT CHROME — one owner for the app header and the shared dialog.
    Every value here is read from the approved UI kit
-   (webellzinnovation.github.io/Accadon/ui-kit.html): the shell header is the
-   kit's lavender band with its var(--kit-shell-line) rule, every control in the header is one
-   44px control on the kit's 12px button radius, and the dialog is the kit's
-   frosted popup on the kit's dimmed, blurred scrim at the kit's 20px popup
-   radius. Where the kit and an older layer disagreed, the kit wins and the old
-   declaration was removed rather than left underneath. */
+   (webellzinnovation.github.io/Accadon/ui-kit.html): one 44px control on the
+   kit's 12px button radius, the kit's 220ms motion, and the kit's frosted popup
+   on the kit's dimmed, blurred scrim at the kit's 20px popup radius.
+   The header itself is not a coloured band. The kit's lavender belongs to the
+   app shell's sidebar language, and the user has rejected it on the site
+   repeatedly, so the header sits on the same surface as the page it belongs to
+   and is separated by one hairline in the page's line colour. */
 
 /* ---------- the header band: the kit's sitehead ---------- */
 .tb-band{
- background:var(--shell-header)!important;
- border-bottom:1px solid var(--kit-shell-line)!important;
+ background:var(--app-surface)!important;
+ border-bottom:1px solid var(--app-line)!important;
  position:sticky;top:0;z-index:60;
  padding:0!important;
 }
@@ -55,7 +56,7 @@
  text-align:left!important;min-height:40px!important;padding:0 12px!important;
 }
 .tb-more-menu button:hover{background:var(--surface-row)!important}
-.tb-more-menu button[aria-current=page]{background:var(--shell-header)!important;color:var(--shell-sidebar)!important}
+.tb-more-menu button[aria-current=page]{background:color-mix(in srgb,var(--app-ink) 8%,transparent)!important;color:var(--app-ink)!important}
 
 /* ---------- one control shape for the whole cluster ---------- */
 .tb-right{flex:0 0 auto!important;margin-left:auto!important;gap:8px!important}
@@ -68,7 +69,7 @@
 }
 /* the menu button keeps its own responsive display: it only shows under 520px */
 .tb-bar :is(.notif-button,.tb-icon,.tb-avatar,.theme-toggle){display:inline-flex!important}
-.tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle):hover{background:var(--shell-header)!important;border-color:var(--shell-sidebar)!important}
+.tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle):hover{background:color-mix(in srgb,var(--app-ink) 8%,transparent)!important;border-color:var(--app-line)!important}
 .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle) .kit-icon-art{width:18px!important;height:18px!important}
 .tb-bar .tb-menu{width:auto!important;min-width:44px!important;padding:0 14px!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
 .tb-account-btn{background:transparent!important;border:0!important;border-radius:12px!important;padding:0!important;gap:10px!important;min-height:44px!important}
@@ -87,8 +88,8 @@
 
 /* ---------- the public header: the same band, the same controls ---------- */
 .header{
- background:var(--shell-header)!important;
- border-bottom:1px solid var(--kit-shell-line)!important;
+ background:var(--app-surface)!important;
+ border-bottom:1px solid var(--app-line)!important;
  min-height:64px!important;padding:0 26px!important;gap:20px!important;
 }
 /* the nav may shrink but a link can never paint outside its own box, so the

@@ -191,18 +191,21 @@
  font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:var(--text-label);letter-spacing:.1em;text-transform:uppercase}
 .ds-st--draft{background:var(--rm-fill);color:var(--rm-ink-soft)}
 .ds-st--open{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
-.ds-st--live{background:color-mix(in srgb,var(--ur-cobalt) 14%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
+.ds-st--live{background:color-mix(in srgb,var(--ur-lime) 34%,var(--rm-card));border-color:var(--rm-ink);color:var(--rm-ink)}
 .ds-st--done{background:var(--rm-fill);border-color:var(--rm-ink);color:var(--rm-ink)}
 .ds-st::before{content:'';width:6px;height:6px;border-radius:3px;background:currentColor}
 /* bracket */
-.ds-bracket{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:center}
+/* the bracket is a sideways board, not a fit-to-width grid: every round sits in one
+   row at a fixed card width and the whole thing scrolls, so a column can never
+   wrap under another one and a card is never sliced at the frame edge. */
+.ds-bracket{display:grid;grid-auto-flow:column;grid-auto-columns:345px;grid-template-columns:none;gap:24px;align-items:center;width:max-content}
 .ds-bracket-col{display:grid;gap:12px;align-content:center}
 .ds-match{display:grid;gap:6px;padding:12px 14px;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:14px;text-decoration:none}
 .ds-bracket a,.ds-bracket a *{text-decoration:none}
 .ds-bracket a:hover .ds-mcentre{text-decoration:underline;text-underline-offset:2px}
 .ds-match-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;font-size:15px;color:var(--rm-ink)}
 .ds-match-row b{grid-column:1;grid-row:1;font-weight:700;color:var(--rm-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ds-match-row.is-win b::before{content:'\2713';margin-right:6px;color:var(--ur-cobalt);font-size:.85em}
+.ds-match-row.is-win b::before{content:'\2713';margin-right:6px;color:var(--rm-ink);font-size:.85em}
 .ds-match-row.is-win b{font-weight:800}
 .ds-match-score{grid-column:2;grid-row:1;font-family:var(--ur-mono);font-size:14px;letter-spacing:.02em;color:var(--rm-ink);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .ds-match-note{margin:2px 0 0;font-family:var(--ur-sans);font-size:12px;letter-spacing:0;text-transform:none;color:rgba(17,17,17,.6);line-height:1.4}
@@ -327,8 +330,6 @@
 @media (max-width:899px){
   .ds-tcard .ds-draw-hint{display:block}
   .ds-draw-scroll{overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-  .ds-draw-scroll .ds-bracket{width:calc(300% - 124px);gap:40px;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ds-draw-scroll .ds-bracket-col:last-child{grid-column:auto}
   .ds-bracket{gap:24px}
   .ds-match-row{gap:6px}
   .ds-match-row b{font-size:13px;flex:1 1 auto;letter-spacing:0}
@@ -353,7 +354,7 @@
    segment from the bus's midpoint onto the parent card's left edge. One weight,
    ink, square caps and joins. Nothing paints when the draw stacks to one column. */
 .ds-bracket{position:relative}
-.ds-draw-scroll{min-width:0}
+.ds-draw-scroll{min-width:0;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
 .ds-draw-hint{display:none;margin:0 0 8px;font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(17,17,17,.6)}
 .ds-pair{position:relative;display:grid;gap:12px}
 .ds-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -835,7 +836,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .td-search input::placeholder{color:var(--rm-ink-soft)}
 .td-ico{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:var(--ur-rs-icon);border:1px solid var(--rm-line);background:var(--rm-card);color:var(--rm-ink);cursor:pointer}
 .td-ico svg{width:18px;height:18px}
-.td-ico i{position:absolute;top:9px;right:10px;width:6px;height:6px;border-radius:3px;background:var(--ur-cobalt)}
+.td-ico i{position:absolute;top:9px;right:10px;width:6px;height:6px;border-radius:3px;background:var(--rm-ink)}
 .td-avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--rm-ink);color:var(--rm-card);font-size:12px;font-weight:800;letter-spacing:.02em}
 .td-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px}
 .td-head>div:first-child{min-width:0;flex:1 1 280px}
@@ -1078,21 +1079,15 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
    pill's shape and its border and label go to ink so it holds on the lime row */
 .td-chip.td-chip--qual{border-color:var(--rm-ink);color:var(--rm-ink)}
 
-/* ---------- the phone bracket: one round at a time ----------
-   Under 560 the tree, its connector wires and the sideways drag are gone. The
-   round names become a row of chips and only the chosen round is on screen, so
-   a card is never sliced at the edge and nothing has to be dragged. */
+/* ---------- the phone bracket: the same sideways board ----------
+   Every round stays on the strip at a narrower card width and the reader swipes
+   across it. Nothing stacks, nothing is sliced, and the connector wires are
+   drawn inside the scrolled content so they travel with the cards. */
 .ds-round-chips{display:none}
 @media (max-width:559px){
- .ds-draw-scroll{overflow:visible}
- .ds-bracket{display:block!important;min-width:0!important;width:auto!important;max-width:100%!important;grid-template-columns:none!important}
- .ds-wires,.td-heads,.ds-draw-hint{display:none!important}
- .ds-bracket-col{display:none;min-width:0;width:100%;padding:0}
- .ds-bracket-col[data-on="1"]{display:block}
- .ds-round-chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;margin:0;scrollbar-width:none}
- .ds-round-chips::-webkit-scrollbar{display:none}
- .ds-round-chips button{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--rm-line);border-radius:10px;background:var(--rm-card);color:var(--rm-ink);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
- .ds-round-chips button[aria-selected="true"]{background:var(--rm-ink);border-color:var(--rm-ink);color:var(--rm-card)}
+ .ds-draw-scroll{overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ .ds-bracket{grid-auto-columns:300px!important;gap:16px!important;width:max-content!important;min-width:0!important;max-width:none!important;display:grid!important;grid-template-columns:none!important}
+ .ds-bracket-col{display:grid!important;min-width:0;width:auto;padding:0}
  .ds-bracket-col>*{min-width:0!important;max-width:100%!important}
  .ds-match,.ds-match-row{width:100%!important;min-width:0!important;max-width:100%!important}
 }

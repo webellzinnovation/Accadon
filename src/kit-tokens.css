@@ -5,13 +5,15 @@
    here, this file is wrong, not the page. */
 :root{
  /* Colour — shell */
- --shell-header:#ebdfff;--shell-sidebar:#231139;--shell-footer:#30194a;--shell-active:#3b2059;
+ --shell-sidebar:#231139;--shell-footer:#30194a;--shell-active:#3b2059;
+ /* the header is not a band: the token that painted it lavender is gone so it
+    cannot come back. Lavender lines and ink now read the page's own. */
  /* Colour — content */
  --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
  --meter-track:#e9e5f6;--meter-track-2:#f7f4fe;
  /* the chrome layer's own values, all read from the approved kit page */
  --kit-surface-base:#f8fafc;--kit-surface-row:#f1f5f9;--kit-surface-line:#e2e8f0;--kit-ink-muted:#64748b;
- --kit-shell-line:#d9c8f5;--kit-shell-ink:#4a3a63;
+ --kit-shell-line:var(--app-line);--kit-shell-ink:var(--app-ink);
  --ink-strong:#111111;--ink-body:#111111;--ink-muted:#9998A6;--ink-faint:#9998A6;
  /* Colour — action and accent */
  --action:#111111;--action-ink:#ffffff;--brand-orange:#111111;--lime:#D7FF35;--lime-ink:#111111;
@@ -34,7 +36,9 @@
  --dur-fast:150ms;--dur-med:220ms;--dur-slow:300ms;--ease:cubic-bezier(.22,1,.36,1);
  /* Elevation and focus */
  --shadow-card:0 1px 2px rgba(17,17,17,.06);--shadow-pop:0 18px 44px rgba(17,17,17,.14);
- --focus-ring:#4169F5;
+ /* the kit's focus ring is lime; the royal blue that stood here was the last
+    blue in the app and it was painting the bracket's final card. */
+ --focus-ring:var(--lime);
 }
 /* Themed scrollbars, app-wide. */
 *{scrollbar-width:thin;scrollbar-color:#c7b6dd transparent}
