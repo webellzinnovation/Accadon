@@ -11,7 +11,6 @@ import { TournamentHome } from './TournamentHome';
 import { TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
 import { OverviewConcept } from './OverviewConcept';
-import { useRouteReveal } from './text-reveal';
 import { InquiryForm } from './InquiryForm';
 import './brand-fonts.css';
 import './styles.css';
@@ -88,7 +87,6 @@ function App() {
   const prefix = appBase.replace(/\/$/,'');
   const path = location.hash.startsWith('#/') ? location.hash.slice(1).split('?')[0] : location.pathname;
   const route = (prefix && path.startsWith(prefix+'/') ? path.slice(prefix.length) : path === prefix ? '/' : path).replace(/\/$/,'') || '/';
-  useRouteReveal(route);
   /* The old stylesheets only match under html[data-design="legacy"], and the
      signed-in shell sets that itself. Every surface outside the shell has to say
      which design it is on, or it gets no old rule at all. One line, one map. */
