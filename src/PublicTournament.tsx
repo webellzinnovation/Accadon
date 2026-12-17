@@ -94,7 +94,7 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
  </>;
 }
 
-type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'>;
+type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'> & {best_of?:number|null};
 type Tab=string;
 type CatView={id:string;label:string;view:PDrawData};
 const drawGeo=(data:PDrawData)=>{
@@ -181,8 +181,8 @@ const PubCategory=({view,tournament}:{view:PDrawData;tournament?:string|null})=>
  return <div className="pub-cat-block td-panel">
   <PubGroups view={view} onOpenMatch={setSheet}/>
   {hasKnockout?<PubPanel data={view} tab="brackets" onOpenMatch={setSheet}/>:null}
-  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead stageLabel={sheet.group_label?`Group ${sheet.group_label}`:(sheet.round===lastRound?'Final':sheet.round===lastRound-1?'Semi-final':sheet.round===lastRound-2?'Quarter-final':undefined)} match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
-   <MatchSheet stageLabel={sheet.group_label?`Group ${sheet.group_label}`:(sheet.round===lastRound?'Final':sheet.round===lastRound-1?'Semi-final':sheet.round===lastRound-2?'Quarter-final':undefined)} match={sheet} lastRound={lastRound} sport="table_tennis"/>
+  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead bestOf={view.best_of} stageLabel={sheet.group_label?`Group ${sheet.group_label}`:(sheet.round===lastRound?'Final':sheet.round===lastRound-1?'Semi-final':sheet.round===lastRound-2?'Quarter-final':undefined)} match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet bestOf={view.best_of} stageLabel={sheet.group_label?`Group ${sheet.group_label}`:(sheet.round===lastRound?'Final':sheet.round===lastRound-1?'Semi-final':sheet.round===lastRound-2?'Quarter-final':undefined)} match={sheet} lastRound={lastRound} sport="table_tennis"/>
   </AppDialog>}
  </div>;
 };

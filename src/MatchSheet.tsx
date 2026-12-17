@@ -59,10 +59,15 @@ export function matchState(m:SheetMatch){
 
 const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):'';
 
-export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null}){
+export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,bestOf}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;bestOf?:number|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
- const when_=clock(match.scheduled_at),court_=courtLine(match.court),fmt_=(match.sets&&match.sets.length)?`${match.sets.length} games`:(match.status==='completed'?'':bestOfLine(sport));
+ /* the format comes first when the category carries one, so the line reads as
+    the length the match was played to followed by what actually happened */
+ const games_=(match.sets&&match.sets.length)?`${match.sets.length} ${match.sets.length===1?'game':'games'} played`:'';
+ const length_=bestOf&&bestOf>1?`Best of ${bestOf}`:'';
+ const when_=clock(match.scheduled_at),court_=courtLine(match.court),
+  fmt_=[length_,games_].filter(Boolean).join(' \u00b7 ')||(match.status==='completed'?'':bestOfLine(sport));
  /* a lone format reads like something failed to load, so the line says plainly
     when the record carries no date or court */
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
@@ -73,7 +78,7 @@ export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel}:{ma
  </div>;
 }
 
-export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;actions?:ReactNode}){
+export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,bestOf}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;actions?:ReactNode;bestOf?:number|null}){
  const aWon=!!match.winner_name&&match.winner_name===match.player_a_name;
  const bWon=!!match.winner_name&&match.winner_name===match.player_b_name;
  const round=roundName(match.round,lastRound);

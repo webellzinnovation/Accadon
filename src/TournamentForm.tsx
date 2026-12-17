@@ -5,17 +5,17 @@ import {KitIcon} from './KitIcon';
 import {DateFormField} from './AppDateInput';
 
 export type PrizeRow={id?:string;position:string;kind:string;amount_paise?:number|null;image?:string|null;note?:string};
-export type CatRow={id?:string;event_type?:'singles'|'doubles'|'team';kind:string;label:string;gender?:string|null;min_age?:number|null;max_age?:number|null;fee_paise?:number;max_entries?:number|null;format?:string|null;entries?:number;prizes?:PrizeRow[]};
+export type CatRow={id?:string;event_type?:'singles'|'doubles'|'team';kind:string;label:string;gender?:string|null;min_age?:number|null;max_age?:number|null;fee_paise?:number;max_entries?:number|null;format?:string|null;best_of?:number|null;entries?:number;prizes?:PrizeRow[]};
 export type SeriesRow={id:string;name:string;sport:string;events?:number};
 export type EditingTournament={id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;entry_fee_paise?:number;entry_scope?:string};
 
 type PrizeDraft={position:string;kind:string;amount:string;image:string|null;imageErr:string;note:string};
-type CatDraft={kind:string;gender:string;min_age:string;max_age:string;fee:string;cap:string;format:string;prizes:PrizeDraft[]};
+type CatDraft={kind:string;gender:string;min_age:string;max_age:string;fee:string;cap:string;format:string;best:string;prizes:PrizeDraft[]};
 type EventType='singles'|'doubles'|'team';
 
 const blankPrize=():PrizeDraft=>({position:'winner',kind:'cup',amount:'',image:null,imageErr:'',note:''});
-const blankCat=():CatDraft=>({kind:'age',gender:'any',min_age:'',max_age:'',fee:'',cap:'',format:'',prizes:[]});
-const fromRow=(c:CatRow):CatDraft=>({kind:c.kind,gender:c.gender||'any',min_age:c.min_age!=null?String(c.min_age):'',max_age:c.max_age!=null?String(c.max_age):'',fee:c.fee_paise?String(c.fee_paise/100):'',cap:c.max_entries!=null?String(c.max_entries):'',format:c.format||'',prizes:(c.prizes||[]).map(p=>({position:p.position,kind:p.kind,amount:p.amount_paise?String(p.amount_paise/100):'',image:p.image||null,imageErr:'',note:p.note||''}))});
+const blankCat=():CatDraft=>({kind:'age',gender:'any',min_age:'',max_age:'',fee:'',cap:'',format:'',best:'',prizes:[]});
+const fromRow=(c:CatRow):CatDraft=>({kind:c.kind,gender:c.gender||'any',min_age:c.min_age!=null?String(c.min_age):'',max_age:c.max_age!=null?String(c.max_age):'',fee:c.fee_paise?String(c.fee_paise/100):'',cap:c.max_entries!=null?String(c.max_entries):'',format:c.format||'',best:c.best_of!=null?String(c.best_of):'',prizes:(c.prizes||[]).map(p=>({position:p.position,kind:p.kind,amount:p.amount_paise?String(p.amount_paise/100):'',image:p.image||null,imageErr:'',note:p.note||''}))});
 const AGE_BANDS=[9,11,13,15,17,19];
 const kindOptions=(team:boolean)=>[
  ...AGE_BANDS.map(n=>({value:'age:'+n,label:'Under '+n})),
@@ -37,6 +37,7 @@ const catLabel=(c:CatDraft,eventType:EventType)=>{
 const PRIZE_POSITIONS=[['winner','Winner'],['runner_up','Runner-up'],['semi_finalist','Semi-finalist'],['quarter_finalist','Quarter-finalist'],['participation','Participation'],['other','Other']] as const;
 const PRIZE_KINDS=[['cup','Cup / trophy'],['medal','Medal'],['cash','Cash'],['other','Other']] as const;
 const prizePayload=(p:PrizeDraft)=>({position:p.position,kind:p.kind,amount_paise:p.kind==='cash'&&p.amount?Math.max(1,Math.round(Number(p.amount)*100)):null,image:p.image,note:p.note.trim()});
+const BEST_OF=[1,3,5,7,9];
 const CAT_FORMATS=[['round_robin','Round robin'],['single_elimination','Single elimination'],['groups_elimination','Groups + elimination'],['double_elimination','Double elimination'],['swiss','Swiss'],['league_playoffs','League + playoffs']] as const;
 function PrizesEditor({prizes,onChange,label}:{prizes:PrizeDraft[];onChange:(ps:PrizeDraft[])=>void;label:string}){
  const upd=(i:number,patch:Partial<PrizeDraft>)=>onChange(prizes.map((p,j)=>j===i?{...p,...patch}:p));
@@ -89,6 +90,8 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
    fee_paise:Math.max(0,Math.round(Number(c.fee||0)*100)),
    max_entries:c.cap?Number(c.cap):null,
    format:c.format||null,
+   /* the match length is the organiser's call per category; empty stays null */
+   best_of:c.best?Number(c.best):null,
    prizes:c.prizes.map(prizePayload),
   }));
   void onSubmit({
@@ -153,6 +156,7 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
      <label>Fee (₹, blank = event fee)<input type="number" min="0" step="1" value={c.fee} onChange={e=>upd(i,{fee:e.target.value})}/></label>
      <label>Entry cap<input type="number" min="2" max="10000" value={c.cap} onChange={e=>upd(i,{cap:e.target.value})} placeholder="No cap"/></label>
      <KitSelect label="Format" value={c.format} options={[{value:'',label:'Same as event'},...CAT_FORMATS.map(([value,l])=>({value,label:l}))]} onChange={v=>upd(i,{format:v})}/>
+     <KitSelect label="Match length" value={c.best} options={[{value:'',label:'Not set'},...BEST_OF.map(n=>({value:String(n),label:'Best of '+n}))]} onChange={v=>upd(i,{best:v})}/>
     </div>
     <PrizesEditor prizes={c.prizes} onChange={ps=>upd(i,{prizes:ps})} label="Prizes for this category (optional)"/>
    </div>)}
