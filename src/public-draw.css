@@ -1149,4 +1149,19 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
     showing a void above it: on a phone the columns start at the top instead */
  .ds-bracket{align-items:start}
  .ds-bracket-col{align-content:start}
+ /* one round at a time on a phone: the chips are the jump control and the
+    panel is only as tall as the round being shown, so a short round like the
+    final leaves nothing empty under it. Cards keep their width; nothing stacks
+    to fit. Desktop and tablet keep the sideways board and the outer box. */
+ .ds-round-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px;margin:0}
+ .ds-round-chips button{flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--rm-line);border-radius:10px;
+  background:var(--rm-card);color:var(--rm-ink);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+ .ds-round-chips button[aria-selected="true"]{background:var(--rm-ink);border-color:var(--rm-ink);color:var(--rm-card)}
+ .ds-draw-hint{display:none}
+ .td-heads{display:none!important}
+ .ds-bracket{display:block!important;width:auto!important;max-width:100%!important;min-width:0!important}
+ .ds-bracket-col{display:none!important;width:100%;min-width:0}
+ .ds-bracket-col[data-on="1"]{display:grid!important}
+ .ds-wires{display:none!important}
+ .ds-draw-scroll{overflow-x:visible}
  }

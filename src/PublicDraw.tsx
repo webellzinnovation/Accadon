@@ -167,7 +167,7 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
   const t=setTimeout(again,320);
   document.fonts?.ready.then(again).catch(()=>{});
   return()=>{ro.disconnect();root.removeEventListener('animationend',again);clearTimeout(t)};
- },[rounds]);
+ },[rounds,round]);
  return <div className="dp pub-draw" ref={wrap}>
   <p className="ds-draw-hint">Swipe to see the full draw</p>
   <div className="ds-round-chips" role="tablist" aria-label="Rounds">{rounds.map((r,ri)=><button key={r.name} type="button" role="tab" aria-selected={ri===round} onClick={()=>setRound(ri)}>{r.name}</button>)}</div>
