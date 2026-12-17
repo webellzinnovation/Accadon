@@ -692,3 +692,152 @@ html[data-design="kit"] .console-user-list .ui-chip.green{background:var(--rk-fi
 }
 /* a chip is a label, not a band: inside a stacked tile it keeps its own width */
 html[data-design="kit"] .ap-tile>.ui-chip{align-self:flex-start}
+
+/* ---------- public tournament explorer ----------
+   The page kept its own skin in a file that only matched the old design, so
+   flipping the surface left it unstyled: transparent cards, full-width stacks and
+   display-size icons. Its layout lives here now, on the kit's paper, type and
+   card grammar. */
+html[data-design="kit"] .tournaments-page{padding:0 var(--rk-s6) var(--rk-s9)}
+html[data-design="kit"] .tournaments-page .home-concept-note{
+ display:flex;flex-wrap:wrap;gap:var(--rk-s2);align-items:center;
+ padding:var(--rk-s2) 0;border-bottom:1px solid var(--rk-ink);
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-page-heading{
+ display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--rk-s6);align-items:end;
+ padding:var(--rk-s7) 0 var(--rk-s6)}
+html[data-design="kit"] .tour-page-heading .eyebrow{
+ font-family:var(--rk-mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-page-heading h1{
+ margin:var(--rk-s2) 0 0;font-family:var(--rk-cond);font-weight:800;font-size:44px;line-height:.98;
+ letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .tour-page-heading h1 em{
+ font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;
+ font-size:1.04em;color:var(--rk-cobalt)}
+html[data-design="kit"] .tour-page-heading p{margin:var(--rk-s3) 0 0;font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:54ch}
+html[data-design="kit"] .tour-heading-note{border-left:1px solid var(--rk-hair);padding-left:var(--rk-s5)}
+html[data-design="kit"] .tour-heading-note span{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-heading-note b{display:block;margin:2px 0 var(--rk-s2);font-family:var(--rk-cond);font-size:24px;font-weight:800;line-height:1.05;text-transform:uppercase}
+html[data-design="kit"] .tour-heading-note p{margin:0;font-size:12px;line-height:1.45;color:var(--rk-soft)}
+html[data-design="kit"] .tour-directory{margin-top:var(--rk-s6)}
+html[data-design="kit"] .tour-directory-bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--rk-s4);align-items:end}
+html[data-design="kit"] .tour-status-tabs{display:inline-flex;gap:var(--rk-s2)}
+html[data-design="kit"] .tour-status-tabs button{
+ display:inline-flex;align-items:center;gap:var(--rk-s2);min-height:44px;padding:0 var(--rk-s4);
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);color:var(--rk-ink);
+ font-family:var(--rk-label);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+html[data-design="kit"] .tour-status-tabs button[aria-pressed=true]{background:var(--rk-ink);color:var(--rk-card)}
+html[data-design="kit"] .tour-status-tabs button span{font-family:var(--rk-mono);font-size:12px;font-weight:400;letter-spacing:.02em;opacity:.72}
+html[data-design="kit"] .tour-search{display:flex;flex-direction:column;gap:var(--rk-s1);font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-search input{
+ min-height:44px;padding:0 var(--rk-s4);border:1px solid var(--rk-ink);border-radius:var(--rk-r-in);
+ background:var(--rk-card);font-family:inherit;font-size:15px;letter-spacing:0;text-transform:none;color:var(--rk-ink)}
+html[data-design="kit"] .tournaments-page .home-sport-filters{display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:var(--rk-s4) 0 0}
+html[data-design="kit"] .tournaments-page .home-sport-filters button{
+ min-height:36px;padding:0 var(--rk-s3);border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);
+ background:var(--rk-card);color:var(--rk-ink);font-family:var(--rk-label);font-size:12px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase}
+html[data-design="kit"] .tournaments-page .home-sport-filters button[aria-pressed=true]{background:var(--rk-ink);color:var(--rk-card);border-color:var(--rk-ink)}
+html[data-design="kit"] .tour-result-count{margin:var(--rk-s4) 0;font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-directory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--rk-s4)}
+html[data-design="kit"] .tour-list-card{
+ display:flex;flex-direction:column;gap:var(--rk-s2);padding:var(--rk-s5);
+ background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r)}
+html[data-design="kit"] .tour-card-meta{
+ display:flex;justify-content:space-between;gap:var(--rk-s2);
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-list-card h2{
+ margin:0;font-family:var(--rk-cond);font-size:24px;font-weight:800;line-height:1.05;
+ text-transform:uppercase;letter-spacing:-.01em;color:var(--rk-ink)}
+html[data-design="kit"] .tour-list-card p{margin:0;font-size:14px;line-height:1.4;color:var(--rk-soft)}
+html[data-design="kit"] .tour-date-block{display:flex;flex-direction:column;gap:2px}
+html[data-design="kit"] .tour-date-block b{font-family:var(--rk-cond);font-size:20px;font-weight:800;text-transform:uppercase}
+html[data-design="kit"] .tour-date-block span{font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .tour-academy-line{display:flex;align-items:center;gap:var(--rk-s2);min-width:0}
+html[data-design="kit"] .tour-academy-line b{font-size:14px;font-weight:700;color:var(--rk-ink)}
+html[data-design="kit"] .tour-academy-line b small{display:block;font-family:var(--rk-mono);font-size:12px;font-weight:400;color:var(--rk-soft)}
+html[data-design="kit"] .academy-avatar{
+ width:28px;height:28px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+ border-radius:var(--rk-r-pill);background:var(--rk-fill);color:var(--rk-ink);
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.02em}
+html[data-design="kit"] .tour-card-round{
+ padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair);border-bottom:1px solid var(--rk-hair);
+ font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;color:var(--rk-soft)}
+html[data-design="kit"] .event-mini-score{display:grid;gap:0}
+html[data-design="kit"] .event-mini-score>div{
+ display:flex;align-items:baseline;justify-content:space-between;gap:var(--rk-s3);
+ padding:var(--rk-s2) 0;border-bottom:1px solid var(--rk-hair);font-size:15px;color:var(--rk-ink)}
+html[data-design="kit"] .event-mini-score b{font-family:var(--rk-cond);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-design="kit"] .tour-card-state{font-family:var(--rk-mono);font-size:12px;line-height:1.4;color:var(--rk-soft)}
+html[data-design="kit"] .tour-card-action{
+ margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s2);
+ min-height:44px;padding:0 var(--rk-s4);border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);
+ background:var(--rk-card);color:var(--rk-ink);font-family:var(--rk-label);font-size:13px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html[data-design="kit"] .tour-card-action:hover{background:var(--rk-ink);color:var(--rk-card)}
+html[data-design="kit"] .tour-card-action :is(svg,.kit-icon-art){width:16px;height:16px}
+html[data-design="kit"] .tour-upcoming-preview{padding-top:var(--rk-s2);border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .tour-upcoming-preview b{display:block;font-family:var(--rk-cond);font-size:15px;text-transform:uppercase;letter-spacing:.02em}
+html[data-design="kit"] .tour-empty{padding:var(--rk-s7) 0;text-align:center}
+html[data-design="kit"] .tour-empty h2{margin:0 0 var(--rk-s2);font-family:var(--rk-cond);font-size:24px;text-transform:uppercase}
+html[data-design="kit"] .tour-empty p{margin:0 0 var(--rk-s4);color:var(--rk-soft)}
+
+/* the match desk under the list */
+html[data-design="kit"] .tour-detail{margin-top:var(--rk-s8);padding-top:var(--rk-s6);border-top:1px solid var(--rk-ink)}
+html[data-design="kit"] .tour-detail-heading{display:flex;flex-wrap:wrap;gap:var(--rk-s4);align-items:flex-start;justify-content:space-between}
+html[data-design="kit"] .tour-detail-heading h2{
+ margin:var(--rk-s1) 0 0;font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;
+ text-transform:uppercase;letter-spacing:-.01em}
+html[data-design="kit"] .tour-detail-heading p{margin:var(--rk-s1) 0 0;font-size:14px;color:var(--rk-soft)}
+html[data-design="kit"] .tour-demo-state{
+ font-family:var(--rk-mono);font-size:12px;line-height:1.4;letter-spacing:.04em;text-align:right;color:var(--rk-soft)}
+html[data-design="kit"] .tour-demo-state small{display:block;color:var(--rk-soft)}
+html[data-design="kit"] .tour-detail-context{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--rk-s4);align-items:end;
+ margin:var(--rk-s4) 0;padding:var(--rk-s4) 0;border-top:1px solid var(--rk-hair);border-bottom:1px solid var(--rk-hair)}
+html[data-design="kit"] .tour-detail-context small{display:block;font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-detail-context b{display:block;margin-top:2px;font-size:15px}
+html[data-design="kit"] .tour-detail-tabs{display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:0 0 var(--rk-s4)}
+html[data-design="kit"] .tour-detail-tabs button{
+ min-height:36px;padding:0 var(--rk-s3);border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);
+ background:var(--rk-card);color:var(--rk-ink);font-family:var(--rk-label);font-size:12px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase}
+html[data-design="kit"] .tour-detail-tabs button[aria-selected=true]{background:var(--rk-ink);color:var(--rk-card);border-color:var(--rk-ink)}
+html[data-design="kit"] .tour-match-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--rk-s4);align-items:start}
+html[data-design="kit"] .tour-live-card{
+ display:flex;flex-direction:column;gap:var(--rk-s3);padding:var(--rk-s5);
+ background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r)}
+html[data-design="kit"] .score-competitors{display:grid;gap:0}
+html[data-design="kit"] .score-competitors>div{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--rk-s3);align-items:baseline;
+ padding:var(--rk-s3) 0;border-bottom:1px solid var(--rk-hair)}
+html[data-design="kit"] .score-competitors strong{font-size:17px;font-weight:700}
+html[data-design="kit"] .score-competitors b{font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+html[data-design="kit"] .player-number{font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .tour-score-context{margin:0;font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .tour-state-note{display:flex;flex-direction:column;gap:2px;padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .tour-state-note b{font-family:var(--rk-label);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+html[data-design="kit"] .tour-state-note span{font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .tour-score-breakdown{display:grid;gap:var(--rk-s1);padding-top:var(--rk-s2);border-top:1px solid var(--rk-hair);font-size:14px}
+html[data-design="kit"] .tour-game-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,max-content);gap:var(--rk-s4);align-items:baseline;padding:var(--rk-s1) 0;font-variant-numeric:tabular-nums}
+html[data-design="kit"] .tour-game-row.two-games{grid-template-columns:minmax(0,1fr) repeat(2,max-content)}
+html[data-design="kit"] .tour-game-labels{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-context-rail{
+ padding:var(--rk-s5);background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r)}
+html[data-design="kit"] .tour-context-rail h3{margin:0 0 var(--rk-s2);font-family:var(--rk-cond);font-size:20px;font-weight:800;text-transform:uppercase}
+html[data-design="kit"] .tour-context-rail dl{display:grid;gap:0;margin:0 0 var(--rk-s2)}
+html[data-design="kit"] .tour-context-rail dl>div{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:var(--rk-s3);padding:var(--rk-s2) 0;border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .tour-context-rail dt{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .tour-context-rail dd{margin:0;font-size:14px}
+html[data-design="kit"] .tour-context-rail p{margin:0;font-size:12px;line-height:1.45;color:var(--rk-soft)}
+@media(max-width:900px){
+ html[data-design="kit"] .tournaments-page{padding:0 var(--rk-s4) var(--rk-s7)}
+ html[data-design="kit"] .tour-page-heading{grid-template-columns:minmax(0,1fr);gap:var(--rk-s4);padding:var(--rk-s6) 0 var(--rk-s5)}
+ html[data-design="kit"] .tour-page-heading h1{font-size:34px}
+ html[data-design="kit"] .tour-heading-note{border-left:0;border-top:1px solid var(--rk-hair);padding:var(--rk-s3) 0 0}
+ html[data-design="kit"] .tour-directory-bar{grid-template-columns:minmax(0,1fr)}
+ html[data-design="kit"] .tour-match-layout{grid-template-columns:minmax(0,1fr)}
+ html[data-design="kit"] .tour-detail-context{grid-template-columns:minmax(0,1fr)}
+ html[data-design="kit"] .tour-detail-heading h2{font-size:26px}
+ html[data-design="kit"] .tour-demo-state{text-align:left}
+}

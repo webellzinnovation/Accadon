@@ -54,7 +54,7 @@ export const SURFACES:Surface[]=[
    inquiry, the partner register and onboarding. The old stylesheets only match
    under [data-design="legacy"], so a surface is one or the other, never both. */
  {id:'public:home',component:'src/main.tsx',design:'kit'},
- {id:'public:tournaments',component:'src/TournamentsPage.tsx',design:'legacy'},
+ {id:'public:tournaments',component:'src/TournamentsPage.tsx',design:'kit'},
  {id:'public:tournament',component:'src/PublicTournament.tsx',design:'legacy'},
  {id:'public:site',component:'src/SitePage.tsx',design:'legacy'},
  {id:'public:inquiry',component:'src/InquiryForm.tsx',design:'legacy'},
