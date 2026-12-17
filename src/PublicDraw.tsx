@@ -36,11 +36,15 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  const city=side==='a'?m.player_a_city:m.player_b_city;
  const state=side==='a'?m.player_a_state:m.player_b_state;
  const win=!!m.winner_name&&m.winner_name===name;
+ /* a row that stored points where the other rows store games won (no sets, a
+    score past the best-of-five ceiling) says so, so it can never be read as
+    eleven games won */
+ const pointsOnly=!(m.sets||[]).length&&Math.max(m.score_a||0,m.score_b||0)>7;
  const sub=loc(name,acad,city,state);
  return <div className={`ds-match-row${win?' is-win':''}`}>
   <b>{name||(side==='b'&&m.status==='bye'?'Bye':'To be decided')}</b>
   {sub?<i className="ds-loc">{sub}</i>:null}
-  <span className="ds-match-score">{score??'—'}</span>
+  <span className="ds-match-score">{score??'—'}{pointsOnly?<small className="ds-match-pts">pts</small>:null}</span>
  </div>;
 }
 

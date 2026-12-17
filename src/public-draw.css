@@ -1112,3 +1112,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  z-index:3;padding:4px 8px;border-radius:6px;background:var(--rm-ink);color:var(--rm-card);font-size:var(--text-label,12px);line-height:1.2;
  white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--dur-fast,150ms) var(--ds-ease,ease)}
 .ds-mx-co:hover::after,.ds-mx-co:focus-visible::after{opacity:1}
+
+/* a row whose record holds points rather than games won is labelled, so the
+   card never reads "11 games" */
+.ds-match-pts{margin-left:2px;font-family:var(--ur-mono,monospace);font-size:var(--text-label,12px);font-style:normal;color:var(--rm-ink-soft);text-transform:lowercase}
