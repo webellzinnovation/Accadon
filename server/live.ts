@@ -601,7 +601,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    if(catBestOf&&catBestOf>1&&i.result_type==='played'&&i.sets&&i.sets.length){
     const need=Math.ceil(catBestOf/2);
     const won_a=i.sets.filter((x:{a:number;b:number})=>x.a>x.b).length,won_b=i.sets.filter((x:{a:number;b:number})=>x.b>x.a).length;
-    if(Math.max(won_a,won_b)<need)throw new HttpError(422,`This event is best of ${catBestOf}, so a match is won at ${need} games. The score entered has ${Math.max(won_a,won_b)}.`);
+    if(Math.max(won_a,won_b)<need)throw new HttpError(422,`This event is best of ${catBestOf}, so a match is won at ${need} games. The score entered has ${Math.max(won_a,won_b)}. A finished result that does not reach ${need} games is an error in the record, not a result.`);
    }
    const knockout=m.format==='single_elimination'||(m.format==='groups_elimination'&&m.group_label===null);
    if(m.format==='groups_elimination'&&m.group_label!==null){
