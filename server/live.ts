@@ -337,7 +337,12 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
  // Points come from the season's own table; the ranking is computed from the
  // draws that are already scored, so nothing here rewrites a result.
  const seriesCategoryInput=z.object({family:z.enum(['age','level']),kind:z.enum(['age','open','mens','womens','veterans','boys','girls','level']),level:z.enum(['beginner','intermediate','advanced','professional']).nullable().optional(),label:z.string().trim().min(1).max(60),gender:z.enum(['male','female','mixed']).nullable().optional(),min_age:z.number().int().min(0).max(120).nullable().optional(),max_age:z.number().int().min(0).max(120).nullable().optional()});
- const seriesPointsInput=z.array(z.object({position:z.enum(['winner','runner_up','semi_finalist','quarter_finalist','participation']),points:z.number().int().min(0).max(100000)})).max(5);
+ const seriesPointsInput=z.array(z.union([
+  z.object({position:z.enum(['winner','runner_up','semi_finalist','quarter_finalist','participation']),points:z.number().int().min(0).max(100000)}),
+  /* the rank-based payload every existing caller sends: rank 1-5 map onto the finish
+     positions, anything deeper is participation, so no caller has to change */
+  z.object({rank:z.number().int().min(1).max(99),points:z.number().int().min(0).max(100000)}).transform(v=>({position:(['winner','runner_up','semi_finalist','quarter_finalist'][v.rank-1])??'participation',points:v.points})),
+])).max(5);
  const seriesInput=z.object({name:z.string().trim().min(2).max(140),sport:z.string().regex(/^[a-z][a-z0-9_]{1,40}$/),ranking_standard:z.string().trim().max(200).default(''),description:z.string().trim().max(2000).default(''),starts_on:z.iso.date().nullable().optional(),ends_on:z.iso.date().nullable().optional(),categories:z.array(seriesCategoryInput).max(24).default([]),points:seriesPointsInput.default([]),championship_tournament_id:z.uuid().nullable().optional(),academy_id:z.uuid().nullable().optional()});
  async function saveSeriesCategories(c:pg.PoolClient,seriesId:string,cats:z.infer<typeof seriesCategoryInput>[]){
   for(const [sort,cat] of cats.entries()){
