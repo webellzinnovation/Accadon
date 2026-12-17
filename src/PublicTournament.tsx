@@ -149,7 +149,7 @@ const PubGroups=({view}:{view:PDrawData})=>{
       <span className="ds-gs-pts">{r.points}</span>
       <span className="ds-gs-bar"><i style={{['--p' as string]:`${pct}%`}}/></span>
       <span className="ds-gs-pct">{pct}%</span>
-      {through?<span className="td-chip td-chip--done"><i/>Through</span>:null}
+      {through?<span className="td-chip td-chip--todo">Through</span>:null}
      </div>})}
    </section>})}
   {groups.filter(g=>String(g.group)===mx).map(g=>{
