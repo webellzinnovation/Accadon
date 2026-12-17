@@ -187,6 +187,11 @@ const PubCategory=({view,tournament}:{view:PDrawData;tournament?:string|null})=>
  </div>;
 };
 function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m:PMatch)=>void}){
+ /* the final column shows a champion only when the final satisfies the format */
+ const finalRound=data.matches.length?Math.max(...data.matches.map(m=>m.round)):0;
+ const theFinal=data.matches.find(m=>m.round===finalRound&&m.status==='completed');
+ const needGames=data.best_of&&data.best_of>1?Math.ceil(data.best_of/2):0;
+ const finalIncomplete=!!(needGames&&theFinal&&Math.max((theFinal.sets||[]).filter(s=>s.a>s.b).length,(theFinal.sets||[]).filter(s=>s.b>s.a).length)<needGames);
  const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
  if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
  if(tab==='brackets'){
@@ -194,7 +199,7 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
    <div className="pub-draw-head"><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <PublicDraw rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
+   <PublicDraw finalCrest={!finalIncomplete} rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
   </div>;
  }
  if(tab==='points'){

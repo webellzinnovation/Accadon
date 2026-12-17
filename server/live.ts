@@ -261,7 +261,7 @@ export function liveRouter(pool?:pg.Pool){
   if(!t||!['published','completed'].includes(t.status)||/^DEMO/i.test(String((t as {name?:string}).name||'')))throw new HttpError(404,'This tournament page is not available.');
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
-  const buildView=async(draw:{id:string;format:string}|undefined)=>{
+  const buildView=async(draw:{id:string;format:string}|undefined,bestOf:number|null=null)=>{
     const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,aa.acad AS player_a_academy,aa.city AS player_a_city,pa.state AS player_a_state,ab.acad AS player_b_academy,ab.city AS player_b_city,pb.state AS player_b_state,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id
       /* the draw shows each entrant's academy and city under the name, the way the
          design page does; a player with no academy on record gets no line at all */
@@ -279,9 +279,15 @@ export function liveRouter(pool?:pg.Pool){
      groupTables=([...new Set(matches.filter(m=>m.group_label).map(m=>m.group_label))] as string[]).sort().map(gl=>({group:gl,rows:roundRobinStandings(matches.filter(m=>m.group_label===gl)).map(r=>({name:names[r.player_id]||'Unknown player',played:r.played,won:r.won,drawn:r.drawn,lost:r.lost,points:r.points,score_for:r.score_for,score_against:r.score_against,points_for:r.points_for,points_against:r.points_against}))}));
     }
     const finalRound=matches.length?Math.max(...matches.map(m=>m.round)):0;
-    const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
+    /* a champion is only derived from a final that satisfies the category's
+       format; a final short of the games it needs has no champion at all */
+    const finalMatch=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')||null):null;
+    const finalSets=(finalMatch?.sets as {a:number;b:number}[]|null)||[];
+    const finalWon=Math.max(finalSets.filter(x=>x.a>x.b).length,finalSets.filter(x=>x.b>x.a).length);
+    const finalNeed=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
+    const champion=finalMatch&&(!finalNeed||finalWon>=finalNeed)?(finalMatch.winner_name||null):null;
    return {groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name,player_a_academy:m.player_a_academy,player_a_city:m.player_a_city,player_a_state:m.player_a_state,player_b_academy:m.player_b_academy,player_b_city:m.player_b_city,player_b_state:m.player_b_state})),standings,champion}};
-  const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id)){const cat=pubCats.find(c=>c.id===d.category_id) as {best_of?:number|null}|undefined;categoryDraws.push({category_id:d.category_id,format:d.format,best_of:cat?.best_of??null,...await buildView(d)})}
+  const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id)){const cat=pubCats.find(c=>c.id===d.category_id) as {best_of?:number|null}|undefined;categoryDraws.push({category_id:d.category_id,format:d.format,best_of:cat?.best_of??null,...await buildView(d,cat?.best_of??null)})}
   res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city,brand_primary:t.brand_primary,brand_accent:t.brand_accent,brand_logo:t.brand_logo},sponsors:pubSponsors,media:pubMedia,streams:pubStreams,categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
  }catch(e){next(e)}});
  router.use(async(req,res,next)=>{try{
