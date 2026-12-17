@@ -18,7 +18,7 @@ const chip=(m:DrawMatch)=>m.status==='completed'
  : m.status==='scheduled' ? <span className="td-chip td-chip--todo">To play</span>
  : <span className="td-chip td-chip--todo">{m.status}</span>;
 const when=(m:DrawMatch)=>{
- if(!m.scheduled_at&&!m.court)return '';
+ if(!m.scheduled_at&&!m.court)return 'Date and court not set';
  const d=m.scheduled_at?new Date(m.scheduled_at):null;
  const day=d?d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
  const time=d?d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';
@@ -29,6 +29,17 @@ const loc=(name:string|null,academy?:string|null,city?:string|null,state?:string
  return name&&bits.length?`(${bits.join(', ')})`:'';
 };
 
+/* games won, always. A record with sets is counted set by set; a record with a
+   single score past the best-of-five ceiling is one game, so it is 1 and 0. */
+function gamesOf(m:DrawMatch):{a:number|null;b:number|null}{
+ const sets=(m.sets||[]);
+ if(sets.length){let a=0,b=0;for(const st of sets){if(st.a>st.b)a++;else if(st.b>st.a)b++;}return {a,b};}
+ const sa=m.score_a??null, sb=m.score_b??null;
+ if(sa===null||sb===null)return {a:sa,b:sb};
+ if(Math.max(sa,sb)>7)return {a:sa>sb?1:0,b:sb>sa?1:0};
+ return {a:sa,b:sb};
+}
+
 function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  const name=side==='a'?m.player_a_name:m.player_b_name;
  const score=side==='a'?m.score_a:m.score_b;
@@ -36,15 +47,12 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  const city=side==='a'?m.player_a_city:m.player_b_city;
  const state=side==='a'?m.player_a_state:m.player_b_state;
  const win=!!m.winner_name&&m.winner_name===name;
- /* a row that stored points where the other rows store games won (no sets, a
-    score past the best-of-five ceiling) says so, so it can never be read as
-    eleven games won */
- const pointsOnly=!(m.sets||[]).length&&Math.max(m.score_a||0,m.score_b||0)>7;
+ const games=gamesOf(m);
  const sub=loc(name,acad,city,state);
  return <div className={`ds-match-row${win?' is-win':''}`}>
   <b>{name||(side==='b'&&m.status==='bye'?'Bye':'To be decided')}</b>
   {sub?<i className="ds-loc">{sub}</i>:null}
-  <span className="ds-match-score">{score??'—'}{pointsOnly?<small className="ds-match-pts">pts</small>:null}</span>
+  <span className="ds-match-score">{games[side]??'—'}</span>
  </div>;
 }
 
