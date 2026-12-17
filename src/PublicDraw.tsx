@@ -117,7 +117,12 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
     for(let k=0;k<kids.length;k++){
      const kc=cardsOf(kids[k]);if(kc.length<2)continue;
      const parent=par.length===kids.length?par[k]:par[0];if(!parent)continue;
-     const d=midOf(kc)-midOf([parent]);
+     let d=midOf(kc)-midOf([parent]);
+     /* on a phone the first round makes the board tall, and centring a lone final
+        card against the middle of it left the panel showing a screen of empty
+        space. The final stays at the top of its column there; the wires are drawn
+        from the card's box afterwards, so they still land on it. */
+     if(window.innerWidth<560&&cols[ci].querySelectorAll(':scope > .ds-match, :scope > .ds-pair').length===1)d=0;
      if(Math.abs(d)>0.5)parent.style.transform='translateY('+d.toFixed(2)+'px)';
     }
    }
