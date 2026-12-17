@@ -253,7 +253,7 @@ export function liveRouter(pool?:pg.Pool){
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
   const buildView=async(draw:{id:string;format:string}|undefined)=>{
-    const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,aa.acad AS player_a_academy,aa.city AS player_a_city,ab.acad AS player_b_academy,ab.city AS player_b_city,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id
+    const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,aa.acad AS player_a_academy,aa.city AS player_a_city,pa.state AS player_a_state,ab.acad AS player_b_academy,ab.city AS player_b_city,pb.state AS player_b_state,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id
       /* the draw shows each entrant's academy and city under the name, the way the
          design page does; a player with no academy on record gets no line at all */
       LEFT JOIN LATERAL (SELECT a.name AS acad,a.city AS city FROM academy_memberships am JOIN academies a ON a.id=am.academy_id WHERE am.profile_id=pa.id AND am.status='active' ORDER BY am.created_at LIMIT 1) aa ON true
@@ -271,7 +271,7 @@ export function liveRouter(pool?:pg.Pool){
     }
     const finalRound=matches.length?Math.max(...matches.map(m=>m.round)):0;
     const champion=draw&&draw.format!=='round_robin'?(matches.filter(m=>m.round===finalRound).find(m=>m.status==='completed')?.winner_name||null):null;
-   return {groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name,player_a_academy:m.player_a_academy,player_a_city:m.player_a_city,player_b_academy:m.player_b_academy,player_b_city:m.player_b_city})),standings,champion}};
+   return {groups:groupTables,matches:matches.map(m=>({round:m.round,position:m.position,status:m.status,score_a:m.score_a,score_b:m.score_b,sets:m.sets||null,result_type:m.result_type,scheduled_at:m.scheduled_at,court:m.court,group_label:m.group_label||null,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name,player_a_academy:m.player_a_academy,player_a_city:m.player_a_city,player_a_state:m.player_a_state,player_b_academy:m.player_b_academy,player_b_city:m.player_b_city,player_b_state:m.player_b_state})),standings,champion}};
   const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id))categoryDraws.push({category_id:d.category_id,format:d.format,...await buildView(d)});
   res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,registration_opens:t.registration_opens,registration_closes:t.registration_closes,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,city:t.academy_city,brand_primary:t.brand_primary,brand_accent:t.brand_accent,brand_logo:t.brand_logo},sponsors:pubSponsors,media:pubMedia,streams:pubStreams,categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
  }catch(e){next(e)}});
@@ -1034,7 +1034,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
  /* Adding a player is the academy's own roster action: it creates the profile,
     the active membership and, when chosen, the first package, then returns the
     code so the screen can confirm what was made. */
- const addPlayerInput=z.object({name:z.string().trim().min(2).max(100),date_of_birth:z.iso.date().nullable().optional(),phone:z.string().trim().max(30).default(''),email:z.string().trim().max(200).default(''),sport:z.enum(['football','badminton','table_tennis','cricket']).default('table_tennis'),gender:z.enum(['male','female']).nullable().optional(),package_id:z.uuid().nullable().optional()});
+ const addPlayerInput=z.object({name:z.string().trim().min(2).max(100),date_of_birth:z.iso.date().nullable().optional(),phone:z.string().trim().max(30).default(''),email:z.string().trim().max(200).default(''),sport:z.enum(['football','badminton','table_tennis','cricket']).default('table_tennis'),gender:z.enum(['male','female']).nullable().optional(),state:z.string().trim().max(60).default(''),package_id:z.uuid().nullable().optional()});
  router.post('/academy/players',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['academy_admin']);const i=addPlayerInput.parse(req.body);
   let pkg:Record<string,unknown>|null=null;
   if(i.package_id){pkg=(await pool!.query('SELECT id,price_paise FROM academy_packages WHERE id=$1 AND academy_id=$2 AND active',[i.package_id,a.academy_id])).rows[0]||null;if(!pkg)throw new HttpError(422,'That package is not one of your academy packages.')}
@@ -1050,7 +1050,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
    code=prefix+'-'+String(nextNo).padStart(3,'0');
   }
   await transaction(pool!,async c=>{
-   await c.query('INSERT INTO player_profiles(id,display_name,date_of_birth,phone,email,player_code,gender) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,i.name,i.date_of_birth||null,i.phone,i.email,code,i.gender||null]);
+   await c.query('INSERT INTO player_profiles(id,display_name,date_of_birth,phone,email,player_code,gender,state) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,i.name,i.date_of_birth||null,i.phone,i.email,code,i.gender||null,i.state]);
    await c.query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,$4,'active',$5,now())",[mem,a.academy_id,id,i.sport,a.id]);
    if(pkg)await c.query("INSERT INTO player_packages(id,academy_id,membership_id,package_id,start_date,renewal_date,fee_amount_paise,payment_status,created_by) VALUES($1,$2,$3,$4,CURRENT_DATE,CURRENT_DATE+30,$5,'pending',$6)",[randomUUID(),a.academy_id,mem,pkg.id,pkg.price_paise,a.id]);
    await audit(c,a,'player_added',id,a.academy_id);
@@ -1070,10 +1070,11 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
   if(i.email!==undefined)put('email',i.email);
   if(i.date_of_birth!==undefined)put('date_of_birth',i.date_of_birth);
   if(i.gender!==undefined)put('gender',i.gender);
+  if(i.state!==undefined)put('state',i.state);
   if(!sets.length)throw new HttpError(422,'Nothing to change.');
   vals.push(id);
   await transaction(pool!,async c=>{await c.query(`UPDATE player_profiles SET ${sets.join(',')} WHERE id=$${n}`,[...vals]);await audit(c,a,'player_edited',id,mem.academy_id)});
-  const row=(await pool!.query('SELECT id,display_name,phone,email,date_of_birth,gender FROM player_profiles WHERE id=$1',[id])).rows[0];
+  const row=(await pool!.query('SELECT id,display_name,phone,email,date_of_birth,gender,state FROM player_profiles WHERE id=$1',[id])).rows[0];
   res.json({player:row})}catch(e){next(e)}});
  /* One player's whole record, for the detail sheet: who they are, their package
     and sessions, their attendance, their last assessments and their parents. */
