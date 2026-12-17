@@ -32,11 +32,23 @@ const regLine=(t:{registration_opens:string|null;registration_closes:string|null
  if(t.registration_closes)return `Registration open - closes ${dLabel(t.registration_closes)}`;
  if(t.registration_opens)return 'Registration open';
  return ''};
-const regOpen=(t:{registration_opens:string|null;registration_closes:string|null})=>{
+/* Registration is open only between its own dates and only while the event has not
+   started: a tournament that has begun is not taking entries whatever the stored
+   flag says. */
+const regOpen=(t:{registration_opens:string|null;registration_closes:string|null;starts_on:string|null})=>{
  const today=new Date().toISOString().slice(0,10);
  if(t.registration_opens&&today<t.registration_opens.slice(0,10))return false;
  if(t.registration_closes&&today>t.registration_closes.slice(0,10))return false;
+ if(t.starts_on&&today>=t.starts_on.slice(0,10))return false;
  return true};
+/* Where the event actually is, from its dates and its draw. */
+const phaseOf=(t:{status:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null},drawn:boolean)=>{
+ const today=new Date().toISOString().slice(0,10);
+ if(t.status==='completed'||(t.ends_on&&today>t.ends_on.slice(0,10)))return 'completed';
+ if(t.starts_on&&today>=t.starts_on.slice(0,10))return drawn?'running':'running';
+ if(regOpen(t))return 'open';
+ if(t.registration_opens&&today<t.registration_opens.slice(0,10))return 'upcoming';
+ return 'closed'};
 const FORMAT_NAMES:Record<string,string>={round_robin:'Round robin',single_elimination:'Single elimination',groups_elimination:'Groups + elimination',double_elimination:'Double elimination',swiss:'Swiss',league_playoffs:'League + playoffs'};
 const POSITION_NAMES:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 const prizeText=(p:PPrize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
@@ -218,9 +230,15 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
  const tabs=tabsFor(views.map(v=>v.view));
  const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:'details';
  const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
- const live=false;
- const chipCls=t.status==='completed'?'g':live?'live':'a';
- const chipText=t.status==='completed'?'Completed':live?'Live now':regOpen(t)?'Open for entries':'Published';
+
+ const phase=phaseOf(t,data.drawn);
+ const chipCls=phase==='completed'?'g':phase==='running'?'live':'a';
+ const chipText=phase==='completed'?'Completed'
+  :phase==='running'?'In progress'
+  :phase==='open'?'Open for entries'
+  :phase==='upcoming'?`Entries open ${dLabel(t.registration_opens||'')}`
+  :'Entries closed';
+ const canEnter=t.status==='published'&&phase==='open';
  const dateText=dateRangeLabel(t.starts_on,t.ends_on);
  const words=t.name.trim().split(/\s+/);
  const titleLast=words.length>1?words[words.length-1]:'';
@@ -238,7 +256,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
     <h1>{titleLead}{titleLast?<> <em>{titleLast}</em></>:null}</h1>
     <div className="pub-hero-summary">
      <p>{summary}</p>
-     <span className="pub-sum-chips"><span className={`pub-status ${chipCls}`}>{live&&<i className="pub-dot" aria-hidden="true"/>}{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</span>
+     <span className="pub-sum-chips"><span className={`pub-status ${chipCls}`}>{(phase==='running')&&<i className="pub-dot" aria-hidden="true"/>}{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</span>
     </div>
     <ul className="pub-facts">
      <li><KitIcon name="target"/>{sportName(t.sport)}</li>
@@ -251,7 +269,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
     {regLine(t)&&<p className="pub-hero-reg">{regLine(t)}</p>}
    </div>
    <div className="pub-hero-cta">
-    {t.status==='published'&&regOpen(t)&&<a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a>}
+    {canEnter&&<a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a>}
     <button type="button" className="button pub-share" onClick={share}>{copied?'Link copied':'Share'}</button>
    </div>
   </header>
