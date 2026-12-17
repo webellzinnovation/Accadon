@@ -9,3 +9,34 @@ export const sportDefinitions:SportDefinition[]=[
  {id:'cricket',name:'Cricket',version:1,scoringEnabled:false,engine:'delivery_and_innings_events',participantTypes:['team'],venue:'Ground / pitch',scoreUnit:'Runs / wickets / legal balls',workflow:'Draft delivery → umpire decision → scorer confirmation → innings projections → target/result approval.',rankingStrategy:'Competition-specific points and aggregate NRR, including all-out quota and approved interruption adjustments',coachingDimensions:['Batting','Bowling','Fielding','Wicketkeeping','Workload / drill conditions'],eventFields:['sequenceId','legalBall','striker','nonStriker','bowler','batRuns','noBalls','wides','byes','legByes','penalties','dismissal','boundary','targetRevision'],profiles:[{id:'mcc_2026_limited_overs_template',label:'MCC fourth edition / local limited overs',authority:'MCC + event organizer',edition:'2017 Code fourth edition 2026',effectiveFrom:'2026-10-01',status:'organizer_adoption',summary:'Delivery-level scoring with integer valid balls, separate extras/dismissals and official overrides. Local innings/overs settings require approval.',settings:{validBallsPerOver:6,extras:['no_ball','wide','bye','leg_bye','penalty'],freeHit:'not_a_universal_MCC_rule',DLS:'unsupported_official_target_only',superOver:'explicit_adoption'},sourceUrls:['https://www.lords.org/getmedia/a4ef9f77-2a25-4f5b-a286-4601f08e6334/Laws-of-Cricket-2017-Code-4th-Edition-(2026)_5.pdf']},{id:'icc_t20i_oct_2026',label:'ICC T20I October 2026 example',authority:'ICC',edition:'October 2026 men T20I',effectiveFrom:'2026-10-01',status:'organizer_adoption',summary:'20-over example with its own free-hit, field restrictions, rain/result and Super Over rules. Not a universal academy preset.',settings:{inningsPerSide:1,overs:20,validBallsPerOver:6,freeHit:true,DLS:'approved_source_required',superOverSeparate:true},sourceUrls:['https://images.icc-cricket.com/image/upload/prd/bsxcho7ufe2pjban0wjp.pdf']}],acceptanceCases:['No-ball hit for four: team +5, batter +4, extras +1, bowler +5, valid balls +0.','No-ball + two leg-byes: team +3, bowler +1, valid balls +0.','4.3 overs = 27 valid balls; never decimal overs.','No guessed linear rain target; tie, draw and no-result are distinct.'],gates:['Qualified umpire/scorer validation','No generic point counter','DLS/Super Overs gated; explicit profile and source']},
  {id:'pickleball',name:'Pickleball',version:1,scoringEnabled:false,engine:'profile_specific_service_rotation',participantTypes:['player','pair','team_tie'],venue:'Court',scoreUnit:'Points / games / service turn',workflow:'Adopt side-out or rally profile → server/court order → rally decision → game → approval.',rankingStrategy:'Adopted USAP event tie-break chain; standings inclusion separate from rating-export inclusion',coachingDimensions:['Serve / return','Dink / drop / reset','Two-bounce / non-volley zone','Partner positioning','Comparable drill attempts'],eventFields:['startingServer','serverTurn','courtPositions','rallyOutcome','serviceTransition','technicalFoul','ratingExportStatus'],profiles:[{id:'usap_2026_traditional',label:'USAP 2026 traditional side-out',authority:'USA Pickleball / event adoption',edition:'2026',effectiveFrom:null,status:'organizer_adoption',summary:'Only serving side scores. Doubles opens 0-0-2; later two service turns before side-out. Win by two, no general hard cap.',settings:{scoringMode:'side_out',target:'event_11_15_21',winBy:2,cap:null,doublesServersPerRotation:2,openingServerTurn:2,scoreCallArity:3},sourceUrls:['https://usapickleball.org/docs/rules/USAP-Official-Rulebook.pdf']},{id:'usap_2026_provisional_rally',label:'USAP 2026 provisional rally',authority:'USA Pickleball / event adoption',edition:'2026 section 14.A / 15.C.2',effectiveFrom:null,status:'provisional',summary:'Every rally scores; one server per doubles rotation, two-number call. No older game-point freeze. USAP sanctioned-event exclusions must be respected.',settings:{scoringMode:'rally',pointEveryRally:true,gamePointFreeze:false,doublesServersPerRotation:1,scoreCallArity:2,exclusions:['USAP doubles double-elimination','2026 Golden Ticket','2026 Nationals']},sourceUrls:['https://usapickleball.org/docs/rules/USAP-Official-Rulebook.pdf']}],acceptanceCases:['Traditional opening serving loss at 0-0-2 gives side-out, no receiving point.','Rally receiving-side win scores and gains service; no game-point freeze.','11-10 unfinished in win-by-two; 12-10 wins.','Technical foul at zero awards opponent a point without side-out.'],gates:['Indian event authority must be explicitly adopted','Sanctioning body, ranking points and skill-rating provider remain separate','Provisional restrictions and referee review']}
 ];
+
+/* ---------- what the product shows ----------
+   Table tennis only, for now. The definitions above stay a full catalogue: the sport
+   field, the data and the components all still carry more than one sport. This list
+   is the single switch that narrows the surfaces, so adding badminton later is one
+   line here and nothing else. */
+export const ENABLED_SPORT_IDS: readonly string[] = ['table_tennis'];
+
+export const SPORT_NAMES: Record<string, string> = {
+  table_tennis: 'Table tennis',
+  badminton: 'Badminton',
+  football: 'Football',
+  cricket: 'Cricket',
+  pickleball: 'Pickleball',
+};
+
+const NAME_TO_ID: Record<string, string> = Object.fromEntries(
+  Object.entries(SPORT_NAMES).map(([id, name]) => [name.toLowerCase(), id]),
+);
+
+/** True for an enabled sport, given either its id ('table_tennis') or its label ('Table tennis'). */
+export function sportEnabled(nameOrId: string): boolean {
+  const key = String(nameOrId || '').trim().toLowerCase();
+  const id = NAME_TO_ID[key] || key;
+  return ENABLED_SPORT_IDS.includes(id);
+}
+
+/** The enabled sports as display labels, in catalogue order. */
+export const enabledSportNames: string[] = sportDefinitions
+  .filter((d) => sportEnabled(d.id))
+  .map((d) => d.name);

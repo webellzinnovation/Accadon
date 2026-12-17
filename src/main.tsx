@@ -31,6 +31,7 @@ import './roam-theme.css';
 import './roam-kit.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
+import {ScrambleHead} from './kit/Scramble';
 import {initTheme} from './theme';
 initTheme();
 import { LiveWorkspace } from './LiveWorkspace';
@@ -47,7 +48,7 @@ const appUrl = (path:string) => {
 
 function Header({kit=false}:{kit?:boolean}) {
   const [open, setOpen] = useState(false);
-  return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><LoginMenu onNavigate={()=>setOpen(false)} items={[{label:'Player / Parent',hint:'Entries, family and progress',href:appUrl('/app')},{label:'Tournament organizer',hint:'Create and run tournaments',href:appUrl('/partner')},{label:'Academy',hint:'Approved academies only',href:appUrl('/partner')}]}/><ThemeToggle/></nav></header>;
+  return <div className="tb-band"><header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><LoginMenu onNavigate={()=>setOpen(false)} items={[{label:'Player / Parent',hint:'Entries, family and progress',href:appUrl('/app')},{label:'Tournament organizer',hint:'Create and run tournaments',href:appUrl('/partner')},{label:'Academy',hint:'Approved academies only',href:appUrl('/partner')}]}/><ThemeToggle/></nav></header></div>;
 }
 function Footer() { return <footer><a className="wordmark" href={appUrl('/')}><Brand/></a><p>Your sport. Your academy. Your system.</p><div><a href={appUrl('/tournaments')}>Tournaments</a><a href={appUrl('/inquiry')}>Enquire</a><a href={appUrl('/privacy')}>Privacy</a></div><span className="footer-place">Multi-sport academy software</span></footer>; }
 function Landing() {
@@ -138,4 +139,4 @@ function App() {
   if (route.startsWith('/sites/') || route === '/overview-concept') return content;
   return <><a href="#main" className="skip-link">Skip to content</a>{!shellRoute&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div>{content}</div>}{!shellRoute&&<Footer/>}</>;
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><ScrambleHead/></React.StrictMode>);

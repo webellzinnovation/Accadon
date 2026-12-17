@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {sportDefinitions,sportEnabled} from './config/sports';
 import {plural} from './plural';
 import {api} from './LiveWorkspace';
 import {AppDialog} from './AppDialog';
@@ -161,7 +162,7 @@ export function PlayersPage(){
     <DateFormField label="Date of birth" name="date_of_birth"/>
     <label>Phone<input name="phone" maxLength={30} placeholder="+91"/></label>
     <label>Email<input name="email" type="email" maxLength={200} placeholder="name@example.com"/></label>
-    <KitFormSelect label="Sport" name="sport" defaultValue="table_tennis" options={[{value:'table_tennis',label:'Table tennis'},{value:'badminton',label:'Badminton'},{value:'football',label:'Football'},{value:'cricket',label:'Cricket'}]}/>
+    <KitFormSelect label="Sport" name="sport" defaultValue="table_tennis" options={sportDefinitions.filter(d=>sportEnabled(d.id)).map(d=>({value:d.id,label:d.name}))}/>
     <KitFormSelect label="Gender (sets Mens or Womens for an adult)" name="gender" defaultValue="" options={[{value:'',label:'Not recorded'},{value:'male',label:'Male'},{value:'female',label:'Female'}]}/>
     <KitFormSelect label="First package" name="package_id" defaultValue="" options={[{value:'',label:'No package yet'},...(d.package_options||[]).map(pk=>({value:pk.id,label:pk.name+' ('+pk.monthly_sessions+' sessions)'}))]}/>
     {formError&&<p className="live-error" role="alert">{formError}</p>}

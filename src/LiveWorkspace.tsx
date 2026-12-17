@@ -1,4 +1,5 @@
 import {OfficiatingDesk,type OfficiatingRow} from './OfficiatingDesk';
+import {sportEnabled} from './config/sports';
 import './workspace-shell-mobile.css';
 import {KitIcon} from './KitIcon';
 import {useTheme} from './theme';
@@ -51,7 +52,7 @@ const twoTone=(title:string)=>{
  return <>{parts.join(' ')} <em>{last}</em></>;
 };
 const roleLabel={superadmin:'Superadmin',academy_admin:'Academy admin',organizer:'Tournament organizer',family:'Academy family',player:'Independent player',parent:'Parent',coach:'Coach',assistant_coach:'Assistant coach'};
-const sports={badminton:'Badminton',football:'Football',table_tennis:'Table tennis',cricket:'Cricket'};
+const sports=Object.fromEntries(Object.entries({badminton:'Badminton',football:'Football',table_tennis:'Table tennis',cricket:'Cricket',pickleball:'Pickleball'}).filter(([id])=>sportEnabled(id)));
 const formats={round_robin:'Round robin',single_elimination:'Single elimination',groups_elimination:'Groups + elimination',double_elimination:'Double elimination',swiss:'Swiss',league_playoffs:'League + playoffs'};
 const ord=(n:number)=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
 const sportLabel=(catalog:{id:string;name:string}[],id:string)=>catalog.find(s=>s.id===id)?.name||id;

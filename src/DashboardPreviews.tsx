@@ -1,9 +1,10 @@
 import {KitIcon} from './KitIcon';
+import {enabledSportNames} from './config/sports';
 import {BrandMark} from './Brand';
 import { useState, useEffect } from 'react';
 import { previews } from './previewData';
 import { DenseCards, CreatePanel, demoMetrics, fixtureRows } from './ProductWorkspace';
-const sports=['Badminton','Football','Cricket','Table tennis'];
+const sports=enabledSportNames;
 const icons=['◉','⬡','◈','◎'];
 const SHOWCASE=['entries','draws','coaching','family','fees','reports'];
 export function DashboardPreviews() {

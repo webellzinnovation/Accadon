@@ -1,7 +1,8 @@
 import type { PreviewData } from './previewData';
+import {enabledSportNames} from './config/sports';
 import { SportMatchConcepts } from './SportMatchConcepts';
 import {TournamentFormats,formatNames} from './TournamentFormats';
-const sports=['Badminton','Football','Cricket','Table tennis'];
+const sports=enabledSportNames;
 const icons=['◉','⬡','◈','◎'];
 export const demoMetrics:Record<string,[string,string,string][]>={
  entries:[['Registrations','40 / 60','32 ready · 8 need review'],['Divisions','04','Two individual · two team'],['Matches planned','28','18 court slots assigned'],['Review queue','08','Consent, roster and eligibility']],

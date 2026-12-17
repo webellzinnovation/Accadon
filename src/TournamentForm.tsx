@@ -1,4 +1,5 @@
 import {useState,type FormEvent} from 'react';
+import {sportEnabled} from './config/sports';
 import {KitSelect,KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
 import {DateFormField} from './AppDateInput';
@@ -113,7 +114,7 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
    <div className="tf-grid">
     <label>Tournament name<input name="name" defaultValue={editing?.name} required minLength={2} maxLength={140}/></label>
     {user.role!=='organizer'&&<><KitFormSelect label="Academy" name="academy_id" defaultValue={editing?.academy_id||user.academy_id||''} disabled={!!editing} options={[...(!user.academy_id?[{value:'',label:'Select academy'}]:[]),...academies.map(a=>({value:a.id,label:a.name}))]}/>{editing&&<input type="hidden" name="academy_id" value={editing.academy_id||''}/>}</>}
-    <KitFormSelect label="Sport" name="sport" defaultValue={editing?.sport||'badminton'} options={sportCatalog.map(({id,name:label})=>({value:id,label}))}/>
+    <KitFormSelect label="Sport" name="sport" defaultValue={editing?.sport||'table_tennis'} options={sportCatalog.filter(({id})=>sportEnabled(id)).map(({id,name:label})=>({value:id,label}))}/>
     <KitFormSelect label="Format" name="format" defaultValue={editing?.format||'round_robin'} options={Object.entries(formats).map(([id,label])=>({value:id,label}))}/>
     <KitFormSelect label="Status" name="status" defaultValue={editing?.status||'draft'} options={['draft','published','completed','cancelled']}/>
     <DateFormField label="Start date" name="starts_on" defaultValue={editing?.starts_on?.slice(0,10)||''}/>

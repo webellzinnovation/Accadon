@@ -64,16 +64,19 @@ html[data-design="kit"] body{background-color:var(--rk-paper);background-image:l
 .rk-sec-head p{margin:0;font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:44ch;justify-self:end;text-align:right}
 @media (max-width:760px){.rk-sec-head{grid-template-columns:1fr;align-items:start}.rk-sec-head p{justify-self:start;text-align:left}}
 /* ---------- header and footer ---------- */
-html[data-design="kit"] .header{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s4);padding:0 var(--rk-s6);min-height:64px;background:var(--rk-paper);border-bottom:1px solid var(--rk-ink)}
+/* One header, one treatment: the floating outlined pill the design page draws and the
+   app shell already uses. The band around it carries the page paper so nothing
+   scrolls through the gap above it. */
+html[data-design="kit"] .header{position:static;display:flex;align-items:center;justify-content:space-between;gap:var(--rm-s4);margin:12px var(--rm-pad-x) 0;padding:10px 14px;min-height:60px;background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft)}
 html[data-design="kit"] .header .wordmark{display:inline-flex;align-items:center;text-decoration:none}
 html[data-design="kit"] .header nav{display:flex;align-items:center;gap:var(--rk-s5)}
 html[data-design="kit"] .header nav>a{font-family:var(--rk-label);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-ink);text-decoration:none;padding:8px 0}
 html[data-design="kit"] .header nav>a:hover{color:var(--rk-cobalt)}
 html[data-design="kit"] .menu-toggle{display:none}
 @media (max-width:900px){
- html[data-design="kit"] .header{padding:0 var(--rk-s4);min-height:56px}
+ html[data-design="kit"] .header{padding:8px 10px;margin:10px 12px 0;min-height:56px;gap:8px}
  html[data-design="kit"] .menu-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
- html[data-design="kit"] .header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-paper);border-bottom:1px solid var(--rk-ink);padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
+ html[data-design="kit"] .header nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
  html[data-design="kit"] .header nav.open{display:flex}
  html[data-design="kit"] .header nav>a{padding:14px 0;border-bottom:1px solid var(--rk-hair)}
 }
@@ -483,7 +486,6 @@ html[data-design="kit"] .reveal{opacity:1}
 html[data-design="kit"] .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rk-ink);flex:none}
 html[data-design="kit"] .theme-toggle,html[data-design="kit"] .login-link{font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-ink)}
 html[data-design="kit"] .login-link{border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);padding:9px 14px;background:var(--rk-card);cursor:pointer}
-html[data-design="kit"] .header{position:sticky}
 /* ---------- fixes from the first render pass ---------- */
 html[data-design="kit"] .button svg,html[data-design="kit"] .board-rail-controls a svg,html[data-design="kit"] .secondary-link svg{width:16px;height:16px;flex:none}
 html[data-design="kit"] .button.primary svg{color:var(--rk-lime)}
@@ -1066,3 +1068,28 @@ html[data-design="kit"] .form-panel label.consent>input{display:inline-block;wid
 html[data-design="kit"] .form-panel label.consent>span{display:block;flex:1 1 auto}
 /* the academy dashboard's first figure is the one the panel is about */
 html[data-design="kit"] .dx-stats article:first-child .dx-stat-icon{background:var(--rk-lime);color:var(--rk-ink)}
+
+/* ---------- one header box, every surface ----------
+   The public pages carried a full-width band with a hairline; the app pages carried
+   this floating outlined pill. There is now one box, declared once for both, so the
+   two can never drift apart again. */
+html[data-design="kit"] .header,
+html[data-design="kit"] .tb-bar{gap:var(--rm-s4);margin:12px var(--rm-pad-x) 0;padding:10px 14px;min-height:66px;background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rm-r);box-shadow:var(--rm-shadow-soft);flex-wrap:nowrap}
+html[data-design="kit"] .header .login-link,
+html[data-design="kit"] .header .theme-toggle,
+html[data-design="kit"] .header .menu-toggle{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+html[data-design="kit"] .tb-bar .tb-icon,
+html[data-design="kit"] .tb-bar .tb-account-btn,
+html[data-design="kit"] .tb-bar .tb-menu{height:44px;min-height:44px}
+@media (max-width:900px){
+ html[data-design="kit"] .header,
+ html[data-design="kit"] .tb-bar{margin:10px 12px 0;padding:8px 10px;min-height:56px;gap:8px}
+ html[data-design="kit"] .header .login-link,
+ html[data-design="kit"] .header .theme-toggle,
+ html[data-design="kit"] .header .menu-toggle,
+ html[data-design="kit"] .tb-bar .tb-icon,
+ html[data-design="kit"] .tb-bar .tb-account-btn,
+ html[data-design="kit"] .tb-bar .tb-menu{height:40px;min-height:40px;min-width:0}
+}
+/* the app bar was the only 2px rule left; one ink hairline everywhere */
+html[data-design="kit"] .tb-band .tb-bar{border-width:1px}

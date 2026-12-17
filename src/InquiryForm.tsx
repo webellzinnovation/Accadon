@@ -30,7 +30,7 @@ export function InquiryForm({ interest = 'tournaments', full = false }: { intere
       <label>Your name<input required name="name" autoComplete="name" minLength={2} maxLength={100} aria-invalid={!!fields.name} aria-describedby={fields.name ? 'name-error' : undefined}/>{fieldError('name')}</label>
       <label>Mobile number<input required name="phone" type="tel" autoComplete="tel" placeholder="10-digit Indian mobile" maxLength={20} aria-invalid={!!fields.phone} aria-describedby={fields.phone ? 'phone-error' : undefined}/>{fieldError('phone')}</label>
       <label>Academy / club name<input name="academyName" required minLength={2} maxLength={160} aria-invalid={!!fields.academyName}/>{fieldError('academyName')}</label>
-      <label>Sport or sports<input name="sport" required minLength={2} maxLength={120} placeholder="e.g. badminton, football, table tennis" aria-invalid={!!fields.sport}/>{fieldError('sport')}</label>
+      <label>Sport or sports<input name="sport" required minLength={2} maxLength={120} placeholder="Table tennis" aria-invalid={!!fields.sport}/>{fieldError('sport')}</label>
       <label>City<input name="city" required minLength={2} maxLength={120} aria-invalid={!!fields.city}/>{fieldError('city')}</label>
       <label>Your role<input name="role" required minLength={2} maxLength={80} placeholder="Owner, manager, coach…" aria-invalid={!!fields.role}/>{fieldError('role')}</label>
     </div>

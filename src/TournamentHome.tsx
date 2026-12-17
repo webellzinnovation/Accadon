@@ -1,10 +1,11 @@
 import {tournamentSnapshot} from './config/tournamentBoard';
+import {enabledSportNames,sportEnabled} from './config/sports';
 import {LiveEventCard} from './LiveEventCard';
 import {AppDialog} from './AppDialog';
 import {KitIcon} from './KitIcon';
 import {useState,useRef} from 'react';
-const sports=['All sports','Table tennis','Badminton','Football','Cricket','Pickleball'];
-export const fixtures=[
+const sports=['All sports',...enabledSportNames];
+const _fixturesAll=[
  {sport:'Table tennis',event:'City Circuit Open',academy:'Northcourt Academy',city:'Bengaluru',stage:'U17 singles · Semi-final',place:'Table 03',names:['Aarav K.','Vihaan S.'],scores:['9','7'],detail:'Games 2–1 · Best of 5',tag:'In play',initials:'NC',accent:'clay'},
  {sport:'Badminton',event:'Shuttle Weekend',academy:'Featherline Sports',city:'Chennai',stage:'Women’s doubles · Quarter-final',place:'Court 02',names:['Maya / Tara','Diya / Riya'],scores:['18','16'],detail:'Games 1–0 · Game 2',tag:'In play',initials:'FS',accent:'green'},
  {sport:'Football',event:'Academy Youth League',academy:'Eastfield Football',city:'Hyderabad',stage:'U15 · Group B',place:'Pitch 01',names:['Eastfield FC','Westpark FC'],scores:['2','1'],detail:'64′ · Second half',tag:'In play',initials:'EF',accent:'blue'},
@@ -12,6 +13,9 @@ export const fixtures=[
  {sport:'Pickleball',event:'Courtside Doubles',academy:'Rally Yard',city:'Mumbai',stage:'Mixed doubles · Semi-final',place:'Court 04',names:['Neel / Sara','Dev / Isha'],scores:['8','6'],detail:'Game 1 · Illustrative score',tag:'In play',initials:'RY',accent:'green'},
  {sport:'Table tennis',event:'Junior Rising Stars',academy:'Spinhouse Academy',city:'Coimbatore',stage:'U13 singles · Round of 16',place:'Table 01',names:['Kavin R.','Aditya M.'],scores:['0','0'],detail:'Next on table · Not started',tag:'Up next',initials:'SA',accent:'blue'},
 ];
+export const fixtures=_fixturesAll;
+/* what the surfaces show, narrowed by the enabled-sport switch */
+export const visibleFixtures=_fixturesAll.filter(f=>sportEnabled(f.sport));
 export function TournamentHome({tournamentsUrl}:{tournamentsUrl:string}){
  const boardRail=useRef<HTMLDivElement>(null);const [boardPaused,setBoardPaused]=useState(false);const [sport,setSport]=useState('All sports');const [selected,setSelected]=useState(0);const [paused,setPaused]=useState(false);
  const [detail,setDetail]=useState<number|null>(null);
