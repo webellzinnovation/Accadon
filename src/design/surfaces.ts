@@ -55,8 +55,8 @@ export const SURFACES:Surface[]=[
    under [data-design="legacy"], so a surface is one or the other, never both. */
  {id:'public:home',component:'src/main.tsx',design:'kit'},
  {id:'public:tournaments',component:'src/TournamentsPage.tsx',design:'kit'},
- {id:'public:tournament',component:'src/PublicTournament.tsx',design:'legacy'},
- {id:'public:site',component:'src/SitePage.tsx',design:'legacy'},
+ {id:'public:tournament',component:'src/PublicTournament.tsx',design:'kit'},
+ {id:'public:site',component:'src/SitePage.tsx',design:'legacy',note:'the academy\'s published site renders the template the academy picked in Website; its colours, type and layout are the customer\'s, not the kit\'s'},
  {id:'public:inquiry',component:'src/InquiryForm.tsx',design:'kit'},
  {id:'public:partner',component:'src/PartnerRegister.tsx',design:'kit'},
  {id:'public:onboarding',component:'src/PartnerOnboarding.tsx',design:'kit'}
