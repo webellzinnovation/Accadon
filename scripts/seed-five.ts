@@ -45,6 +45,17 @@ const TOURNAMENTS = [
   { key: 'u19', name: 'Under-19 Singles 2026', label: 'Under-19 Singles', event: 'singles', kind: 'age', gender: 'mixed', starts: '2026-12-28', ends: '2026-12-29', venue: 'SpinCity Arena, Indiranagar', blurb: 'The under-19 singles draw. The final is still to be played.', finalPlayed: false },
 ] as const;
 
+// Champions already on the board, kept through a re-score so the standings and
+// season points still tell the same story. Under-19 has no champion yet; its
+// finalist is kept as the strongest player instead.
+const KEEP_CHAMPION: Record<string, string> = {
+  open: 'Aarav Joshi',
+  womens: 'Rekha Shah',
+  doubles: 'Raghav Rao',
+  team: 'Shreya Das',
+  u19: 'Vihaan Verma',
+};
+
 const TEAM_SUFFIX = ['Smashers', 'Spinners', 'Chargers', 'Racquets', 'Volley', 'Aces', 'Rally', 'Topspin', 'Backhand', 'Forehand', 'Paddlers', 'Netplay', 'Smash', 'Drive', 'Loop', 'Spin'];
 
 // City -> state. Deterministic, and empty where the city is unknown.
@@ -58,16 +69,19 @@ function shortAcademy(name: string) {
   return name.replace(/ Academy$/, '').replace(/ (Cricket|Football|Table Tennis)$/, '').split(' ')[0];
 }
 
-function playSets(r: () => number, bestOfThree: boolean) {
-  // Winner takes two games; the loser takes none or one.
+// A match as sets. `aWins` decides who takes it; the games are scored so that
+// the winner really is ahead, which is what the standings read.
+function playSets(r: () => number, aWins: boolean) {
   const straight = r() < 0.62;
-  const close = (r() < 0.45 ? 2 : 4 + Math.floor(r() * 5));
-  const winGame = () => 11;
-  const loseGame = () => Math.max(3, 11 - close);
-  const g1 = [winGame(), loseGame()];
-  if (bestOfThree && straight) return [{ a: g1[0], b: g1[1] }, { a: 11, b: Math.max(2, 11 - close - 1) }];
-  const g2 = [loseGame(), winGame()];
-  return [{ a: g1[0], b: g1[1] }, { a: g2[0], b: g2[1] }, { a: 11, b: Math.max(4, 11 - close - 2) }];
+  const close = r() < 0.45 ? 2 : 3 + Math.floor(r() * 6);
+  const game = (winnerScores: boolean) => {
+    const loser = Math.max(2, 11 - close - Math.floor(r() * 3));
+    return winnerScores ? { a: 11, b: loser } : { a: loser, b: 11 };
+  };
+  const sets = [game(aWins)];
+  if (!straight) sets.push(game(!aWins));
+  sets.push(game(aWins));
+  return sets;
 }
 
 export async function seedFive(q: Q, password: string) {
@@ -86,6 +100,12 @@ export async function seedFive(q: Q, password: string) {
 
   // ---- clean up our own previous run -------------------------------------
   const names = TOURNAMENTS.map(t => t.name);
+  // Keep the ids the five already carry, so the links already handed out stay good.
+  const priorIds: Record<string, { tid: string; catId: string }> = {};
+  for (const spec of TOURNAMENTS) {
+    const row = (await q.query('SELECT t.id,(SELECT id FROM tournament_categories c WHERE c.tournament_id=t.id LIMIT 1) AS cat FROM tournaments t WHERE t.name=$1', [spec.name])).rows[0];
+    if (row) priorIds[spec.name] = { tid: String(row.id), catId: row.cat ? String(row.cat) : '' };
+  }
   const priorSeries = (await q.query('SELECT id FROM tournament_series WHERE name=$1', [SEASON_NAME])).rows[0];
   if (priorSeries) {
     const ids = (await q.query('SELECT id FROM tournaments WHERE series_id=$1 OR name = ANY($2)', [priorSeries.id, names])).rows.map(r => String(r.id));
@@ -106,6 +126,13 @@ export async function seedFive(q: Q, password: string) {
 
   // ---- players -----------------------------------------------------------
   // Clear our own previous players, so a re-run does not stack duplicate people.
+  const ours = `SELECT id FROM app_users WHERE email LIKE '%${PLAYER_DOMAIN}'`;
+  const ourProfiles = `SELECT id FROM player_profiles WHERE account_id IN (${ours})`;
+  await q.query(`DELETE FROM notification_email_outbox WHERE notification_id IN (SELECT id FROM notifications WHERE account_id IN (${ours}))`);
+  await q.query(`DELETE FROM notifications WHERE account_id IN (${ours})`);
+  await q.query(`DELETE FROM app_sessions WHERE user_id IN (${ours})`);
+  await q.query(`DELETE FROM guardian_profile_links WHERE child_profile_id IN (${ourProfiles})`);
+  await q.query(`DELETE FROM player_packages WHERE membership_id IN (SELECT id FROM academy_memberships WHERE profile_id IN (${ourProfiles}))`);
   await q.query("DELETE FROM academy_memberships WHERE profile_id IN (SELECT id FROM player_profiles WHERE account_id IN (SELECT id FROM app_users WHERE email LIKE $1))", [`%${PLAYER_DOMAIN}`]);
   await q.query("DELETE FROM player_profiles WHERE account_id IN (SELECT id FROM app_users WHERE email LIKE $1)", [`%${PLAYER_DOMAIN}`]);
   await q.query('DELETE FROM app_users WHERE email LIKE $1', [`%${PLAYER_DOMAIN}`]);
@@ -167,8 +194,9 @@ export async function seedFive(q: Q, password: string) {
   const summary: { name: string; id: string; entries: number; matches: number; played: number; groups: number; url: string }[] = [];
 
   for (const [tIndex, spec] of TOURNAMENTS.entries()) {
-    const tid = randomUUID();
-    const catId = randomUUID();
+    const prior = priorIds[spec.name];
+    const tid = prior ? prior.tid : randomUUID();
+    const catId = prior && prior.catId ? prior.catId : randomUUID();
     await q.query(
       "INSERT INTO tournaments(id,academy_id,owner_id,name,sport,format,status,venue,starts_on,ends_on,series_id,entry_scope,description,registration_opens,registration_closes) VALUES($1,NULL,$2,$3,'table_tennis','groups_elimination','published',$4,$5,$6,$7,'open',$8,'2026-11-20','2026-12-15')",
       [tid, ownerId, spec.name, spec.venue, spec.starts, spec.ends, seasonId, spec.blurb],
@@ -224,20 +252,28 @@ export async function seedFive(q: Q, password: string) {
     const byProfile = new Map(field.map(p => [p.profile, p]));
 
     const rows: { round: number; position: number; a: string | null; b: string | null; group: string | null; status: string; winner: string | null; scoreA: number | null; scoreB: number | null; sets: { a: number; b: number }[] | null }[] = [];
-    const play = (a: string, b: string, knockout: boolean) => {
-      const winnerIsA = r() < 0.5;
-      const sets = playSets(r, true);
-      const aWins = sets.filter(g => g.a > g.b).length > sets.filter(g => g.b > g.a).length;
-      const winner = (winnerIsA === aWins) ? a : b;
+    // Each entrant carries a rating, so a group table reads like a real one:
+    // the strongest player is not losing to the weakest.
+    const rating = new Map<string, number>();
+    const keep = KEEP_CHAMPION[spec.key];
+    for (const p of field) {
+      let r0 = 1500 + (r() - 0.5) * 320;
+      if (keep && p.name === keep) r0 = 2100;
+      rating.set(p.profile, r0);
+    }
+    const play = (a: string, b: string) => {
+      const pA = 1 / (1 + Math.pow(10, ((rating.get(b) ?? 1500) - (rating.get(a) ?? 1500)) / 400));
+      const aWins = r() < pA;
+      const sets = playSets(r, aWins);
       const scoreA = sets.filter(g => g.a > g.b).length;
       const scoreB = sets.filter(g => g.b > g.a).length;
-      return { winner, scoreA, scoreB, sets };
+      return { winner: aWins ? a : b, scoreA, scoreB, sets };
     };
 
     for (const m of specs) {
       const row = { round: m.round, position: m.position, a: m.player_a, b: m.player_b, group: m.group_label ?? null, status: m.status, winner: m.winner_id, scoreA: null as number | null, scoreB: null as number | null, sets: null as { a: number; b: number }[] | null };
       if (m.status === 'scheduled' && m.player_a && m.player_b) {
-        const res = play(m.player_a, m.player_b, false);
+        const res = play(m.player_a, m.player_b);
         row.status = 'completed'; row.winner = res.winner; row.scoreA = res.scoreA; row.scoreB = res.scoreB; row.sets = res.sets;
       }
       rows.push(row);
@@ -270,7 +306,7 @@ export async function seedFive(q: Q, password: string) {
       for (const m of inRound) {
         if (m.status !== 'scheduled' || !m.a || !m.b) continue;
         if (!spec.finalPlayed && round === lastRound) continue; // leave the final open
-        const res = play(m.a, m.b, true);
+        const res = play(m.a, m.b);
         m.status = 'completed'; m.winner = res.winner; m.scoreA = res.scoreA; m.scoreB = res.scoreB; m.sets = res.sets;
       }
       // advance winners
