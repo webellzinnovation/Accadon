@@ -581,11 +581,11 @@ html[data-design="kit"] :is(.live-metrics,.ap-figures){
  margin:0 0 var(--rk-s6);border:0;background:none;overflow:visible}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article{
  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:var(--rk-s1);
- margin:0;padding:var(--rk-s5);background:var(--rk-card);border:0;
+ margin:0;padding:calc(var(--rk-s5) + 6px) var(--rk-s5) var(--rk-s5);background:var(--rk-card);border:0;
  border-radius:var(--ur-r-card);box-shadow:var(--ur-shadow-soft)}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article::after{
- content:'';position:absolute;right:-12px;top:-12px;width:36px;height:36px;
- border-radius:var(--ur-r-btn);background:var(--ur-cobalt);pointer-events:none}
+ content:'';position:absolute;left:0;right:0;top:0;height:6px;width:auto;
+ border-radius:0;background:var(--ur-cobalt);pointer-events:none}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(2)::after{background:var(--ur-mint)}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(3)::after{background:var(--ur-cyan)}
 html[data-design="kit"] :is(.live-metrics,.ap-figures)>article:nth-child(4)::after{background:var(--ur-yellow)}
@@ -666,6 +666,9 @@ html[data-design="kit"] .ap-tile-pack span:first-child{flex:1 1 auto;min-width:0
 /* a panel is as tall as the rows in it: three panels side by side used to stretch
    to the tallest one, which left a screen of empty card under a single row */
 html[data-design="kit"] .rk-dash{align-items:start}
+html[data-design="kit"] .rk-panel{align-self:start;height:auto;min-height:0}
+html[data-design="kit"] .rk-panel>ul{margin:0}
+html[data-design="kit"] .rk-panel>ul>li:last-child{border-bottom:0}
 /* the floating dock is fixed, so the page has to end above it */
 @media(max-width:760px){html[data-design="kit"] .tb-main{padding-bottom:96px}}
 /* the day and time line is content, so it wraps instead of ending in an ellipsis */
@@ -739,7 +742,9 @@ html[data-design="kit"] .tournaments-page .home-sport-filters button{
  letter-spacing:.06em;text-transform:uppercase}
 html[data-design="kit"] .tournaments-page .home-sport-filters button[aria-pressed=true]{background:var(--rk-ink);color:var(--rk-card);border-color:var(--rk-ink)}
 html[data-design="kit"] .tour-result-count{margin:var(--rk-s4) 0;font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
-html[data-design="kit"] .tour-directory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--rk-s4)}
+html[data-design="kit"] .tour-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rk-s4)}
+@media(max-width:1100px){html[data-design="kit"] .tour-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){html[data-design="kit"] .tour-directory-grid{grid-template-columns:minmax(0,1fr)}}
 html[data-design="kit"] .tour-list-card{
  display:flex;flex-direction:column;gap:var(--rk-s2);padding:var(--rk-s5);
  background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r)}
@@ -1045,3 +1050,15 @@ html[data-design="kit"] .rk-panel li.is-lead{background:var(--rk-lime);color:var
 /* the panel's trailing count reads as the state it describes */
 html[data-design="kit"] .rk-panel>header>span{
  padding:2px 8px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-lime);color:var(--rk-ink)}
+
+/* the optional marker rides the label line: a grid label would drop it to its own row */
+html[data-design="kit"] .form-panel label{display:block}
+html[data-design="kit"] .form-panel label>span{
+ display:inline;margin-left:var(--rk-s1);letter-spacing:0;text-transform:none;font-weight:400;color:var(--rk-soft)}
+html[data-design="kit"] .form-panel label>input,
+html[data-design="kit"] .form-panel label>textarea,
+html[data-design="kit"] .form-panel label>select,
+html[data-design="kit"] .form-panel label>.kit-select-field,
+html[data-design="kit"] .form-panel label>.kit-select{display:block;margin-top:var(--rk-s1)}
+/* the academy dashboard's first figure is the one the panel is about */
+html[data-design="kit"] .dx-stats article:first-child .dx-stat-icon{background:var(--rk-lime);color:var(--rk-ink)}
