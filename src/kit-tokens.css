@@ -732,3 +732,18 @@
  --roam-on-ink-soft:rgba(255,255,255,.72);--roam-placeholder:rgba(17,17,17,.38);
  --roam-scrim:rgba(17,17,17,.55);
 }
+
+/* Reference draw palette and opaque fade mask. */
+:root{
+ --draw-paper-original:#f7f5ef;
+ --draw-ink-muted:#6b675e;
+ --draw-blue-original:#2f5bff;
+ --draw-lime-original:#c8f24b;
+ --draw-lime-wash:#eaf7c9;
+ --draw-lavender-wash:#ece9ff;
+ --draw-peach-wash:#ffe3d3;
+ --draw-paper-fill:#f1efe6;
+ --draw-paper-line:#e7e4d9;
+ --draw-cyan:#8ee5f0;
+ --draw-mask-opaque:#000;
+}

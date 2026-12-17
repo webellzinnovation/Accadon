@@ -1223,7 +1223,7 @@ html[data-design="kit"] .pub-draw-head b{
  font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 html[data-design="kit"] .pub-tick{
  display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:6px;
- border:1px solid var(--rk-ink);border-radius:50%;background:var(--rk-card);vertical-align:-3px}
+ border:1px solid var(--rk-ink);border-radius:var(--radius-control);background:var(--rk-card);vertical-align:-3px}
 html[data-design="kit"] .pub-tick :is(svg,.kit-icon-art){width:10px;height:10px}
 
 /* ---------- the knockout bracket on the kit ----------
@@ -1273,8 +1273,8 @@ html[data-design="kit"] .wttx-row.win{background:color-mix(in srgb,var(--rk-lime
 html[data-design="kit"] .wttx-row.win .p b{font-weight:800}
 html[data-design="kit"] .wttx-ava{
  display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
- border-radius:50%;background:var(--rk-card);border:1px solid var(--rk-hair);
- font-family:var(--rk-mono);font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--rk-ink)}
+ border-radius:11px;background:var(--rk-card);border:1px solid var(--rk-hair);
+ font-family:var(--rk-mono);font-size:var(--text-label);font-weight:700;letter-spacing:.02em;color:var(--rk-ink)}
 html[data-design="kit"] .wttx-ava.tbd{border-style:dashed;background:transparent}
 html[data-design="kit"] .wttx-match{padding:var(--rk-s2) var(--rk-s3)}
 html[data-design="kit"] .wttx-sched{
