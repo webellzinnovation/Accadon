@@ -18,7 +18,7 @@
 .tb-bar{
  background:transparent!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;
- margin:0!important;padding:13px 26px!important;
+ margin:0!important;padding:13px clamp(16px,3.2vw,72px)!important;
  min-height:64px!important;gap:26px!important;flex-wrap:nowrap!important;
  align-items:center!important;
 }
@@ -90,7 +90,7 @@
 .header{
  background:var(--app-surface)!important;
  border-bottom:1px solid var(--app-line)!important;
- min-height:64px!important;padding:0 26px!important;gap:20px!important;
+ min-height:64px!important;padding:0 clamp(16px,3.2vw,72px)!important;gap:20px!important;
 }
 /* the nav may shrink but a link can never paint outside its own box, so the
    login control and the theme control are never drawn over */

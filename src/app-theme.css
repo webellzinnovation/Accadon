@@ -549,7 +549,7 @@ h1,h2,h3,h4{letter-spacing:-.025em!important}
 .pub-panel{min-height:240px}
 /* the page is full width; the sentences are not. Text keeps a readable measure
    while tables, grids and boards take the whole width. */
-.pub-t2 .pub-panel :is(p,li,dd,dt){max-width:74ch}
+html[data-design="kit"] .pub-t2 :is(.pub-panel,.pub-hero,.td-panel) :is(p,li,dd,dt){max-width:74ch}
 .pub-t-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 6px}
 .pub-t-round{margin:0 0 24px}
 .pub-t-round>h4{margin:0 0 10px}
