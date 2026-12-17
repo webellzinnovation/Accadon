@@ -34,8 +34,10 @@ export function bestOfLine(sport:string){
  const current=def.profiles.find(p=>p.status==='current')||def.profiles[0];
  const bestOf=current?.settings.bestOf;
  if(typeof bestOf==='number')return `Best of ${bestOf}`;
- /* the current profile leaves the length to the organizer by round */
- return def.id==='table_tennis'?'Best of five':'';
+ /* the current profile leaves the length to the organizer by round, so the sport
+    rules carry no number here and the sheet states none. Nothing is defaulted:
+    a length the record does not hold is a length the sheet must not claim. */
+ return '';
 }
 
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
