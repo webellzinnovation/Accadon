@@ -6,7 +6,7 @@ import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
 import {wttInitials} from './components/WttBracket';
 import {PublicDraw} from './PublicDraw';
-import {MatchSheet,MatchSheetHead} from './MatchSheet';
+import {MatchSheet,MatchSheetHead,formatState} from './MatchSheet';
 import {AppDialog} from './AppDialog';
 
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;player_a_academy?:string|null;player_b_academy?:string|null;player_a_city?:string|null;player_b_city?:string|null;player_a_state?:string|null;player_b_state?:string|null;player_a_seed?:number|null;player_b_seed?:number|null};
@@ -112,6 +112,7 @@ const drawGeo=(data:PDrawData)=>{
    category tab carries that category's whole competition: its league tables
    first, then the knockout those tables feed. */
 const PubGroups=({view,onOpenMatch}:{view:PDrawData;onOpenMatch?:(m:PMatch)=>void})=>{
+ const bestOf=view.best_of??null;
  const [mx,setMx]=useState<string|null>(null);
  const groups=view.groups||[];
  if(!groups.length)return null;
@@ -163,7 +164,7 @@ const PubGroups=({view,onOpenMatch}:{view:PDrawData;onOpenMatch?:(m:PMatch)=>voi
       <tbody>{names.map((n,i)=>{const row=(g.rows||[])[i];return <tr key={n}>
        <th scope="row"><i className="ds-mx-n">{i+1}</i><span className="ds-mx-full">{n}</span><span className="ds-mx-short">{n.split(' ')[0]}</span></th>
        {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.match
-         ?<button type="button" className="ds-mx-cell" onClick={()=>onOpenMatch?.(c.match!)} aria-label={`${n} against ${b}, ${c.txt.replace('–',' games to ')}. Open the match sheet`}>{c.txt}</button>
+         ?<button type="button" className={`ds-mx-cell${formatState(c.match as never,bestOf)==='live'?' is-live':''}`} onClick={()=>onOpenMatch?.(c.match!)} aria-label={`${n} against ${b}, ${c.txt.replace('–',' games to ')}${formatState(c.match as never,bestOf)==='live'?', live':''}. Open the match sheet`}>{c.txt}{formatState(c.match as never,bestOf)==='live'?<i className="ds-mx-live">Live</i>:null}</button>
          :c.txt}</td>})}
        <td className="ds-mx-sum">{row?.won??0}</td><td className="ds-mx-sum">{row?.lost??0}</td><td className="ds-mx-sum">{row?.points??0}</td><td className="ds-mx-sum ds-mx-rank">{i+1}</td>
       </tr>})}</tbody>
@@ -199,7 +200,7 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
    <div className="pub-draw-head"><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <PublicDraw finalCrest={!finalIncomplete} rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
+   <PublicDraw bestOf={data.best_of} finalCrest={!finalIncomplete} rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
   </div>;
  }
  if(tab==='points'){

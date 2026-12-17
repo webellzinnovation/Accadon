@@ -28,6 +28,34 @@ export function roundName(round:number,lastRound:number){
  return ROUND_WORD[round]||`Round ${round}`;
 }
 
+export type FormatState='not-played'|'live'|'full-time';
+
+/* How many games are on the board. Two representations hold them: the sets list,
+   and - when there is no sets list - a single score pair. A non-zero score pair
+   with no sets is one game, never zero, and a record with sets is never also
+   counted from its scores. */
+export function gamesOnBoard(m:{sets?:{a:number;b:number}[]|null;score_a?:number|null;score_b?:number|null}){
+ const sets=m.sets||[];
+ if(sets.length)return {a:sets.filter(x=>x.a>x.b).length,b:sets.filter(x=>x.b>x.a).length,played:sets.length};
+ const sa=m.score_a??null,sb=m.score_b??null;
+ if(sa===null||sb===null)return {a:0,b:0,played:0};
+ if(sa>0||sb>0)return {a:sa>sb?1:0,b:sb>sa?1:0,played:1};
+ return {a:0,b:0,played:0};
+}
+
+/* The public state of a match, from the record and the category's format. Three
+   and only three: not played, live, full time. A match with games on the board
+   and nobody at the games the format needs is live, whatever its record says. */
+export function formatState(m:{sets?:{a:number;b:number}[]|null;score_a?:number|null;score_b?:number|null;status?:string;winner_name?:string|null},bestOf?:number|null):FormatState{
+ const g=gamesOnBoard(m);
+ const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
+ const finished=m.status==='completed'||m.status==='walkover'||!!m.winner_name;
+ if(!g.played)return 'not-played';
+ if(need&&Math.max(g.a,g.b)>=need)return 'full-time';
+ if(!need)return finished?'full-time':'live';
+ return 'live';
+}
+
 export function bestOfLine(sport:string){
  const def=sportDefinitions.find(d=>d.id===sport);
  if(!def)return '';
@@ -59,25 +87,6 @@ export function matchState(m:SheetMatch){
 
 const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):'';
 
-/* A result below the games the category's format needs is not a finished match,
-   so nothing on the sheet may call it one - neither the win nor the state. */
-export function shortOfFormat(match:SheetMatch,bestOf?:number|null){
- const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
- if(!need||match.status!=='completed')return false;
- const sets=match.sets||[];
- const won=Math.max(sets.filter(s=>s.a>s.b).length,sets.filter(s=>s.b>s.a).length);
- return won<need;
-}
-
-/* public state from the record plus the format: games on the board with nobody
-   yet at the games the format needs is a live match */
-export function liveMatch(match:SheetMatch,bestOf?:number|null){
- const sets=match.sets||[];
- const played=Math.max(sets.filter(s=>s.a>s.b).length,sets.filter(s=>s.b>s.a).length);
- const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
- return played>0&&(!match.winner_name||(need>0&&played<need));
-}
-
 export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,bestOf}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null;bestOf?:number|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
@@ -91,7 +100,7 @@ export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel,best
     when the record carries no date or court */
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
  return <div className="msheet-head">
-  <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{liveMatch(match,bestOf)?'Live':matchState(match)}</span></p>
+  <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{formatState(match,bestOf)==='live'?'Live':formatState(match,bestOf)==='full-time'?'Full time':matchState(match)}</span></p>
   <h2 className="msheet-title">{stageLabel?<span className="msheet-stage">{stageLabel.split(" · ").map((part,i)=><span className="msheet-stage-part" key={i}>{part.replace(/-/g,"\u2011")}{i<stageLabel.split(" · ").length-1?" · ":""}</span>)}</span>:<>{round}{pos?<> <em>{pos}</em></>:null}</>}</h2>
   {meta?<p className="msheet-metaline">{meta}</p>:null}
  </div>;
@@ -106,20 +115,13 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,
     only when the winner has the games the format needs, so a record short of
     them is shown as incomplete instead of crowning someone. With no length on
     the record nothing is inferred and the sheet behaves as it always has. */
+ const board=gamesOnBoard(match);
  const need=bestOf&&bestOf>1?Math.ceil(bestOf/2):0;
- const gamesA=sets.filter(s=>s.a>s.b).length,gamesB=sets.filter(s=>s.b>s.a).length;
- const played=Math.max(gamesA,gamesB);
- /* the record decides whether the row is finished; the format decides whether
-    what it holds can be called a win. A finished row short of the format keeps
-    its score and says so, rather than being passed off as live or as a win. */
- const reached=!need||played>=need;
- /* public states, and only these: not played, live, full time. A row with games
-    on the board and no winner who has reached the games the format needs is a
-    live match, whatever its record says; "incomplete" is not a match state and
-    never appears here. */
- const live=games>0&&(!match.winner_name||!reached);
- const aWon=!live&&!!match.winner_name&&match.winner_name===match.player_a_name;
- const bWon=!live&&!!match.winner_name&&match.winner_name===match.player_b_name;
+ const played=Math.max(board.a,board.b);
+ const state=formatState(match,bestOf);
+ const live=state==='live';
+ const aWon=state==='full-time'&&!!match.winner_name&&match.winner_name===match.player_a_name;
+ const bWon=state==='full-time'&&!!match.winner_name&&match.winner_name===match.player_b_name;
  const where=[match.group_label?`Group ${match.group_label}`:'',court].filter(Boolean).join(' · ');
  const score=match.score_a!=null&&match.score_b!=null?`${match.score_a}-${match.score_b}`:'';
  const line=(name:string|null|undefined,academy:string|null|undefined,city:string|null|undefined,state:string|null|undefined)=>{
@@ -149,7 +151,7 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,
    </div>
    {games===0&&(match.score_a==null||match.score_b==null)?<p className="msheet-nogames">{match.status==='bye'?'A bye: no match is played in this slot.':matchState(match)==='Upcoming'?'No games played yet.':'No game scores recorded.'}</p>:null}
   </div>
-  {games>0||match.status==='bye'||match.status==='walkover'||match.status==='completed'?<p className="msheet-status">{live?`Live \u00b7 ${played} of ${need} games`:match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):'Walkover recorded.'}</p>:null}
+  {games>0||match.status==='bye'||match.status==='walkover'||match.status==='completed'?<p className="msheet-status">{live?`Live \u00b7 ${played} of ${need||'?'} games`:match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):'Walkover recorded.'}</p>:null}
   {actions&&<div className="msheet-actions">{actions}</div>}
  </div>;
 }

@@ -9,7 +9,7 @@ import {dateLabel} from './format-date';
    the list because it is no longer waiting. Nothing here needs a manager
    account: the assignment is the permission. */
 
-type Match={id:string;round:number;position:number;court:string;scheduled_at:string|null;format:string;player_a_name:string;player_b_name:string};
+type Match={id:string;round:number;position:number;court:string;scheduled_at:string|null;format:string;player_a_name:string;player_b_name:string;best_of?:number|null};
 export type OfficiatingRow={id:string;role:'co_organiser'|'umpire';court_name:string|null;venue_name:string|null;tournament_id:string;tournament_name:string;sport:string;tournament_status:string;starts_on:string|null;ready:number;matches:Match[]};
 
 const fmtWhen=(iso:string)=>new Date(iso).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
@@ -56,8 +56,8 @@ export function OfficiatingDesk({rows,onScored}:{rows:OfficiatingRow[];onScored:
       <button type="button" className="button primary" onClick={()=>setOpen(m.id)}>Enter score</button>}
     </li>)}</ul>}
   </section>)}
-  {sheet&&<AppDialog title={`${sheet.m.player_a_name||'To be decided'} vs ${sheet.m.player_b_name||'To be decided'}`} heading={<MatchSheetHead match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>} onClose={()=>setSheet(null)}>
-   <MatchSheet match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>
+  {sheet&&<AppDialog title={`${sheet.m.player_a_name||'To be decided'} vs ${sheet.m.player_b_name||'To be decided'}`} heading={<MatchSheetHead bestOf={sheet.m.best_of??null} match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet bestOf={sheet.m.best_of??null} match={sheet.m} lastRound={sheet.last} sport="table_tennis" tournament={sheet.event}/>
   </AppDialog>}
  </div>;
 }

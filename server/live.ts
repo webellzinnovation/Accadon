@@ -711,9 +711,10 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    WHERE s.user_id=$1 ORDER BY t.starts_on NULLS LAST,t.name`,[a.id])).rows;
   const out=[];
   for(const s of staff){
-   const rows=(await pool!.query(`SELECT m.id,m.round,m.position,m.court,m.scheduled_at,m.status,d.format,
+   const rows=(await pool!.query(`SELECT m.id,m.round,m.position,m.court,m.scheduled_at,m.status,d.format,cat.best_of,
      pa.display_name AS player_a_name,pb.display_name AS player_b_name
     FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id
+    LEFT JOIN tournament_categories cat ON cat.id=d.category_id
     LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b
     WHERE d.tournament_id=$1 AND d.status='active' AND m.status='scheduled' AND m.player_a IS NOT NULL AND m.player_b IS NOT NULL
     ORDER BY m.round,m.position`,[s.tournament_id])).rows;

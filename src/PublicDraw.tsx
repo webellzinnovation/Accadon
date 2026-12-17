@@ -1,4 +1,5 @@
 import './public-draw.css';
+import {formatState} from './MatchSheet';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
@@ -12,7 +13,9 @@ export type DrawMatch={round:number;position:number;status:string;score_a:number
 type Round={name:string;cards:DrawMatch[]};
 
 const stateOf=(m:DrawMatch)=>m.status==='completed'?'done':m.status==='bye'?'done':'todo';
-const chip=(m:DrawMatch)=>m.status==='completed'
+const chip=(m:DrawMatch,bestOf?:number|null)=>formatState(m,bestOf)==='live'
+ ? <span className="td-chip td-chip--todo"><i/>Live</span>
+ : formatState(m,bestOf)==='full-time'
  ? <span className="td-chip td-chip--done"><i/>Done</span>
  : m.status==='bye' ? <span className="td-chip td-chip--done"><i/>Bye</span>
  : m.status==='scheduled' ? <span className="td-chip td-chip--todo">To play</span>
@@ -56,28 +59,31 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  </div>;
 }
 
-function Card({m,into,isFinal,next,onOpen,crest,note}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean;onOpen?:(m:DrawMatch)=>void;crest:boolean;note?:ReactNode}){
- const state=m.status==='completed'||m.status==='bye'?'is-done':next?'is-live':'';
+function Card({m,into,isFinal,next,onOpen,crest,note,bestOf}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean;onOpen?:(m:DrawMatch)=>void;crest:boolean;note?:ReactNode;bestOf?:number|null}){
+ /* the same three states the sheet uses, from the same helper */
+ const fs=formatState(m,bestOf);
+ const state=m.status==='bye'||fs==='full-time'?'is-done':fs==='live'||next?'is-live':'';
+ const crowned=isFinal&&fs==='full-time'&&!!m.winner_name;
  /* A card that opens the sheet is a link that cancels its own navigation; a card
     with nothing behind it is a plain block, never href="#", which would scroll
     the page to the top and read as a reload. */
  if(!onOpen)return <div className={`ds-match ${state}${isFinal?' is-final':''}`}>
-  {isFinal&&<div className="td-final-row">{crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{m.status==='completed'&&m.winner_name?` · Champion ${m.winner_name}`:''}</p></div>}
+  {isFinal&&<div className="td-final-row">{crest&&crowned&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??chip(m)}</p>
+  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??chip(m,bestOf)}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </div>;
  return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#" onClick={e=>{e.preventDefault();onOpen(m)}}>
-  {isFinal&&<div className="td-final-row">{crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{m.status==='completed'&&m.winner_name?` · Champion ${m.winner_name}`:''}</p></div>}
+  {isFinal&&<div className="td-final-row">{crest&&crowned&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??(next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m))}</p>
+  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??(next&&formatState(m,bestOf)!=='full-time'?<span className="td-live"><i/>Next</span>:chip(m,bestOf))}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </a>;
 }
 
-export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{rounds:Round[];onOpenMatch?:(m:DrawMatch)=>void;finalCrest?:boolean;stateNote?:(m:DrawMatch)=>ReactNode}){
+export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote,bestOf}:{rounds:Round[];onOpenMatch?:(m:DrawMatch)=>void;finalCrest?:boolean;stateNote?:(m:DrawMatch)=>ReactNode;bestOf?:number|null}){
  const wrap=useRef<HTMLDivElement>(null);
  /* the card that is up next, or on court now, is the one the design page rings:
    the earliest match that has not finished */
@@ -183,7 +189,7 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
     const isLast=ri===rounds.length-1;
     return <div className="ds-bracket-col" key={r.name} data-on={ri===round?1:0}>
      {pairs.map((pair,pi)=><div className={`ds-pair${ri===0?' is-path':''}`} key={pi}>
-      {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch} onOpen={onOpenMatch} crest={finalCrest} note={stateNote?.(m)}
+      {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch} onOpen={onOpenMatch} crest={finalCrest} note={stateNote?.(m)} bestOf={bestOf}
         into={isLast?'':(rounds[ri+1]?.cards.length===1?'into the final':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`)}/>)}
      </div>)}
     </div>;
