@@ -18,7 +18,7 @@ const chip=(m:DrawMatch)=>m.status==='completed'
  : m.status==='scheduled' ? <span className="td-chip td-chip--todo">To play</span>
  : <span className="td-chip td-chip--todo">{m.status}</span>;
 const when=(m:DrawMatch)=>{
- if(!m.scheduled_at&&!m.court)return 'Date and court not set';
+ if(!m.scheduled_at&&!m.court)return '';
  const d=m.scheduled_at?new Date(m.scheduled_at):null;
  const day=d?d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
  const time=d?d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';
@@ -65,14 +65,14 @@ function Card({m,into,isFinal,next,onOpen,crest,note}:{m:DrawMatch;into:string;i
   {isFinal&&<div className="td-final-row">{crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{m.status==='completed'&&m.winner_name?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{note??chip(m)}</p>
+  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??chip(m)}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </div>;
  return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#" onClick={e=>{e.preventDefault();onOpen(m)}}>
   {isFinal&&<div className="td-final-row">{crest&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{m.status==='completed'&&m.winner_name?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{note??(next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m))}</p>
+  <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??(next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m))}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </a>;
 }
