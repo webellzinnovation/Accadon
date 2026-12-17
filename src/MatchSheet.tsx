@@ -60,9 +60,12 @@ const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):''
 export function MatchSheetHead({match,lastRound,sport,tournament}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
- const meta=[clock(match.scheduled_at),courtLine(match.court),bestOfLine(sport)].filter(Boolean).join(' · ');
+ const when_=clock(match.scheduled_at),court_=courtLine(match.court),fmt_=bestOfLine(sport);
+ /* a lone format reads like something failed to load, so the line says plainly
+    when the record carries no date or court */
+ const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
  return <div className="msheet-head">
-  <p className="msheet-eyebrow">{tournament?`${tournament} · `:''}{matchState(match)}</p>
+  <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{matchState(match)}</span></p>
   <h2 className="msheet-title">{round}{pos?<> <em>{pos}</em></>:null}</h2>
   {meta?<p className="msheet-metaline">{meta}</p>:null}
  </div>;
@@ -91,7 +94,7 @@ export function MatchSheet({match,lastRound,sport,tournament,actions}:{match:She
       <b>{match.player_a_name||(match.status==='bye'?'Bye':'To be decided')}{match.player_a_seed!=null?<em className="msheet-seed"> ({match.player_a_seed})</em>:null}</b>
       {line(match.player_a_name,match.player_a_academy,match.player_a_city,match.player_a_state)?<small>{line(match.player_a_name,match.player_a_academy,match.player_a_city,match.player_a_state)}</small>:null}
      </span>
-     <span className="msheet-games">{sets.map((s,i)=><b key={i} className={s.a>s.b?'g-win':undefined}>{s.a}</b>)}</span>
+     {sets.map((s,i)=><b key={i} className={'msheet-g'+(s.a>s.b?' g-win':'')}>{s.a}</b>)}
     </div>
     <div className={'msheet-row'+(bWon?' is-win':'')}>
      <span className="msheet-tick" aria-hidden={!bWon}>{bWon?'✓':''}</span>
@@ -99,7 +102,7 @@ export function MatchSheet({match,lastRound,sport,tournament,actions}:{match:She
       <b>{match.player_b_name||(match.status==='bye'?'Bye':'To be decided')}{match.player_b_seed!=null?<em className="msheet-seed"> ({match.player_b_seed})</em>:null}</b>
       {line(match.player_b_name,match.player_b_academy,match.player_b_city,match.player_b_state)?<small>{line(match.player_b_name,match.player_b_academy,match.player_b_city,match.player_b_state)}</small>:null}
      </span>
-     <span className="msheet-games">{sets.map((s,i)=><b key={i} className={s.b>s.a?'g-win':undefined}>{s.b}</b>)}</span>
+     {sets.map((s,i)=><b key={i} className={'msheet-g'+(s.b>s.a?' g-win':'')}>{s.b}</b>)}
     </div>
    </div>
    {games===0?<p className="msheet-nogames">{match.status==='bye'?'A bye: no match is played in this slot.':matchState(match)==='Upcoming'?'No games played yet.':'No game scores recorded.'}</p>:null}
