@@ -147,3 +147,27 @@
 .tour-ws-stream-main b{font-size:14px;color:var(--ur-black)}
 .tour-ws-stream-main small{font-size:12px;color:#111111;overflow-wrap:anywhere}
 .tour-ws-stream-actions{display:flex;gap:8px}
+
+/* ---------- the match sheet: one panel for any match, opened from the bracket,
+   the match list, the schedule and the results ---------- */
+.msheet{display:flex;flex-direction:column;gap:var(--rk-s4)}
+.msheet-meta{margin:0;font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+.msheet-sides{display:flex;flex-direction:column;gap:var(--rk-s2);border-top:1px solid var(--rk-line);border-bottom:1px solid var(--rk-line);padding:var(--rk-s3) 0}
+.msheet-side{display:flex;align-items:center;justify-content:space-between;gap:var(--rk-s4);padding:var(--rk-s2) var(--rk-s3);border-radius:var(--rk-r-in);border-left:3px solid transparent}
+.msheet-side.win{border-left-color:var(--rk-lime);background:color-mix(in srgb,var(--rk-lime) 14%,transparent)}
+.msheet-name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.msheet-name b{font-family:var(--rk-display);font-size:18px;font-weight:700;color:var(--rk-ink);line-height:1.15}
+.msheet-name small{font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+.msheet-score{font-family:var(--rk-cond);font-size:26px;font-weight:800;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+.msheet-sets{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.msheet-sets caption{text-align:left;font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft);padding-bottom:var(--rk-s2)}
+.msheet-sets th,.msheet-sets td{padding:6px 8px;border-bottom:1px solid var(--rk-line);text-align:center;font-size:14px;color:var(--rk-ink)}
+.msheet-sets thead th{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+.msheet-sets tbody th{text-align:left;font-weight:600}
+.msheet-sets td.won{font-weight:800}
+.msheet-status{margin:0;font-size:14px;color:var(--rk-soft)}
+.msheet-actions{display:flex;flex-wrap:wrap;gap:var(--rk-s2)}
+
+/* the sheet needs room for two names, an academy line and the set table */
+.app-dialog:has(.msheet){width:min(660px,calc(100vw - 24px))}
+.app-dialog:has(.msheet) .app-dialog-heading{align-items:flex-start}

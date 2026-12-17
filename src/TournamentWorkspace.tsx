@@ -2,6 +2,8 @@ import {useEffect,useMemo,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {dateLabel} from './format-date';
 import {DrawPanel} from './DrawPanel';
+import {AppDialog} from './AppDialog';
+import {MatchSheet,type SheetMatch} from './MatchSheet';
 import {plural} from './plural';
 import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
@@ -39,7 +41,7 @@ type TabId=typeof TABS[number][0];
 function Empty({title,copy}:{title:string;copy:string}){return <div className="tour-ws-empty"><b>{title}</b><p>{copy}</p></div>}
 
 /* A fixture row: time and table are editable in place by whoever runs the event. */
-function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number;canManage:boolean;busy:boolean;save:(id:string,body:{scheduled_at:string|null;court:string})=>void;courts:string[]}){
+function FixtureRow({m,rounds,canManage,busy,save,courts,onOpen}:{m:Match;rounds:number;canManage:boolean;busy:boolean;save:(id:string,body:{scheduled_at:string|null;court:string})=>void;courts:string[];onOpen?:(m:Match)=>void}){
  const [open,setOpen]=useState(false);
  const [at,setAt]=useState(m.scheduled_at?toLocalInput(m.scheduled_at):'');
  const [court,setCourt]=useState(m.court||'');
@@ -47,7 +49,7 @@ function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number
  const score=done?(m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`):'';
  /* a bye is not a fixture: one quiet line, no opponent, no chip. */
  if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye</div>;
- return <div className="tour-ws-fixture">
+ return <div className="tour-ws-fixture" onClick={e=>{if(!onOpen)return;if((e.target as HTMLElement).closest('button,input,select'))return;onOpen(m)}}>
   <div className="tour-ws-fixture-main">
    <span className="tour-ws-fixture-when">{m.scheduled_at?fmtWhen(m.scheduled_at):'Time not set'}</span>
    <span className="tour-ws-fixture-court">{m.court||'Table not set'}</span>
@@ -65,7 +67,7 @@ function FixtureRow({m,rounds,canManage,busy,save,courts}:{m:Match;rounds:number
 }
 
 export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit,reload}:{t:T;role:string;cats:Cat[];entries:Entry[];prizes:Prize[];canManage:boolean;onEdit:()=>void;reload:()=>Promise<void>}){
- const [tab,setTab]=useState<TabId>('home');
+ const [tab,setTab]=useState<TabId>('home');const [sheetMatch,setSheetMatch]=useState<SheetMatch|null>(null);
  const [reloadTick,setReloadTick]=useState(0);
  const [cat,setCat]=useState<string>('');
  const [draw,setDraw]=useState<{matches:Match[];draw:{format:string;category_label?:string|null}}|null>(null);
@@ -179,10 +181,10 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
    {!matches.length?<Empty title="No fixtures yet" copy="The schedule appears once the draw is generated. Accept the entries, then generate the draw from the Draw & scoring panel."/>:
     [...new Set(matches.map(m=>m.round))].sort((a,b)=>a-b).map(r=><div key={r} className="tour-ws-round">
      <h3>{roundLabel(r)}<small>{plural(matches.filter(m=>m.round===r).length,'fixture')}</small></h3>
-     {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts}/>)}
+     {matches.filter(m=>m.round===r).sort((a,b)=>a.position-b.position).map(m=><FixtureRow key={m.id} m={m} rounds={totalRounds} canManage={canManage} busy={busy} save={(id,body)=>void saveFixture(id,body)} courts={courts} onOpen={setSheetMatch}/>)}
     </div>)}
    <div className="tour-ws-draw"><h3>{canManage?'Draw & scoring':ownNames.length===1?`${ownNames[0]}'s path`:ownNames.length>1?'Your family\'s path':'Your path'}<small>{canManage?'The bracket, the score entry and the fixtures for this event':ownNames.length>1?ownNames.join(' · ')+' — only their matches: round, opponent, court and time, and the result once it is played':'Only your matches: round, opponent, court and time, and the result once it is played'}</small></h3>
-    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} canManage={canManage} bare onChanged={()=>setReloadTick(n=>n+1)}/>
+    <DrawPanel tournamentId={t.id} tournamentName={t.name} format={t.format} sport={t.sport} canManage={canManage} bare onChanged={()=>setReloadTick(n=>n+1)}/>
    </div>
   </section>:null}
 
@@ -195,9 +197,12 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     :<div className="tour-ws-knockout"><p className="live-muted">A knockout event has no table. The bracket decides who advances; the winner is the champion.</p>{results.champion?<p className="tour-ws-champion">Champion: <b>{results.champion}</b></p>:null}</div>}
   </section>:null}
 
+  {sheetMatch&&<AppDialog title={`${sheetMatch.player_a_name||'To be decided'} vs ${sheetMatch.player_b_name||'To be decided'}`} onClose={()=>setSheetMatch(null)}>
+   <MatchSheet match={sheetMatch} lastRound={totalRounds} sport={t.sport}/>
+  </AppDialog>}
   {tab==='results'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>All results</h2><span className="tour-page-counts">{allResults.length} played</span></div>
    {!allResults.length?<Empty title="No results recorded" copy="Every completed match appears here with its score, in reverse round order."/>:
-    <div className="tour-page-table"><table><thead><tr><th>Round</th><th>Match</th><th>Score</th><th>Winner</th></tr></thead><tbody>{allResults.map((m,i)=><tr key={i}><td>{roundLabel(m.round)}</td><td>{m.player_a_name||'—'} v {m.player_b_name||'—'}</td><td>{m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`}</td><th>{m.winner_name||'—'}{m.result_type&&m.result_type!=='played'?<small>{m.result_type}</small>:null}</th></tr>)}</tbody></table></div>}
+    <div className="tour-page-table"><table><thead><tr><th>Round</th><th>Match</th><th>Score</th><th>Winner</th></tr></thead><tbody>{allResults.map((m,i)=><tr key={i} className="row-open" onClick={()=>setSheetMatch(m)}><td>{roundLabel(m.round)}</td><td>{m.player_a_name||'—'} v {m.player_b_name||'—'}</td><td>{m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`}</td><th>{m.winner_name||'—'}{m.result_type&&m.result_type!=='played'?<small>{m.result_type}</small>:null}</th></tr>)}</tbody></table></div>}
   </section>:null}
 
   {tab==='statistics'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Statistics</h2><span className="tour-page-counts">read from {allResults.length} played matches</span></div>
