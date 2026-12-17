@@ -3,6 +3,7 @@ import {KitIcon} from './KitIcon';
 import {KitSelect} from './KitPickers';
 import {AppDateInput} from './AppDateInput';
 import {AppDialog} from './AppDialog';
+import {PublicDraw} from './PublicDraw';
 import './design-kit.css';
 
 /* The UI kit page, rebuilt from the finished tournament page
@@ -38,6 +39,17 @@ const RANK = [
   {rank: 2, name: 'Riya Nair', wl: '1-1', pts: 60, lead: false},
   {rank: 3, name: 'Ishaan Verma', wl: '0-1', pts: 40, lead: false},
   {rank: 4, name: 'Tara Menon', wl: '0-1', pts: 40, lead: false},
+];
+
+
+const BRACKET = [
+  {name:'Semi-finals',cards:[
+    {round:1,position:1,status:'completed',score_a:11,score_b:7,sets:null,result_type:'score',scheduled_at:null,court:'Court 1',group_label:null,player_a_name:'Aarav Menon',player_b_name:'Vihaan S.',winner_name:'Aarav Menon'},
+    {round:1,position:2,status:'completed',score_a:9,score_b:11,sets:null,result_type:'score',scheduled_at:null,court:'Court 1',group_label:null,player_a_name:'Ishaan Verma',player_b_name:'Riya Nair',winner_name:'Riya Nair'},
+  ]},
+  {name:'Final',cards:[
+    {round:2,position:1,status:'scheduled',score_a:null,score_b:null,sets:null,result_type:'score',scheduled_at:null,court:'Court 1',group_label:null,player_a_name:'Aarav Menon',player_b_name:'Riya Nair',winner_name:null},
+  ]},
 ];
 
 function Block({title,note,children}:{title:string;note?:string;children:React.ReactNode}) {
@@ -226,6 +238,28 @@ export function DesignKit() {
 
         <Block title="Empty state" note="One mark, one line of what is missing, one way forward.">
           <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>
+        </Block>
+
+        <Block title="Bracket" note="A knockout draw: one column per round, a pair per match, the winner marked, the next match ringed.">
+          <div className="pub-draw-shell">
+            <div className="pub-draw-head"><b>Single elimination draw</b></div>
+            <PublicDraw rounds={BRACKET}/>
+          </div>
+        </Block>
+
+        <Block title="Wizard step" note="The same fields, one step at a time, with the step counter and one pair of actions.">
+          <article className="pub-card">
+            <form className="tf" onSubmit={e => e.preventDefault()}>
+              <div className="seclabel">Step 2 of 9 · Categories</div>
+              <div className="frow"><label className="fl">Tournament name</label><input className="fld" value={name} onChange={e => setName(e.target.value)} placeholder="Winter Cup"/></div>
+              <div className="frow2">
+                <div className="frow"><label className="fl">Format</label><KitSelect label="" hideLabel value={kind} options={[{value:'groups',label:'Groups + elimination'},{value:'rr',label:'Round robin'}]} onChange={setKind}/></div>
+                <div className="frow"><label className="fl">Start date</label><AppDateInput name="kit_wiz_date" value={date} onChange={e => setDate(e.target.value)}/></div>
+              </div>
+              <p className="stephint">Age and level categories are offered as two families. Pick one family and its chips.</p>
+              <div className="kit-row"><button className="button" type="button">Back</button><button className="button primary" type="submit">Continue</button></div>
+            </form>
+          </article>
         </Block>
 
         <Block title="Page structures" note="Two shapes cover every screen: a list and a detail.">
