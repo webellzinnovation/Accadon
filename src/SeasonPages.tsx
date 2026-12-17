@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
 import {AppDateInput} from './AppDateInput';
+import './season.css';
 
 type SeasonRow = {
   id: string;
@@ -188,7 +189,7 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
         {cats.length > 1 && <div className="home-sport-filters" role="group" aria-label="Ranking category">{cats.map(c => <button key={c.id} type="button" aria-pressed={active === c.id} onClick={() => setActive(c.id)}>{c.label}</button>)}</div>}
         {table && (table.rows.length === 0
           ? <p className="live-muted">No results in {table.category_label} yet. Points appear here as soon as a tournament in the season has a scored draw.</p>
-          : <table className="live-table">
+          : <table className="season-table">
               <thead><tr><th>#</th><th>Player</th><th>Events</th><th>Best finish</th><th>Points</th></tr></thead>
               <tbody>{table.rows.map((r, i) => <tr key={r.player_id}>
                 <td>{i + 1}</td>

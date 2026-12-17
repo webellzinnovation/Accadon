@@ -55,6 +55,7 @@ const inner = createApp(undefined, pool);
 // public origin is whatever host the request arrived on, exactly as the real
 // deployment sets PUBLIC_ORIGIN to its own site.
 const app = express();
+app.set('trust proxy', 1);
 app.use((req, _res, next) => {
   const proto = req.get('x-forwarded-proto') || req.protocol;
   process.env.PUBLIC_ORIGIN = `${proto}://${req.get('host')}`;
