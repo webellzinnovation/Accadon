@@ -8,7 +8,7 @@ export async function profileTournamentHistory(pool:pg.Pool,profileId:string){
   const draw=(await pool.query("SELECT id,format FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND (category_id=$2 OR category_id IS NULL) ORDER BY (category_id IS NULL), created_at DESC LIMIT 1",[e.tournament_id,e.category_id??null])).rows[0];
   let matches:Record<string,unknown>[]=[];let outcome:Record<string,unknown>|null=null;
   if(draw){
-   const all=(await pool.query('SELECT round,position,player_a,player_b,score_a,score_b,status,winner_id FROM tournament_matches WHERE draw_id=$1 ORDER BY round,position',[draw.id])).rows;
+   const all=(await pool.query('SELECT id,round,position,player_a,player_b,score_a,score_b,status,winner_id,sets,court,scheduled_at,group_label,result_type FROM tournament_matches WHERE draw_id=$1 ORDER BY round,position',[draw.id])).rows;
    /* 044: a match names the entrant profile, not the account that paid, so the
       entry's profile is the key. Legacy rows that still carry the account id keep
       matching through the fallback. */
@@ -19,7 +19,7 @@ export async function profileTournamentHistory(pool:pg.Pool,profileId:string){
    const accountIds=ids.filter(id=>!profileNames.some(r=>r.id===id));
    const accountNames=accountIds.length?(await pool.query('SELECT id,display_name FROM app_users WHERE id=ANY($1::uuid[])',[accountIds])).rows:[];
    const names=Object.fromEntries([...profileNames,...accountNames].map(r=>[r.id,r.display_name]));
-   matches=mine.map(m=>{const mine_a=m.player_a===key||m.player_a===e.player_id;const opp=mine_a?m.player_b:m.player_a;return{round:m.round,position:m.position,status:m.status,score_for:mine_a?m.score_a:m.score_b,score_against:mine_a?m.score_b:m.score_a,opponent_name:opp?names[opp]||'Unknown player':null,result:m.status==='bye'?'bye':m.status!=='completed'?'scheduled':(m.winner_id===key||m.winner_id===e.player_id)?'won':'lost'}});
+   matches=mine.map(m=>{const mine_a=m.player_a===key||m.player_a===e.player_id;const opp=mine_a?m.player_b:m.player_a;return{id:m.id,round:m.round,position:m.position,status:m.status,sets:m.sets||null,court:m.court,scheduled_at:m.scheduled_at,group_label:m.group_label,result_type:m.result_type,score_for:mine_a?m.score_a:m.score_b,score_against:mine_a?m.score_b:m.score_a,opponent_name:opp?names[opp]||'Unknown player':null,result:m.status==='bye'?'bye':m.status!=='completed'?'scheduled':(m.winner_id===key||m.winner_id===e.player_id)?'won':'lost'}});
    const complete=all.every(m=>m.status!=='scheduled');
    if(draw.format==='round_robin'){const table=roundRobinStandings(all);const rank=table.findIndex(r=>r.player_id===key||r.player_id===e.player_id);const row=rank>=0?table[rank]:null;outcome={kind:'round_robin',complete,rank:rank>=0?rank+1:null,of:table.length,played:row?row.played:0,won:row?row.won:0,drawn:row?row.drawn:0,lost:row?row.lost:0,points:row?row.points:0}}
    else{const maxRound=all.length?Math.max(...all.map(m=>m.round)):0;const fin=all.find(m=>m.round===maxRound);let eliminated:null|number=null;for(const m of all)if(m.status==='completed'&&m.winner_id&&(m.player_a===key||m.player_b===key||m.player_a===e.player_id||m.player_b===e.player_id)&&m.winner_id!==e.player_id&&(eliminated===null||m.round>eliminated))eliminated=m.round;outcome={kind:'elimination',complete,rounds:maxRound,champion:Boolean(complete&&fin&&fin.winner_id===e.player_id),eliminated_round:eliminated}}
