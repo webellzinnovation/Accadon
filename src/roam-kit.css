@@ -1136,3 +1136,17 @@ html[data-design="kit"] body :is(h1,h2,h3) em,
 html[data-design="kit"] body :is(h1,h2,h3) i,
 html[data-design="kit"] .rk-head em,
 html[data-design="kit"] .rk-head i{color:var(--rk-script)!important}
+
+/* The legacy button carries an empty ::after block that is still a flex item, so it
+   pushed the label 14px left of centre. The kit's arrows are real elements, so the
+   empty pseudo-element goes. */
+html[data-design="kit"] .button::after,
+html[data-design="kit"] .button::before,
+html[data-design="kit"] .rk-button::after,
+html[data-design="kit"] .kit-button::after{content:none!important;display:none!important}
+
+/* Pages that reuse the login shell with a single card (academy setup, and its
+   signed-out and published states) were leaving the card in the top-left of an empty
+   page with the footer halfway up. One card centres in the space instead. */
+html[data-design="kit"] .live-login:not(:has(.live-login-intro)){display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 300px);padding:var(--rk-s7) var(--rk-s4)}
+html[data-design="kit"] .live-login:not(:has(.live-login-intro)) .live-form-card{width:min(560px,100%);margin:0}
