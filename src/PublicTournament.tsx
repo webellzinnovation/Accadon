@@ -157,7 +157,7 @@ const PubGroups=({view}:{view:PDrawData})=>{
       <button className="grp-dlg-x" type="button" onClick={()=>setMx(null)} aria-label="Close the matrix">×</button></div>
      <p className="grp-dlg-meta">round robin · {names.length} players · the set score in every cell</p>
      <div className="grp-dlg-scroll"><table className="ds-mx">
-      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co">{i+1}</th>)}</tr></thead>
+      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co">{i+1}</th>)}<th scope="col" className="ds-mx-sum">Wins</th><th scope="col" className="ds-mx-sum">Losses</th><th scope="col" className="ds-mx-sum">Match Points</th><th scope="col" className="ds-mx-sum">Rank</th></tr></thead>
       <tbody>{names.map((n,i)=>{const row=(g.rows||[])[i];return <tr key={n}>
        <th scope="row"><i className="ds-mx-n">{i+1}</i><span className="ds-mx-full">{n}</span><span className="ds-mx-short">{n.split(' ')[0]}</span></th>
        {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.txt}</td>})}
