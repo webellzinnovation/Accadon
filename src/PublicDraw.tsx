@@ -138,7 +138,7 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
   document.fonts?.ready.then(again).catch(()=>{});
   return()=>{ro.disconnect();root.removeEventListener('animationend',again);clearTimeout(t)};
  },[rounds]);
- return <div className="dp pub-draw td-panel" ref={wrap}>
+ return <div className="dp pub-draw" ref={wrap}>
   <p className="ds-draw-hint">Swipe to see the full draw</p>
   {/* the round labels live inside the scroller, above their own columns, so they
       travel with the column they name instead of sitting still over it */}

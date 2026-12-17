@@ -93,7 +93,7 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
 }
 
 type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'>;
-type Tab='details'|'league'|'brackets'|'points';
+type Tab=string;
 type CatView={id:string;label:string;view:PDrawData};
 const drawGeo=(data:PDrawData)=>{
  const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
@@ -105,17 +105,42 @@ const drawGeo=(data:PDrawData)=>{
  const roundName=(r:number)=>data.format!=='round_robin'?(r===top?'Final':r===top-1?'Semi-finals':r===top-2?'Quarter-finals':`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
  return {rounds,maxRound,kMatches,kRounds,kMax,roundName};
 };
-/* The tabs follow the format the event actually runs, not a fixed list: a league
-   reads League, then Brackets, then Points table; a knockout starts on Brackets.
-   A tab the format does not have is never shown. */
-const LEAGUE_FORMATS=['round_robin','league_playoffs','groups_elimination'];
-const tabsFor=(views:PDrawData[]):Tab[]=>{
- const t:Tab[]=['details'];
- if(views.some(v=>v.drawn&&LEAGUE_FORMATS.includes(v.format)))t.push('league');
- if(views.some(v=>v.drawn&&v.format!=='round_robin'))t.push('brackets');
- if(views.some(v=>v.drawn&&!!(v.standings||v.groups)))t.push('points');
- return t};
-const TAB_LABEL:Record<Tab,string>={details:'Details',league:'League',brackets:'Brackets',points:'Points table'};
+/* The tabs are the event's own categories, in the order the organizer published
+   them: Details first, then one tab per category, named by the category. A
+   category tab carries that category's whole competition: its league tables
+   first, then the knockout those tables feed. */
+const PubGroups=({view}:{view:PDrawData})=>{
+ const groups=view.groups||[];
+ if(!groups.length)return null;
+ const matches=view.matches||[];
+ return <div className="td-groups">
+  {groups.map(g=>{
+   const rows=g.rows||[];
+   const ties=matches.filter(m=>(m.group_label||'')===String(g.group));
+   const done=ties.length>0&&ties.every(m=>m.status==='completed');
+   return <section className="grp" key={g.group} aria-label={`Group ${g.group} league table`}>
+    <header className="grp-head"><h3 className="grp-title">Group {g.group}</h3>
+     <span className={`td-chip ${done?'td-chip--done':'td-chip--todo'}`}><i/>{done?'Done':'To play'}</span></header>
+    <div className="ds-gs-head"><span>Player</span><span>W-L</span><span>MP</span><span>Win %</span><span/></div>
+    {rows.map((r,i)=>{
+     const pct=r.played?Math.round((r.won/r.played)*100):0;
+     return <div className={`ds-gs-row${i===0?' is-lead':''}`} key={r.name}>
+      <span className="ds-gs-name"><i className="ds-gs-rk">{i+1}</i>{r.name}</span>
+      <span className="ds-gs-wl">{r.won}-{r.lost}</span>
+      <span className="ds-gs-pts">{r.points}</span>
+      <span className="ds-gs-bar"><i style={{['--p' as string]:`${pct}%`}}/></span>
+      <span className="ds-gs-pct">{pct}%</span>
+     </div>})}
+   </section>})}
+ </div>;
+};
+const PubCategory=({view}:{view:PDrawData})=>{
+ const hasKnockout=view.format!=='round_robin'&&view.matches.some(m=>!m.group_label);
+ return <div className="pub-cat-block td-panel">
+  <PubGroups view={view}/>
+  {hasKnockout?<PubPanel data={view} tab="brackets"/>:null}
+ </div>;
+};
 function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
  const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
  if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
@@ -225,9 +250,12 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
     put two different competitions in one table. */
  const catLabelOf=(cid:string)=>data.categories.find(c=>c.id===cid)?.label||'Category';
  const drawnViews:CatView[]=cds.map(c=>({id:c.category_id,label:catLabelOf(c.category_id),view:{...c,drawn:true} as PDrawData}));
- const views:CatView[]=drawnViews.length?drawnViews.filter(v=>cats===null||cats.includes(v.id)):[{id:'',label:'',view:data as PDrawData}];
- const tabs=tabsFor(views.map(v=>v.view));
+ const views:CatView[]=drawnViews.length?drawnViews:[{id:'',label:'',view:data as PDrawData}];
+ const tabs:Tab[]=drawnViews.length?['details',...drawnViews.map(v=>v.id)]:(data.drawn?['details','competition']:['details']);
  const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:'details';
+ /* an event with no categories still needs one tab for its competition, named
+   by its format rather than by a word like Bracket */
+ const tabLabel=(x:Tab)=>x==='details'?'Details':(drawnViews.find(v=>v.id===x)?.label||FORMAT_NAMES[data.format]||fmt(data.format));
  const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
 
  const phase=phaseOf(t,data.drawn);
@@ -278,19 +306,15 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
   </div>:null}
   <SponsorStrip sponsors={data.sponsors||[]} where="header"/>
   <div className="pub-bar">
-   {cds.length>1&&<div className="pub-cats" role="group" aria-label="Categories">
-    <button type="button" aria-pressed={cats===null} onClick={()=>setCats(null)}>All categories</button>
-    {cds.map(c=>{const on=cats===null||cats.includes(c.category_id);return <button type="button" key={c.category_id} aria-pressed={on} onClick={()=>setCats(prev=>{const base=prev===null?cds.map(x=>x.category_id):prev;const next=base.includes(c.category_id)?base.filter(x=>x!==c.category_id):[...base,c.category_id];return next.length?next:base})}>{catLabelOf(c.category_id)}</button>})}
-   </div>}
-   <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{TAB_LABEL[x]}</button>)}</div>
+   <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{tabLabel(x)}</button>)}</div>
   </div>
   <section className="pub-panel route-in" key={tab} aria-live="polite">
-   {tab==='details'?<PubDetails data={data}/>:views.map(v=>
-    <div className="pub-cat-block" key={v.id||'all'}>
-     {views.length>1&&<h3 className="pub-cat-head">{v.label}</h3>}
-     {v.view.champion&&<p className="live-success" role="status">{views.length>1?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
-     <PubPanel data={v.view} tab={tab}/>
-    </div>)}
+   {tab==='details'?<PubDetails data={data}/>:<>
+    {(()=>{const v=views.find(x=>x.id===tab)||views[0];return v?<>
+     {v.view.champion&&<p className="live-success" role="status">{v.label?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
+     <PubCategory view={v.view}/>
+    </>:null})()}
+   </>}
   </section>
   {(data.media||[]).length?<section className="pub-gallery" aria-label="Photos">
    <h3>Photos</h3>

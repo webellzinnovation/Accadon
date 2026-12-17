@@ -1039,3 +1039,39 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  .ds-rail-search,.ds-rail-promo,.ds-rail-brand b{display:none}
  .ds-rail-brand{justify-content:center;padding:6px 0 16px}
 }
+.grp{box-sizing:border-box;min-width:0;background:var(--rm-card);border:1px solid var(--rm-ink);border-radius:var(--rm-r);padding:0 14px 10px}
+.grp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 -14px;padding:12px 14px 11px;border-bottom:1px solid var(--rm-ink)}
+.grp-title{margin:0;font-family:var(--ur-cond);font-weight:400;font-size:19px;line-height:1;letter-spacing:.02em;text-transform:uppercase;color:var(--rm-ink)}
+.grp-sub{font-family:var(--ur-mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.grp-mxbtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 13px;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);font-family:var(--ur-cond-label);font-stretch:88%;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background 160ms var(--ds-ease),color 160ms var(--ds-ease)}
+.grp-mxbtn:hover{background:var(--rm-ink);color:var(--rm-card)}
+.grp-mxbtn:focus-visible{outline:3px solid var(--ur-cobalt);outline-offset:2px}
+.grp-mxbtn svg{width:13px;height:13px;flex:none}
+.grp-ties{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:12px}
+.grp-ties-head{grid-column:1 / -1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 0;font-family:var(--ur-mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.grp-tie{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px}
+.grp-tie-link{position:relative;min-height:0}
+.grp-tie-link::before{content:'';position:absolute;left:4px;top:26px;bottom:26px;width:1px;background:rgba(17,17,17,.26)}
+.grp-tie-link::after{content:'';position:absolute;left:4px;top:26px;bottom:26px;width:7px;
+ background:linear-gradient(rgba(17,17,17,.26),rgba(17,17,17,.26)) left top/7px 1px no-repeat,
+            linear-gradient(rgba(17,17,17,.26),rgba(17,17,17,.26)) left bottom/7px 1px no-repeat}
+.grp-tie.is-done .grp-tie-link::before{width:2px;background:var(--ur-lime);filter:var(--glow-lime)}
+.grp-tie.is-done .grp-tie-link::after{filter:var(--glow-lime);
+ background:linear-gradient(var(--ur-lime),var(--ur-lime)) left top/7px 2px no-repeat,
+            linear-gradient(var(--ur-lime),var(--ur-lime)) left bottom/7px 2px no-repeat}
+.grp-dlg{width:min(920px,calc(100vw - 32px));padding:0!important;overflow:hidden}
+.grp-dlg-in{box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100dvh - 48px);padding:18px 20px 20px}
+.grp-dlg-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.grp-dlg-kicker{margin:0;font-family:var(--ur-mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.grp-dlg-title{margin:4px 0 0;font-family:var(--ur-cond);font-weight:400;font-size:26px;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;color:var(--rm-ink)}
+.grp-dlg-title em{font-family:var(--ur-serif);font-style:italic;text-transform:none;letter-spacing:0;color:var(--ur-cobalt)}
+.grp-dlg-x{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--rm-ink);border-radius:var(--rm-pill);background:var(--rm-card);color:var(--rm-ink);font-size:18px;line-height:1;cursor:pointer}
+.grp-dlg-x:hover{background:var(--rm-ink);color:var(--rm-card)}
+.grp-dlg-meta{margin:8px 0 0;font-family:var(--ur-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.grp-dlg-hint{display:none}
+.grp-dlg-scroll{margin-top:14px;overflow:auto;border:1px solid var(--rm-ink);border-radius:14px;padding:8px 10px;background:var(--rm-card)}
+.grp-dlg-scroll .ds-mx{min-width:540px}
+.grp-dlg .ds-mx .ds-mx-sum{display:table-cell}
+.grp-dlg .ds-mx-full{display:inline}
+.grp-dlg .ds-mx-short{display:none}
+.grp-dlg .ds-mx-n{display:inline-block}
