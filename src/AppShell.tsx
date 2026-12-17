@@ -23,9 +23,9 @@ const DOCK_LABEL:Record<string,string>={dashboard:'Home',overview:'Home',entries
 const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','plans & subscriptions':'Plans','users & roles':'People','academy plan':'Academy',academy:'Academy'};
 const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||DOCK_WORD[label.trim().toLowerCase()]||label;
 
-export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create,scope}:{
+export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create,scope,fullHeader}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
- user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean;create?:boolean;scope?:string}){
+ user:ShellUser;onSignOut:()=>void;notifications?:ReactNode;children:ReactNode;flush?:boolean;create?:boolean;scope?:string;fullHeader?:boolean}){
  /* the surface's design comes from one list, and the old stylesheets only match
     under [data-design="legacy"], so a converted surface cannot inherit an old rule */
  useEffect(()=>{document.documentElement.dataset.design=designOf((scope?scope+':':'')+active)},[scope,active]);
@@ -48,7 +48,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  const inline=items.slice(0,6),overflow=items.slice(6);
  const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell">
-  <div className="tb-band">
+  <div className="tb-band" data-header={fullHeader ? 'full' : undefined}>
   <header className="tb-bar">
    <div className="tb-brand"><span className="tb-mark" role="img" aria-label={brand}><Brand/></span></div>
    <nav className="tb-nav" aria-label={role+' navigation'}>

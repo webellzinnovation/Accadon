@@ -49,3 +49,29 @@ html[data-design="kit"] .season-page .crumb-short{display:none}
  html[data-design="kit"] .season-page .crumb-long{display:none}
  html[data-design="kit"] .season-page .crumb-short{display:inline}
 }
+
+/* Seasons keep the workspace controls, on the paper with one bottom rule.
+   The frame keeps its old vertical space so the hero and content do not move.
+   Match the hero's 1180px outer width and workspace + page gutters. */
+html[data-design="kit"] .tb-band[data-header="full"]{
+ --season-header-gutter:calc(var(--rm-pad-x) + var(--rk-s4) + var(--rk-s6));
+ --season-header-height:112px;
+ padding:0;background:var(--ur-ivory);
+}
+html[data-design="kit"] .tb-band[data-header="full"]>.tb-bar{
+ box-sizing:border-box;width:calc(100% - 2 * var(--season-header-gutter));
+ max-width:calc(1180px - 2 * var(--rk-s6));height:var(--season-header-height);
+ margin:0 auto;padding:0;gap:var(--rk-s3);
+ border:0!important;border-bottom:1px solid var(--rk-ink)!important;
+ border-radius:0;background:transparent!important;box-shadow:none!important;
+}
+@media(max-width:900px){
+ html[data-design="kit"] .tb-band[data-header="full"]{
+  --season-header-gutter:calc(var(--rm-pad-x) + 2 * var(--rk-s4));
+  --season-header-height:calc(var(--rm-pad-x) + 70px);
+ }
+ html[data-design="kit"] .tb-band[data-header="full"]>.tb-bar{gap:var(--rk-s2)}
+}
+@media(max-width:380px){
+ html[data-design="kit"] .tb-band[data-header="full"]{--season-header-height:90px}
+}
