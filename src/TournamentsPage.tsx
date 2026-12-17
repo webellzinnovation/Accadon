@@ -2,7 +2,6 @@ import {KitIcon} from './KitIcon';
 import {useEffect,useRef,useState} from 'react';
 import gsap from 'gsap';
 import {OfficialsDesk} from './OfficialsDesk';
-import {fixtures,visibleFixtures} from './TournamentHome';
 import {AllTournamentMatches,TournamentDraw,TournamentEntrants,TournamentResults} from './TournamentCompetition';
 import {enabledSportNames,sportEnabled} from './config/sports';
 import './tournament-demo-kit.css';
@@ -11,12 +10,14 @@ const _upcomingAll=[
  {sport:'Table tennis',event:'Junior Rising Stars',academy:'Spinhouse Academy',city:'Coimbatore',date:'Thu, 22 Oct 2026',time:'09:00 IST',venue:'Sample Community Hall',category:'U13 singles',format:'Group stage → knockout',note:'Pool size and advancement require organizer confirmation.',initials:'SA'},
  {sport:'Badminton',event:'Featherline Junior Open',academy:'Featherline Sports',city:'Chennai',date:'Sun, 25 Oct 2026',time:'08:30 IST',venue:'Sample Indoor Centre',category:'U17 singles & doubles',format:'Single elimination',note:'Draw size and seeding require organizer confirmation.',initials:'FS'},
  {sport:'Pickleball',event:'Rally Yard Weekend',academy:'Rally Yard',city:'Mumbai',date:'Sun, 25 Oct 2026',time:'16:00 IST',venue:'Sample Community Courts',category:'Mixed doubles',format:'Pools → knockout',note:'Pool size, qualification and tie-breaks are not configured.',initials:'RY'},
-]; const upcoming=_upcomingAll.filter(r=>sportEnabled(r.sport));;
+]; const upcoming:{sport:string;event:string;academy:string;city:string;date:string;time:string;venue:string;category:string;format:string;note:string;initials:string}[]=[];
 const tabs=['Matches','Draw','Players','Results','Officials'] as const;
 const slugOf=(name:string)=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const directoryUrl=()=>`${import.meta.env.BASE_URL}${import.meta.env.BASE_URL==='/'?'':'#/'}tournaments`;
 const eventUrl=(name:string)=>`${directoryUrl()}/${slugOf(name)}`;
-const currentEvents=visibleFixtures.filter(f=>f.tag==='In play');
+/* no fixture list: the directory shows what the API returns, and an empty
+   result is an empty result rather than sample events. */
+const currentEvents:{sport:string;event:string;academy:string;city:string;initials:string;accent:string;stage:string;place:string;names:string[];scores:string[];detail:string;tag:string;href:string;when:string}[]=[];
 export function TournamentsPage(){
  const [status,setStatus]=useState('Current');const [sport,setSport]=useState('All sports');const [query,setQuery]=useState('');
  /* the directory shows the real events: every published and completed tournament
@@ -48,7 +49,7 @@ export function TournamentDemoPage({slug}:{slug:string}){
  if(!f&&!upcomingEvent)return <main id="main" className="simple-page pub-t pub-t2 demo-event-page"><nav className="pub-crumb" aria-label="Breadcrumb">{back}<span><a href={directoryUrl()}>Tournaments</a></span></nav><h1>Tournament not found</h1><p>This address does not match a tournament in the directory.</p></main>;
  const event=(f||upcomingEvent)!;
  const words=event.event.split(/\s+/), last=words.pop()!;
- const selected=f?fixtures.indexOf(f):-1;
+ const selected:number=-1; /* there is no fixture list to select from any more */
  const category=f?f.stage.split(' · ')[0]:upcomingEvent!.category;
  return <main id="main" className="simple-page pub-t pub-t2 demo-event-page">
   <nav className="pub-crumb" aria-label="Breadcrumb">{back}<span><a href={directoryUrl()}>Tournaments</a><i>/</i><b>{event.event}</b></span></nav>

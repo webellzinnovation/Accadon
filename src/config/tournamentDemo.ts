@@ -1,11 +1,10 @@
-import {fixtures} from '../TournamentHome';
 export type MatchState='Scheduled'|'In progress'|'Submitted / unverified'|'Certified';
 export type DemoMatch={id:string;stage:string;group?:string;a:string;b:string;score?:[string,string];games?:number[][];state:MatchState;allocation:string;context:string;feeds?:string;winner?:string};
 export type DemoGroup={name:string;entrants:string[]};
 export type DemoDraw={format:string;note:string;groups:DemoGroup[];matches:DemoMatch[];featured:string;points:number;qualification:string;sources:string[]};
 const match=(id:string,stage:string,a:string,b:string,score:[string,string]|undefined,state:MatchState,allocation:string,context:string,group?:string,winner?:string,feeds?:string,games?:number[][]):DemoMatch=>({id,stage,a,b,score,games,state,allocation,context,group,winner,feeds});
 function pools(sport:number,names:string[],points=2):DemoDraw{
- const f=fixtures[sport];const tt=sport===0;const groups=[{name:'Group A',entrants:[names[0],names[2],names[3]]},{name:'Group B',entrants:[names[4],names[1],names[5]]}];const matches:DemoMatch[]=[];
+ const f={place:'Court 01'};const tt=sport===0;const groups=[{name:'Group A',entrants:[names[0],names[2],names[3]]},{name:'Group B',entrants:[names[4],names[1],names[5]]}];const matches:DemoMatch[]=[];
  groups.forEach((g,gi)=>{[[0,1],[0,2],[1,2]].forEach(([a,b],i)=>{const id=`${gi?'B':'A'}${i+1}`;matches.push(match(id,'Group round robin',g.entrants[a],g.entrants[b],tt?['3',i===1?'1':'0']:['1','0'],'Certified',`${tt?'Table':'Court'} 0${gi+1}`,tt?'Completed · Best of 5':'Completed · Single game to 11',g.name,g.entrants[a],undefined,tt?(i===1?[[11,7],[9,11],[11,8],[11,6]]:[[11,6],[11,8],[11,5]]):[[11,i===1?7:5]]))})});
  matches.push(match('SF1','Semi-finals',names[0],names[1],['2','1'],'In progress',f.place,'Game 4 in progress · 9–7',undefined,undefined,'Winner → F',[[11,8],[7,11],[11,6],[9,7]]));
  matches.push(match('SF2','Semi-finals',names[2],names[4],undefined,'Scheduled',`${tt?'Table':'Court'} 02`,'Next available allocation · Not started',undefined,undefined,'Winner → F'));

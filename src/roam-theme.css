@@ -1651,3 +1651,9 @@ html{background:var(--ur-ivory)!important}
 .live-page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:24px 0}
 .live-page-heading h1{font-size:34px;line-height:1.06;letter-spacing:-.02em;margin:8px 0 6px}
 .live-page-heading p{font-size:14px;color:var(--ink-strong);opacity:.72;margin:0;max-width:60ch}
+
+/* honest empty states: the home page shows a real match or says there is none */
+.score-empty{border:1px solid var(--rk-line,#e2e8f0);border-radius:20px;background:#fff;padding:28px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.score-empty b{font-family:'Funnel Display',system-ui,sans-serif;font-size:20px;color:#302044}
+.score-empty p{margin:0;color:#64748b;font-size:14px;line-height:1.5}
+.board-empty{margin:0 0 16px;color:#64748b;font-size:14px}
