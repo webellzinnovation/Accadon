@@ -9,7 +9,7 @@
 :root{
  --rk-paper:var(--roam-paper);--rk-grid:var(--roam-grid);--rk-card:var(--roam-card);--rk-fill:var(--roam-fill);
  --rk-ink:var(--roam-ink);--rk-soft:var(--roam-soft);--rk-line:var(--roam-line);--rk-hair:var(--roam-hair);
- --rk-lime:var(--roam-lime);--rk-cobalt:var(--roam-cobalt);--rk-pink:var(--roam-pink);--rk-orange:var(--roam-orange);
+ --rk-script:var(--roam-orange);--rk-lime:var(--roam-lime);--rk-cobalt:var(--roam-cobalt);--rk-pink:var(--roam-pink);--rk-orange:var(--roam-orange);
  --rk-danger:var(--roam-danger);--rk-chip-red:var(--roam-chip-red);
  --rk-r:20px;--rk-r-in:12px;--rk-r-pill:999px;
  --rk-cond:'ACC Display','Archivo Narrow','Roboto Condensed','Arial Narrow',system-ui,sans-serif;
@@ -24,7 +24,7 @@
 .rk-card--flush{padding:0}
 .rk-card--pad{padding:var(--rk-s4)}
 .rk-head{margin:0;font-family:var(--rk-cond);font-weight:800;font-size:34px;line-height:.98;letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
-.rk-head em,.rk-head i{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;color:var(--rk-cobalt);font-size:1.06em;line-height:.9}
+.rk-head em,.rk-head i{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;color:var(--rk-script);font-size:1.06em;line-height:.9}
 .rk-head--display{font-size:44px}
 .rk-head--sm{font-size:24px}
 .rk-kicker{margin:0;font-family:var(--rk-mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
@@ -73,7 +73,7 @@ html[data-design="kit"] .menu-toggle{display:none}
 @media (max-width:900px){
  html[data-design="kit"] .header{padding:0 var(--rk-s4);min-height:56px}
  html[data-design="kit"] .menu-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
- html[data-design="kit"] .header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-card);border:1px solid var(--rk-ink);border-top:0;box-shadow:0 18px 40px rgba(17,17,17,.16);max-height:calc(100dvh - 96px);overflow:auto;padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
+ html[data-design="kit"] .header nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--rk-card);border:1px solid var(--rk-ink);border-top:0;box-shadow:0 18px 40px rgba(17,17,17,.16),0 0 0 100vmax rgba(17,17,17,.28);max-height:calc(100dvh - 96px);overflow:auto;padding:var(--rk-s2) var(--rk-s4) var(--rk-s4)}
  html[data-design="kit"] .header nav.open{display:flex}
  html[data-design="kit"] .header nav>a{padding:14px 0;border-bottom:1px solid var(--rk-hair)}
 }
@@ -107,7 +107,7 @@ html[data-design="kit"] .arena-hero{display:grid;grid-template-columns:minmax(0,
 html[data-design="kit"] .arena-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--rk-mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .arena-copy .eyebrow .status-dot{width:8px;height:8px;border-radius:50%;background:var(--rk-lime);border:1px solid var(--rk-ink)}
 html[data-design="kit"] .arena-copy h1{margin:var(--rk-s4) 0 var(--rk-s4);font-family:var(--rk-cond);font-weight:800;font-size:clamp(40px,6vw,72px);line-height:.94;letter-spacing:-.015em;text-transform:uppercase;color:var(--rk-ink)}
-html[data-design="kit"] .arena-copy h1 em{display:block;font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-cobalt);font-size:1.02em;line-height:.95}
+html[data-design="kit"] .arena-copy h1 em{display:block;font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-script);font-size:1.02em;line-height:.95}
 html[data-design="kit"] .arena-copy p{margin:0 0 var(--rk-s5);font-size:17px;line-height:1.5;color:var(--rk-soft);max-width:38ch}
 html[data-design="kit"] .arena-actions{display:flex;align-items:center;gap:var(--rk-s4)}
 html[data-design="kit"] .arena-sport-line{margin-top:var(--rk-s6);padding-top:var(--rk-s3);border-top:1px solid var(--rk-hair);font-family:var(--rk-mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--rk-soft)}
@@ -236,12 +236,12 @@ html[data-design="kit"] .section{display:block;padding:var(--rk-s8) var(--rk-s6)
 html[data-design="kit"] .section-heading{margin:0 0 var(--rk-s5)}
 html[data-design="kit"] .section-heading .eyebrow{font-family:var(--rk-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .section-heading h2{margin:var(--rk-s2) 0 0;font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:.98;letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
-html[data-design="kit"] .section-heading h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-cobalt);font-size:1.06em}
+html[data-design="kit"] .section-heading h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-script);font-size:1.06em}
 html[data-design="kit"] .software-stage{max-width:none;padding:var(--rk-s8) var(--rk-s6);border-top:1px solid var(--rk-ink);border-bottom:1px solid var(--rk-ink);background:var(--rk-paper)}
 html[data-design="kit"] .software-stage-head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--rk-s5);align-items:end;max-width:1240px;margin:0 auto var(--rk-s5)}
 html[data-design="kit"] .software-stage-head .eyebrow{font-family:var(--rk-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .software-stage-head h2{margin:var(--rk-s2) 0 0;font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.94;letter-spacing:-.015em;text-transform:uppercase;color:var(--rk-ink)}
-html[data-design="kit"] .software-stage-head h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-cobalt);font-size:1.02em}
+html[data-design="kit"] .software-stage-head h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-script);font-size:1.02em}
 html[data-design="kit"] .software-stage-head p{margin:0;justify-self:end;text-align:right;font-size:15px;line-height:1.5;color:var(--rk-soft)}
 html[data-design="kit"] .software-feature-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--rk-s4);max-width:1240px;margin:0 auto}
 html[data-design="kit"] .software-feature{display:flex;flex-direction:column;padding:14px;border:1px solid var(--rk-ink);border-radius:var(--rk-r);background:var(--rk-card);text-decoration:none;color:var(--rk-ink);min-width:0}
@@ -381,7 +381,7 @@ html[data-design="kit"] .preview-disclaimer p{margin:0}
 /* ---------- the workspace diagram: the draw's connector, lime only on the live path ---------- */
 html[data-design="kit"] .system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--rk-s7);align-items:start}
 html[data-design="kit"] .system-copy h2{margin:var(--rk-s2) 0 var(--rk-s3);font-family:var(--rk-cond);font-size:34px;font-weight:800;line-height:.98;letter-spacing:-.01em;text-transform:uppercase;color:var(--rk-ink)}
-html[data-design="kit"] .system-copy h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-cobalt);font-size:1.06em}
+html[data-design="kit"] .system-copy h2 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-script);font-size:1.06em}
 html[data-design="kit"] .system-copy>p{margin:0 0 var(--rk-s4);font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:46ch}
 html[data-design="kit"] .system-copy ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 html[data-design="kit"] .system-copy li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--rk-hair)}
@@ -431,7 +431,7 @@ html[data-design="kit"] .coach-support p{margin:0;font-size:14px;line-height:1.5
 html[data-design="kit"] .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:var(--rk-s7);align-items:start}
 html[data-design="kit"] .contact-copy .eyebrow{font-family:var(--rk-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .contact-copy h2{margin:var(--rk-s2) 0 var(--rk-s3);font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.94;letter-spacing:-.015em;text-transform:uppercase;color:var(--rk-ink)}
-html[data-design="kit"] .contact-copy h2 em{display:block;font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-cobalt);font-size:1.02em}
+html[data-design="kit"] .contact-copy h2 em{display:block;font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;letter-spacing:-.01em;color:var(--rk-script);font-size:1.02em}
 html[data-design="kit"] .contact-copy>p{margin:0 0 var(--rk-s4);font-size:15px;line-height:1.5;color:var(--rk-soft);max-width:44ch}
 html[data-design="kit"] .location-label{display:inline-flex;align-items:center;gap:8px;font-family:var(--rk-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .location-label .status-dot{width:7px;height:7px;border-radius:50%;background:var(--rk-lime);border:1px solid var(--rk-ink)}
@@ -468,7 +468,7 @@ html[data-design="kit"] .text-link{border:0;background:none;padding:0;font-famil
 /* ---------- the two plain pages (inquiry, privacy) ---------- */
 html[data-design="kit"] .simple-page{display:block;max-width:820px;margin:0 auto;padding:var(--rk-s8) var(--rk-s5)}
 html[data-design="kit"] .simple-page h1{margin:var(--rk-s3) 0 var(--rk-s3);font-family:var(--rk-cond);font-size:44px;font-weight:800;line-height:.96;text-transform:uppercase;letter-spacing:-.015em;color:var(--rk-ink)}
-html[data-design="kit"] .simple-page h1 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-cobalt);font-size:1.02em}
+html[data-design="kit"] .simple-page h1 em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-script);font-size:1.02em}
 html[data-design="kit"] .simple-page h2{margin:var(--rk-s5) 0 var(--rk-s2);font-family:var(--rk-cond);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--rk-ink)}
 html[data-design="kit"] .simple-page p{font-size:15px;line-height:1.6;color:var(--rk-soft)}
 html[data-design="kit"] .simple-page .eyebrow{font-family:var(--rk-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rk-soft)}
@@ -1102,3 +1102,37 @@ html[data-design="kit"] .form-panel .button.primary{padding-left:var(--rk-s5);pa
    centres in the button instead of sitting half an icon left of centre */
 html[data-design="kit"] .button,html[data-design="kit"] .rk-button,html[data-design="kit"] .kit-button{position:relative}
 html[data-design="kit"] .button>span[aria-hidden="true"]{position:absolute;right:var(--rk-s5);top:50%;transform:translateY(-50%);display:inline-flex}
+
+/* ---------- the band's right-hand cluster: one row of equal-height pills ----------
+   The login was a fixed circle with its label stacked over the arrow, which read as a
+   blob. It is now an ordinary pill: label and arrow on one line, width to content,
+   the same height and radius as the moon toggle beside it. */
+html[data-design="kit"] .header .login-link{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:var(--rk-s2);width:auto;height:44px;min-height:44px;min-width:0;padding:0 var(--rk-s5);border-radius:var(--rm-r);background:var(--roam-orange);border:1px solid var(--roam-orange);color:var(--rk-paper);line-height:1}
+html[data-design="kit"] .header .login-link .pill-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:inherit}
+html[data-design="kit"] .header .login-link .pill-icon{width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+html[data-design="kit"] .header .login-link .pill-icon svg{width:16px;height:16px}
+html[data-design="kit"] .header .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border:1px solid var(--rk-ink);border-radius:var(--rm-r);background:var(--rk-card)}
+@media (max-width:900px){
+ html[data-design="kit"] .header .login-link{width:auto;height:44px}
+ html[data-design="kit"] .header nav .login-menu{width:100%}
+ html[data-design="kit"] .header nav .login-link{width:100%;justify-content:space-between;padding:0 var(--rk-s4)}
+}
+
+/* the script line of every two-tone headline takes the logo orange, through one token.
+   The selector is deliberately stronger than the older cobalt rules in app-theme and
+   roam-theme so a page cannot keep the blue by having a more specific rule of its own.
+   Cobalt keeps its other job: body links. */
+html[data-design="kit"] body :is(h1,h2,h3) em,
+html[data-design="kit"] body :is(h1,h2,h3) i,
+html[data-design="kit"] .rk-head em,
+html[data-design="kit"] .rk-head i{color:var(--rk-script)}
+
+/* The legacy sheets set the login's box with !important, so the kit states its own
+   box the same way: one row, label then arrow, content width, 28px radius, 44px tall. */
+html[data-design="kit"] .header .login-link{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:auto!important;height:44px!important;min-height:44px!important;min-width:0!important;padding:0 20px!important;border-radius:28px!important;background:var(--roam-orange)!important;border:1px solid var(--roam-orange)!important;color:var(--rk-paper)!important;line-height:1!important}
+html[data-design="kit"] .header .login-link>span{display:inline-flex!important;align-items:center!important;justify-content:center!important;transform:none!important;position:static!important;margin:0!important}
+html[data-design="kit"] .header .theme-toggle{height:44px!important;min-height:44px!important;width:44px!important;border-radius:28px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html[data-design="kit"] body :is(h1,h2,h3) em,
+html[data-design="kit"] body :is(h1,h2,h3) i,
+html[data-design="kit"] .rk-head em,
+html[data-design="kit"] .rk-head i{color:var(--rk-script)!important}
