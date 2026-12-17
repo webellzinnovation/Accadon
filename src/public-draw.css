@@ -856,7 +856,10 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .td-tab.is-on{background:var(--ur-lime);color:var(--rm-ink)}
 .td-tab.is-on:hover{background:var(--ur-lime)}
 .td-panel{position:relative;margin-top:16px;padding:24px;box-sizing:border-box;background:var(--rm-card);border:1px solid var(--rm-line);border-radius:20px;box-shadow:var(--rm-shadow)}
-.td-heads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin:0 0 20px}
+/* the round headings are the board's first row, not a grid of their own: same
+   column definition as the cards, so FINAL sits over the final column and no
+   heading can ever wrap into the row below. */
+.td-heads{display:grid;grid-auto-flow:column;grid-auto-columns:345px;grid-template-columns:none;gap:24px;margin:0 0 20px;width:max-content}
 .td-colhead{position:relative;margin:0;padding:0 0 10px;border-bottom:1px solid var(--rm-line);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:var(--text-label);letter-spacing:.14em;text-transform:uppercase;color:var(--rm-ink-soft)}
 .td-colhead--final{border-bottom:0}
 .td-colhead--final::after{content:'';position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid var(--rm-line)}
@@ -999,7 +1002,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .td-live{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:var(--rm-pill);background:color-mix(in srgb,var(--ur-lime) 30%,var(--rm-card));color:var(--rm-ink);font-family:var(--ur-cond-label);font-stretch:88%;font-weight:700;font-size:var(--text-label);letter-spacing:.12em;text-transform:uppercase;flex:0 0 auto}
 .td-live i{width:6px;height:6px;border-radius:3px;background:var(--ds-win)}
 @media (max-width:899px){
- .td-heads{width:calc(300% - 124px);gap:40px;grid-template-columns:repeat(3,minmax(0,1fr))}
+
  .td-panel{padding:16px;border-radius:20px}
  .td-panel .ds-draw-hint{display:block}
  .td-title{font-size:clamp(34px,9vw,52px)}
@@ -1091,6 +1094,7 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 @media (max-width:559px){
  .ds-draw-scroll{overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
  .ds-bracket{grid-auto-columns:300px!important;gap:16px!important;width:max-content!important;min-width:0!important;max-width:none!important;display:grid!important;grid-template-columns:none!important}
+ .td-heads{grid-auto-columns:300px!important;gap:16px!important;width:max-content!important;grid-template-columns:none!important;display:grid!important}
  .ds-bracket-col{display:grid!important;min-width:0;width:auto;padding:0}
  .ds-bracket-col>*{min-width:0!important;max-width:100%!important}
  .ds-match,.ds-match-row{width:100%!important;min-width:0!important;max-width:100%!important}
