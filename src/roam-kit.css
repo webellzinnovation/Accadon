@@ -1061,5 +1061,8 @@ html[data-design="kit"] .form-panel label>textarea,
 html[data-design="kit"] .form-panel label>select,
 html[data-design="kit"] .form-panel label>.kit-select-field,
 html[data-design="kit"] .form-panel label>.kit-select{display:block;width:100%;margin-top:var(--rk-s1)}
+html[data-design="kit"] .form-panel label.consent{display:flex;align-items:flex-start;gap:var(--rk-s2)}
+html[data-design="kit"] .form-panel label.consent>input{display:inline-block;width:auto;flex:0 0 auto;margin-top:3px}
+html[data-design="kit"] .form-panel label.consent>span{display:block;flex:1 1 auto}
 /* the academy dashboard's first figure is the one the panel is about */
 html[data-design="kit"] .dx-stats article:first-child .dx-stat-icon{background:var(--rk-lime);color:var(--rk-ink)}
