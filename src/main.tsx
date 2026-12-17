@@ -1,6 +1,5 @@
 import {KitIcon} from './KitIcon';
-import {DesignSystem} from './DesignSystem';
-import {KitV2} from './KitV2';
+import {DesignKit} from './DesignKit';
 import './design-system.css';
 import {Brand} from './Brand';
 import React, { useEffect, useRef, useState } from 'react';
@@ -112,8 +111,7 @@ function App() {
   const validInterest = ['tournaments','coaching','both'].includes(interest || '') ? interest! : 'tournaments';
   let content;
   if (route === '/') content = <main id="main"><Landing/></main>;
-  else if (route === '/design-system') content = <DesignSystem/>;
-  else if (route === '/design/kit-v2') content = <KitV2/>;
+  else if (route === '/design-system') content = <DesignKit/>;
   else if (route === '/overview-concept') content = <OverviewConcept/>;
   else if (route === '/tournaments') content = <TournamentsPage/>;
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
@@ -135,7 +133,7 @@ function App() {
   else if (route.startsWith('/sites/')) content = <SitePage slug={route.slice('/sites/'.length)}/>;
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
   else content = <SimplePage><h1>Page not found.</h1><p>Use the link above to return to Accadon.</p></SimplePage>;
-  if (route.startsWith('/sites/') || route === '/overview-concept') return content;
+  if (route.startsWith('/sites/') || route === '/overview-concept' || route === '/design-system') return content;
   return <><a href="#main" className="skip-link">Skip to content</a>{!shellRoute&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div key={route} className="route-in">{content}</div>}{!shellRoute&&<Footer/>}</>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><ScrambleHead/></React.StrictMode>);

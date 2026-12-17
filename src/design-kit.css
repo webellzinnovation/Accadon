@@ -1,0 +1,27 @@
+/* The UI kit page's own scaffolding only: section wrappers, swatches and
+   measuring strips. Every component inside them is the tournament page's own
+   class. Tokens only, no new colour, no new size. */
+.kit-page{max-width:1240px;margin:0 auto;padding:var(--rk-s6) var(--rk-s6) var(--rk-s9);min-height:100dvh;background:var(--rk-paper)}
+.kit-block{margin:0 0 var(--rk-s7)}
+.kit-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--rk-s3);flex-wrap:wrap;margin:0 0 var(--rk-s3);padding:0 0 var(--rk-s2);border-bottom:1px solid var(--rk-line)}
+.kit-block-head h2{margin:0;font-family:var(--rk-cond);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:var(--rk-ink)}
+.kit-block-note{font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;color:var(--rk-soft);max-width:60ch}
+.kit-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--rk-s3);margin:var(--rk-s3) 0}
+.kit-label{font-family:var(--rk-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--rk-soft);margin:var(--rk-s3) 0 0}
+.kit-spec-display{font-family:var(--rk-cond);font-size:44px;line-height:.96;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;margin:var(--rk-s2) 0 var(--rk-s4);color:var(--rk-ink)}
+.kit-spec-display em{font-family:var(--rk-serif);font-style:italic;font-weight:400;text-transform:none;color:var(--rk-script);font-size:1.02em}
+.kit-swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--rk-s3)}
+.kit-swatches li{display:grid;gap:2px;padding:var(--rk-s3);border:1px solid var(--rk-line);border-radius:var(--rm-r);background:var(--rk-card)}
+.kit-swatch{display:block;height:56px;border-radius:var(--rm-r-mid);border:1px solid var(--rk-line);margin-bottom:var(--rk-s2)}
+.kit-swatches b{font-size:14px;color:var(--rk-ink)}
+.kit-swatches code{font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+.kit-swatches small{font-size:12px;color:var(--rk-soft);line-height:1.45}
+.kit-steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--rk-s2)}
+.kit-steps li{display:flex;align-items:center;gap:var(--rk-s3);font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+.kit-steps code{min-width:64px;color:var(--rk-ink)}
+.kit-steps b{color:var(--rk-ink);font-weight:700}
+.kit-step{display:block;height:12px;background:var(--rk-lime);border:1px solid var(--rk-ink);border-radius:2px}
+.kit-iconbtn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rk-ink);border-radius:var(--rm-r-mid);background:var(--rk-card);color:var(--rk-ink);cursor:pointer}
+.kit-iconbtn .kit-icon-art{width:18px;height:18px}
+.kit-page .pub-card .button,.kit-page .pub-card .button.primary{width:auto;min-width:0}
+.kit-page .pub-t-info{grid-template-columns:minmax(0,1fr)}
