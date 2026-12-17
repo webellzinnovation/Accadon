@@ -107,8 +107,11 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
    const cols=[...br.children].filter(c=>c.classList.contains('ds-bracket-col')) as HTMLElement[];
    if(cols.length<2)return;
    const lefts=cols.map(c=>Math.round(c.getBoundingClientRect().left));
-   if(new Set(lefts).size<2)return;                      /* stacked: nothing paints */
+   /* clear first: a stale centring offset from a wide layout would otherwise
+      survive into a layout where the columns are stacked or hidden */
    br.querySelectorAll<HTMLElement>('.ds-match').forEach(c=>{c.style.transform=''});
+   if(new Set(lefts).size<2)return;                      /* stacked: nothing paints */
+   if(window.innerWidth<560)return;                      /* one round on screen: no centring, no wires */
    /* a parent card sits on the centre of the pair it comes from */
    for(let ci=1;ci<cols.length;ci++){
     const kids=pairsIn(cols[ci-1]);
@@ -122,7 +125,6 @@ export function PublicDraw({rounds,onOpenMatch,finalCrest=true,stateNote}:{round
         card against the middle of it left the panel showing a screen of empty
         space. The final stays at the top of its column there; the wires are drawn
         from the card's box afterwards, so they still land on it. */
-     if(window.innerWidth<560&&cols[ci].querySelectorAll(':scope > .ds-match, :scope > .ds-pair').length===1)d=0;
      if(Math.abs(d)>0.5)parent.style.transform='translateY('+d.toFixed(2)+'px)';
     }
    }
