@@ -99,6 +99,8 @@ export type SeasonRankingRow = {
   player_id: string;
   name: string;
   events: number;
+  won: number;
+  lost: number;
   points: number;
   best: FinishPosition;
   results: {tournament_id: string; tournament_name: string; position: FinishPosition; points: number}[];
@@ -113,16 +115,34 @@ export function computeSeasonRanking(input: SeasonRankingInput): SeasonRankingTa
     for (const draw of input.draws.filter(d => d.series_category_id === cat.id)) {
       const tournament = input.tournaments.find(t => t.id === draw.tournament_id);
       if (!tournament) continue;
+      // Won-lost is read from the same scored matches the placement comes from:
+      // a completed match is one win for the winner and one loss for the loser.
+      const tally = new Map<string, {won: number; lost: number}>();
+      for (const m of draw.matches) {
+        if (m.status !== 'completed' || !m.winner_id) continue;
+        const loser = m.winner_id === m.player_a ? m.player_b : m.player_a;
+        if (!loser) continue;
+        const w = tally.get(m.winner_id) ?? {won: 0, lost: 0};
+        w.won += 1;
+        tally.set(m.winner_id, w);
+        const l = tally.get(loser) ?? {won: 0, lost: 0};
+        l.lost += 1;
+        tally.set(loser, l);
+      }
       for (const [playerId, position] of placementsFromMatches(draw.format, draw.matches)) {
         const row = byPlayer.get(playerId) ?? {
           player_id: playerId,
           name: input.names[playerId] || 'Unknown player',
           events: 0,
+          won: 0,
+          lost: 0,
           points: 0,
           best: position,
           results: [],
         };
         row.events += 1;
+        row.won += tally.get(playerId)?.won ?? 0;
+        row.lost += tally.get(playerId)?.lost ?? 0;
         row.points += points(position);
         if (POSITION_RANK[position] < POSITION_RANK[row.best]) row.best = position;
         row.results.push({tournament_id: tournament.id, tournament_name: tournament.name, position, points: points(position)});
