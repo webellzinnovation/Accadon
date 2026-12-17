@@ -13,7 +13,7 @@ type PMatch={round:number;position:number;status:string;score_a:number|null;scor
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
 type PPrize={position:string;kind:string;amount_paise:number|null;image:string|null;note:string};
-type PCat={id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null;format?:string|null;prizes?:PPrize[]};
+type PCat={best_of?:number|null;id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null;format?:string|null;prizes?:PPrize[]};
 type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null;brand_primary:string;brand_accent:string;brand_logo:string|null};sponsors:{id:string;name:string;url:string;logo:string|null;placement:'header'|'footer'|'court'}[];media:{id:string;url:string;image:string|null;caption:string}[];streams:{id:string;label:string;url:string;state:'live'|'upcoming'|'offline'}[];categories:PCat[];tournament_prizes?:PPrize[];category_draws?:{category_id:string;format:string;groups:PData['groups'];matches:PData['matches'];standings:PData['standings'];champion:PData['champion']}[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
@@ -268,6 +268,11 @@ function summaryOf(data:PDrawData){
    before any match, so it is the first tab and the one the page loads on. */
 function PubDetails({data}:{data:PData}){
  const t=data.tournament;
+ /* the match length is the category's, not the draw's: one event can run
+    different lengths per category, so it is printed only when every category
+    that states one states the same, and left out when none does */
+ const lengths=[...new Set((data.categories||[]).map(c=>(c as {best_of?:number|null}).best_of).filter((n):n is number=>typeof n==='number'&&n>1))];
+ const matchLength=lengths.length===1?lengths[0]:null;
  const dates=dateRangeLabel(t.starts_on,t.ends_on);
  return <div className="pub-t-info">
   <article className="pub-card"><h3>About the event</h3>
@@ -276,13 +281,14 @@ function PubDetails({data}:{data:PData}){
   <article className="pub-card"><h3>Format and timing</h3>
    <ul className="pub-t-facts">
     <li><span>Format</span><b>{FORMAT_NAMES[t.format]||fmt(t.format)}</b></li>
+    {matchLength&&<li><span>Match length</span><b>Best of {matchLength}</b></li>}
     <li><span>Dates</span><b>{dates||'Not scheduled'}</b></li>
     <li><span>Entries</span><b>{regLine(t)||'Entry dates not set'}</b></li>
     <li><span>Venue</span><b>{t.venue||t.city||'To be confirmed'}</b></li>
    </ul>
   </article>
   <article className="pub-card"><h3>Categories</h3>
-   {data.categories.length>0?<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>:<p className="pub-t-note">No categories published yet.</p>}
+   {data.categories.length>0?<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{typeof c.best_of==='number'&&c.best_of>1?<span>Match length: Best of {c.best_of}</span>:null}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>:<p className="pub-t-note">No categories published yet.</p>}
   </article>
   <article className="pub-card"><h3>Prizes and trophies</h3>
    {data.tournament_prizes&&data.tournament_prizes.length>0?<PrizeList prizes={data.tournament_prizes}/>:<p className="pub-t-note">No prize list published yet.</p>}
