@@ -71,8 +71,8 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
  return <>
   <article className="competition-match wttx-match brk">
    <div className="wttx-rows">
-    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
-    <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
+    <div className={`wttx-row has-ava${aWin?' win':''}`}><span className={`wttx-ava${m.player_a_name?'':' tbd'}`}>{m.player_a_name?wttInitials(m.player_a_name):'–'}</span><span className="p"><b>{aWin&&<i className="pub-tick" aria-hidden="true"><KitIcon name="check"/></i>}{m.player_a_name||'To be decided'}</b></span><span className="gw">{m.score_a??'—'}</span><GameScores sets={m.sets} side={0} win={aWin}/></div>
+    <div className={`wttx-row has-ava${bWin?' win':''}`}><span className={`wttx-ava${m.player_b_name?'':' tbd'}`}>{m.player_b_name?wttInitials(m.player_b_name):'–'}</span><span className="p"><b>{bWin&&<i className="pub-tick" aria-hidden="true"><KitIcon name="check"/></i>}{m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}</b></span><span className="gw">{m.score_b??'—'}</span><GameScores sets={m.sets} side={1} win={bWin}/></div>
    </div>
   </article>
   <div className="wttx-sched"><span>{label} · {resultLabel(m)}{schedLine(m)?` · ${schedLine(m)}`:''}</span><span>{m.status==='bye'?'Automatic advance':''}</span></div>
@@ -80,7 +80,8 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
 }
 
 type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'>;
-type Tab='draw'|'matches'|'standings'|'info';
+type Tab='details'|'league'|'brackets'|'points';
+type CatView={id:string;label:string;view:PDrawData};
 const drawGeo=(data:PDrawData)=>{
  const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
  const maxRound=rounds.length?rounds[rounds.length-1]:0;
@@ -91,33 +92,97 @@ const drawGeo=(data:PDrawData)=>{
  const roundName=(r:number)=>data.format!=='round_robin'?(r===top?'Final':r===top-1?'Semi-finals':r===top-2?'Quarter-finals':data.format==='groups_elimination'?`Knockout round ${r}`:`Round of ${2**(maxRound-r+1)}`):`Round ${r}`;
  return {rounds,maxRound,kMatches,kRounds,kMax,roundName};
 };
-const availableTabs=(data:PDrawData):Tab[]=>{
- const t:Tab[]=[];
- if(data.drawn&&data.format!=='round_robin')t.push('draw');
- if(data.drawn)t.push('matches');
- if(data.drawn&&(data.standings||data.groups))t.push('standings');
- t.push('info');return t};
-const TAB_LABEL:Record<Tab,string>={draw:'Draw',matches:'Matches',standings:'Standings',info:'Info'};
+/* The tabs follow the format the event actually runs, not a fixed list: a league
+   reads League, then Brackets, then Points table; a knockout starts on Brackets.
+   A tab the format does not have is never shown. */
+const LEAGUE_FORMATS=['round_robin','league_playoffs','groups_elimination'];
+const tabsFor=(views:PDrawData[]):Tab[]=>{
+ const t:Tab[]=['details'];
+ if(views.some(v=>v.drawn&&LEAGUE_FORMATS.includes(v.format)))t.push('league');
+ if(views.some(v=>v.drawn&&v.format!=='round_robin'))t.push('brackets');
+ if(views.some(v=>v.drawn&&!!(v.standings||v.groups)))t.push('points');
+ return t};
+const TAB_LABEL:Record<Tab,string>={details:'Details',league:'League',brackets:'Brackets',points:'Points table'};
 function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
  const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
  if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
- if(tab==='draw')return <WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/>;
- if(tab==='standings')return <div className="pub-t-grid2">
+ if(tab==='brackets'){
+  if(data.format==='round_robin')return <p className="pub-t-note">This category runs as a league, so it has no bracket.</p>;
+  return <div className="pub-draw">
+   <div className="pub-draw-head"><span>Swipe to see the full draw</span><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
+   <WttBracket rounds={kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r).map(m=>({key:`${m.round}-${m.position}`,hot:!!m.winner_name,node:<PubBracketCard m={m} label={`${matchPrefix(data.format==='groups_elimination'?'single_elimination':data.format,data.format==='groups_elimination'?kMax:maxRound,m)}${m.position}`}/>}))}))}/></div>}
+ if(tab==='points'){
+  if(!(data.standings||data.groups))return <p className="pub-t-note">This category runs as a knockout, so it has no points table.</p>;
+  return <div className="pub-t-grid2">
   {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p></article>)}
   {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
- </div>;
- if(tab==='matches')return <div className="pub-t-matches">
+ </div>}
+ if(tab==='league')return <div className="pub-t-matches">
   {data.groups&&data.groups.map(g=>[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><section className="pub-t-round" key={g.group+r}><h4 className="wttx-round">Group {g.group} · Round {r}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax}/>)}</div></section>))}
-  {data.groups?kRounds.map(r=><section className="pub-t-round" key={'k'+r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{kMatches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={kMax}/>)}</div></section>):rounds.map(r=><section className="pub-t-round" key={r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div></section>)}
+  {!data.groups&&rounds.map(r=><section className="pub-t-round" key={r}><h4 className="wttx-round">{roundName(r)}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.round===r).map(m=><PubMatch key={`${m.round}-${m.position}`} m={m} format={data.format} maxRound={maxRound}/>)}</div></section>)}
  </div>;
  return null;
+}
+
+/* One running line under the title: what is done, what is on court now, and when
+   the last round starts. It is built from the draw only, so it never claims more
+   than the data says, and it says nothing at all when there is no draw yet. */
+function summaryOf(data:PDrawData){
+ if(!data.drawn)return 'The draw is not published yet.';
+ const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
+ if(!rounds.length)return 'No matches in the draw yet.';
+ const {roundName}=drawGeo(data);
+ const label=(r:number)=>roundName(r).toLowerCase();
+ const parts:string[]=[];
+ const done=rounds.filter(r=>data.matches.filter(m=>m.round===r).every(m=>m.status==='completed'));
+ if(done.length)parts.push(`${label(done[done.length-1])} done`);
+ const nextRound=rounds.find(r=>data.matches.some(m=>m.status==='scheduled'));
+ if(nextRound!=null){
+  const m=data.matches.find(x=>x.round===nextRound&&x.status==='scheduled');
+  parts.push(m?.court?`${label(nextRound)} on ${m.court}`:`${label(nextRound)} next`);
+ }
+ const last=rounds[rounds.length-1];
+ const lastMatch=data.matches.filter(m=>m.round===last).find(m=>m.scheduled_at&&m.status!=='completed');
+ if(lastMatch?.scheduled_at){
+  const time=new Date(lastMatch.scheduled_at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  parts.push(`${data.format==='round_robin'?'last round':'final'} at ${time}`);
+ }
+ const line=parts.join(', ');
+ return line?line.charAt(0).toUpperCase()+line.slice(1)+'.':'No matches played yet.';
+}
+
+/* The page opens on the event itself: what it is, how it runs, the categories it
+   runs, the money and the trophies, and when it happens. A visitor reads this
+   before any match, so it is the first tab and the one the page loads on. */
+function PubDetails({data}:{data:PData}){
+ const t=data.tournament;
+ const dates=dateRangeLabel(t.starts_on,t.ends_on);
+ return <div className="pub-t-info">
+  <article className="pub-card"><h3>About the event</h3>
+   <p className="pub-t-desc">{t.description||'No description added by the organizer.'}</p>
+  </article>
+  <article className="pub-card"><h3>Format and timing</h3>
+   <ul className="pub-t-facts">
+    <li><span>Format</span><b>{FORMAT_NAMES[t.format]||fmt(t.format)}</b></li>
+    <li><span>Dates</span><b>{dates||'Not scheduled'}</b></li>
+    <li><span>Entries</span><b>{regLine(t)||'Entry dates not set'}</b></li>
+    <li><span>Venue</span><b>{t.venue||t.city||'To be confirmed'}</b></li>
+   </ul>
+  </article>
+  <article className="pub-card"><h3>Categories</h3>
+   {data.categories.length>0?<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>:<p className="pub-t-note">No categories published yet.</p>}
+  </article>
+  <article className="pub-card"><h3>Prizes and trophies</h3>
+   {data.tournament_prizes&&data.tournament_prizes.length>0?<PrizeList prizes={data.tournament_prizes}/>:<p className="pub-t-note">No prize list published yet.</p>}
+  </article>
+ </div>;
 }
 
 export function PublicTournament({id}:{id:string}){
  const [data,setData]=useState<PData|null>(null);
  const [error,setError]=useState('');
  const [loading,setLoading]=useState(true);
- const [cat,setCat]=useState<string>('');
+ const [cats,setCats]=useState<string[]|null>(null);
  const [tabSel,setTabSel]=useState<Tab|''>('');
  const [copied,setCopied]=useState(false);
  useEffect(()=>{setPublicPage(true);return()=>setPublicPage(false)},[]);
@@ -130,26 +195,38 @@ export function PublicTournament({id}:{id:string}){
  if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon ↗</a></main>;
  const t=data.tournament;
  const cds=data.category_draws||[];
- const activeCat=cds.length?(cds.find(c=>c.category_id===cat)?cat:(data.drawn?'':cds[0].category_id)):'';
- const cd=cds.find(c=>c.category_id===activeCat);
- const view:PDrawData=cd?{...cd,drawn:true}:data;
- const tabs=availableTabs(view);
- const defaultTab:Tab=tabs.includes('draw')?'draw':tabs.includes('matches')?'matches':'info';
- const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:defaultTab;
+ /* Categories are a multi-select: every picked category gets its own block, one
+    table per category stacked, each headed by the category it belongs to. That
+    is the honest way to keep several categories readable; merging them would
+    put two different competitions in one table. */
+ const catLabelOf=(cid:string)=>data.categories.find(c=>c.id===cid)?.label||'Category';
+ const drawnViews:CatView[]=cds.map(c=>({id:c.category_id,label:catLabelOf(c.category_id),view:{...c,drawn:true} as PDrawData}));
+ const views:CatView[]=drawnViews.length?drawnViews.filter(v=>cats===null||cats.includes(v.id)):[{id:'',label:'',view:data as PDrawData}];
+ const tabs=tabsFor(views.map(v=>v.view));
+ const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:'details';
  const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
  const live=false;
  const chipCls=t.status==='completed'?'g':live?'live':'a';
  const chipText=t.status==='completed'?'Completed':live?'Live now':regOpen(t)?'Open for entries':'Published';
  const dateText=dateRangeLabel(t.starts_on,t.ends_on);
- const catLabel=(id:string)=>data.categories.find(c=>c.id===id)?.label||'Category';
+ const words=t.name.trim().split(/\s+/);
+ const titleLast=words.length>1?words[words.length-1]:'';
+ const titleLead=titleLast?words.slice(0,-1).join(' '):t.name;
+ const summary=summaryOf(views[0]?.view||(data as PDrawData));
  const brand=t.brand_primary||undefined, accent=t.brand_accent||undefined;
  return <main className="simple-page pub-t pub-t2" style={{['--pub-brand' as string]:brand,['--pub-accent' as string]:accent} as React.CSSProperties}>
-  <a className="secondary-link" href={import.meta.env.BASE_URL}>← Accadon tournaments</a>
+  <nav className="pub-crumb" aria-label="Breadcrumb">
+   <a className="pub-back" href={import.meta.env.BASE_URL} aria-label="Back to tournaments"><KitIcon name="left"/></a>
+   <span><a href={import.meta.env.BASE_URL}>Tournaments</a><i>/</i><b>{t.name}</b></span>
+  </nav>
   <header className="pub-hero">
    <div className="pub-hero-main">
-    <div className="pub-hero-top"><span className={`pub-status ${chipCls}`}>{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</div>
     {t.brand_logo?<img className="pub-brand-logo" src={t.brand_logo} alt=""/>:null}
-    <h1>{t.name}</h1>
+    <h1>{titleLead}{titleLast?<> <em>{titleLast}</em></>:null}</h1>
+    <div className="pub-hero-summary">
+     <p>{summary}</p>
+     <span className="pub-sum-chips"><span className={`pub-status ${chipCls}`}>{live&&<i className="pub-dot" aria-hidden="true"/>}{chipText}</span>{t.entry_scope==='club'&&<span className="pub-status s">In-club event</span>}</span>
+    </div>
     <ul className="pub-facts">
      <li><KitIcon name="target"/>{sportName(t.sport)}</li>
      <li>{FORMAT_NAMES[t.format]||fmt(t.format)}</li>
@@ -171,16 +248,19 @@ export function PublicTournament({id}:{id:string}){
   </div>:null}
   <SponsorStrip sponsors={data.sponsors||[]} where="header"/>
   <div className="pub-bar">
-   {cds.length>0&&<div className="pub-cats" role="tablist" aria-label="Categories">{data.drawn&&<button role="tab" aria-selected={activeCat===''} onClick={()=>setCat('')}>All</button>}{cds.map(c=><button key={c.category_id} role="tab" aria-selected={activeCat===c.category_id} onClick={()=>setCat(c.category_id)}>{catLabel(c.category_id)}</button>)}</div>}
+   {cds.length>1&&<div className="pub-cats" role="group" aria-label="Categories">
+    <button type="button" aria-pressed={cats===null} onClick={()=>setCats(null)}>All categories</button>
+    {cds.map(c=>{const on=cats===null||cats.includes(c.category_id);return <button type="button" key={c.category_id} aria-pressed={on} onClick={()=>setCats(prev=>{const base=prev===null?cds.map(x=>x.category_id):prev;const next=base.includes(c.category_id)?base.filter(x=>x!==c.category_id):[...base,c.category_id];return next.length?next:base})}>{catLabelOf(c.category_id)}</button>})}
+   </div>}
    <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{TAB_LABEL[x]}</button>)}</div>
   </div>
   <section className="pub-panel" aria-live="polite">
-   {view.champion&&tab!=='info'&&<p className="live-success" role="status">{cd?`${catLabel(activeCat)} champion`:'Champion'}: <b>{view.champion}</b></p>}
-   {tab==='info'?<div className="pub-t-info">
-    <article className="pub-card"><h3>About</h3>{t.description?<p className="pub-t-desc">{t.description}</p>:<p className="pub-t-desc">No description added by the organizer.</p>}{regLine(t)&&<p className="pub-t-reg"><b>{regLine(t)}</b></p>}{t.status==='published'&&regOpen(t)&&<p className="pub-t-cta-note">Free account - sign in with Google, pick a category, done. Your entry goes straight to the organizer.</p>}</article>
-    {(data.tournament_prizes&&data.tournament_prizes.length>0)&&<article className="pub-card"><h3>Prizes</h3><PrizeList prizes={data.tournament_prizes}/></article>}
-    {data.categories.length>0&&<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>}
-   </div>:<PubPanel data={view} tab={tab}/>}
+   {tab==='details'?<PubDetails data={data}/>:views.map(v=>
+    <div className="pub-cat-block" key={v.id||'all'}>
+     {views.length>1&&<h3 className="pub-cat-head">{v.label}</h3>}
+     {v.view.champion&&<p className="live-success" role="status">{views.length>1?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
+     <PubPanel data={v.view} tab={tab}/>
+    </div>)}
   </section>
   {(data.media||[]).length?<section className="pub-gallery" aria-label="Photos">
    <h3>Photos</h3>

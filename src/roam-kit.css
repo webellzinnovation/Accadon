@@ -1159,3 +1159,123 @@ html[data-design="kit"] .simple-page p{max-width:none}
 /* The open mobile menu dims what is behind it. The panel's own shadow is clipped by
    its scroll box, so the scrim is painted by the band instead. */
 html[data-design="kit"] .header:has(nav.open)::after{content:'';position:fixed;inset:0;background:rgba(17,17,17,.34);z-index:-1;pointer-events:none}
+
+/* ---------- the tournament page: details first, categories as a multi-select ----------
+   The page opens on the event, not on a match. Categories are picked with more
+   than one allowed, and every picked category gets its own block with its own
+   table, stacked, headed by the category name: two competitions never share one
+   table. */
+html[data-design="kit"] .pub-cats{display:flex;flex-wrap:wrap;gap:var(--rk-s2);margin:0 0 var(--rk-s3);padding:0}
+html[data-design="kit"] .pub-cats button{
+ min-height:36px;padding:0 var(--rk-s3);border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);
+ background:var(--rk-card);color:var(--rk-ink);font-family:var(--rk-label);font-size:12px;font-weight:700;
+ letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html[data-design="kit"] .pub-cats button[aria-pressed=true]{background:var(--rk-lime);border-color:var(--rk-ink);color:var(--rk-ink)}
+html[data-design="kit"] .pub-cat-block{display:grid;gap:var(--rk-s3)}
+html[data-design="kit"] .pub-cat-block+.pub-cat-block{padding-top:var(--rk-s4);border-top:1px solid var(--rk-ink)}
+html[data-design="kit"] .pub-cat-head{
+ margin:0;font-family:var(--rk-cond);font-size:20px;font-weight:800;line-height:1;text-transform:uppercase;color:var(--rk-ink)}
+html[data-design="kit"] .pub-t-note{margin:0;font-family:var(--rk-mono);font-size:12px;line-height:1.5;color:var(--rk-soft)}
+html[data-design="kit"] .pub-t-facts{display:grid;gap:0;margin:0;padding:0;list-style:none}
+html[data-design="kit"] .pub-t-facts li{
+ display:flex;justify-content:space-between;gap:var(--rk-s3);padding:var(--rk-s2) 0;
+ border-top:1px solid var(--rk-hair);font-size:14px}
+html[data-design="kit"] .pub-t-facts li:first-child{border-top:0}
+html[data-design="kit"] .pub-t-facts span{font-family:var(--rk-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .pub-t-facts b{font-weight:600;text-align:right}
+html[data-design="kit"] .pub-t-info{display:grid;gap:var(--rk-s4)}
+html[data-design="kit"] .pub-t-info h3{
+ margin:0 0 var(--rk-s2);font-family:var(--rk-cond);font-size:20px;font-weight:800;line-height:1;text-transform:uppercase;color:var(--rk-ink)}
+
+/* ---------- the tournament page shell ----------
+   Breadcrumb with a round back control, a two-tone title, one running line with
+   the state chip beside it, and the tabs as one segmented pill with the selected
+   segment filled. The draw card carries a static format label, not a dropdown:
+   the format is stated in the details block, so a control there would repeat it. */
+html[data-design="kit"] .pub-crumb{display:flex;align-items:center;gap:var(--rk-s3);margin:var(--rk-s4) 0 0}
+html[data-design="kit"] .pub-back{
+ display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
+ border:1px solid var(--rk-ink);border-radius:var(--rk-r-pill);background:var(--rk-card);color:var(--rk-ink);text-decoration:none}
+html[data-design="kit"] .pub-back :is(svg,.kit-icon-art){width:18px;height:18px}
+html[data-design="kit"] .pub-crumb>span{
+ display:flex;align-items:center;gap:8px;min-width:0;font-family:var(--rk-mono);font-size:12px;
+ letter-spacing:.04em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .pub-crumb a{color:var(--rk-soft);text-decoration:none}
+html[data-design="kit"] .pub-crumb b{color:var(--rk-ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design="kit"] .pub-crumb i{font-style:normal;opacity:.5}
+html[data-design="kit"] .pub-hero-summary{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--rk-s3);margin:var(--rk-s3) 0 0}
+html[data-design="kit"] .pub-hero-summary p{margin:0;max-width:62ch;font-size:17px;line-height:1.4;color:var(--rk-soft)}
+html[data-design="kit"] .pub-sum-chips{display:inline-flex;gap:var(--rk-s2);flex:none}
+html[data-design="kit"] .pub-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rk-ink)}
+html[data-design="kit"] .pub-t-tabs{
+ display:inline-flex;flex-wrap:wrap;gap:4px;margin:var(--rk-s4) 0;padding:4px;
+ border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);background:var(--rk-card)}
+html[data-design="kit"] .pub-t-tabs button{border:0;background:transparent;min-height:36px;padding:0 var(--rk-s3);border-radius:var(--rk-r-pill)}
+html[data-design="kit"] .pub-t-tabs button[aria-selected=true]{background:var(--rk-lime);color:var(--rk-ink)}
+html[data-design="kit"] .pub-draw{display:grid;gap:var(--rk-s3)}
+html[data-design="kit"] .pub-draw-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--rk-s3)}
+html[data-design="kit"] .pub-draw-head span{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .pub-draw-head b{
+ display:inline-flex;align-items:center;min-height:36px;padding:0 var(--rk-s3);
+ border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);background:var(--rk-card);
+ font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+html[data-design="kit"] .pub-tick{
+ display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-right:6px;
+ border:1px solid var(--rk-ink);border-radius:50%;background:var(--rk-card);vertical-align:-3px}
+html[data-design="kit"] .pub-tick :is(svg,.kit-icon-art){width:10px;height:10px}
+
+/* ---------- the knockout bracket on the kit ----------
+   The bracket positions its cards absolutely inside a measured column, so the
+   wrap and the column body have to be the containing blocks on every design.
+   These are layout rules, not decoration: without them the cards land at the top
+   of the page instead of inside the draw. */
+html[data-design="kit"] .wttx-bracket-scroll{overflow-x:auto;padding-bottom:4px}
+html[data-design="kit"] .wttx-bracket-wrap{position:relative;min-width:0}
+html[data-design="kit"] .competition-bracket.wttx-bracket{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:0 var(--rk-s5);align-items:start;width:100%}
+html[data-design="kit"] .wttx-bcol{display:grid;grid-template-rows:auto 1fr;gap:var(--rk-s3);align-content:start}
+html[data-design="kit"] .wttx-bcol>h4{
+ margin:0 0 2px;font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .wttx-bcol-matches{position:relative;min-height:0}
+html[data-design="kit"] .wttx-node{position:absolute;left:0;right:0}
+html[data-design="kit"] .wttx-links{position:absolute;top:0;left:0;pointer-events:none;overflow:visible}
+html[data-design="kit"] .wttx-links path{fill:none;stroke:var(--rk-hair);stroke-width:1.5}
+html[data-design="kit"] .wttx-links path.hot{stroke:var(--rk-lime);stroke-width:2}
+@media(max-width:900px){
+ html[data-design="kit"] .competition-bracket.wttx-bracket{grid-auto-flow:row;grid-auto-columns:auto;width:100%;gap:0}
+ html[data-design="kit"] .wttx-bracket .wttx-bcol{width:100%;min-width:0;padding:0;margin:0 0 var(--rk-s5)}
+ html[data-design="kit"] .wttx-bracket .wttx-bcol>h4{
+  position:static;margin:0 0 var(--rk-s2);padding:0 0 var(--rk-s1);border-bottom:1px solid var(--rk-ink)}
+ html[data-design="kit"] .wttx-links,html[data-design="kit"] .wttx-bracket svg{display:none}
+ html[data-design="kit"] .wttx-bracket .wttx-node{position:static!important;top:auto!important;left:auto!important;right:auto!important}
+ html[data-design="kit"] .wttx-bracket .wttx-bcol-matches{height:auto!important}
+}
+
+/* ---------- the match row inside a draw card ----------
+   The row is a grid: avatar, name, game score, running score. Without the grid it
+   concatenates the name and the score, which is what a bracket card looks like
+   when the legacy sheet no longer applies. */
+html[data-design="kit"] .wttx-rows{display:grid;gap:2px}
+html[data-design="kit"] .wttx-row{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:3px 0}
+html[data-design="kit"] .wttx-row.has-ava{grid-template-columns:auto minmax(0,1fr) auto auto}
+html[data-design="kit"] .wttx-row .p{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--rk-ink)}
+html[data-design="kit"] .wttx-row .p b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design="kit"] .wttx-row .gw{
+ min-width:20px;text-align:center;font-family:var(--rk-mono);font-size:17px;font-weight:700;color:var(--rk-ink)}
+html[data-design="kit"] .wttx-row .gs{display:flex;gap:9px;font-size:14px;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+html[data-design="kit"] .wttx-row .gs b{min-width:14px;text-align:center;font-weight:400}
+html[data-design="kit"] .wttx-row .gs b.gwin{font-weight:800}
+html[data-design="kit"] .wttx-row.win{background:color-mix(in srgb,var(--rk-lime) 45%,var(--rk-card));border-radius:var(--rk-r-in)}
+html[data-design="kit"] .wttx-row.win .p b{font-weight:800}
+html[data-design="kit"] .wttx-ava{
+ display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;
+ border-radius:50%;background:var(--rk-card);border:1px solid var(--rk-hair);
+ font-family:var(--rk-mono);font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--rk-ink)}
+html[data-design="kit"] .wttx-ava.tbd{border-style:dashed;background:transparent}
+html[data-design="kit"] .wttx-match{padding:var(--rk-s2) var(--rk-s3)}
+html[data-design="kit"] .wttx-sched{
+ display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;
+ font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
