@@ -60,36 +60,50 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
  useEffect(()=>{
   const el=wrap.current;if(!el)return;
   const draw=()=>{
-   const base=el.getBoundingClientRect();
+   /* positions come from layout offsets, not bounding rects: the panel arrives with
+      a transform on it, and a rect measured through that transform puts the wires
+      where the card was, not where it is */
+   const rel=(el:HTMLElement,root:HTMLElement)=>{
+    let x=0,y=0,n:HTMLElement|null=el;
+    while(n&&n!==root){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent as HTMLElement|null}
+    return {x,y,w:el.offsetWidth,h:el.offsetHeight};
+   };
    const cols=[...el.querySelectorAll<HTMLElement>('.ds-bracket-col')];
    const paths:{d:string;done:boolean}[]=[];
    for(let c=0;c<cols.length-1;c++){
     const cards=[...cols[c].querySelectorAll<HTMLElement>('.ds-match')];
     const parents=[...cols[c+1].querySelectorAll<HTMLElement>('.ds-match')];
     if(!cards.length||!parents.length)continue;
-    const busX=cards[0].getBoundingClientRect().right-base.left+
-      (parents[0].getBoundingClientRect().left-cards[0].getBoundingClientRect().right)/2;
-    const byParent=new Map<number,HTMLElement[]>();
+    const kidsOf=new Map<number,HTMLElement[]>();
     cards.forEach((card,i)=>{const p=Math.min(parents.length-1,Math.floor(i*parents.length/cards.length));
-      byParent.set(p,[...(byParent.get(p)||[]),card])});
-    byParent.forEach((kids,pi)=>{
-     const parent=parents[pi];const pr=parent.getBoundingClientRect();
-     const ys=kids.map(k=>{const r=k.getBoundingClientRect();return r.top+r.height/2-base.top});
+      kidsOf.set(p,[...(kidsOf.get(p)||[]),card])});
+    kidsOf.forEach((kids,pi)=>{
+     const parent=parents[pi];
+     const pr=rel(parent,el);
+     const px=pr.x, pcy=pr.y+pr.h/2;
      const done=kids.every(k=>k.classList.contains('is-done'));
-     kids.forEach((k,i)=>{const r=k.getBoundingClientRect();
-      paths.push({d:`M${(r.right-base.left).toFixed(1)},${ys[i].toFixed(1)}H${busX.toFixed(1)}`,done})});
-     const midY=ys.reduce((a,b)=>a+b,0)/ys.length;
+     const boxes=kids.map(k=>rel(k,el));
+     const x1=Math.max(...boxes.map(b=>b.x+b.w));
+     const busX=x1+(px-x1)/2;
+     boxes.forEach(b=>{const y=b.y+b.h/2;
+      paths.push({d:`M${(b.x+b.w).toFixed(1)},${y.toFixed(1)}H${busX.toFixed(1)}`,done})});
+     const ys=boxes.map(b=>b.y+b.h/2);
      paths.push({d:`M${busX.toFixed(1)},${Math.min(...ys).toFixed(1)}V${Math.max(...ys).toFixed(1)}`,done});
-     paths.push({d:`M${busX.toFixed(1)},${midY.toFixed(1)}H${(pr.left-base.left).toFixed(1)}`,done});
+     paths.push({d:`M${busX.toFixed(1)},${pcy.toFixed(1)}H${px.toFixed(1)}`,done});
     });
    }
    setWires(paths as unknown as string[]);
   };
-  draw();const ro=new ResizeObserver(draw);ro.observe(el);return()=>ro.disconnect();
+  draw();const ro=new ResizeObserver(draw);ro.observe(el);
+  const again=()=>{draw();setTimeout(draw,60)};
+  el.addEventListener('animationend',again);
+  const t=setTimeout(again,320);
+  document.fonts?.ready.then(again).catch(()=>{});
+  return()=>{ro.disconnect();el.removeEventListener('animationend',again);clearTimeout(t)};
  },[rounds]);
  const w=(wires as unknown as {d:string;done:boolean}[]);
  return <div className="dp pub-draw td-panel" ref={wrap}>
-  <div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
+  <div className="ds-draw-scroll"><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
    <svg className="ds-wires" aria-hidden="true" focusable="false">{w.map((p,i)=><path key={i} d={p.d} className={p.done?'is-done':undefined}/>)}</svg>
    {rounds.map((r,ri)=>{
     const pairs:DrawMatch[][]=[];
@@ -102,6 +116,6 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
      </div>)}
     </div>;
    })}
-  </div>
+  </div></div>
  </div>;
 }

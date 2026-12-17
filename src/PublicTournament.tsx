@@ -138,19 +138,24 @@ function summaryOf(data:PDrawData){
  if(!rounds.length)return 'No matches in the draw yet.';
  const {roundName}=drawGeo(data);
  const label=(r:number)=>roundName(r).toLowerCase();
- const parts:string[]=[];
- const done=rounds.filter(r=>data.matches.filter(m=>m.round===r).every(m=>m.status==='completed'));
- if(done.length)parts.push(`${label(done[done.length-1])} done`);
- const nextRound=rounds.find(r=>data.matches.some(m=>m.status==='scheduled'));
- if(nextRound!=null){
-  const m=data.matches.find(x=>x.round===nextRound&&x.status==='scheduled');
-  parts.push(m?.court?`${label(nextRound)} on ${m.court}`:`${label(nextRound)} next`);
- }
  const last=rounds[rounds.length-1];
- const lastMatch=data.matches.filter(m=>m.round===last).find(m=>m.scheduled_at&&m.status!=='completed');
- if(lastMatch?.scheduled_at){
-  const time=new Date(lastMatch.scheduled_at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ const done=rounds.filter(r=>data.matches.filter(m=>m.round===r).every(m=>m.status==='completed'));
+ const doneRound=done.length?done[done.length-1]:null;
+ const liveRound=rounds.find(r=>data.matches.some(m=>m.status==='scheduled'))??null;
+ const finalMatch=data.matches.filter(m=>m.round===last).find(m=>m.scheduled_at&&m.status!=='completed');
+ const parts:string[]=[];
+ /* what is done, then where play is now, then when the final starts - and never
+    the same round named twice, which is what made it read as a stutter */
+ if(doneRound!=null&&doneRound!==liveRound)parts.push(`${label(doneRound)} done`);
+ if(liveRound!=null&&liveRound!==last){
+  const m=data.matches.find(x=>x.round===liveRound&&x.status==='scheduled');
+  parts.push(m?.court?`${label(liveRound)} on ${m.court.toLowerCase()}`:`${label(liveRound)} next`);
+ }
+ if(finalMatch?.scheduled_at){
+  const time=new Date(finalMatch.scheduled_at).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
   parts.push(`${data.format==='round_robin'?'last round':'final'} at ${time}`);
+ }else if(liveRound===last&&doneRound===last){
+  parts.push('draw complete');
  }
  const line=parts.join(', ');
  return line?line.charAt(0).toUpperCase()+line.slice(1)+'.':'No matches played yet.';
