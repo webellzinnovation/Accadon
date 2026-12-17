@@ -123,7 +123,7 @@ function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
   if(data.format==='round_robin')return <p className="pub-t-note">This category runs as a league, so it has no bracket.</p>;
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
-   <div className="pub-draw-head"><span>Swipe to see the full draw</span><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
+   <div className="pub-draw-head"><p className="ds-draw-hint">Swipe to see the full draw</p><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
    <div className="td-heads" style={{['--dp-cols' as string]:cols.length}}>{cols.map(c=><p className="td-colhead" key={c.name}>{c.name}</p>)}</div>
    <PublicDraw rounds={cols}/>
   </div>;

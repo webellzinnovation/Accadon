@@ -1213,7 +1213,6 @@ html[data-design="kit"] .pub-t-tabs{
  border:1px solid var(--rk-hair);border-radius:var(--rk-r-pill);background:var(--rk-card)}
 html[data-design="kit"] .pub-t-tabs button{border:0;background:transparent;min-height:36px;padding:0 var(--rk-s3);border-radius:var(--rk-r-pill)}
 html[data-design="kit"] .pub-t-tabs button[aria-selected=true]{background:var(--rk-lime);color:var(--rk-ink)}
-html[data-design="kit"] .pub-draw{display:grid;gap:var(--rk-s3)}
 html[data-design="kit"] .pub-draw-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--rk-s3)}
 html[data-design="kit"] .pub-draw-head span{font-family:var(--rk-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
 html[data-design="kit"] .pub-draw-head b{
@@ -1285,8 +1284,6 @@ html[data-design="kit"] .wttx-sched{
 html[data-design="kit"] .pub-t.simple-page{max-width:1180px;margin:0 auto;padding:0 var(--rk-s6) var(--rk-s9)}
 @media(max-width:900px){html[data-design="kit"] .pub-t.simple-page{padding:0 var(--rk-s4) var(--rk-s7)}}
 /* the draw's column heads follow the draw's own columns, and go once it stacks */
-html[data-design="kit"] .pub-draw-shell .td-heads{grid-template-columns:repeat(var(--dp-cols,3),minmax(240px,1fr));gap:0 var(--ur-4xl)}
-@media(max-width:900px){html[data-design="kit"] .pub-draw-shell .td-heads{display:none}}
 
 /* ---------- the page change itself ----------
    Start at once: the incoming page begins moving on the same frame as the tap, no
@@ -1298,10 +1295,16 @@ html[data-design="kit"] .pub-draw-shell .td-heads{grid-template-columns:repeat(v
 .route-in{animation:rk-route-in .24s cubic-bezier(.16,1,.3,1) both}
 @media (prefers-reduced-motion:reduce){.route-in{animation:none}}
 /* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
-@media(min-width:901px){html[data-design="kit"] .pub-draw-head>span{display:none}}
 /* the tournament page keeps its own width at every viewport: border-box, no
    double padding, and no control wider than the page */
 html[data-design="kit"] .pub-t.simple-page{box-sizing:border-box;width:100%;max-width:1180px}
 html[data-design="kit"] .pub-t.simple-page .button{max-width:100%}
 html[data-design="kit"] .pub-t.simple-page{overflow-x:clip}
 html[data-design="kit"] .pub-t.simple-page .button{box-sizing:border-box;max-width:100%}
+html[data-design="kit"] :is(.pub-panel,.pub-t-info,.pub-draw-shell){overflow:visible}
+/* the crest hangs above the final card, so the column heads keep clear of it */
+
+/* the draw is the design page's own block: the panel gives it no padding, no
+   border and no background of its own, so its columns start where the design
+   page's columns start */
+html[data-design="kit"] .pub-panel:has(.pub-draw-shell){padding:0;border:0;background:none}

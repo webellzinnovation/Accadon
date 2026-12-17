@@ -1,5 +1,5 @@
 import './public-draw.css';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
    ds-bracket-col, ds-pair, ds-match, ds-match-row, ds-loc, ds-match-score,
@@ -43,75 +43,111 @@ function Row({m,side}:{m:DrawMatch;side:'a'|'b'}){
  </div>;
 }
 
-function Card({m,into,isFinal}:{m:DrawMatch;into:string;isFinal:boolean}){
- return <a className={`ds-match ds-match--link is-${stateOf(m)}${isFinal?' is-final':''}`} href="#">
+function Card({m,into,isFinal,next}:{m:DrawMatch;into:string;isFinal:boolean;next:boolean}){
+ const state=m.status==='completed'||m.status==='bye'?'is-done':next?'is-live':'';
+ return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#">
   {isFinal&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}
   {isFinal&&<p className="td-final-head">Final</p>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
-  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{chip(m)}</p>
+  <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{next&&m.status!=='completed'?<span className="td-live"><i/>Next</span>:chip(m)}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </a>;
 }
 
 export function PublicDraw({rounds}:{rounds:Round[]}){
  const wrap=useRef<HTMLDivElement>(null);
- const [wires,setWires]=useState<string[]>([]);
+ /* the card that is up next, or on court now, is the one the design page rings:
+   the earliest match that has not finished */
+ const all=rounds.flatMap(r=>r.cards);
+ const nextMatch=all.find(m=>m.status==='live')||all.find(m=>m.status==='scheduled')||null;
  useEffect(()=>{
-  const el=wrap.current;if(!el)return;
-  const draw=()=>{
-   /* positions come from layout offsets, not bounding rects: the panel arrives with
-      a transform on it, and a rect measured through that transform puts the wires
-      where the card was, not where it is */
-   const rel=(el:HTMLElement,root:HTMLElement)=>{
-    let x=0,y=0,n:HTMLElement|null=el;
-    while(n&&n!==root){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent as HTMLElement|null}
-    return {x,y,w:el.offsetWidth,h:el.offsetHeight};
-   };
-   const cols=[...el.querySelectorAll<HTMLElement>('.ds-bracket-col')];
-   const paths:{d:string;done:boolean}[]=[];
-   for(let c=0;c<cols.length-1;c++){
-    const cards=[...cols[c].querySelectorAll<HTMLElement>('.ds-match')];
-    const parents=[...cols[c+1].querySelectorAll<HTMLElement>('.ds-match')];
-    if(!cards.length||!parents.length)continue;
-    const kidsOf=new Map<number,HTMLElement[]>();
-    cards.forEach((card,i)=>{const p=Math.min(parents.length-1,Math.floor(i*parents.length/cards.length));
-      kidsOf.set(p,[...(kidsOf.get(p)||[]),card])});
-    kidsOf.forEach((kids,pi)=>{
-     const parent=parents[pi];
-     const pr=rel(parent,el);
-     const px=pr.x, pcy=pr.y+pr.h/2;
-     const done=kids.every(k=>k.classList.contains('is-done'));
-     const boxes=kids.map(k=>rel(k,el));
-     const x1=Math.max(...boxes.map(b=>b.x+b.w));
-     const busX=x1+(px-x1)/2;
-     boxes.forEach(b=>{const y=b.y+b.h/2;
-      paths.push({d:`M${(b.x+b.w).toFixed(1)},${y.toFixed(1)}H${busX.toFixed(1)}`,done})});
-     const ys=boxes.map(b=>b.y+b.h/2);
-     paths.push({d:`M${busX.toFixed(1)},${Math.min(...ys).toFixed(1)}V${Math.max(...ys).toFixed(1)}`,done});
-     paths.push({d:`M${busX.toFixed(1)},${pcy.toFixed(1)}H${px.toFixed(1)}`,done});
-    });
+  const root=wrap.current;if(!root)return;
+  /* The connector layer is the design page's own code, ported as it stands: read
+     the card boxes, draw one path per child card from that card's right edge to
+     the parent card's edge, snap every coordinate to a half pixel so the line is
+     crisp, and mark the path is-done when the tie it leaves is finished. */
+  const NS='http://www.w3.org/2000/svg';
+  const snap=(v:number)=>Math.round(v)+0.5;
+  const line=(svg:SVGElement,d:string,done:boolean)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(done)p.setAttribute('class','is-done');svg.appendChild(p)};
+  const cardsOf=(el:Element)=>[...el.querySelectorAll(':scope > .ds-match')] as HTMLElement[];
+  const pairsIn=(col:Element)=>[...col.querySelectorAll(':scope > .ds-pair')] as HTMLElement[];
+  const midOf=(cards:HTMLElement[])=>{const ys=cards.map(c=>{const r=c.getBoundingClientRect();return r.top+r.height/2});return ys.reduce((a,b)=>a+b,0)/ys.length};
+  const drawOne=(br:HTMLElement)=>{
+   const svg=br.querySelector<SVGSVGElement>('.ds-wires');if(!svg)return;
+   const B=br.getBoundingClientRect();
+   svg.setAttribute('viewBox','0 0 '+B.width+' '+B.height);
+   while(svg.firstChild)svg.removeChild(svg.firstChild);
+   const specs:[string,boolean][]=[];
+   const cols=[...br.children].filter(c=>c.classList.contains('ds-bracket-col')) as HTMLElement[];
+   if(cols.length<2)return;
+   const lefts=cols.map(c=>Math.round(c.getBoundingClientRect().left));
+   if(new Set(lefts).size<2)return;                      /* stacked: nothing paints */
+   br.querySelectorAll<HTMLElement>('.ds-match').forEach(c=>{c.style.transform=''});
+   /* a parent card sits on the centre of the pair it comes from */
+   for(let ci=1;ci<cols.length;ci++){
+    const kids=pairsIn(cols[ci-1]);
+    const par=[...cols[ci].querySelectorAll<HTMLElement>(':scope > .ds-match'),
+               ...cols[ci].querySelectorAll<HTMLElement>(':scope > .ds-pair > .ds-match')];
+    for(let k=0;k<kids.length;k++){
+     const kc=cardsOf(kids[k]);if(kc.length<2)continue;
+     const parent=par.length===kids.length?par[k]:par[0];if(!parent)continue;
+     const d=midOf(kc)-midOf([parent]);
+     if(Math.abs(d)>0.5)parent.style.transform='translateY('+d.toFixed(2)+'px)';
+    }
    }
-   setWires(paths as unknown as string[]);
+   for(let i=0;i<cols.length-1;i++){
+    const childCol=cols[i],parentCol=cols[i+1];
+    const cr=childCol.getBoundingClientRect(),pr=parentCol.getBoundingClientRect();
+    let units=pairsIn(childCol);if(!units.length)units=[childCol];
+    const parents=[...parentCol.querySelectorAll<HTMLElement>(':scope > .ds-match'),
+                   ...parentCol.querySelectorAll<HTMLElement>(':scope > .ds-pair > .ds-match')];
+    if(!parents.length)continue;
+    const beside=pr.left>cr.left+1;
+    for(let u=0;u<units.length;u++){
+     const cards=cardsOf(units[u]);if(cards.length<2)continue;
+     const parent=parents.length===units.length?parents[u]:parents[0];if(!parent)continue;
+     const pR=parent.getBoundingClientRect();
+     const a=cards[0].getBoundingClientRect(),b=cards[1].getBoundingClientRect();
+     const y1=a.top+a.height/2-B.top,y2=b.top+b.height/2-B.top;
+     const x0=Math.max(a.right,b.right)-B.left;
+     const midY=(y1+y2)/2;
+     const pcy=pR.top+pR.height/2-B.top;
+     const ys:[[number,boolean],[number,boolean]]=[[y1,cards[0].classList.contains('is-done')],[y2,cards[1].classList.contains('is-done')]];
+     if(beside){
+      const busX=(cr.right+pr.left)/2-B.left;
+      ys.forEach(p=>specs.push(['M'+x0+' '+snap(p[0])+'H'+snap(busX)+'V'+snap(pcy)+'H'+(pR.left-B.left),p[1]]));
+     }else{
+      const busX2=(cr.right+pr.left)/2-B.left;
+      const cx=(pR.left+pR.right)/2-B.left;
+      ys.forEach(p=>specs.push(['M'+x0+' '+snap(p[0])+'H'+snap(busX2)+'V'+snap(midY)+'H'+snap(cx)+'V'+(pR.top-B.top),p[1]]));
+     }
+    }
+   }
+   specs.filter(x=>!x[1]).forEach(x=>line(svg,x[0],false));
+   specs.filter(x=>x[1]).forEach(x=>line(svg,x[0],true));
   };
-  draw();const ro=new ResizeObserver(draw);ro.observe(el);
-  const again=()=>{draw();setTimeout(draw,60)};
-  el.addEventListener('animationend',again);
+  const drawAll=()=>{root.querySelectorAll<HTMLElement>('.ds-bracket').forEach(drawOne)};
+  const sc=root.querySelector<HTMLElement>('.ds-draw-scroll');
+  const home=()=>{if(sc)sc.scrollLeft=0};
+  home();drawAll();
+  const ro=new ResizeObserver(drawAll);ro.observe(root);
+  const again=()=>{drawAll();home();setTimeout(drawAll,80)};
+  root.addEventListener('animationend',again);
   const t=setTimeout(again,320);
   document.fonts?.ready.then(again).catch(()=>{});
-  return()=>{ro.disconnect();el.removeEventListener('animationend',again);clearTimeout(t)};
+  return()=>{ro.disconnect();root.removeEventListener('animationend',again);clearTimeout(t)};
  },[rounds]);
- const w=(wires as unknown as {d:string;done:boolean}[]);
  return <div className="dp pub-draw td-panel" ref={wrap}>
   <div className="ds-draw-scroll"><div className="ds-bracket" style={{['--dp-cols' as string]:rounds.length}}>
-   <svg className="ds-wires" aria-hidden="true" focusable="false">{w.map((p,i)=><path key={i} d={p.d} className={p.done?'is-done':undefined}/>)}</svg>
+   <svg className="ds-wires" aria-hidden="true" focusable="false"/>
    {rounds.map((r,ri)=>{
     const pairs:DrawMatch[][]=[];
     for(let i=0;i<r.cards.length;i+=2)pairs.push(r.cards.slice(i,i+2));
     const isLast=ri===rounds.length-1;
     return <div className="ds-bracket-col" key={r.name}>
      {pairs.map((pair,pi)=><div className={`ds-pair${ri===0?' is-path':''}`} key={pi}>
-      {pair.map((m,mi)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1}
+      {pair.map((m)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1} next={m===nextMatch}
         into={isLast?'':(rounds[ri+1]?.cards.length===1?'into the final':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`)}/>)}
      </div>)}
     </div>;

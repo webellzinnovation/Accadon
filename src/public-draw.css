@@ -1,7 +1,7 @@
-/* The design page's own draw styles, copied verbatim from docs/design-page.html
-   (the .ds-bracket family and the .td-panel refinements), with its token set
-   scoped to .dp so the page keeps the design page's values without redefining
-   the app's tokens. Rules are unmodified; only their token scope is local. */
+/* The design page's draw, copied verbatim from docs/design-page.html: the
+   .ds-bracket family and the .td-panel refinements, with its token set scoped
+   to .dp so the page keeps the design page's values. No layout rule of our own
+   lives in this file; anything the draw needs is the design page's own. */
 .dp{
  --rm-page:#f7f5ef;
  --rm-grid:rgba(153,152,166,.18);
@@ -1038,77 +1038,4 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 @media (min-width:768px) and (max-width:1023px){
  .ds-rail-search,.ds-rail-promo,.ds-rail-brand b{display:none}
  .ds-rail-brand{justify-content:center;padding:6px 0 16px}
-}
-
-/* The design page draws one fixed three-column bracket for its own example. A real
-   draw has as many columns as the format runs, so the column count follows the
-   rounds rendered instead of the demo's fixed three, and the draw scrolls rather
-   than squeezing names. Below the stacking breakpoint it becomes the design
-   page's own stacked behaviour: rounds one after another, wires off, and the
-   "into semi-final 1" line that says where the winner goes. */
-.dp .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(230px,1fr));grid-auto-flow:column;gap:0 var(--ur-5xl)}
-.dp .ds-draw-scroll{overflow-x:auto}
-.dp .ds-match-row b,.dp .ds-nl{overflow:visible;text-overflow:clip;white-space:normal}
-@media (max-width:900px){
- .dp .ds-bracket{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:0}
- .dp .ds-bracket-col{width:100%;min-width:0}
- .dp .ds-wires{display:none}
- .dp .ds-into{display:block}
- .dp .ds-pair{gap:var(--ur-md)}
-}
-
-/* ---------- how the draw sits on a real page ----------
-   The design page draws one fixed three-column example; a real draw has as many
-   columns as the format runs and has to fit a phone. These are the only layout
-   rules that differ from the design page, and they are the last word on it. */
-.dp.pub-draw .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(240px,1fr));grid-auto-flow:column;gap:0 var(--ur-4xl)}
-.dp.pub-draw .ds-bracket-col{min-width:0}
-.dp.pub-draw .ds-match-row b,.dp.pub-draw .ds-nl{overflow:visible;text-overflow:clip;white-space:normal}
-.dp.pub-draw .ds-match-note{flex-wrap:nowrap;align-items:flex-end}
-.dp.pub-draw .ds-match-note .ds-nl{flex:1 1 auto;min-width:0}
-/* the crest sits clear of the FINAL pill instead of on top of it */
-/* the design page's phone layout sets the bracket to 300% of its box because its
-   example scrolls sideways; a real draw stacks, so it stays the width of the card */
-.dp.pub-draw .ds-bracket{width:100%;max-width:100%}
-.dp.pub-draw .ds-draw-scroll{overflow-x:visible}
-@media (max-width:900px){.dp.pub-draw .ds-bracket{width:100%}}
-/* the crest is a badge on the final, not a poster: it sits above the card at a
-   fixed size so it never crosses the column heads or the format label */
-/* the match-centre link and its arrow stay on one line, at every width */
-.dp.pub-draw .ds-mcentre{white-space:nowrap}
-.dp.pub-draw .ds-into{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-
-/* the draw scrolls sideways on a phone, exactly as the design page does: the
-   rounds stay side by side and the next one sits off to the right, with the swipe
-   hint above. The scroll lives on the draw's own box so the page never widens. */
-.dp.pub-draw{max-width:100%;min-width:0}
-.dp.pub-draw .ds-draw-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
-.dp.pub-draw .ds-bracket{width:100%}
-@media (max-width:900px){
- .dp.pub-draw .ds-bracket{width:calc(300% - 124px);gap:var(--ur-5xl);grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr))}
- .dp.pub-draw .ds-into{display:none}
-}
-/* cards stay the design page's size: a column is capped at the width the design
-   page's own bracket gives it (about 365px at its 1070 frame), so the crest, the
-   rows and the footer keep the design page's proportions instead of growing with
-   the page */
-.dp.pub-draw .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(0,365px));justify-content:start}
-@media (max-width:900px){.dp.pub-draw .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr))}}
-
-/* the "into ..." line is the design page's phone affordance; on a wide screen the
-   wires already say where a winner goes */
-.dp.pub-draw .ds-into{display:none}
-@media (max-width:900px){.dp.pub-draw .ds-into{display:block}}
-/* final word on the phone: the draw scrolls sideways inside its own box, the
-   rounds stay side by side and the next one sits off to the right, exactly as the
-   design page does it. The box, not the page, is what scrolls. */
-.dp.pub-draw{min-width:0;max-width:100%}
-.dp.pub-draw .ds-draw-scroll{min-width:0;max-width:100%;overflow-x:auto}
-@media (max-width:900px){
- .dp.pub-draw .ds-bracket{width:calc(300% - 124px);grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr));gap:var(--ur-4xl)}
- .dp.pub-draw .ds-into{display:none}
-}
-/* the phone scroll, with the specificity to beat every earlier width rule */
-@media (max-width:900px){
- .dp.pub-draw .ds-draw-scroll>.ds-bracket{width:calc(300% - 124px);max-width:none;grid-template-columns:repeat(var(--dp-cols,3),minmax(0,1fr))}
 }

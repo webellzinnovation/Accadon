@@ -3,6 +3,6 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
  plugins:[react()],
  base:'./',
- build:{outDir:'dist-demo',emptyOutDir:true,rollupOptions:{input:{tournament:'demo/tournament.html'}}
+ build:{outDir:'dist-demo',emptyOutDir:true,rollupOptions:{input:{tournament:'tournament.html'}}
  ,assetsDir:'assets'}
 });
