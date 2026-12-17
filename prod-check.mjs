@@ -13,7 +13,7 @@ try {
     const tabs = await p.locator('[role=tab]').allTextContents();
     out['tabs' + width] = tabs;
     for (const t of tabs) {if (!/details/i.test(t)) {try {await p.getByRole('tab', {name: t}).first().click({timeout: 4000}); await p.waitForTimeout(1200); break} catch {}}}
-    const done = p.locator('.ds-match.is-done').first();
+    out['listRows' + width] = await p.locator('.wttx-match').count(); const done = (await p.locator('.wttx-match').count()) ? p.locator('.wttx-match').first() : p.locator('.ds-match.is-done').first();
     const any = p.locator('.ds-match--link').first();
     const card = (await done.count()) ? done : any;
     out['cards' + width] = await p.locator('.ds-match').count();
@@ -28,7 +28,7 @@ try {
         cols: rows.map(r => [...r.querySelectorAll('.msheet-g')].map(c => Math.round(c.getBoundingClientRect().right))),
         scrollY: Math.round(scrollY)};
     });
-    await p.screenshot({path: '/downloads/prod-' + width + '.png'});
+    await p.screenshot({path: '/downloads/prod2-' + width + '.png'});
     await p.close();
   }
   console.log(JSON.stringify(out, null, 1));

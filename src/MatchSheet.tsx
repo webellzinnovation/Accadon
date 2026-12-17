@@ -57,7 +57,7 @@ export function matchState(m:SheetMatch){
 
 const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):'';
 
-export function MatchSheetHead({match,lastRound,sport,tournament}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null}){
+export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
  const when_=clock(match.scheduled_at),court_=courtLine(match.court),fmt_=bestOfLine(sport);
@@ -66,7 +66,7 @@ export function MatchSheetHead({match,lastRound,sport,tournament}:{match:SheetMa
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
  return <div className="msheet-head">
   <p className="msheet-eyebrow">{tournament?<><span className="msheet-eyebrow-t">{tournament}</span><span className="msheet-eyebrow-dot">·</span></>:null}<span className="msheet-eyebrow-s">{matchState(match)}</span></p>
-  <h2 className="msheet-title">{round}{pos?<> <em>{pos}</em></>:null}</h2>
+  <h2 className="msheet-title">{stageLabel?<span className="msheet-stage">{stageLabel}</span>:<>{round}{pos?<> <em>{pos}</em></>:null}</>}</h2>
   {meta?<p className="msheet-metaline">{meta}</p>:null}
  </div>;
 }
