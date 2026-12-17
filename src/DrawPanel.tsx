@@ -76,7 +76,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage,onChange
  const [entries,setEntries]=useState<Entry[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  const [seeds,setSeeds]=useState<Record<string,string>>({});
- const [cats,setCats]=useState<{id:string;label:string;format:string|null}[]>([]);const [cat,setCat]=useState('');const [catsReady,setCatsReady]=useState(false);
+ const [cats,setCats]=useState<{id:string;label:string;format:string|null;best_of?:number|null}[]>([]);const [cat,setCat]=useState('');const [catsReady,setCatsReady]=useState(false);
  const catQ=cat?`?category_id=${cat}`:'';const catBody=cat?{category_id:cat}:{};
  const [swapX,setSwapX]=useState(''),[swapY,setSwapY]=useState('');
  const [dock,setDock]=useState<{id:string;mode:'result'|'fixture'}|null>(null);const [sheet,setSheet]=useState<string|null>(null);
@@ -87,7 +87,7 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage,onChange
  }catch(e){const m=(e as Error).message;if(m.includes('No draw')){setDraw(null);setMatches([]);setResults(null)}else setError(m)}
   try{const en=await api('/entries');setEntries((en.entries as Entry[]).filter(x=>x.tournament_id===tournamentId&&x.status==='accepted'&&(!cat||x.category_id===cat)))}catch{setEntries([])}
   finally{setLoading(false)}};
- useEffect(()=>{let live=true;setCatsReady(false);setCat('');(async()=>{try{const c=await api(`/tournaments/${tournamentId}/categories`);const list=(c.categories??c) as {id:string;label:string;format:string|null}[];if(!live)return;setCats(list);if(list.some(x=>x.format))setCat(list[0].id)}catch{if(live)setCats([])}if(live)setCatsReady(true)})();return()=>{live=false}},[tournamentId]);
+ useEffect(()=>{let live=true;setCatsReady(false);setCat('');(async()=>{try{const c=await api(`/tournaments/${tournamentId}/categories`);const list=(c.categories??c) as {id:string;label:string;format:string|null;best_of?:number|null}[];if(!live)return;setCats(list);if(list.some(x=>x.format))setCat(list[0].id)}catch{if(live)setCats([])}if(live)setCatsReady(true)})();return()=>{live=false}},[tournamentId]);
  useEffect(()=>{if(catsReady)void load()},[tournamentId,cat,catsReady]);
  useEffect(()=>{const s:Record<string,string>={};for(const e of entries)if(e.seed!=null)s[e.id]=String(e.seed);setSeeds(s)},[entries]);
  const run=async(fn:()=>Promise<unknown>,ok:string)=>{setBusy(true);setError('');setNotice('');try{await fn();await load();setNotice(ok);onChanged?.();return true}catch(e){setError((e as Error).message);return false}finally{setBusy(false)}};
@@ -127,8 +127,8 @@ export function DrawPanel({tournamentId,tournamentName,format,canManage,onChange
  </article>)}</div>
  </div>)}</>}
  {sheet&&(()=>{const m=matches.find(x=>x.id===sheet);if(!m)return null;const lastRound=matches.length?Math.max(...matches.map(x=>x.round)):0;
-  return <AppDialog title={`${m.player_a_name||'To be decided'} vs ${m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={m} lastRound={lastRound} sport={sport} tournament={tournamentName}/>} onClose={()=>setSheet(null)}>
-   <MatchSheet match={m} lastRound={lastRound} sport={sport} tournament={tournamentName} actions={canManage&&m.status==='scheduled'?<>
+  return <AppDialog title={`${m.player_a_name||'To be decided'} vs ${m.player_b_name||(m.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead bestOf={cats.find(c=>c.id===cat)?.best_of??null} match={m} lastRound={lastRound} sport={sport} tournament={tournamentName}/>} onClose={()=>setSheet(null)}>
+   <MatchSheet bestOf={cats.find(c=>c.id===cat)?.best_of??null} match={m} lastRound={lastRound} sport={sport} tournament={tournamentName} actions={canManage&&m.status==='scheduled'?<>
     {m.player_a&&m.player_b&&<button type="button" className="button primary" onClick={()=>{setSheet(null);setDock({id:m.id,mode:'result'})}}>Record result</button>}
     <button type="button" className="live-secondary" onClick={()=>{setSheet(null);setDock({id:m.id,mode:'fixture'})}}>Set time and court</button>
    </>:undefined}/>

@@ -18,7 +18,7 @@ import './tournament-workspace.css';
    live data from the routes that already exist; a panel whose records are not
    built yet says so instead of inventing rows. */
 
-type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;entries?:number;format?:string|null;prizes?:Prize[]};
+type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;best_of?:number|null;entries?:number;format?:string|null;prizes?:Prize[]};
 type Prize={position:string;kind:string;amount_paise:number|null;note:string|null};
 type Entry={id:string;status:string;player_name:string;participant_name?:string;category_id:string|null;seed:number|null;created_at:string};
 type T={id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on?:string|null;academy_name:string;entry_fee_paise?:number;description?:string;registration_opens?:string|null;registration_closes?:string|null;entry_scope?:'open'|'club'};
@@ -197,8 +197,8 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     :<div className="tour-ws-knockout"><p className="live-muted">A knockout event has no table. The bracket decides who advances; the winner is the champion.</p>{results.champion?<p className="tour-ws-champion">Champion: <b>{results.champion}</b></p>:null}</div>}
   </section>:null}
 
-  {sheetMatch&&<AppDialog title={`${sheetMatch.player_a_name||'To be decided'} vs ${sheetMatch.player_b_name||'To be decided'}`} heading={<MatchSheetHead match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>} onClose={()=>setSheetMatch(null)}>
-   <MatchSheet match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>
+  {sheetMatch&&<AppDialog title={`${sheetMatch.player_a_name||'To be decided'} vs ${sheetMatch.player_b_name||'To be decided'}`} heading={<MatchSheetHead bestOf={cats.find(c=>c.id===cat)?.best_of??null} match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>} onClose={()=>setSheetMatch(null)}>
+   <MatchSheet bestOf={cats.find(c=>c.id===cat)?.best_of??null} match={sheetMatch} lastRound={totalRounds} sport={t.sport} tournament={t.name}/>
   </AppDialog>}
   {tab==='results'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>All results</h2><span className="tour-page-counts">{allResults.length} played</span></div>
    {!allResults.length?<Empty title="No results recorded" copy="Every completed match appears here with its score, in reverse round order."/>:
