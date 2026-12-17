@@ -112,7 +112,7 @@ function PubPanel({data,tab}:{data:PDrawData;tab:Tab}){
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
    <div className="pub-draw-head"><span>Swipe to see the full draw</span><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <div className="td-heads">{cols.map(c=><p className="td-colhead" key={c.name}>{c.name}</p>)}</div>
+   <div className="td-heads" style={{['--dp-cols' as string]:cols.length}}>{cols.map(c=><p className="td-colhead" key={c.name}>{c.name}</p>)}</div>
    <PublicDraw rounds={cols}/>
   </div>;
  }
@@ -259,7 +259,7 @@ export function PublicTournament({id}:{id:string}){
    </div>}
    <div className="tour-detail-tabs pub-t-tabs" role="tablist" aria-label="Tournament views">{tabs.map(x=><button key={x} role="tab" aria-selected={tab===x} onClick={()=>setTabSel(x)}>{TAB_LABEL[x]}</button>)}</div>
   </div>
-  <section className="pub-panel" aria-live="polite">
+  <section className="pub-panel route-in" key={tab} aria-live="polite">
    {tab==='details'?<PubDetails data={data}/>:views.map(v=>
     <div className="pub-cat-block" key={v.id||'all'}>
      {views.length>1&&<h3 className="pub-cat-head">{v.label}</h3>}

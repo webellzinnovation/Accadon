@@ -1,5 +1,4 @@
 import './public-draw.css';
-import './public-draw-layout.css';
 import {useEffect,useRef,useState} from 'react';
 
 /* The public draw, built from the design page's own markup: ds-bracket,
@@ -51,7 +50,7 @@ function Card({m,into,isFinal}:{m:DrawMatch;into:string;isFinal:boolean}){
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
   <p className="ds-match-note"><span className="ds-nl">{when(m)}</span>{chip(m)}</p>
-  <p className="ds-into">{into}<span className="ds-mcentre">match centre</span></p>
+  {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </a>;
 }
 
@@ -99,7 +98,7 @@ export function PublicDraw({rounds}:{rounds:Round[]}){
     return <div className="ds-bracket-col" key={r.name}>
      {pairs.map((pair,pi)=><div className={`ds-pair${ri===0?' is-path':''}`} key={pi}>
       {pair.map((m,mi)=><Card key={`${m.round}-${m.position}`} m={m} isFinal={isLast&&r.cards.length===1}
-        into={isLast?'the title':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`}/>)}
+        into={isLast?'':(rounds[ri+1]?.cards.length===1?'into the final':`into ${rounds[ri+1]?.name.toLowerCase()||'the next round'} ${pi+1}`)}/>)}
      </div>)}
     </div>;
    })}

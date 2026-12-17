@@ -1279,3 +1279,23 @@ html[data-design="kit"] .wttx-match{padding:var(--rk-s2) var(--rk-s3)}
 html[data-design="kit"] .wttx-sched{
  display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;
  font-family:var(--rk-mono);font-size:12px;color:var(--rk-soft)}
+
+/* the public tournament page is a page, not a reading column: it takes the page
+   width so the draw has room, while the text inside keeps its own measure */
+html[data-design="kit"] .pub-t.simple-page{max-width:1180px;margin:0 auto;padding:0 var(--rk-s6) var(--rk-s9)}
+@media(max-width:900px){html[data-design="kit"] .pub-t.simple-page{padding:0 var(--rk-s4) var(--rk-s7)}}
+/* the draw's column heads follow the draw's own columns, and go once it stacks */
+html[data-design="kit"] .pub-draw-shell .td-heads{grid-template-columns:repeat(var(--dp-cols,3),minmax(240px,1fr));gap:0 var(--ur-4xl)}
+@media(max-width:900px){html[data-design="kit"] .pub-draw-shell .td-heads{display:none}}
+
+/* ---------- the page change itself ----------
+   Start at once: the incoming page begins moving on the same frame as the tap, no
+   lead-in and no blank frame, because the old page is replaced by the new one in
+   that frame. Ease out: the curve decelerates into place, never a slow start.
+   Fill while moving: the content resolves from transparent as it travels, so it
+   is readable before it lands rather than fading in after. */
+@keyframes rk-route-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.route-in{animation:rk-route-in .24s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion:reduce){.route-in{animation:none}}
+/* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
+@media(min-width:901px){html[data-design="kit"] .pub-draw-head>span{display:none}}

@@ -1039,3 +1039,50 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
  .ds-rail-search,.ds-rail-promo,.ds-rail-brand b{display:none}
  .ds-rail-brand{justify-content:center;padding:6px 0 16px}
 }
+
+/* The design page draws one fixed three-column bracket for its own example. A real
+   draw has as many columns as the format runs, so the column count follows the
+   rounds rendered instead of the demo's fixed three, and the draw scrolls rather
+   than squeezing names. Below the stacking breakpoint it becomes the design
+   page's own stacked behaviour: rounds one after another, wires off, and the
+   "into semi-final 1" line that says where the winner goes. */
+.dp .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(230px,1fr));grid-auto-flow:column;gap:0 var(--ur-5xl)}
+.dp .ds-draw-scroll{overflow-x:auto}
+.dp .ds-match-row b,.dp .ds-nl{overflow:visible;text-overflow:clip;white-space:normal}
+@media (max-width:900px){
+ .dp .ds-bracket{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:0}
+ .dp .ds-bracket-col{width:100%;min-width:0}
+ .dp .ds-wires{display:none}
+ .dp .ds-into{display:block}
+ .dp .ds-pair{gap:var(--ur-md)}
+}
+
+/* ---------- how the draw sits on a real page ----------
+   The design page draws one fixed three-column example; a real draw has as many
+   columns as the format runs and has to fit a phone. These are the only layout
+   rules that differ from the design page, and they are the last word on it. */
+.dp.pub-draw .ds-bracket{grid-template-columns:repeat(var(--dp-cols,3),minmax(240px,1fr));grid-auto-flow:column;gap:0 var(--ur-4xl)}
+.dp.pub-draw .ds-bracket-col{min-width:0}
+.dp.pub-draw .ds-match-row b,.dp.pub-draw .ds-nl{overflow:visible;text-overflow:clip;white-space:normal}
+.dp.pub-draw .ds-match-note{flex-wrap:nowrap;align-items:flex-end}
+.dp.pub-draw .ds-match-note .ds-nl{flex:1 1 auto;min-width:0}
+/* the crest sits clear of the FINAL pill instead of on top of it */
+.dp.pub-draw .td-crest{bottom:calc(100% + 26px)}
+@media (max-width:900px){
+ .dp.pub-draw .td-heads{display:none}
+ .dp.pub-draw .ds-bracket{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:0}
+ .dp.pub-draw .ds-bracket-col{width:100%}
+ .dp.pub-draw .ds-wires{display:none}
+ .dp.pub-draw .ds-into{display:block}
+ .dp.pub-draw .td-crest{position:static;transform:none;width:132px;margin:0 auto var(--ur-sm)}
+ .dp.pub-draw .ds-match.is-final .td-final-head{position:static;transform:none;margin:0 0 var(--ur-sm);text-align:center}
+}
+/* the design page's phone layout sets the bracket to 300% of its box because its
+   example scrolls sideways; a real draw stacks, so it stays the width of the card */
+.dp.pub-draw .ds-bracket{width:100%;max-width:100%}
+.dp.pub-draw .ds-draw-scroll{overflow-x:visible}
+@media (max-width:900px){.dp.pub-draw .ds-bracket{width:100%}}
+/* the crest is a badge on the final, not a poster: it sits above the card at a
+   fixed size so it never crosses the column heads or the format label */
+.dp.pub-draw .td-crest{width:120px;height:96px;bottom:calc(100% + 22px)}
+.dp.pub-draw .td-crest img{width:100%;height:100%;object-fit:contain}
