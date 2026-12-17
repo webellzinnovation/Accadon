@@ -962,7 +962,7 @@ html[data-design="kit"] .live-login .live-form-card .kit-select>span{
  font-family:var(--rk-label);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
 
 /* ---------- the public tournament page ---------- */
-html[data-design="kit"] .pub-t{max-width:1180px;margin:0 auto;padding:0 var(--rk-s6) var(--rk-s9)}
+html[data-design="kit"] .pub-t{max-width:none;margin:0;padding:0 clamp(16px,3.2vw,72px) var(--rk-s9)}
 html[data-design="kit"] .pub-t>.secondary-link{margin:var(--rk-s4) 0}
 html[data-design="kit"] .pub-hero{
  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--rk-s6);align-items:start;
@@ -1305,7 +1305,7 @@ html[data-design="kit"] .wttx-sched{
 
 /* the public tournament page is a page, not a reading column: it takes the page
    width so the draw has room, while the text inside keeps its own measure */
-html[data-design="kit"] .pub-t.simple-page{max-width:1180px;margin:0 auto;padding:0 var(--rk-s6) var(--rk-s9)}
+html[data-design="kit"] .pub-t.simple-page{max-width:none;margin:0;padding:0 clamp(16px,3.2vw,72px) var(--rk-s9)}
 @media(max-width:900px){html[data-design="kit"] .pub-t.simple-page{padding:0 var(--rk-s4) var(--rk-s7)}}
 /* the draw's column heads follow the draw's own columns, and go once it stacks */
 
@@ -1321,7 +1321,7 @@ html[data-design="kit"] .pub-t.simple-page{max-width:1180px;margin:0 auto;paddin
 /* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
 /* the tournament page keeps its own width at every viewport: border-box, no
    double padding, and no control wider than the page */
-html[data-design="kit"] .pub-t.simple-page{box-sizing:border-box;width:100%;max-width:1180px}
+html[data-design="kit"] .pub-t.simple-page{box-sizing:border-box;width:100%;max-width:none}
 html[data-design="kit"] .pub-t.simple-page .button{max-width:100%}
 html[data-design="kit"] .pub-t.simple-page{overflow-x:clip}
 html[data-design="kit"] .pub-t.simple-page .button{box-sizing:border-box;max-width:100%}
