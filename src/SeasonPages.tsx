@@ -1,8 +1,10 @@
 import {useEffect,useState} from 'react';
-import {api} from './LiveWorkspace';
-import {AppDateInput} from './AppDateInput';
-import {KitSelect} from './KitPickers';
+import {api,formValues} from './LiveWorkspace';
+import {AppDialog} from './AppDialog';
+import {DateFormField,AppDateInput} from './AppDateInput';
+import {KitSelect,KitFormSelect} from './KitPickers';
 import {KitIcon} from './KitIcon';
+import {ENABLED_SPORT_IDS,SPORT_NAMES} from './config/sports';
 import './season-page.css';
 
 /* Seasons, built from the finished tournament page's own design: breadcrumb,
@@ -268,4 +270,27 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
       </article>}
     </section>
   </div>;
+}
+
+/* Creating a season from the seasons page: the fields the API needs to open one,
+   nothing else. Categories and points are added on the season's own page, where
+   the ranking table shows what each one does. */
+export function SeasonCreateDialog({onClose,onCreated}:{onClose:()=>void;onCreated:(id:string)=>void}){
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  return <AppDialog title="Create a season" onClose={onClose}>
+    <form className="tf" onSubmit={e=>{e.preventDefault();const v=formValues(e);setBusy(true);setError('');
+      void api('/series','POST',{name:String(v.name||''),sport:String(v.sport||''),ranking_standard:String(v.ranking_standard||''),description:String(v.description||''),starts_on:v.starts_on?String(v.starts_on):null,ends_on:v.ends_on?String(v.ends_on):null})
+        .then(r=>{const id=(r as {id:string}).id;onClose();onCreated(id)})
+        .catch(err=>setError((err as Error).message))
+        .finally(()=>setBusy(false))}}>
+      {error&&<p className="live-error" role="alert">{error}</p>}
+      <label>Season name<input name="name" required minLength={2} maxLength={140} placeholder="2026 Academy Series"/></label>
+      <KitFormSelect label="Sport" name="sport" defaultValue={ENABLED_SPORT_IDS[1]} options={ENABLED_SPORT_IDS.map(id=>({value:id,label:SPORT_NAMES[id]||id}))}/>
+      <label>Ranking standard<input name="ranking_standard" maxLength={200} placeholder="e.g. Best of three, BWF laws"/></label>
+      <label>Description<textarea name="description" rows={2} maxLength={2000}/></label>
+      <div className="frow"><DateFormField label="Starts on" name="starts_on"/><DateFormField label="Ends on" name="ends_on"/></div>
+      <button className="button primary" disabled={busy}>{busy?'Creating…':'Create season ↗'}</button>
+    </form>
+  </AppDialog>;
 }
