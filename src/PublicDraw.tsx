@@ -18,7 +18,7 @@ const chip=(m:DrawMatch)=>m.status==='completed'
  : m.status==='scheduled' ? <span className="td-chip td-chip--todo">To play</span>
  : <span className="td-chip td-chip--todo">{m.status}</span>;
 const when=(m:DrawMatch)=>{
- if(!m.scheduled_at&&!m.court)return 'Date and court not set';
+ if(!m.scheduled_at&&!m.court)return '';
  const d=m.scheduled_at?new Date(m.scheduled_at):null;
  const day=d?d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short'}):'';
  const time=d?d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';

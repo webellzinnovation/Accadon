@@ -22,7 +22,7 @@ const stateChip=(s:string)=>s==='completed'?'g':s==='scheduled'?'s':'a';
 const stateLabel=(s:string)=>s==='completed'?'Completed':s==='scheduled'?'Scheduled':s==='bye'?'Bye':s;
 const resultLabel=(m:PMatch)=>m.status==='completed'?(m.result_type==='walkover'?'Walkover':m.result_type==='retired'?'Retired':'Completed'):stateLabel(m.status);
 function GameScores({sets,side,win}:{sets:{a:number;b:number}[]|null;side:0|1;win:boolean}){if(!sets||!sets.length)return null;return <span className="gs">{sets.map((g,i)=><b key={i} className={(side===0?g.a:g.b)>(side===0?g.b:g.a)?'gwin':undefined}>{side===0?g.a:g.b}</b>)}</span>}
-const schedLine=(m:PMatch)=>{if(!m.scheduled_at&&!m.court)return'';const when=m.scheduled_at?new Date(m.scheduled_at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';return [when,m.court||''].filter(Boolean).join(' · ')};
+const schedLine=(m:PMatch)=>{if(!m.scheduled_at&&!m.court)return'Date and court not set';const when=m.scheduled_at?new Date(m.scheduled_at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';return [when,m.court||''].filter(Boolean).join(' · ')};
 const advanceNote=(m:PMatch)=>{if(!m.winner_name)return'';if(m.result_type==='walkover')return`${m.winner_name} advances on a walkover`;if(m.result_type==='retired')return`${m.winner_name} advances - opponent retired`;return`${m.winner_name} advances`};
 
 const inr=(p:number)=>`₹${(p/100).toLocaleString('en-IN')}`;
