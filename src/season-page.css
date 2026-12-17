@@ -12,3 +12,32 @@ html[data-design="kit"] .pub-bar .tour-detail-tabs.pub-t-tabs button[aria-select
 html[data-design="kit"] .live-shell .pub-bar .tour-detail-tabs.pub-t-tabs button[aria-selected="true"]{
  background:var(--rk-lime)!important;color:var(--rk-ink)!important;border-color:var(--rk-ink)!important;
 }
+
+/* The season card is the group card: one outline, a header strip, then hairline
+   rows. The kit gives .pub-t-info and .pub-panel their own outline, which would
+   put a box inside a box, so inside this page they are layout only. */
+html[data-design="kit"] .season-page .pub-t-info,
+html[data-design="kit"] .season-page .pub-panel{padding:0;background:none;border:0;border-radius:0;display:grid;gap:var(--rk-s4)}
+html[data-design="kit"] .season-page .grp-head{flex-wrap:nowrap;gap:var(--rk-s2)}
+html[data-design="kit"] .season-page .grp-title{flex:1 1 auto;min-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design="kit"] .season-page .grp-head .td-chip{flex:none}
+html[data-design="kit"] .season-page .grp-mxbtn{margin-left:auto;flex:none}
+@media(max-width:420px){
+ html[data-design="kit"] .season-page .pub-t-facts li{flex-direction:column;align-items:flex-start;gap:2px}
+ html[data-design="kit"] .season-page .pub-t-facts b{text-align:left}
+}
+@media(max-width:420px){
+ /* the strip keeps the name and the one action; the status word is already
+    carried by the lime rule above the card on a phone */
+ html[data-design="kit"] .season-page-list .grp-head .td-chip{display:none}
+ html[data-design="kit"] .season-page .grp-head{overflow:hidden}
+}
+@media(max-width:420px){
+ /* On a phone the name is the one thing that has to read in full, so the strip
+    takes two rows: the name across the first, the status and the action on the
+    second with the action right-aligned. Nothing is cut. */
+ html[data-design="kit"] .season-page .grp-head{flex-wrap:wrap;gap:8px 6px;padding:9px 10px;align-items:center;overflow:visible}
+ html[data-design="kit"] .season-page .grp-head .td-chip{font-size:12px;padding:0 7px;letter-spacing:.04em;order:2;margin-left:0}
+ html[data-design="kit"] .season-page .grp-mxbtn{padding:0 10px;font-size:12px;gap:4px;order:3;margin-top:0}
+ html[data-design="kit"] .season-page .grp-title{flex:1 1 100%;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;overflow-wrap:normal;word-break:normal}
+}

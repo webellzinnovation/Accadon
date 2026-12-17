@@ -68,7 +68,7 @@ export function SeasonsPage({canManage,onOpen,onCreate}:{canManage:boolean;onOpe
   }, []);
   const events = rows.reduce((n, s) => n + (s.events || 0), 0);
   const marked = rows.filter(s => s.championship_tournament_id).length;
-  return <div className="pub-t pub-t2">
+  return <div className="pub-t pub-t2 season-page season-page-list">
     <nav className="pub-crumb" aria-label="Breadcrumb">
       <a className="pub-back" href="#/app?tab=tournaments" aria-label="Back to tournaments"><KitIcon name="left"/></a>
       <span><a href="#/app?tab=tournaments">Tournaments</a><i>/</i><b>Seasons</b></span>
@@ -96,7 +96,7 @@ export function SeasonsPage({canManage,onOpen,onCreate}:{canManage:boolean;onOpe
         {rows.map(s => <article className="grp" key={s.id}>
           <header className="grp-head">
             <h3 className="grp-title">{s.name}</h3>
-            <span className={s.championship_tournament_id ? 'td-chip td-chip--done' : 'td-chip td-chip--todo'}><i/>{s.championship_tournament_id ? 'Championship set' : 'No championship'}</span>
+            <span className={s.championship_tournament_id ? 'td-chip td-chip--done' : 'td-chip td-chip--todo'}><i/>{s.championship_tournament_id ? 'Championship' : 'No championship'}</span>
             <button className="grp-mxbtn" type="button" onClick={() => onOpen(s.id)}>Open<KitIcon name="arrow"/></button>
           </header>
           <ul className="pub-t-facts">
@@ -152,12 +152,12 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
   const points = season?.points;
   const pointsLine = points ? POINT_ORDER.map(k => `${POSITION_LABEL[k]} ${points[k]}`).join(' · ') : 'Set on the season';
 
-  if (!season) return <div className="pub-t pub-t2">
+  if (!season) return <div className="pub-t pub-t2 season-page">
     <nav className="pub-crumb" aria-label="Breadcrumb"><a className="pub-back" href="#seasons" onClick={e => { e.preventDefault(); onBack(); }} aria-label="Back to seasons"><KitIcon name="left"/></a><span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b>Season</b></span></nav>
     {error ? <div className="live-error" role="alert">{error}</div> : <p className="live-muted">Reading the season…</p>}
   </div>;
 
-  return <div className="pub-t pub-t2">
+  return <div className="pub-t pub-t2 season-page">
     <nav className="pub-crumb" aria-label="Breadcrumb">
       <a className="pub-back" href="#seasons" onClick={e => { e.preventDefault(); onBack(); }} aria-label="Back to seasons"><KitIcon name="left"/></a>
       <span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b>{season.name}</b></span>
