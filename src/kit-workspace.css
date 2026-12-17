@@ -108,6 +108,9 @@
  .app-content{padding:var(--space-4)}
 }
 .app-content-flush{padding:0}
+/* the flush pages drop every padding, which also dropped the clearance for the
+   fixed dock at phone width: the last control ended up underneath it. */
+@media(max-width:900px){.app-shell .app-content-flush{padding-bottom:104px}}
 
 .app-nav button[aria-current=page]{font-weight:600}
 

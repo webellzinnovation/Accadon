@@ -621,7 +621,12 @@ html[data-design="kit"] .live-metrics strong.is-text{font-size:24px;letter-spaci
 html[data-design="kit"] :is(.live-metrics,.ap-figures) span{
  font-family:var(--rk-mono);font-size:12px;line-height:1.35;color:var(--rk-soft);max-width:34ch}
 @media(max-width:760px){
- html[data-design="kit"] :is(.live-metrics,.ap-figures){grid-template-columns:1fr 1fr;gap:var(--rk-s3)}
+ /* three figures in a two-up grid left one card alone on its own row and squeezed
+  the other two past their own labels, so at phone width each figure gets the full
+  column. Four-figure sets keep an even 2 x 2, which has no orphan row. */
+ html[data-design="kit"] .live-metrics{grid-template-columns:1fr}
+ html[data-design="kit"] .ap-figures{grid-template-columns:1fr}
+ html[data-design="kit"] :is(.live-metrics,.ap-figures){gap:var(--rk-s3)}
  html[data-design="kit"] :is(.live-metrics,.ap-figures)>article{padding:var(--rk-s4)}
  html[data-design="kit"] :is(.live-metrics,.ap-figures) strong{font-size:26px}
 }
