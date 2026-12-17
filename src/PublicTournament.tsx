@@ -9,7 +9,7 @@ import {PublicDraw} from './PublicDraw';
 import {MatchSheet,MatchSheetHead} from './MatchSheet';
 import {AppDialog} from './AppDialog';
 
-type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null};
+type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;player_a_academy?:string|null;player_b_academy?:string|null;player_a_city?:string|null;player_b_city?:string|null;player_a_state?:string|null;player_b_state?:string|null;player_a_seed?:number|null;player_b_seed?:number|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
 type PPrize={position:string;kind:string;amount_paise:number|null;image:string|null;note:string};
@@ -170,7 +170,7 @@ const PubGroups=({view}:{view:PDrawData})=>{
    </dialog>})}
  </div>;
 };
-const PubCategory=({view}:{view:PDrawData})=>{
+const PubCategory=({view,tournament}:{view:PDrawData;tournament?:string|null})=>{
  const hasKnockout=view.format!=='round_robin'&&view.matches.some(m=>!m.group_label);
  /* the sheet opens over the draw, so the bracket stays behind it and closing
     returns to the round that was on screen */
@@ -179,7 +179,7 @@ const PubCategory=({view}:{view:PDrawData})=>{
  return <div className="pub-cat-block td-panel">
   <PubGroups view={view}/>
   {hasKnockout?<PubPanel data={view} tab="brackets" onOpenMatch={setSheet}/>:null}
-  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={sheet} lastRound={lastRound} sport="table_tennis" tournament={null}/>} onClose={()=>setSheet(null)}>
+  {sheet&&<AppDialog title={`${sheet.player_a_name||'To be decided'} vs ${sheet.player_b_name||(sheet.status==='bye'?'Bye':'To be decided')}`} heading={<MatchSheetHead match={sheet} lastRound={lastRound} sport="table_tennis" tournament={tournament}/>} onClose={()=>setSheet(null)}>
    <MatchSheet match={sheet} lastRound={lastRound} sport="table_tennis"/>
   </AppDialog>}
  </div>;
@@ -355,7 +355,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
    {tab==='details'?<PubDetails data={data}/>:<>
     {(()=>{const v=views.find(x=>x.id===tab)||views[0];return v?<>
      {v.view.champion&&<p className="live-success" role="status">{v.label?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
-     <PubCategory view={v.view}/>
+     <PubCategory view={v.view} tournament={data.tournament.name}/>
     </>:null})()}
    </>}
   </section>

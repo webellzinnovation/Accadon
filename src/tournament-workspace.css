@@ -164,6 +164,7 @@
 .msheet-where{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rk-soft);min-width:0}
 .msheet-gamescore{font-family:var(--rk-cond);font-size:30px;font-weight:800;line-height:1;color:var(--rk-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .msheet-rows{display:flex;flex-direction:column}
+@media (max-width:480px){.msheet-games{grid-template-columns:repeat(var(--msheet-cols,5),1fr);width:calc(var(--msheet-cols,5) * 22px)}}
 .msheet-row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0}
 .msheet-row+.msheet-row{border-top:1px solid var(--rk-hair)}
 .msheet-tick{font-size:13px;font-weight:800;color:var(--rk-ink);text-align:center}
@@ -171,7 +172,9 @@
 .msheet-who b{font-family:var(--rk-display);font-size:17px;font-weight:700;line-height:1.2;color:var(--rk-ink)}
 .msheet-seed{font-style:normal;font-weight:600;color:var(--rk-soft)}
 .msheet-who small{font-size:12px;line-height:1.3;color:var(--rk-soft)}
-.msheet-games{display:grid;grid-auto-flow:column;grid-auto-columns:26px;justify-items:center;font-variant-numeric:tabular-nums}
+/* every row shares one column count and one width, so the game scores line up
+   down the pair as well as across it */
+.msheet-games{display:grid;grid-template-columns:repeat(var(--msheet-cols,5),1fr);width:calc(var(--msheet-cols,5) * 26px);justify-items:end;font-variant-numeric:tabular-nums}
 .msheet-games b{font-size:14px;font-weight:600;color:var(--rk-soft)}
 .msheet-games b.g-win{font-weight:800;color:var(--rk-ink)}
 .msheet-nogames{margin:10px 0 0;font-size:13px;color:var(--rk-soft)}

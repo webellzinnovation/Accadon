@@ -84,7 +84,7 @@ export function MatchSheet({match,lastRound,sport,tournament,actions}:{match:She
  return <div className="msheet">
   <div className="msheet-card">
    <div className="msheet-card-top"><span className="msheet-where">{[round,match.position?`${match.position}`:'',where].filter(Boolean).join(' · ')}</span>{score?<b className="msheet-gamescore">{score}</b>:null}</div>
-   <div className="msheet-rows">
+   <div className="msheet-rows" style={{['--msheet-cols' as string]:Math.max(1,sets.length)}}>
     <div className={'msheet-row'+(aWon?' is-win':'')}>
      <span className="msheet-tick" aria-hidden={!aWon}>{aWon?'✓':''}</span>
      <span className="msheet-who">
@@ -104,7 +104,7 @@ export function MatchSheet({match,lastRound,sport,tournament,actions}:{match:She
    </div>
    {games===0?<p className="msheet-nogames">{match.status==='bye'?'A bye: no match is played in this slot.':matchState(match)==='Upcoming'?'No games played yet.':'No game scores recorded.'}</p>:null}
   </div>
-  <p className="msheet-status">{match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):match.status==='walkover'?'Walkover recorded.':'Not played yet.'}</p>
+  {games>0||match.status==='bye'||match.status==='walkover'||match.status==='completed'?<p className="msheet-status">{match.status==='bye'?'A bye: no match is played in this slot.':match.status==='completed'?(match.winner_name?`${match.winner_name} won${match.result_type&&match.result_type!=='played'?` by ${match.result_type}`:''}.`:'Result recorded.'):'Walkover recorded.'}</p>:null}
   {actions&&<div className="msheet-actions">{actions}</div>}
  </div>;
 }
