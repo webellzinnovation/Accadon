@@ -11,11 +11,11 @@ export const sportDefinitions:SportDefinition[]=[
 ];
 
 /* ---------- what the product shows ----------
-   Table tennis only, for now. The definitions above stay a full catalogue: the sport
-   field, the data and the components all still carry more than one sport. This list
-   is the single switch that narrows the surfaces, so adding badminton later is one
-   line here and nothing else. */
-export const ENABLED_SPORT_IDS: readonly string[] = ['table_tennis'];
+   All five sports, which is what the live demo directory has always shown: eight
+   demo tournaments across table tennis, badminton, football, cricket and pickleball.
+   This list stays the single switch if a surface ever needs narrowing, but the
+   directory itself is not narrowed. */
+export const ENABLED_SPORT_IDS: readonly string[] = ['table_tennis','badminton','football','cricket','pickleball'];
 
 export const SPORT_NAMES: Record<string, string> = {
   table_tennis: 'Table tennis',

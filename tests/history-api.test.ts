@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {MIGRATIONS} from './migrations.js';
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ import {createApp} from '../server/app.js';
 import {hashPassword} from '../server/live.js';
 
 const origin='http://127.0.0.1:5173';const pw='Browser-test-only-password';
-async function setup(){const db=new PGlite();for(const f of ['001_inquiries','002_academy_inquiries','003_live_foundation','004_parent_workspace','005_partner_portals','006_superadmin_console','007_websites','008_independent_organizers','009_draws','010_coaching','011_notifications', '012_payments', '013_tournament_scope','014_assistant_coach','015_attendance','016_packages','017_assessments_v2','018_matchday','019_scheduling','020_groups','021_creation','022_google_auth','023_onboarding','024_category_format','025_prizes','027_category_draws','028_entry_details','029_academy_approval','030_plan_tiers','031_free_tournaments','032_plan_cleanup','033_venues','034_tournament_staff','035_entry_rules','036_entry_per_category','037_branding_sponsors','038_media_streams_finances','039_academy_tournament_access','040_player_identity','041_player_pause','042_player_gender','043_entry_source','044_match_entrant_profile','045_entrant_profile_entry_key','046_member_ids','047_seasons'])await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
+async function setup(){const db=new PGlite();for(const f of MIGRATIONS)await db.exec(readFileSync(`db/migrations/${f}.sql`,'utf8'));
  const query=async(sql:string,p?:unknown[])=>{const r=await db.query(sql,p);return{rows:r.rows,rowCount:r.rows.length||r.affectedRows||0}};const pool={query,connect:async()=>({query,release(){}})} as unknown as pg.Pool;
  const hash=await hashPassword(pw);
  const acad=randomUUID();await query("INSERT INTO academies(id,name) VALUES($1,'History academy')",[acad]);
