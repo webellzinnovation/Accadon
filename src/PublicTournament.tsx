@@ -6,7 +6,7 @@ import {setPublicPage} from './theme';
 import {KitIcon} from './KitIcon';
 import {wttInitials} from './components/WttBracket';
 import {PublicDraw} from './PublicDraw';
-import {MatchSheet,MatchSheetHead,formatState} from './MatchSheet';
+import {MatchSheet,MatchSheetHead,formatState,type FormatState} from './MatchSheet';
 import {AppDialog} from './AppDialog';
 
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;player_a_academy?:string|null;player_b_academy?:string|null;player_a_city?:string|null;player_b_city?:string|null;player_a_state?:string|null;player_b_state?:string|null;player_a_seed?:number|null;player_b_seed?:number|null};
@@ -43,9 +43,23 @@ const regOpen=(t:{registration_opens:string|null;registration_closes:string|null
  if(t.registration_closes&&today>t.registration_closes.slice(0,10))return false;
  if(t.starts_on&&today>=t.starts_on.slice(0,10))return false;
  return true};
+/* The state of the draw's final, which outranks the stored tournament status:
+   an event whose final is live is a live event, not a completed one. */
+const finalStateOf=(d:{matches:{round:number;status:string;winner_name?:string|null;sets?:{a:number;b:number}[]|null;score_a?:number|null;score_b?:number|null}[];best_of?:number|null}):FormatState|null=>{
+ if(!d.matches.length)return null;
+ const last=Math.max(...d.matches.map(m=>m.round));
+ const final=d.matches.find(m=>m.round===last);
+ return final?formatState(final as never,d.best_of??null):null;
+};
+
 /* Where the event actually is, from its dates and its draw. */
-const phaseOf=(t:{status:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null},drawn:boolean)=>{
+const phaseOf=(t:{status:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null},drawn:boolean,finalState?:FormatState|null)=>{
  const today=new Date().toISOString().slice(0,10);
+ /* the draw outranks the stored status: a final that is live or unplayed means
+    the event is not complete, whatever the record says */
+ if(finalState==='live')return 'running';
+ if(finalState==='full-time')return 'completed';
+ if(finalState==='not-played')return drawn?'running':'closed';
  if(t.status==='completed'||(t.ends_on&&today>t.ends_on.slice(0,10)))return 'completed';
  if(t.starts_on&&today>=t.starts_on.slice(0,10))return drawn?'running':'running';
  if(regOpen(t))return 'open';
@@ -223,10 +237,11 @@ function summaryOf(data:PDrawData){
  if(!data.drawn)return 'The draw is not published yet.';
  const rounds=[...new Set(data.matches.map(m=>m.round))].sort((a,b)=>a-b);
  if(!rounds.length)return 'No matches in the draw yet.';
+ const bestOf=data.best_of??null;
  const {roundName}=drawGeo(data);
  const label=(r:number)=>roundName(r).toLowerCase();
  const last=rounds[rounds.length-1];
- const done=rounds.filter(r=>data.matches.filter(m=>m.round===r).every(m=>m.status==='completed'));
+ const done=rounds.filter(r=>data.matches.filter(m=>m.round===r).every(m=>formatState(m,bestOf)==='full-time'));
  const doneRound=done.length?done[done.length-1]:null;
  const liveRound=rounds.find(r=>data.matches.some(m=>m.status==='scheduled'))??null;
  const finalMatch=data.matches.filter(m=>m.round===last).find(m=>m.scheduled_at&&m.status!=='completed');
@@ -309,7 +324,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
  const tabLabel=(x:Tab)=>x==='details'?'Details':(drawnViews.find(v=>v.id===x)?.label||FORMAT_NAMES[data.format]||fmt(data.format));
  const share=async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:t.name,url});return}await navigator.clipboard.writeText(url);setCopied(true);setTimeout(()=>setCopied(false),2000)}catch{/* user cancelled */}};
 
- const phase=phaseOf(t,data.drawn);
+ const phase=phaseOf(t,data.drawn,finalStateOf(data));
  const chipCls=phase==='completed'?'g':phase==='running'?'live':'a';
  const chipText=phase==='completed'?'Completed'
   :phase==='running'?'In progress'
