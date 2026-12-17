@@ -1060,6 +1060,6 @@ html[data-design="kit"] .form-panel label>input,
 html[data-design="kit"] .form-panel label>textarea,
 html[data-design="kit"] .form-panel label>select,
 html[data-design="kit"] .form-panel label>.kit-select-field,
-html[data-design="kit"] .form-panel label>.kit-select{display:block;margin-top:var(--rk-s1)}
+html[data-design="kit"] .form-panel label>.kit-select{display:block;width:100%;margin-top:var(--rk-s1)}
 /* the academy dashboard's first figure is the one the panel is about */
 html[data-design="kit"] .dx-stats article:first-child .dx-stat-icon{background:var(--rk-lime);color:var(--rk-ink)}
