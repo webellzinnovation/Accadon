@@ -50,7 +50,13 @@
 /* group tables: the public draw's Player / W-L / Points table inside one card */
 .demo-event-page .competition-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--rk-s3)}
 .demo-event-page .demo-standing{padding-bottom:var(--rk-s2)}
+/* every row keeps the card's own inset: the reference lets the highlighted row
+   bleed to the border, which is what pushed the rank to the edge and the points
+   past it once the row's padding was trimmed. The highlight is a rounded block
+   4px inside the border and the text stays on the card's content edge. */
 .demo-event-page .demo-standing .ds-gs-row{padding:9px 0}
+.demo-event-page .demo-standing .ds-gs-row.is-lead{margin:0 -10px;padding:9px 10px;border-radius:var(--rk-r-in)}
+.demo-event-page .demo-standing .ds-gs-row.is-lead .ds-gs-name{min-width:0}
 .demo-event-page .demo-rule{font-family:var(--rk-sans);font-size:14px;line-height:1.55;color:var(--rk-soft);margin:0 0 var(--rk-s4)}
 .demo-event-page .demo-rule b{color:var(--rk-ink)}
 .demo-event-page .demo-standing-note{font-family:var(--rk-mono);font-size:var(--text-label);line-height:1.5;color:var(--rk-soft);margin:var(--rk-s2) 0 0}
