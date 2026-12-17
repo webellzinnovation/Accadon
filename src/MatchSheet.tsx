@@ -86,7 +86,7 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions}
  };
  return <div className="msheet">
   <div className="msheet-card">
-   <div className="msheet-card-top"><span className="msheet-where">{(stageLabel?[stageLabel,where]:[round,match.position?`${match.position}`:'',where]).filter(Boolean).join(' · ')}</span>{score?<b className="msheet-gamescore">{score}</b>:null}</div>
+   <div className="msheet-card-top"><span className="msheet-where">{[...new Set((stageLabel?[stageLabel,where]:[round,match.position?`${match.position}`:'',where]).filter(Boolean))].join(' · ')}</span>{score?<b className="msheet-gamescore">{score}</b>:null}</div>
    <div className="msheet-rows" style={{['--msheet-cols' as string]:Math.max(1,sets.length)}}>
     <div className={'msheet-row'+(aWon?' is-win':'')}>
      <span className="msheet-tick" aria-hidden={!aWon}>{aWon?'✓':''}</span>
