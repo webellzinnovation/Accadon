@@ -60,7 +60,7 @@ const courtLine=(c:string|null|undefined)=>c?(/^\d+$/.test(c)?`Court ${c}`:c):''
 export function MatchSheetHead({match,lastRound,sport,tournament,stageLabel}:{match:SheetMatch;lastRound:number;sport:string;tournament?:string|null;stageLabel?:string|null}){
  const round=roundName(match.round,lastRound);
  const pos=match.position?`${match.position}`:'';
- const when_=clock(match.scheduled_at),court_=courtLine(match.court),fmt_=(match.sets&&match.sets.length)?`${match.sets.length} games`:bestOfLine(sport);
+ const when_=clock(match.scheduled_at),court_=courtLine(match.court),fmt_=(match.sets&&match.sets.length)?`${match.sets.length} games`:(match.status==='completed'?'':bestOfLine(sport));
  /* a lone format reads like something failed to load, so the line says plainly
     when the record carries no date or court */
  const meta=[when_||(!court_?'Date and court not set':''),court_,fmt_].filter(Boolean).join(' · ');
