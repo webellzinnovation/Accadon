@@ -20,6 +20,15 @@ import {SEASON_AGE_CATEGORIES,SEASON_LEVEL_CATEGORIES,SEASON_CATEGORY_PRESETS,DE
 import './wizard.css';
 
 type EventType='singles'|'doubles'|'team';
+const SEASON_POSITION_LABEL:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalists',quarter_finalist:'Quarter-finalists',participation:'Participation'};
+/* A season keeps its points keyed by finishing position; older rows keep an
+   array. Both shapes arrive here as one list, so the form never renders from a
+   shape it did not expect. */
+function normPoints(raw:unknown):{position:number;points:number;label:string}[]{
+ if(Array.isArray(raw))return raw.map((p,i)=>({position:Number((p as {position?:number}).position??i+1),points:Number((p as {points?:number}).points??0),label:String((p as {label?:string}).label||'')}));
+ if(raw&&typeof raw==='object')return Object.entries(raw as Record<string,number>).map(([k,v],i)=>({position:i+1,points:Number(v),label:SEASON_POSITION_LABEL[k]||k.replaceAll('_',' ')}));
+ return [];
+}
 type WizPrize={f:string;k:string;amt:string;cup:string|null;cupErr:string};
 type WizCat={n:string;et:EventType;t:string;g:string;fee:string;cap:string;fmt:string;qual:string;prizes:WizPrize[];custom:boolean;open:boolean};
 
@@ -196,10 +205,10 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
     own points table with it, so nothing is retyped and the ranking stays one. */
  const [seasonMode,setSeasonMode]=useState<'new'|'existing'>('new');
  const [seasonPick,setSeasonPick]=useState('');
- const [seasonDetail,setSeasonDetail]=useState<{name:string;points:{position:number;points:number;label?:string}[];categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]}|null>(null);
+ const [seasonDetail,setSeasonDetail]=useState<{name:string;points:{position:number;points:number;label:string}[];categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]}|null>(null);
  useEffect(()=>{
   if(!seasonPick){setSeasonDetail(null);return}
-  void (async()=>{try{const r=await api('/series/'+seasonPick) as {season:{name:string;points:{position:number;points:number;label?:string}[]};categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]};setSeasonDetail({name:r.season.name,points:r.season.points||[],categories:r.categories||[]})}catch{setSeasonDetail(null)}})();
+  void (async()=>{try{const r=await api('/series/'+seasonPick) as {season:{name:string;points:unknown};categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]};setSeasonDetail({name:r.season.name,points:normPoints(r.season.points),categories:r.categories||[]})}catch{setSeasonDetail(null)}})();
  },[seasonPick]);
  const [seasonName,setSeasonName]=useState('');
  const [seasonStart,setSeasonStart]=useState('');
