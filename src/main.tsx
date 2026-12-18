@@ -30,7 +30,6 @@ import './roam-kit.css';
 import './kit-chrome.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
-import {ScrambleHead} from './kit/Scramble';
 import {enabledSportNames} from './config/sports';
 import {initTheme} from './theme';
 initTheme();
@@ -137,4 +136,4 @@ function App() {
   if (route.startsWith('/sites/') || route === '/overview-concept' || route === '/design-system') return content;
   return <><a href="#main" className="skip-link">Skip to content</a>{!shellRoute&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div key={route} className="route-in">{content}</div>}{!shellRoute&&<Footer/>}</>;
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><ScrambleHead/></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

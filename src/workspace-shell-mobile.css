@@ -136,3 +136,11 @@ main.live-login .live-form-card .brand-card-heading + .ui-chip{align-self:flex-s
 .tour-venue{min-width:0;max-width:100%;box-sizing:border-box}
 .tour-venue-head span,.tour-venue-note{overflow-wrap:anywhere}
 .tour-venue iframe{display:block;max-width:100%}
+
+/* The phone dock sits above everything, and it steps out of the way while a
+   dialog is open so it can never cover a form button. */
+.rm-dock{z-index:90}
+body:has(dialog[open]) .rm-dock{display:none!important}
+/* A metrics tile shows a dash, not a zero, until its number has arrived. */
+.live-metrics article.is-loading strong{color:transparent;position:relative}
+.live-metrics article.is-loading strong::after{content:'—';position:absolute;inset:0;color:var(--rm-ink-soft)}
