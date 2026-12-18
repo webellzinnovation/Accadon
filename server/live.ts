@@ -438,7 +438,10 @@ const DEMO_PANEL=process.env.ACCADON_DEMO_PANEL!=='0';
   if(!result.rows[0])throw new HttpError(401,'Session expired. Sign in again.');
   const actor=result.rows[0] as Actor;
   /* A custom academy role reaches only the categories it was given. */
-  if(actor.academy_role_id){
+  /* A custom role limits staff. The academy admin who owns the roles is never
+     limited by one - otherwise a role with no user-management feature could
+     lock its own administrator out of the screen that assigns roles. */
+  if(actor.academy_role_id&&actor.role!=='academy_admin'&&actor.role!=='superadmin'){
    const feature=featureForPath(req.path);
    const allowed=(actor.academy_role_features||[]) as string[];
    if(feature&&!allowed.includes(feature))throw new HttpError(403,`Your role (${actor.academy_role_name||'custom'}) does not include ${feature}. Ask your academy administrator to add it.`);
