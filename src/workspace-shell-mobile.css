@@ -18,3 +18,16 @@
  .live-sidebar.menu-open nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .live-sidebar.menu-open .live-sidebar-foot{display:grid}
 }
+
+
+/* ---------- the two sign-in doors ----------
+   They are part of the site, not a bare form: the header sits above them, and
+   the sign-in column is the same panel the tournament page uses - card surface,
+   16px radius, one ink hairline - with the heading at the kit's own scale. */
+.live-login{padding-top:0}
+.live-login section:last-of-type{background:var(--rm-card,var(--app-surface));border:1px solid var(--rm-ink,var(--app-ink));
+ border-radius:16px;padding:clamp(18px,2.4vw,28px);box-shadow:none}
+.live-login section:last-of-type h2{font-family:var(--ur-cond-label);font-stretch:88%;letter-spacing:.10em;text-transform:uppercase}
+.live-login .door-here{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--app-muted);white-space:nowrap}
+@media(max-width:760px){.live-login section:last-of-type{border-radius:16px}}
