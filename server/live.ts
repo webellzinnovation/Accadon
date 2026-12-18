@@ -71,10 +71,14 @@ function ensureEventTimeColumns(pool:pg.Pool){
   /* The constraint lists are widened here as well as in the migrations, because
      a deploy that skips the migration step would otherwise refuse a waitlisted
      entry or a manual walk-in. Idempotent: drop-if-exists then add. */
-  await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_status_check');
-  await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_status_check CHECK (status IN ('submitted','accepted','rejected','withdrawn','waitlisted'))");
-  await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_entry_source_check');
-  await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_entry_source_check CHECK (entry_source IN ('self','academy','manual'))");
+  /* Best effort only: migrations own the schema, and a failure here must never
+     stop the process from starting. */
+  try {
+    await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_status_check');
+    await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_status_check CHECK (status IN ('submitted','accepted','rejected','withdrawn','waitlisted'))");
+    await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_entry_source_check');
+    await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_entry_source_check CHECK (entry_source IN ('self','academy','manual'))");
+  } catch (e) { console.error('[boot] constraint refresh skipped:', (e as Error).message); }
   const revoked=await pool.query('DELETE FROM app_sessions WHERE user_id IN (SELECT id FROM app_users WHERE active=false)');
   if(revoked.rowCount)console.log('[boot] revoked sessions for deactivated accounts:',revoked.rowCount);
   await pool.query('ALTER TABLE tournaments DROP CONSTRAINT IF EXISTS tournaments_status_check');
@@ -477,6 +481,13 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   }
   res.locals.actor=actor;res.locals.tokenHash=digest(cookie);next();
  }catch(e){next(e)}});
+ /* What is actually running, readable without a session: the deployed commit and
+    the migration state at boot. This is how a deploy is proved to have landed. */
+ router.get('/version',async(_req,res)=>{try{
+  const m=(globalThis as unknown as {__migrate?:{latest:string|null;applied:number;error:string|null;at:string}}).__migrate||null;
+  res.setHeader('cache-control','no-store');
+  res.json({commit:(process.env.RENDER_GIT_COMMIT||'').slice(0,7)||null,booted_at:m?m.at:null,migrations:m?{latest:m.latest,applied:m.applied,error:m.error}:null});
+ }catch(e){res.status(500).json({error:(e as Error).message})}});
  router.get('/sports',async(_req,res,next)=>{try{res.json({sports:(await pool!.query('SELECT id,name,version,scoring_enabled,definition FROM sport_definitions WHERE enabled=true ORDER BY name')).rows})}catch(e){next(e)}});
  router.use('/parent',parentRouter(pool!));
  router.use('/',notificationsRouter(pool!));
