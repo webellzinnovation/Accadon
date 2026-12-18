@@ -993,6 +993,13 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .td-final-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;min-width:0}
 .td-panel .td-crest,.td-crest{position:static;display:block;flex:0 0 auto;width:32px;height:32px;transform:none;pointer-events:none}
 .td-panel .td-crest img,.td-crest img{display:block;width:100%;height:100%;object-fit:contain}
+/* the trophy is the final's mark, not the champion's: it stands on the card from
+   the moment the final is drawn, held back while the final is live, and in its
+   full treatment once the final satisfies the format */
+.td-crest.is-dormant{opacity:.42}
+.td-crest.is-dormant img{filter:grayscale(1) contrast(.85)}
+.td-crest.is-won img{filter:none}
+.td-panel .td-crest .td-glit i,.td-crest .td-glit i{left:var(--x,50%)}
 /* a quiet fall of paper flecks over the badge, kept inside the badge's own box */
 .td-panel .td-crest .td-glit{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .td-panel .td-crest .td-glit i{position:absolute;top:-8px;display:block;width:var(--s);aspect-ratio:1;height:auto;background:var(--c);border-radius:1px;opacity:0;animation:td-fleck var(--d) linear var(--dl) infinite;will-change:transform,opacity}

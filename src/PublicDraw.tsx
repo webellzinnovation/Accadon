@@ -68,14 +68,14 @@ function Card({m,into,isFinal,next,onOpen,crest,note,bestOf}:{m:DrawMatch;into:s
     with nothing behind it is a plain block, never href="#", which would scroll
     the page to the top and read as a reload. */
  if(!onOpen)return <div className={`ds-match ${state}${isFinal?' is-final':''}`}>
-  {isFinal&&<div className="td-final-row">{crest&&crowned&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
+  {isFinal&&<div className="td-final-row">{crest&&<span className={`td-crest${crowned?' is-won':' is-dormant'}`} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/>{crowned?<span className="td-glit">{[0,1,2,3,4,5,6,7].map(i=><i key={i} style={{'--s':`${2+(i%3)}px`,'--c':['#b64c24','#d9d64a','#302044'][i%3],'--d':`${2.4+(i%4)*0.5}s`,'--dl':`${(i*0.32).toFixed(2)}s`,'--x':`${8+i*11}%`} as React.CSSProperties}/>)}</span>:null}</span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
   <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??chip(m,bestOf)}</p>
   {into?<p className="ds-into">{into} <span className="ds-mcentre">match centre</span></p>:null}
  </div>;
  return <a className={`ds-match ds-match--link ${state}${isFinal?' is-final':''}`} href="#" onClick={e=>{e.preventDefault();onOpen(m)}}>
-  {isFinal&&<div className="td-final-row">{crest&&crowned&&<span className="td-crest" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/></span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
+  {isFinal&&<div className="td-final-row">{crest&&<span className={`td-crest${crowned?' is-won':' is-dormant'}`} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}trophy-winner.png`} alt=""/>{crowned?<span className="td-glit">{[0,1,2,3,4,5,6,7].map(i=><i key={i} style={{'--s':`${2+(i%3)}px`,'--c':['#b64c24','#d9d64a','#302044'][i%3],'--d':`${2.4+(i%4)*0.5}s`,'--dl':`${(i*0.32).toFixed(2)}s`,'--x':`${8+i*11}%`} as React.CSSProperties}/>)}</span>:null}</span>}<p className="td-final-head">Final{crowned?` · Champion ${m.winner_name}`:''}</p></div>}
   <Row m={m} side="a"/>
   <Row m={m} side="b"/>
   <p className="ds-match-note">{when(m)?<span className="ds-nl">{when(m)}</span>:null}{note??(next&&formatState(m,bestOf)!=='full-time'?<span className="td-live"><i/>Next</span>:chip(m,bestOf))}</p>

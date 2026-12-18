@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:390,height:900}});
+await p.goto('https://accadon.onrender.com/t/37733773-963d-4f52-99dc-29bcb0cea005',{waitUntil:'networkidle',timeout:90000});
+await p.waitForTimeout(2200);
+const top=await p.evaluate(()=>({chips:[...new Set([...document.querySelectorAll('span,div')].map(n=>(n.textContent||'').trim()).filter(t=>/^(Completed|In progress|Live)$/.test(t)))],line:[...document.querySelectorAll('p')].map(n=>(n.textContent||'').trim()).find(t=>/done|live/i.test(t)&&t.length<60)||null,scrollW:document.documentElement.scrollWidth,innerW:innerWidth}));
+console.log('TOP390',JSON.stringify(top));
+await p.screenshot({path:'/downloads/v9-390-top.png'});
+const facts=await p.evaluate(()=>[...document.querySelectorAll('.pub-t-facts li')].map(li=>(li.textContent||'').trim()));
+console.log('FACTS390',JSON.stringify(facts));
+await p.evaluate(()=>{const h=[...document.querySelectorAll('h3')].find(n=>/Format and timing/i.test(n.textContent||''));if(h)window.scrollTo(0,h.getBoundingClientRect().top+window.scrollY-80)});
+await p.waitForTimeout(500);
+await p.screenshot({path:'/downloads/v9-390-details.png'});
+await p.evaluate(()=>{const c=document.querySelector('.ds-match.is-final');if(c){c.click()}});
+await p.waitForTimeout(1200);
+console.log('SHEET390',JSON.stringify(await p.evaluate(()=>({eyebrow:document.querySelector('.msheet-eyebrow')?.textContent||null,meta:document.querySelector('.msheet-metaline')?.textContent||null,status:document.querySelector('.msheet-status')?.textContent||null}))));
+await p.screenshot({path:'/downloads/v9-390-sheet.png'});
+await b.close();
