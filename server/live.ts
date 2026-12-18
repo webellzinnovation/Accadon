@@ -138,6 +138,15 @@ class HttpError extends Error{constructor(public status:number,message:string){s
 import {uniqueMessage} from './unique-message.js';
 const requireRole=(actor:Actor,allowed:Actor['role'][])=>{if(!allowed.includes(actor.role))throw new HttpError(403,'This role cannot perform that action.')};
 export function liveRouter(pool?:pg.Pool){
+/* Sign-in history. Never blocks the sign-in itself: a failure to record is
+   logged loudly rather than turning a working login into an error. */
+async function recordAuth(action:'signin'|'demo_signin'|'signout'|'signin_failed',o:{email?:string|null;userId?:string|null;req?:{ip?:string;get?:(h:string)=>string|undefined};detail?:Record<string,unknown>}){
+ try{
+  const ip=(o.req?.ip||'').slice(0,64)||null;
+  const ua=(o.req?.get?.('user-agent')||'').slice(0,300)||null;
+  await pool!.query('INSERT INTO auth_events(action,email,user_id,ip,user_agent,detail) VALUES($1,$2,$3,$4,$5,$6)',[action,o.email?String(o.email).toLowerCase().slice(0,254):null,o.userId??null,ip,ua,JSON.stringify(o.detail||{})]);
+ }catch(e){console.error('[auth] could not record',action,(e as Error).message)}
+}
  const router=express.Router();
  router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next()});
  router.use((req,_res,next)=>{if(!['GET','HEAD','OPTIONS'].includes(req.method)){const origin=req.get('origin');const expected=process.env.PUBLIC_ORIGIN||(process.env.NODE_ENV!=='production'?'http://127.0.0.1:5173':undefined);if(!origin||!expected||origin!==expected){next(new HttpError(403,'Use the configured Accadon website.'));return}if(!req.is('application/json')){next(new HttpError(415,'JSON required.'));return}}next()});
@@ -146,7 +155,13 @@ export function liveRouter(pool?:pg.Pool){
   const input=z.object({email:z.email().max(254),password:z.string().min(1).max(128),portal:z.enum(['workspace','partner','superadmin']).optional()}).parse(req.body);
   const found=await pool!.query('SELECT * FROM app_users WHERE email=$1 AND active=true',[input.email.toLowerCase()]);const user=found.rows[0];
   // Equal-cost derivation even for unknown accounts.
-  const valid=await verifyPassword(input.password,user?.password_hash||'scrypt:00000000000000000000000000000000:'+ '00'.repeat(64));if(!user||!valid)throw new HttpError(401,'Email or password is incorrect.');
+  const valid=await verifyPassword(input.password,user?.password_hash||'scrypt:00000000000000000000000000000000:'+ '00'.repeat(64));
+  if(!user||!valid){
+   /* The record is written whatever the reason, and the caller is told the same
+      thing either way: the history must not be inferable from the answer. */
+   await recordAuth('signin_failed',{email:input.email,req:req,userId:user?user.id:null,detail:{reason:user?'bad_password':'no_such_or_inactive_account',portal:input.portal||'workspace'}});
+   throw new HttpError(401,'Email or password is incorrect.');
+  }
   // Each sign-in portal honours only its own roles; everything else gets the same generic error.
   const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
   /* The password has already been proved correct at this point, so a role that
@@ -165,6 +180,7 @@ export function liveRouter(pool?:pg.Pool){
   await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
+  await recordAuth('signin',{email:user.email,userId:user.id,req:req,detail:{role:user.role,portal:input.portal||'workspace'}});
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
  }catch(e){next(e)}});
 
@@ -287,6 +303,14 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   /* The demo list, and nothing else: no password is sent from here for any row.
    A visitor signs in by tapping a row, which calls /test/signin-role with the
    address; the address and role are all that call needs. */
+ /* Counts only - no addresses - so a deploy can be checked from outside without
+    a superadmin session. Fifteen minutes, the same window as the rate limit. */
+ router.get('/test/auth-counts',demoLimit,async(_req,res,next)=>{try{
+  const rows=(await pool!.query("SELECT action,count(*)::int AS n FROM auth_events WHERE created_at>now()-interval '15 minutes' GROUP BY action")).rows;
+  const out:Record<string,number>={signin:0,demo_signin:0,signin_failed:0,signout:0};
+  for(const r of rows)out[r.action]=r.n;
+  res.json(out);
+ }catch(e){next(e)}});
  router.get('/test/roles',demoLimit,async(_req,res,next)=>{try{
     const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(email);
      return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,email:email.toLowerCase()}}));
@@ -300,6 +324,7 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
    if(!user)throw new HttpError(404,'No demo account is seeded for that role.');
    const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
    await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
+   await recordAuth('demo_signin',{email:user.email,userId:user.id,req:req,detail:{role:spec[0]}});
    res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`);
    res.json({signedIn:true,role:user.role,display_name:user.display_name});
   }catch(e){next(e)}});
@@ -631,6 +656,14 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
  /* Housekeeping for the platform owner: notifications that point at a record
     which no longer exists are cleared by the string they mention. Superadmin
     only, and it reports how many rows it removed. */
+ /* The sign-in history, newest first, for the platform owner. No screen yet: the
+    rows exist so a question asked after an incident has an answer. */
+ router.get('/console/auth-events',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['superadmin']);
+  const limit=Math.min(500,Math.max(1,Number(req.query.limit)||200));
+  const rows=(await pool!.query('SELECT action,email,user_id,ip,user_agent,detail,created_at FROM auth_events ORDER BY created_at DESC LIMIT $1',[limit])).rows;
+  res.json({events:rows});
+ }catch(e){next(e)}});
  router.delete('/console/notifications',async(req,res,next)=>{try{
   const a=res.locals.actor as Actor;requireRole(a,['superadmin']);
   const i=z.object({contains:z.string().trim().min(3).max(120)}).parse(req.body);
