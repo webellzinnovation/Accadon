@@ -303,14 +303,6 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   /* The demo list, and nothing else: no password is sent from here for any row.
    A visitor signs in by tapping a row, which calls /test/signin-role with the
    address; the address and role are all that call needs. */
- /* Counts only - no addresses - so a deploy can be checked from outside without
-    a superadmin session. Fifteen minutes, the same window as the rate limit. */
- router.get('/test/auth-counts',demoLimit,async(_req,res,next)=>{try{
-  const rows=(await pool!.query("SELECT action,count(*)::int AS n FROM auth_events WHERE created_at>now()-interval '15 minutes' GROUP BY action")).rows;
-  const out:Record<string,number>={signin:0,demo_signin:0,signin_failed:0,signout:0};
-  for(const r of rows)out[r.action]=r.n;
-  res.json(out);
- }catch(e){next(e)}});
  router.get('/test/roles',demoLimit,async(_req,res,next)=>{try{
     const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(email);
      return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,email:email.toLowerCase()}}));
