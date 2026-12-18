@@ -40,7 +40,7 @@ export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner'
      return;
     }
    }
-   await api('/test/signin-role','POST',{role:r.role});
+   await api('/test/signin-role','POST',{email:r.email,role:r.role});
    await onDone();
   }catch(e){onError((e as Error).message)}finally{setBusy('')}
  };

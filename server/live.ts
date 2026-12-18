@@ -149,10 +149,13 @@ const TEST_SIGNIN=true;
    ['coach','Coach','qa-coaching@example.test'],
    ['parent','Parent','demo.parent@accadon.in']
   ] as const;
-  const demoAccount=async(key:string)=>{
-   const spec=DEMO_ROLES.find(([k])=>k===key);
-   if(!spec)return null;
-   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[spec[2].toLowerCase()])).rows[0];
+  /* Looked up by address, not by role: two rows can share a role, and a role
+     lookup would hand both of them the same account. Only an address that is
+     one of the listed demo addresses is ever looked up. */
+  const demoAccount=async(email:string)=>{
+   const addr=email.toLowerCase();
+   if(!DEMO_ROLES.some(([, ,mail])=>mail.toLowerCase()===addr))return null;
+   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[addr])).rows[0];
    return row||null;
   };
   /* The demo panel shows the credential it signs in with, so the password has
@@ -201,15 +204,17 @@ const TEST_SIGNIN=true;
    const passes=demoPasswords();
    const stored:Record<string,string>={};
    for(const row of (await pool!.query('SELECT email,password FROM demo_credentials')).rows)stored[String(row.email).toLowerCase()]=String(row.password);
-   const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(role);
+   const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(email);
     const addr=email.toLowerCase();
     return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
      email:addr,password:passes[addr]||stored[addr]||null}}));
    res.json({roles});
   }catch(e){next(e)}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
-   const i=z.object({role:z.string().trim().min(2).max(40)}).parse(req.body);
-   const user=await demoAccount(i.role);
+   const i=z.object({role:z.string().trim().min(2).max(40).optional(),email:z.email().max(254).optional()}).parse(req.body);
+   const spec=i.email?DEMO_ROLES.find(([, ,mail])=>mail.toLowerCase()===i.email!.toLowerCase()):DEMO_ROLES.find(([k])=>k===i.role);
+   if(!spec)throw new HttpError(404,'No demo account is seeded for that role.');
+   const user=await demoAccount(spec[2]);
    if(!user)throw new HttpError(404,'No demo account is seeded for that role.');
    const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
    await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);
