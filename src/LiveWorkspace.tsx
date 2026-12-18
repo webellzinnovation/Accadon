@@ -81,7 +81,7 @@ function DoorHeader({portal}:{portal?:string}){
  const [menu,setMenu]=useState(false);
  const base=import.meta.env.BASE_URL;
  const url=(path:string)=>base+(base!=='/'?'#/':'')+path.replace(/^\//,'');
- return <header className="header" data-kit-header><a className="wordmark" href={url('/')} aria-label="Accadon home"><Brand/></a>
+ return <header className="header door-header" data-kit-header><a className="wordmark" href={url('/')} aria-label="Accadon home"><Brand/></a>
   <button className="menu-toggle" aria-expanded={open} aria-controls="door-nav" onClick={()=>setOpen(!open)}>{open?'Close':'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button>
   <nav id="door-nav" className={open?'open':''} aria-label="Main">
    <a href={url('/tournaments')} onClick={()=>setOpen(false)}>Tournaments</a>
