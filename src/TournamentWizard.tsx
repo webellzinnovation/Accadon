@@ -19,7 +19,7 @@ import './wizard.css';
 
 type EventType='singles'|'doubles'|'team';
 type WizPrize={f:string;k:string;amt:string;cup:string|null;cupErr:string};
-type WizCat={n:string;et:EventType;t:string;g:string;fee:string;cap:string;fmt:string;prizes:WizPrize[];custom:boolean;open:boolean};
+type WizCat={n:string;et:EventType;t:string;g:string;fee:string;cap:string;fmt:string;qual:string;prizes:WizPrize[];custom:boolean;open:boolean};
 
 const ETYPES:Record<EventType,{label:string;hint:string}>={
  singles:{label:'Singles',hint:'Players enter on their own.'},
@@ -28,7 +28,10 @@ const ETYPES:Record<EventType,{label:string;hint:string}>={
 };
 const CAT_TYPES=['Open','Under 11','Under 13','Under 15','Under 17','Under 19','Veterans'];
 const CAT_GENDERS=['Any','Boys / Men','Girls / Women','Mixed'];
-const CAT_FORMATS=['Same as event','Round robin','Knockout','Groups + knockout','Swiss'];
+const CAT_FORMATS=['Round robin','Elimination','Groups + knockout','Swiss'];
+/* The structure is a property of the category, not of the event, so a new
+   category starts on the default path: round robin. */
+const DEFAULT_CAT_FORMAT='Round robin';
 const FMT_ID:Record<string,string|null>={'Same as event':null,'Round robin':'round_robin','Knockout':'single_elimination','Groups + knockout':'groups_elimination','Swiss':'swiss'};
 const PRIZE_FOR=['Winner','Runner-up','Semi-finalists','Quarter-finalists'];
 const POS_ID:Record<string,string>={'Winner':'winner','Runner-up':'runner_up','Semi-finalists':'semi_finalist','Quarter-finalists':'quarter_finalist'};
@@ -141,15 +144,18 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  /* basics */
  const [name,setName]=useState('');
  const [academyId,setAcademyId]=useState(user.academy_id||'');
- const [format,setFormat]=useState('round_robin');
  const [status,setStatus]=useState('draft');
  const [startDate,setStartDate]=useState('');
+ const [startTime,setStartTime]=useState('');
  const [endDate,setEndDate]=useState('');
+ const [endTime,setEndTime]=useState('');
  const [venue,setVenue]=useState('');
  const [desc,setDesc]=useState('');
  /* registration */
  const [regOpen,setRegOpen]=useState('');
+ const [regOpenTime,setRegOpenTime]=useState('');
  const [regClose,setRegClose]=useState('');
+ const [regCloseTime,setRegCloseTime]=useState('');
  const [fee,setFee]=useState('0');
  const [scope,setScope]=useState('open');
  /* single tournament or season */
@@ -230,7 +236,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  };
  const addCategory=(n:string,et:EventType,t:string,g:string,custom?:boolean)=>{
   if(cats.some(c=>c.n===n))return;
-  setCats(cs=>[...cs.map(x=>({...x,open:false})),{n,et,t,g,fee:'',cap:'',fmt:'Same as event',prizes:[],custom:!!custom,open:true}]);
+  setCats(cs=>[...cs.map(x=>({...x,open:false})),{n,et,t,g,fee:'',cap:'',fmt:DEFAULT_CAT_FORMAT,qual:'',prizes:[],custom:!!custom,open:true}]);
  };
  const updCat=(i:number,patch:Partial<WizCat>)=>setCats(cs=>cs.map((c,j)=>j===i?{...c,...patch}:c));
 
@@ -275,6 +281,14 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   cats.forEach(c=>c.prizes.forEach(p=>bad(c.n,p)));
   return errs;
  };
+ /* The record keeps one event-level structure for compatibility with the draw
+    engine and the public page: it is the structure the categories share, and
+    the first category's when they differ. The per-category structure is what
+    the draw actually uses. */
+ const eventFormat=(()=>{
+  const ids=cats.map(c=>FMT_ID[c.fmt]).filter(Boolean) as string[];
+  return ids.length?ids[0]:'round_robin';
+ })();
  const submit=()=>{
   const errs=validateReview();
   setReviewErrs(errs);
@@ -293,13 +307,16 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
    max_age:c.t.startsWith('Under ')?Number(c.t.slice(6))-1:null,
    fee_paise:Math.max(0,Math.round(Number(c.fee||0)*100)),
    max_entries:c.cap?Number(c.cap):null,
-   format:FMT_ID[c.fmt],
+   format:FMT_ID[c.fmt]??null,
+   qualifiers:c.fmt==='Groups + knockout'&&c.qual?Number(c.qual):null,
    prizes:c.prizes.map(prizePayload),
   }));
   void onSubmit({
-   name:name.trim(),sport,format,status,
+   name:name.trim(),sport,format:eventFormat,status,
    venue:venue.trim(),starts_on:startDate||null,ends_on:endDate||null,
+   starts_at_time:startTime||null,ends_at_time:endTime||null,
    registration_opens:regOpen||null,registration_closes:regClose||null,
+   registration_opens_time:regOpenTime||null,registration_closes_time:regCloseTime||null,
    series_id:seriesSel||null,academy_id:user.role==='organizer'?null:(academyId||null),
    entry_fee_paise:Math.max(0,Math.round(Number(fee||0)*100)),
    entry_scope:user.role==='organizer'?'open':scope,
@@ -313,11 +330,11 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   ['Sport',sportName],
   ['Event types',etypes.map(e=>ETYPES[e].label).join(' + ')],
   ['Name',name||'-'],['Academy',academies.find(a=>a.id===academyId)?.name||(user.role==='organizer'?'Own events':'-')],
-  ['Format',formats[format]||format],['Status',status],
-  ['Dates',(startDate||'not set')+' to '+(endDate||'not set')],['Venue',venue||'-'],['Description',desc||'-'],
-  ['Registration',(regOpen||'open')+' to '+(regClose||'close at publish')],
+  ['Status',status],['Event structure',formats[eventFormat]||eventFormat],
+  ['Dates',(startDate||'not set')+(startTime?' '+startTime:'')+' to '+(endDate||'not set')+(endTime?' '+endTime:'')],['Venue',venue||'-'],['Description',desc||'-'],
+  ['Registration',(regOpen||'open')+(regOpenTime?' '+regOpenTime:'')+' to '+(regClose||'close at publish')+(regCloseTime?' '+regCloseTime:'')],
   ['Entry fee',fee==='0'||!fee?'Free':'₹'+fee],['Who can enter',scope==='open'?'Open tournament':'Club only'],
-  ['Categories',cats.length?cats.map(c=>c.n+' ('+ETYPES[c.et].label+')').join(', '):'None - one open event'],
+  ['Categories',cats.length?cats.map(c=>c.n+' ('+ETYPES[c.et].label+', '+c.fmt+(c.fmt==='Groups + knockout'&&c.qual?' top '+c.qual:'')+')').join(', '):'None - one open event'],
   ['Event prizes',prizes.length?prizes.map(p=>p.f+': '+p.k+(p.amt?' ₹'+p.amt:'')).join(', '):'None'],
   ['Tables',String(courts)],
   ['Format of entry',mode==='season'?'Season - ranking series with several tournaments':'Single tournament'],
@@ -392,24 +409,22 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
             {academies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
            </select></div>
           :<div className="frow"><label className="fl">Academy</label><input className="fld" value="Own events (no academy)" disabled/></div>}
-         <div className="frow"><label className="fl">Sport</label><input className="fld" value={sportName} disabled/></div>
+         <div className="frow"><span className="fl">Sport</span><p className="fixedval">{sportName}<small>Set by your account. Change it on the previous step.</small></p></div>
         </div>
+        <div className="frow"><label className="fl" htmlFor="wzStatus">Status</label><select className="sel" id="wzStatus" value={status} onChange={e=>setStatus(e.target.value)}>{['draft','published','completed','cancelled'].map(o=><option key={o}>{o}</option>)}</select></div>
         <div className="frow2">
-         <div className="frow"><label className="fl" htmlFor="wzFormat">Format</label><select className="sel" id="wzFormat" value={format} onChange={e=>setFormat(e.target.value)}>{Object.entries(formats).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div>
-         <div className="frow"><label className="fl" htmlFor="wzStatus">Status</label><select className="sel" id="wzStatus" value={status} onChange={e=>setStatus(e.target.value)}>{['draft','published','completed','cancelled'].map(o=><option key={o}>{o}</option>)}</select></div>
+         <div className="frow"><label className="fl" htmlFor="wzStart">Start date and time</label><div className="datetime"><AppDateInput className="fld" id="wzStart" value={startDate} onChange={e=>setStartDate(e.target.value)}/><input className="fld" type="time" aria-label="Start time" value={startTime} onChange={e=>setStartTime(e.target.value)}/></div></div>
+         <div className="frow"><label className="fl" htmlFor="wzEnd">End date and time</label><div className="datetime"><AppDateInput className="fld" id="wzEnd" value={endDate} onChange={e=>setEndDate(e.target.value)}/><input className="fld" type="time" aria-label="End time" value={endTime} onChange={e=>setEndTime(e.target.value)}/></div></div>
         </div>
-        <div className="frow2">
-         <div className="frow"><label className="fl" htmlFor="wzStart">Start date</label><AppDateInput className="fld" id="wzStart" value={startDate} onChange={e=>setStartDate(e.target.value)}/></div>
-         <div className="frow"><label className="fl" htmlFor="wzEnd">End date</label><AppDateInput className="fld" id="wzEnd" value={endDate} onChange={e=>setEndDate(e.target.value)}/></div>
-        </div>
+        <p className="stephint" style={{margin:'0 0 4px'}}>The structure of the event is set per category, on the Categories step.</p>
         <div className="frow"><label className="fl" htmlFor="wzVenue">Venue</label><input className="fld" id="wzVenue" placeholder="City Hall" value={venue} onChange={e=>setVenue(e.target.value)} maxLength={200}/></div>
         <div className="frow"><label className="fl" htmlFor="wzDesc">Description</label><textarea className="fld" id="wzDesc" placeholder="What players should know..." value={desc} onChange={e=>setDesc(e.target.value)} maxLength={2000}/></div>
        </section>}
 
        {step===3&&<section className={'step'+animClass} data-name="Registration">
         <div className="frow2">
-         <div className="frow"><label className="fl" htmlFor="wzRegOpen">Registration opens</label><AppDateInput className="fld" id="wzRegOpen" value={regOpen} onChange={e=>setRegOpen(e.target.value)}/></div>
-         <div className="frow"><label className="fl" htmlFor="wzRegClose">Registration closes</label><AppDateInput className="fld" id="wzRegClose" value={regClose} onChange={e=>setRegClose(e.target.value)}/></div>
+         <div className="frow"><label className="fl" htmlFor="wzRegOpen">Registration opens</label><div className="datetime"><AppDateInput className="fld" id="wzRegOpen" value={regOpen} onChange={e=>setRegOpen(e.target.value)}/><input className="fld" type="time" aria-label="Registration opens time" value={regOpenTime} onChange={e=>setRegOpenTime(e.target.value)}/></div></div>
+         <div className="frow"><label className="fl" htmlFor="wzRegClose">Registration closes</label><div className="datetime"><AppDateInput className="fld" id="wzRegClose" value={regClose} onChange={e=>setRegClose(e.target.value)}/><input className="fld" type="time" aria-label="Registration closes time" value={regCloseTime} onChange={e=>setRegCloseTime(e.target.value)}/></div></div>
         </div>
         <div className="frow2">
          <div className="frow"><label className="fl" htmlFor="wzFee">Entry fee (₹, 0 = free)</label><input className="fld" id="wzFee" type="number" min="0" value={fee} onChange={e=>setFee(e.target.value)}/></div>
@@ -430,6 +445,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
          <p className="stephint" style={{marginTop:10}}>{seasonCatPick.length?seasonCatPick.length+' of '+seasonCats.length+' season categories run here.':'All '+seasonCats.length+' season categories run here.'}</p>
         </div>:<>
         <p className="stephint" style={{marginBottom:12}}>Add categories from the list, grouped by your event types. Each one raises a flag in the hall and carries its own type.</p>
+        {cats.length>0&&<ul className="catchips">{cats.map(c=><li key={c.n}><span>{c.n}</span><em>{c.fmt}{c.fmt==='Groups + knockout'&&c.qual?' · top '+c.qual:''}</em><button type="button" aria-label={'Remove '+c.n} onClick={()=>setCats(cs=>cs.filter(x=>x.n!==c.n))}>✕</button></li>)}</ul>}
         <button type="button" className="catpickbtn wzw-catpickbtn" aria-expanded={menuOpen} onClick={e=>{e.stopPropagation();setMenuOpen(o=>!o);if(menuOpen)setCustomOpen(false);}}>
          <span>Add category</span>
          <span className="right"><span className="n">{cats.length?cats.length+' added':''}</span>
@@ -442,7 +458,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
            <div className="mg">{ETYPES[et].label}</div>
            {CATPRE[et].map(p=>{
             const added=cats.some(c=>c.n===p[0]);
-            return <button type="button" key={p[0]} className={'mi'+(added?' added':'')} onClick={()=>!added&&addCategory(p[0],et,p[1],p[2])}>
+            return <button type="button" key={p[0]} className={'mi'+(added?' added':'')} onClick={()=>{if(added)return;addCategory(p[0],et,p[1],p[2]);setMenuOpen(false);setCustomOpen(false);}}>
              <span>{p[0]}</span>{added&&<span className="tag">Added</span>}
             </button>;
            })}
@@ -453,7 +469,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
           <input className="fld" placeholder="Category name..." aria-label="Custom category name" value={customName} autoFocus
            onChange={e=>setCustomName(e.target.value)}
            onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const v=customName.trim();if(v){addCategory(v,etypes[0],'Open','Any',true);setCustomName('');setCustomOpen(false);}}}}/>
-          <button className="btn sec sm" type="button" onClick={()=>{const v=customName.trim();if(v){addCategory(v,etypes[0],'Open','Any',true);setCustomName('');setCustomOpen(false);}}}>Add</button>
+          <button className="btn sec sm" type="button" onClick={()=>{const v=customName.trim();if(v){addCategory(v,etypes[0],'Open','Any',true);setCustomName('');setCustomOpen(false);setMenuOpen(false);}}}>Add</button>
          </div>}
         </div>}
         <div>
@@ -471,7 +487,10 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
             <div className="frow"><label className="fl">Gender</label><select className="sel" value={c.g} onChange={e=>updCat(i,{g:e.target.value})}>{CAT_GENDERS.map(o=><option key={o}>{o}</option>)}</select></div>
             <div className="frow"><label className="fl">Fee (₹, blank = event fee)</label><input className="fld" type="number" min="0" placeholder="0" value={c.fee} onChange={e=>updCat(i,{fee:e.target.value})}/></div>
             <div className="frow"><label className="fl">Entry cap</label><input className="fld" type="number" min="2" placeholder="No cap" value={c.cap} onChange={e=>updCat(i,{cap:e.target.value})}/></div>
-            <div className="frow" style={{gridColumn:'1/-1'}}><label className="fl">Format</label><select className="sel" value={c.fmt} onChange={e=>updCat(i,{fmt:e.target.value})}>{CAT_FORMATS.map(o=><option key={o}>{o}</option>)}</select></div>
+            <div className="frow" style={{gridColumn:'1/-1'}}><label className="fl">Structure for {c.n}</label>
+             <select className="sel" value={c.fmt} onChange={e=>updCat(i,{fmt:e.target.value,qual:e.target.value==='Groups + knockout'?c.qual:''})}>{CAT_FORMATS.map(o=><option key={o}>{o}</option>)}</select></div>
+            {c.fmt==='Groups + knockout'&&<div className="frow"><label className="fl">Qualifiers per group</label><input className="fld" type="number" min="2" max="64" placeholder="2" value={c.qual} onChange={e=>updCat(i,{qual:e.target.value})}/></div>}
+            {i===0&&cats.length>1&&<div className="frow" style={{gridColumn:'1/-1'}}><button type="button" className="btn sec sm" onClick={()=>setCats(cs=>cs.map((x,j)=>j===0?x:{...x,fmt:c.fmt,qual:c.fmt==='Groups + knockout'?c.qual:''}))}>Apply {c.fmt} to all {cats.length} categories</button></div>}
            </div>
            <p className="stephint" style={{margin:'10px 0 0'}}>Prizes for this category are set on the Prizes step.</p></div>
           </div>
