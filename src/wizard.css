@@ -281,5 +281,5 @@ body .app-calendar-actions{display:flex!important;gap:10px!important;justify-con
    wide enough for seven readable day cells. */
 body .app-calendar-heading{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
 body .app-calendar-heading h3{flex:1 1 auto!important;text-align:center!important}
-body .dlg{width:min(420px,calc(100vw - 28px))!important;max-width:min(420px,calc(100vw - 28px))!important}
+dialog.app-dialog{width:min(420px,calc(100vw - 28px))!important;max-width:min(420px,calc(100vw - 28px))!important;padding-left:18px!important;padding-right:18px!important}
 body .app-calendar-grid button{min-height:44px!important;font-size:15px!important}
