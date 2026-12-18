@@ -83,7 +83,19 @@ export function liveRouter(pool?:pg.Pool){
   const valid=await verifyPassword(input.password,user?.password_hash||'scrypt:00000000000000000000000000000000:'+ '00'.repeat(64));if(!user||!valid)throw new HttpError(401,'Email or password is incorrect.');
   // Each sign-in portal honours only its own roles; everything else gets the same generic error.
   const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
-  if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'Email or password is incorrect.');
+  /* The password has already been proved correct at this point, so a role that
+     belongs to the other door is told which door it is - not that its password
+     is wrong, which is what a valid organiser was being told on the player
+     door. Nothing about the account is revealed to a wrong password. */
+  const portal=input.portal||'workspace';
+  if(!portalRoles[portal].includes(user.role)){
+   const home=user.role==='superadmin'?'superadmin':portalRoles.partner.includes(user.role)?'partner':'workspace';
+   throw new HttpError(409,home==='partner'
+    ?'That account signs in on the partner door. This door is for players, parents and coaches.'
+    :home==='superadmin'
+    ?'That account signs in on the superadmin console.'
+    :'That account signs in on the workspace door. This door is for organisers and academy staff.');
+  }
   await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '12 hours')",[digest(token),user.id]);

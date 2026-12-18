@@ -98,3 +98,10 @@ main.live-login{padding:clamp(20px,3vw,48px) clamp(16px,3.2vw,72px)}
 }
 main.live-login .live-form-card{width:100%;max-width:520px}
 @media(max-width:900px){main.live-login .live-form-card{max-width:none}}
+
+/* inside the sign-in card the brand and its state chip share one row; the chip
+   was riding on top of the wordmark */
+main.live-login .live-form-card{display:flex;flex-direction:column;gap:10px}
+main.live-login .live-form-card .brand-card-heading{display:inline-flex!important;align-items:center;gap:8px!important;width:auto!important;max-width:100%}
+main.live-login .live-form-card .brand-card-heading>*{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important}
+main.live-login .live-form-card .ui-chip{position:static!important;flex:0 0 auto;align-self:center;margin:0 0 0 4px}

@@ -73,3 +73,6 @@
  html[data-design="kit"] .score-competitors>div{padding:11px 16px;gap:10px}
  html[data-design="kit"] .score-competitors b{flex:none;padding-left:6px}
 }
+
+/* the hint under each entry is ink at 70%, not the muted blue that vanished on cream */
+.header .login-menu-panel a small,.door-header .login-menu-panel a small{color:var(--app-ink)!important;opacity:.72}
