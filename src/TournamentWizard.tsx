@@ -216,7 +216,9 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const [seasonCats,setSeasonCats]=useState<string[]>([]);
  const [seasonCatPick,setSeasonCatPick]=useState<string[]>([]);
  const [seasonPoints,setSeasonPoints]=useState<Record<string,string>>(()=>Object.fromEntries(DEFAULT_SEASON_POINTS.map(p=>[p.position,String(p.points)])));
- const [isChampionship,setIsChampionship]=useState(true);
+ /* Not pre-ticked: the first tournament of a season is almost never the final,
+    so the organiser marks the championship deliberately. */
+ const [isChampionship,setIsChampionship]=useState(false);
  /* series */
  const [seriesSel,setSeriesSel]=useState('');
  const [newSeries,setNewSeries]=useState(false);
