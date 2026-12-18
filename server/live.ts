@@ -797,7 +797,7 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
    if(t.status==='archived'||t.status==='cancelled')throw new HttpError(409,'This event is closed.');
    let profile=(i.phone?(await c.query("SELECT id FROM player_profiles WHERE phone=$1 OR verified_mobile=$1 LIMIT 1",[i.phone])).rows[0]:null) as {id:string}|null;
    if(!profile){
-    profile=(await c.query('INSERT INTO player_profiles(id,account_id,display_name,phone,club_name,gender,date_of_birth) VALUES($1,NULL,$2,$3,$4,$5,$6) RETURNING id',[randomUUID(),i.display_name,i.phone||'',i.club_name||'',i.gender||null,i.date_of_birth||null])).rows[0] as {id:string};
+    profile=(await c.query('INSERT INTO player_profiles(id,account_id,display_name,phone,gender,date_of_birth) VALUES($1,NULL,$2,$3,$4,$5) RETURNING id',[randomUUID(),i.display_name,i.phone||'',i.gender||null,i.date_of_birth||null])).rows[0] as {id:string};
     await audit(c,a,'walkin_profile_created',profile.id,t.academy_id);
    }
    let categoryId:string|null=i.category_id||null,waitlisted=false;
@@ -811,7 +811,7 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
    }
    const dup=(await c.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND profile_id=$2 AND category_id IS NOT DISTINCT FROM $3',[tid,profile!.id,categoryId])).rowCount;
    if(dup)throw new HttpError(409,'That player is already entered in this category.');
-   const entry=(await c.query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,category_id,status,entry_source) VALUES($1,$2,$3,$4,$5,$6,'manual') RETURNING id,status",[randomUUID(),tid,a.id,profile!.id,categoryId,waitlisted?'waitlisted':(t.auto_accept?'accepted':'submitted')])).rows[0];
+   const entry=(await c.query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,category_id,status,entry_source,club_name) VALUES($1,$2,$3,$4,$5,$6,'manual',$7) RETURNING id,status",[randomUUID(),tid,a.id,profile!.id,categoryId,waitlisted?'waitlisted':(t.auto_accept?'accepted':'submitted'),i.club_name||null])).rows[0];
    await audit(c,a,'entry_walkin_added',entry.id,t.academy_id);
    out={profile_id:profile!.id,entry_id:entry.id,status:entry.status,reused:!!i.phone};
   });
