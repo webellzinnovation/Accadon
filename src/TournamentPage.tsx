@@ -4,7 +4,7 @@ import {TournamentWorkspace} from './TournamentWorkspace';
 import {KitIcon} from './KitIcon';
 import {dateLabel} from './format-date';
 
-type T={id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;academy_name:string;entry_fee_paise?:number;entry_scope?:'open'|'club'};
+type T={id:string;name:string;sport:string;format:string;status:string;venue:string;city?:string;state?:string;venue_latitude?:number|null;venue_longitude?:number|null;venue_address?:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;academy_name:string;entry_fee_paise?:number;entry_scope?:'open'|'club'};
 type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;entries?:number;format?:string|null;prizes?:{position:string;kind:string;amount_paise:number|null;note:string|null}[]};
 type Entry={id:string;tournament_id:string;status:string;player_name:string;participant_name?:string;category_id:string|null;seed:number|null;created_at:string};
 type Prize={position:string;kind:string;amount_paise:number|null;note:string|null};
@@ -13,6 +13,11 @@ const fmt=(f:string)=>f.replaceAll('_',' ');
 const inr=(p:number)=>'₹'+(p/100).toLocaleString('en-IN');
 const statusChip=(s:string)=>'ui-chip '+(s==='published'?'green':s==='draft'?'amber':s==='cancelled'?'red':'amber');
 const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
+/** A plain https link, so the phone decides: Apple Maps on iOS, Google Maps elsewhere. No key, no billing. */
+function mapsHref(lat:number,lng:number,label:string){
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ return ios?`https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(label)}`:`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
 const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 
 export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T;role:string;onBack:()=>void;onEdit:()=>void;onDelete:()=>void;refreshKey?:number}){
@@ -42,7 +47,7 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     <p className="tour-ws-meta"><span>{t.sport.replaceAll('_',' ')}</span><span>{fmt(t.format)}</span>{t.entry_scope==='club'?<span>Club event</span>:null}</p>
     <dl className="tour-ws-facts">
      <div><dt>Dates</dt><dd>{t.starts_on?dateLabel(t.starts_on):'Start date not set'}{t.ends_on?` – ${dateLabel(t.ends_on)}`:''}</dd></div>
-     <div><dt>Venue</dt><dd>{t.venue||'Venue not set'}</dd></div>
+     <div><dt>Venue</dt><dd>{t.venue||'Venue not set'}{t.city||t.state?<small className="tour-ws-place">{[t.city,t.state].filter(Boolean).join(', ')}</small>:null}</dd></div>
      <div><dt>Entry fee</dt><dd>{entryFee}</dd></div>
      <div><dt>Categories</dt><dd>{cats.length}</dd></div>
     </dl>
@@ -57,6 +62,13 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     <p className="tph-reg-note">{t.registration_closes?`Closes ${dateLabel(t.registration_closes)}`:'No closing date set'}</p>
    </div>
   </header>
+  {(t.venue_latitude!=null&&t.venue_longitude!=null)&&<section className="tour-venue" aria-label="Venue on the map">
+   <div className="tour-venue-head"><b>{t.venue||'Venue'}</b><span>{t.venue_address||[t.city,t.state].filter(Boolean).join(', ')}</span></div>
+   <iframe title={'Map of '+(t.venue||'the venue')} className="tour-venue-map" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+    src={`https://www.openstreetmap.org/export/embed.html?bbox=${(t.venue_longitude-0.006).toFixed(4)},${(t.venue_latitude-0.004).toFixed(4)},${(t.venue_longitude+0.006).toFixed(4)},${(t.venue_latitude+0.004).toFixed(4)}&layer=mapnik&marker=${t.venue_latitude},${t.venue_longitude}`}/>
+   <a className="live-secondary tour-venue-open" href={mapsHref(t.venue_latitude,t.venue_longitude,t.venue||'Venue')} target="_blank" rel="noreferrer">Open the route in maps ↗</a>
+   <p className="tour-venue-note">Opens in the phone's own maps app - Apple Maps on an iPhone, Google Maps on Android - or in the browser on a computer. No account or key needed.</p>
+  </section>}
   {canManage&&<div className="tour-page-actions">
    <button className="live-secondary" disabled={busy} onClick={onEdit}>Edit details</button>
    {t.status==='published'&&<a className="live-secondary" href={publicHref} target="_blank" rel="noreferrer">Public page ↗</a>}

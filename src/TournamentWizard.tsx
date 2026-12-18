@@ -13,6 +13,8 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Arena3D} from './arena3d';
 import {AppDateInput} from './AppDateInput';
+import {KitSelect} from './KitPickers';
+import {api} from './LiveWorkspace';
 import type {SeriesRow} from './TournamentForm';
 import {SEASON_AGE_CATEGORIES,SEASON_LEVEL_CATEGORIES,SEASON_CATEGORY_PRESETS,DEFAULT_SEASON_POINTS} from './config/seasonCategories';
 import './wizard.css';
@@ -150,6 +152,35 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const [endDate,setEndDate]=useState('');
  const [endTime,setEndTime]=useState('');
  const [venue,setVenue]=useState('');
+ /* The place an event is held in, chosen from records that exist: a state, the
+    cities in it that have a registered venue, and the venues themselves. No
+    free text, so a venue name is always one the platform knows. */
+ type VenueOption={name:string;source:string;latitude:number|null;longitude:number|null;address:string};
+ type Place={state:string;cities:{city:string;venues:VenueOption[]}[]};
+ const [places,setPlaces]=useState<Place[]>([]);
+ const [placeState,setPlaceState]=useState('');
+ const [placeCity,setPlaceCity]=useState('');
+ const [venueQuery,setVenueQuery]=useState('');
+ const [venuePick,setVenuePick]=useState<VenueOption|null>(null);
+ /* Adding a venue: a name and a pasted map link is the normal way, because that
+    is what a person actually has. The server reads the coordinates out of
+    whatever link it is given and keeps the venue for this organiser alone. */
+ const [addOpen,setAddOpen]=useState(false);
+ const [addName,setAddName]=useState('');
+ const [addLink,setAddLink]=useState('');
+ const [addBusy,setAddBusy]=useState(false);
+ const [addErr,setAddErr]=useState('');
+ const addVenue=async()=>{
+  if(addName.trim().length<2){setAddErr('Give the venue a name.');return}
+  setAddBusy(true);setAddErr('');
+  try{
+   const r=await api('/venues','POST',{name:addName.trim(),map_link:addLink.trim(),city:placeCity,state:placeState}) as {venue:VenueOption};
+   const placesNext=await api('/venues') as {places:Place[]};
+   setPlaces(placesNext.places||[]);
+   setVenuePick(r.venue);setVenue(r.venue.name);setAddOpen(false);setAddName('');setAddLink('');
+  }catch(e){setAddErr((e as Error).message)}finally{setAddBusy(false)}
+ };
+ useEffect(()=>{void (async()=>{try{const r=await api('/venues') as {places:Place[]};setPlaces(r.places||[])}catch{setPlaces([])}})()},[]);
  const [desc,setDesc]=useState('');
  /* registration */
  const [regOpen,setRegOpen]=useState('');
@@ -313,7 +344,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   }));
   void onSubmit({
    name:name.trim(),sport,format:eventFormat,status,
-   venue:venue.trim(),starts_on:startDate||null,ends_on:endDate||null,
+   venue:venue.trim(),city:placeCity,state:placeState,venue_latitude:venuePick?.latitude??null,venue_longitude:venuePick?.longitude??null,venue_address:venuePick?.address??'',starts_on:startDate||null,ends_on:endDate||null,
    starts_at_time:startTime||null,ends_at_time:endTime||null,
    registration_opens:regOpen||null,registration_closes:regClose||null,
    registration_opens_time:regOpenTime||null,registration_closes_time:regCloseTime||null,
@@ -331,7 +362,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   ['Event types',etypes.map(e=>ETYPES[e].label).join(' + ')],
   ['Name',name||'-'],['Academy',academies.find(a=>a.id===academyId)?.name||(user.role==='organizer'?'Own events':'-')],
   ['Status',status],['Event structure',formats[eventFormat]||eventFormat],
-  ['Dates',(startDate||'not set')+(startTime?' '+startTime:'')+' to '+(endDate||'not set')+(endTime?' '+endTime:'')],['Venue',venue||'-'],['Description',desc||'-'],
+  ['Dates',(startDate||'not set')+(startTime?' '+startTime:'')+' to '+(endDate||'not set')+(endTime?' '+endTime:'')],['Venue',venue||'-'],['City and state',[placeCity,placeState].filter(Boolean).join(', ')||'-'],['Description',desc||'-'],
   ['Registration',(regOpen||'open')+(regOpenTime?' '+regOpenTime:'')+' to '+(regClose||'close at publish')+(regCloseTime?' '+regCloseTime:'')],
   ['Entry fee',fee==='0'||!fee?'Free':'₹'+fee],['Who can enter',scope==='open'?'Open tournament':'Club only'],
   ['Categories',cats.length?cats.map(c=>c.n+' ('+ETYPES[c.et].label+', '+c.fmt+(c.fmt==='Groups + knockout'&&c.qual?' top '+c.qual:'')+')').join(', '):'None - one open event'],
@@ -379,7 +410,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
        {step===1&&<section className={'step'+animClass} data-name="Sport & event type">
         <p className="stephint" style={{marginBottom:14}}>Pick the sport. The hall repaints itself.</p>
         <div className="sports">
-         {sportCatalog.map(s=>{
+         {[...sportCatalog].sort((a,b)=>Number(b.id==='table_tennis')-Number(a.id==='table_tennis')).map(s=>{
           const soon=s.id!=='table_tennis';
           return <button type="button" key={s.id} className={'sport'+(s.id===sport?' on':'')+(soon?' soon':'')} disabled={soon} onClick={()=>{if(!soon)setSport(s.id);}}>
            <span className="sw" dangerouslySetInnerHTML={{__html:SWATCH[s.id]||SWATCH.football}}/>
@@ -403,21 +434,63 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
        {step===2&&<section className={'step'+animClass} data-name="Basics">
         <div className="frow"><label className="fl" htmlFor="wzName">Tournament name</label><input className="fld" id="wzName" placeholder="Winter League" value={name} onChange={e=>setName(e.target.value)} maxLength={140}/></div>
         <div className="frow2">
-         {user.role!=='organizer'
-          ?<div className="frow"><label className="fl" htmlFor="wzAcademy">Academy</label><select className="sel" id="wzAcademy" value={academyId} onChange={e=>setAcademyId(e.target.value)}>
-            {!user.academy_id&&<option value="">Select academy</option>}
-            {academies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
-           </select></div>
-          :<div className="frow"><label className="fl">Academy</label><input className="fld" value="Own events (no academy)" disabled/></div>}
+         <div className="frow"><label className="fl" htmlFor="wzAcademy">Academy</label><select className="sel" id="wzAcademy" value={academyId} onChange={e=>setAcademyId(e.target.value)}>
+           <option value="">Own events (no academy) - run under your own name</option>
+           {academies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+          {academyId
+           ?<small className="fieldnote">The event belongs to {academies.find(a=>a.id===academyId)?.name||'this academy'}: its admin can see it and its fees go through the academy.</small>
+           :<small className="fieldnote">{academies.length?'No academy selected, so the event is yours alone: only you can see it and it collects no academy fees.':'You are not attached to an academy, so every event you create is your own. An academy admin can add you to run events for theirs.'}</small>}
+         </div>
          <div className="frow"><span className="fl">Sport</span><p className="fixedval">{sportName}<small>Set by your account. Change it on the previous step.</small></p></div>
         </div>
-        <div className="frow"><label className="fl" htmlFor="wzStatus">Status</label><select className="sel" id="wzStatus" value={status} onChange={e=>setStatus(e.target.value)}>{['draft','published','completed','cancelled'].map(o=><option key={o}>{o}</option>)}</select></div>
         <div className="frow2">
          <div className="frow"><label className="fl" htmlFor="wzStart">Start date and time</label><div className="datetime"><AppDateInput className="fld" id="wzStart" value={startDate} onChange={e=>setStartDate(e.target.value)}/><input className="fld" type="time" aria-label="Start time" value={startTime} onChange={e=>setStartTime(e.target.value)}/></div></div>
          <div className="frow"><label className="fl" htmlFor="wzEnd">End date and time</label><div className="datetime"><AppDateInput className="fld" id="wzEnd" value={endDate} onChange={e=>setEndDate(e.target.value)}/><input className="fld" type="time" aria-label="End time" value={endTime} onChange={e=>setEndTime(e.target.value)}/></div></div>
         </div>
         <p className="stephint" style={{margin:'0 0 4px'}}>The structure of the event is set per category, on the Categories step.</p>
-        <div className="frow"><label className="fl" htmlFor="wzVenue">Venue</label><input className="fld" id="wzVenue" placeholder="City Hall" value={venue} onChange={e=>setVenue(e.target.value)} maxLength={200}/></div>
+        <div className="frow2">
+         <div className="frow"><KitSelect label="State" value={placeState} options={[{value:'',label:places.length?'Select state':'No state has a registered venue yet'},...places.map(p=>({value:p.state,label:p.state}))]} onChange={v=>{setPlaceState(v);setPlaceCity('');setVenue('');setVenuePick(null);setVenueQuery('')}}/></div>
+         <div className="frow"><KitSelect label="City" value={placeCity} disabled={!placeState} options={[{value:'',label:placeState?'Select city':'Select a state first'},...(places.find(p=>p.state===placeState)?.cities||[]).map(c=>({value:c.city,label:c.city}))]} onChange={v=>{setPlaceCity(v);setVenue('');setVenuePick(null);setVenueQuery('')}}/></div>
+        </div>
+        <div className="frow"><label className="fl" htmlFor="wzVenue">Venue</label>
+         {(()=>{
+          const cities=places.find(p=>p.state===placeState)?.cities||[];
+          const venues=(cities.find(c=>c.city===placeCity)?.venues||[]);
+          if(!placeState)return <p className="fixedval">Choose a state and city to see the venues registered there.<small>Venues come from academy records and from halls already used on this platform.</small></p>;
+          if(!placeCity)return <p className="fixedval">Choose a city to see its venues.</p>;
+          if(!venues.length)return <p className="fixedval">No venues are registered in {placeCity} yet.<small>An academy in this city can add its hall, and it appears here. Free-text venues are not accepted.</small></p>;
+          const q=venueQuery.trim().toLowerCase();
+          const shown=venues.filter(v=>!q||v.name.toLowerCase().includes(q)||(v.address||'').toLowerCase().includes(q));
+          return <div className="venuepick">
+           <input className="fld" id="wzVenue" type="search" placeholder={'Search '+placeCity+' venues by name or locality'} value={venueQuery} onChange={e=>setVenueQuery(e.target.value)} aria-label="Search venues"/>
+           <ul className="venuelist" role="listbox" aria-label="Venues in this city">
+            {shown.map(v=><li key={v.name}>
+             <button type="button" role="option" aria-selected={venuePick?.name===v.name} className={'venuerow'+(venuePick?.name===v.name?' on':'')} onClick={()=>{setVenuePick(v);setVenue(v.name)}}>
+              <b>{v.name}</b>
+              <small>{v.address||'Address not recorded'}{v.latitude==null?' · no map location yet':''}</small>
+             </button>
+            </li>)}
+            {!shown.length&&<li className="venueempty">No venue in {placeCity} matches "{venueQuery.trim()}".</li>}
+           </ul>
+           <div className="venueadd">
+            {!addOpen
+             ?<button type="button" className="btn sec sm" onClick={()=>{setAddOpen(true);setAddErr('')}}>+ Add a venue in {placeCity}</button>
+             :<div className="venueform">
+               <div className="frow"><label className="fl" htmlFor="wzAddVenueName">Venue name</label><input className="fld" id="wzAddVenueName" value={addName} onChange={e=>setAddName(e.target.value)} placeholder="Whitefield Indoor Stadium" maxLength={120}/></div>
+               <div className="frow"><label className="fl" htmlFor="wzAddVenueLink">Paste the map link</label><input className="fld" id="wzAddVenueLink" value={addLink} onChange={e=>setAddLink(e.target.value)} placeholder="https://maps.app.goo.gl/... or a Google Maps, Apple Maps, OpenStreetMap link or a geo:" inputMode="url" maxLength={600}/>
+                <small className="fieldnote">Open the place in your maps app, share it, and paste the link here. The location is read from the link; you never type coordinates.</small></div>
+               {addErr&&<p className="live-error" role="alert">{addErr}</p>}
+               <div className="live-form-actions">
+                <button type="button" className="btn pri sm" disabled={addBusy} onClick={()=>void addVenue()}>{addBusy?'Adding…':'Add venue'}</button>
+                <button type="button" className="btn sec sm" onClick={()=>{setAddOpen(false);setAddErr('')}}>Cancel</button>
+               </div>
+              </div>}
+           </div>
+           {venuePick&&<p className="fieldnote">Chosen: {venuePick.name}. {venuePick.latitude==null?'This venue has no map location yet, so the event page will show the address without a map.':'Its map location comes from the record, so the event page can show a map and open the route.'}</p>}
+          </div>;
+         })()}
+        </div>
         <div className="frow"><label className="fl" htmlFor="wzDesc">Description</label><textarea className="fld" id="wzDesc" placeholder="What players should know..." value={desc} onChange={e=>setDesc(e.target.value)} maxLength={2000}/></div>
        </section>}
 
@@ -541,6 +614,8 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
        </section>}
 
        {step===8&&<section className={'step'+animClass} data-name="Review">
+        <div className="frow"><label className="fl" htmlFor="wzStatus">Status when you create it</label><select className="sel" id="wzStatus" value={status} onChange={e=>setStatus(e.target.value)}>{['draft','published'].map(o=><option key={o}>{o}</option>)}</select>
+         <small className="fieldnote">{status==='published'?'Players and parents see the event as soon as it is created.':'Saved as a draft: only you can see it until you publish it.'}</small></div>
         <div className="review">
          {reviewRows.map(r=><div className="rr" key={r[0]}><span>{r[0]}</span><b>{r[1]}</b></div>)}
         </div>

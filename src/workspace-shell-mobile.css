@@ -111,3 +111,23 @@ main.live-login .live-form-card .ui-chip{position:static!important;flex:0 0 auto
    heading. At 390 the wordmark and a 123px pill cannot share a row without
    touching, so the pill gets its own line at every width. */
 main.live-login .live-form-card .brand-card-heading + .ui-chip{align-self:flex-start!important;margin:10px 0 0!important}
+
+/* The venue picker: a search box over the halls that actually exist in the
+   chosen city, and the map card on the event page. */
+.wzw .venuepick{display:grid;gap:8px}
+.wzw .venuelist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:220px;overflow-y:auto}
+.wzw .venuerow{display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--rm-line);border-radius:10px;background:var(--rm-card);color:var(--rm-ink);cursor:pointer;font:inherit}
+.wzw .venuerow small{color:var(--rm-ink-soft);font-size:12px}
+.wzw .venuerow.on{border-color:var(--rm-ink);background:var(--rm-lime-pale)}
+.wzw .venueempty{padding:10px 12px;border:1px dashed var(--rm-line);border-radius:10px;color:var(--rm-ink-soft);font-size:13px}
+.wzw .fieldnote{display:block;margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--rm-ink-soft)}
+.tour-venue{display:grid;gap:10px;margin:22px 0;padding:14px;border:1px solid var(--rm-line);border-radius:var(--rm-r-inner);background:var(--rm-card)}
+.tour-venue-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.tour-venue-head span{color:var(--rm-ink-soft);font-size:13px}
+.tour-venue-map{width:100%;height:240px;border:1px solid var(--rm-line);border-radius:10px}
+.tour-venue-open{justify-self:start}
+.tour-venue-note{margin:0;font-size:12.5px;color:var(--rm-ink-soft)}
+.tour-ws-place{display:block;font-size:12px;color:var(--rm-ink-soft)}
+
+.wzw .venueadd{margin-top:4px}
+.wzw .venueform{display:grid;gap:10px;padding:12px;border:1px solid var(--rm-ink);border-radius:10px;background:var(--rm-fill)}
