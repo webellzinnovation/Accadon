@@ -451,6 +451,7 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
   return {latitude:null,longitude:null};
  }
  router.get('/venues',async(_req,res,next)=>{try{
+  await ensureEventTimeColumns(pool!);
   const acads=(await pool!.query("SELECT name,city,state,latitude,longitude,formatted_address FROM academies WHERE COALESCE(trim(city),'')<>'' ORDER BY state,city,name")).rows as {name:string;city:string;state:string;latitude:number|null;longitude:number|null;formatted_address:string}[];
   const used=(await pool!.query("SELECT DISTINCT v.name,ac.city,ac.state,t.venue_latitude AS latitude,t.venue_longitude AS longitude,t.venue_address AS formatted_address FROM tournament_venues v JOIN tournaments t ON t.id=v.tournament_id JOIN academies ac ON ac.id=t.academy_id WHERE COALESCE(trim(ac.city),'')<>'' ORDER BY v.name")).rows as {name:string;city:string;state:string;latitude:number|null;longitude:number|null;formatted_address:string}[];
   type V={name:string;source:string;latitude:number|null;longitude:number|null;address:string;playable?:boolean};

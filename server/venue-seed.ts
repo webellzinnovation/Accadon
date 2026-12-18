@@ -1,9 +1,11 @@
-/* Table tennis venues loaded from the verified sheet of 18 Dec 2026: 22 in
-   Bengaluru and 11 in Coimbatore, each with the source it was checked against,
-   its confidence and its remark. Coordinates appear only where the source
-   itself published them; everywhere else the row is address-only and says so in
-   its remark. Sharwin is an office rather than a hall and is marked not
-   playable. Elite Spin is the owner's own academy. */
+/* Table tennis venues loaded from the verified sheet of 18 Dec 2026 (final
+   version): 27 in Bengaluru and 13 in Coimbatore. Each row keeps the source it
+   was checked against, its confidence and its remark. Coordinates appear only
+   where the source itself published them; everywhere else the row is
+   address-only and says so. Sharwin is an office rather than a hall and is
+   marked not playable. Monarch and Horizon share one address and are kept as
+   two rows because two independent sources list them that way. Elite Spin and
+   Mullai are the owner's own academies. */
 export type SeedVenue={name:string;locality:string;city:string;state:string;address:string;phone:string;email:string;website:string;kind:string;tables:string;latitude:number|null;longitude:number|null;map_link:string;source_url:string;confidence:string;remark:string;playable:boolean;is_academy:boolean};
 export const SEED_VENUES:SeedVenue[]=[
  {
@@ -222,7 +224,7 @@ export const SEED_VENUES:SeedVenue[]=[
   "map_link": "https://www.google.com/maps/search/?api=1&query=Horizon%20T.T.%20Club%2C%2086/A%2C%20YV%20Annaiah%20Rd%2C%20Krishna%20Devaraya%20Nagar%2C%20Yelachenahalli%2C%20Kumaraswamy%20Layout%2C%20Bengaluru%2C%20Karnataka%20560078%2C%20Bengaluru",
   "source_url": "https://blog.khelomore.com/top-table-tennis-coaching-centres-in-bangalore/",
   "confidence": "Medium",
-  "remark": "Address from a KheloMore round-up (Jul 2025); coached by Jagadish. No owned page found, so phone and email blank. Map: address-only, no coordinates published.",
+  "remark": "Address from a KheloMore round-up (Jul 2025), which itself calls it a Basavanagudi club; coached by Jagadish. A BookMyPlayer listing for the same name gives 3rd Cross Rd, NR Colony, Basavanagudi 560047 instead, and the Yelachenahalli address is also the one BookMyPlayer gives for Monarch Academy - the two names at one address need a call to sort out. No owned page found, so phone and email blank. Map: address-only, no coordinates published.",
   "playable": true,
   "is_academy": false
  },
@@ -445,6 +447,146 @@ export const SEED_VENUES:SeedVenue[]=[
   "remark": "The academy's own site gives the phone, the VGP Layout / Kudlu location (with batches also across HSR Layout, Harlur, Hosa Road and Electronic City), the table models and daily batch hours 6:30-10:30 am and 4-9 pm. It publishes no street number; the 560068 pincode comes from a LocalSaathi listing that states Kudlu, VGP Layout and marks itself unverified. Map link searches the locality, not a pin. Map: address-only, no coordinates published.",
   "playable": true,
   "is_academy": true
+ },
+ {
+  "name": "Match Point Table Tennis Academy",
+  "locality": "V V Puram",
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "address": "Vet School, No. 15, Vasavi Temple Street, V V Puram, opposite Jain College, Bengaluru, Karnataka 560004",
+  "phone": "",
+  "email": "",
+  "website": "",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": 12.9504003,
+  "longitude": 77.574501,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=12.9504003%2C77.574501",
+  "source_url": "https://spyn.co/venues/detail/matchpoint-tt-academy",
+  "confidence": "Medium",
+  "remark": "Address and map coordinates from the venue's Spyn booking page; the same address appears in Spyn's Bengaluru TT venue list. A Yellow Pages entry carries a phone number but its pairing with this venue is unconfirmed, so it is left blank.",
+  "playable": true,
+  "is_academy": false
+ },
+ {
+  "name": "Girinagar Sports Academy",
+  "locality": "Girinagar / Banashankari 3rd Stage",
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "address": "570/A, Vijaya Bharathi Vidyalaya, Phase 2, Banashankari 3rd Stage, Girinagar, Bengaluru, Karnataka 560085",
+  "phone": "",
+  "email": "",
+  "website": "",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": 12.9415999,
+  "longitude": 77.5404968,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=12.9415999%2C77.5404968",
+  "source_url": "https://spyn.co/venues/detail/girinagar-sports-academy",
+  "confidence": "Medium",
+  "remark": "Address and map coordinates from the venue's Spyn booking page. A Sulekha listing puts a Girinagar Sports Academy at Auden Public School Building, No. 17, Giri Nagar 2nd Phase instead - different premises, so the two are not merged here.",
+  "playable": true,
+  "is_academy": false
+ },
+ {
+  "name": "Winners' Cloud TT Centre",
+  "locality": "Banashankari 3rd Stage",
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "address": "25, 5th Main Rd, Kaveri Nagar, Banagirinagara, Banashankari 3rd Stage, Banashankari, Bengaluru, Karnataka 560085",
+  "phone": "",
+  "email": "",
+  "website": "",
+  "kind": "Coaching centre",
+  "tables": "",
+  "latitude": null,
+  "longitude": null,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=Winners%27%20Cloud%20TT%20Centre%2C%2025%2C%205th%20Main%20Rd%2C%20Kaveri%20Nagar%2C%20Banagirinagara%2C%20Banashankari%203rd%20Stage%2C%20Banashankari%2C%20Bengaluru%2C%20Karnataka%20560085%2C%20Bengaluru",
+  "source_url": "https://mytribe.in/winners_cloud/professional-table-tennis-coaching",
+  "confidence": "Medium",
+  "remark": "Address from the centre's own listing on the MyTribe booking platform, which says the coaching is led by a former national player and runs on ITTF-approved tables with a gym and yoga for players. No phone or email published there. Map: address-only, no coordinates published.",
+  "playable": true,
+  "is_academy": false
+ },
+ {
+  "name": "Monarch Academy of Table Tennis",
+  "locality": "Yelachenahalli / Kumaraswamy Layout",
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "address": "86/A, YV Annaiah Rd, Krishna Devaraya Nagar, Yelachenahalli, Kumaraswamy Layout, Bengaluru, Karnataka 560078",
+  "phone": "",
+  "email": "",
+  "website": "",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": null,
+  "longitude": null,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=Monarch%20Academy%20of%20Table%20Tennis%2C%2086/A%2C%20YV%20Annaiah%20Rd%2C%20Krishna%20Devaraya%20Nagar%2C%20Yelachenahalli%2C%20Kumaraswamy%20Layout%2C%20Bengaluru%2C%20Karnataka%20560078%2C%20Bengaluru",
+  "source_url": "https://www.bookmyplayer.com/table-tennis/monarch-academy-of-table-tennis-academy-in-bangalore-karnataka-aid-27099",
+  "confidence": "Medium",
+  "remark": "Address from the academy's BookMyPlayer listing, which also gives its Facebook page; Playasport and LocalSaathi carry the same address. This is the address a KheloMore round-up gives for Horizon T.T. Club (a separate row here), so one hall may host both names - worth a call before loading both. Listed batch hours 5:30-8:30 pm. Map: address-only, no coordinates published.",
+  "playable": true,
+  "is_academy": false
+ },
+ {
+  "name": "Prospin95 Table Tennis Academy",
+  "locality": "Horamavu",
+  "city": "Bengaluru",
+  "state": "Karnataka",
+  "address": "33/1, 3rd Floor, above Shailaja Eye Hospital, Chinnaswamappa Layout, Horamavu, Bengaluru, Karnataka 560043",
+  "phone": "+91 98805 53553 / +91 98860 45225",
+  "email": "",
+  "website": "",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": null,
+  "longitude": null,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=Prospin95%20Table%20Tennis%20Academy%2C%2033/1%2C%203rd%20Floor%2C%20above%20Shailaja%20Eye%20Hospital%2C%20Chinnaswamappa%20Layout%2C%20Horamavu%2C%20Bengaluru%2C%20Karnataka%20560043%2C%20Bengaluru",
+  "source_url": "https://www.bookmyplayer.com/table-tennis/prospin95-table-tennis-academy-bangalore-aid-26640",
+  "confidence": "Medium",
+  "remark": "Address and hours (7-10 am, 6:30-9 pm) from the academy's BookMyPlayer listing; the two phone numbers come from a SportsPlus directory entry, which describes it as the project of two corporate players. That directory files it under swimming by mistake, so treat the category, not the address, with care. Map: address-only, no coordinates published.",
+  "playable": true,
+  "is_academy": false
+ },
+ {
+  "name": "Mullai Table Tennis Academy",
+  "locality": "Mullai Nagar / Marudamalai Road",
+  "city": "Coimbatore",
+  "state": "Tamil Nadu",
+  "address": "374/5, Sri Varadaraja Perumal Kovil Street, opposite HP Petrol Bunk, Mullai Nagar, Marudamalai Main Road, Coimbatore, Tamil Nadu 641041",
+  "phone": "+91 83001 03034 (P. Viswanathan) / +91 94437 55643 (S. Govindarajan)",
+  "email": "",
+  "website": "https://mullaittacademy.com/",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": null,
+  "longitude": null,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=Mullai%20Table%20Tennis%20Academy%2C%20374/5%2C%20Sri%20Varadaraja%20Perumal%20Kovil%20Street%2C%20opposite%20HP%20Petrol%20Bunk%2C%20Mullai%20Nagar%2C%20Marudamalai%20Main%20Road%2C%20Coimbatore%2C%20Tamil%20Nadu%20641041%2C%20Coimbatore",
+  "source_url": "https://mullaittacademy.com/contact/",
+  "confidence": "High",
+  "remark": "Address and both numbers from the academy's own contact page. Its coaching page names Nishchithh D as one of its coaches, alongside S. Govindarajan, so this is his own Coimbatore academy. Map: address-only, no coordinates published.",
+  "playable": true,
+  "is_academy": true
+ },
+ {
+  "name": "MS Table Tennis Academy",
+  "locality": "Ramanathapuram",
+  "city": "Coimbatore",
+  "state": "Tamil Nadu",
+  "address": "VR Sports Complex, 126, Nanjundapuram Main Rd, opposite Sreepathy Nagar, Ramanathapuram, Coimbatore, Tamil Nadu 641036",
+  "phone": "097877 73008",
+  "email": "",
+  "website": "",
+  "kind": "Academy",
+  "tables": "",
+  "latitude": null,
+  "longitude": null,
+  "map_link": "https://www.google.com/maps/search/?api=1&query=MS%20Table%20Tennis%20Academy%2C%20VR%20Sports%20Complex%2C%20126%2C%20Nanjundapuram%20Main%20Rd%2C%20opposite%20Sreepathy%20Nagar%2C%20Ramanathapuram%2C%20Coimbatore%2C%20Tamil%20Nadu%20641036%2C%20Coimbatore",
+  "source_url": "https://tenniskhelo.com/academy/ms-table-tennis-academy-coimbatore-tamil-nadu",
+  "confidence": "Medium",
+  "remark": "Directory listing only (TennisKhelo). Sits inside the VR Sports Complex on Nanjundapuram Main Road. Phone as printed there. Map: address-only, no coordinates published.",
+  "playable": true,
+  "is_academy": false
  },
  {
   "name": "SHAA Table Tennis Academy",
