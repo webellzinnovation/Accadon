@@ -86,3 +86,15 @@ main.live-login>section:last-child,main.live-login>section.live-form-card{backgr
 .door-header .wordmark,.door-header .wordmark>*{display:inline-flex!important;flex-direction:row!important;
  align-items:center!important;gap:7px!important;line-height:1}
 .door-header .wordmark svg{display:block!important}
+
+/* the door page is two columns, not one full-bleed column: what this door is on
+   the left, the sign-in panel on the right at a readable width, both on the
+   page's own gutters. Below the breakpoint they stack. */
+main.live-login{padding:clamp(20px,3vw,48px) clamp(16px,3.2vw,72px)}
+@media(min-width:901px){
+ main.live-login{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);
+  gap:clamp(24px,4vw,64px);align-items:start}
+ main.live-login .live-login-intro{max-width:60ch}
+}
+main.live-login .live-form-card{width:100%;max-width:520px}
+@media(max-width:900px){main.live-login .live-form-card{max-width:none}}
