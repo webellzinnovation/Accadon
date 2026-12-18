@@ -188,7 +188,7 @@ const TEST_SIGNIN=true;
     const addr=email.toLowerCase();
     const known=(await pool!.query('SELECT password FROM demo_credentials WHERE email=$1',[addr])).rows[0];
     if(known&&known.password)continue;
-    const account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,u.id LIMIT 1',[addr])).rows[0];
+    const account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,id LIMIT 1',[addr])).rows[0];
     if(!account)continue;
     const fresh=randomBytes(9).toString('base64url');
     await pool!.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[await hashPassword(fresh),account.id]);
@@ -206,7 +206,7 @@ const TEST_SIGNIN=true;
     return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
      email:addr,password:passes[addr]||stored[addr]||null}}));
    res.json({roles});
-  }catch(e){res.status(200).json({diag:String((e as Error).message).slice(0,300)});}});
+  }catch(e){next(e)}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
    const i=z.object({role:z.string().trim().min(2).max(40)}).parse(req.body);
    const user=await demoAccount(i.role);
