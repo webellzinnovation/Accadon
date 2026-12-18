@@ -227,7 +227,7 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
       {tournaments.length === 0 && <div className="live-empty"><span>♜</span><h3>No tournaments in this season yet</h3><p>Add the first one with the button in the header. It runs every season category.</p></div>}
 
       {canManage && <article className="pub-card">
-        <h3>Organizer</h3>
+        <h3>Organiser</h3>
         <ul className="pub-t-facts">
           <li><span>Championship</span><b>{championship ? championship.name : 'Not marked'}</b></li>
         </ul>
