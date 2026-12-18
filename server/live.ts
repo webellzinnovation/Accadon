@@ -464,6 +464,13 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   const base=await buildView(draw);const categoryDraws:unknown[]=[];for(const d of activeDraws.filter(x=>x.category_id)){const cat=pubCats.find(c=>c.id===d.category_id) as {best_of?:number|null}|undefined;categoryDraws.push({category_id:d.category_id,format:d.format,best_of:cat?.best_of??null,...await buildView(d,cat?.best_of??null)})}
   res.json({tournament_prizes:pubPrizes.filter(p=>!p.category_id),tournament:{id:t.id,name:t.name,sport:t.sport,format:t.format,status:t.status,venue:t.venue,starts_on:t.starts_on,ends_on:t.ends_on,city:t.city,state:t.state,venue_latitude:t.venue_latitude,venue_longitude:t.venue_longitude,venue_address:t.venue_address,registration_opens:t.registration_opens,registration_closes:t.registration_closes,starts_at_time:t.starts_at_time,ends_at_time:t.ends_at_time,registration_opens_time:t.registration_opens_time,registration_closes_time:t.registration_closes_time,description:t.description,entry_fee_paise:t.entry_fee_paise,entry_scope:t.entry_scope,organizer_name:t.organizer_name,academy_city:t.academy_city,brand_primary:t.brand_primary,brand_accent:t.brand_accent,brand_logo:t.brand_logo},sponsors:pubSponsors,media:pubMedia,streams:pubStreams,categories:pubCats,drawn:!!draw,format:draw?.format||t.format,groups:base.groups,matches:base.matches,standings:base.standings,champion:base.champion,category_draws:categoryDraws});
  }catch(e){next(e)}});
+ /* What is actually running, readable without a session: the deployed commit and
+    the migration state at boot. This is how a deploy is proved to have landed. */
+ router.get('/version',async(_req,res)=>{try{
+  const m=(globalThis as unknown as {__migrate?:{latest:string|null;applied:number;error:string|null;at:string}}).__migrate||null;
+  res.setHeader('cache-control','no-store');
+  res.json({commit:(process.env.RENDER_GIT_COMMIT||'').slice(0,7)||null,booted_at:m?m.at:null,migrations:m?{latest:m.latest,applied:m.applied,error:m.error}:null});
+ }catch(e){res.status(500).json({error:(e as Error).message})}});
  router.use(async(req,res,next)=>{try{
   const cookie=req.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('accadon_session='))?.split('=')[1];
   if(!cookie||!/^[A-Za-z0-9_-]{43}$/.test(cookie))throw new HttpError(401,'Sign in to your live workspace.');
@@ -481,13 +488,6 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   }
   res.locals.actor=actor;res.locals.tokenHash=digest(cookie);next();
  }catch(e){next(e)}});
- /* What is actually running, readable without a session: the deployed commit and
-    the migration state at boot. This is how a deploy is proved to have landed. */
- router.get('/version',async(_req,res)=>{try{
-  const m=(globalThis as unknown as {__migrate?:{latest:string|null;applied:number;error:string|null;at:string}}).__migrate||null;
-  res.setHeader('cache-control','no-store');
-  res.json({commit:(process.env.RENDER_GIT_COMMIT||'').slice(0,7)||null,booted_at:m?m.at:null,migrations:m?{latest:m.latest,applied:m.applied,error:m.error}:null});
- }catch(e){res.status(500).json({error:(e as Error).message})}});
  router.get('/sports',async(_req,res,next)=>{try{res.json({sports:(await pool!.query('SELECT id,name,version,scoring_enabled,definition FROM sport_definitions WHERE enabled=true ORDER BY name')).rows})}catch(e){next(e)}});
  router.use('/parent',parentRouter(pool!));
  router.use('/',notificationsRouter(pool!));
