@@ -1316,7 +1316,12 @@ html[data-design="kit"] .pub-t.simple-page{max-width:none;margin:0;padding:0 cla
    Fill while moving: the content resolves from transparent as it travels, so it
    is readable before it lands rather than fading in after. */
 @keyframes rk-route-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.route-in{animation:rk-route-in .24s cubic-bezier(.16,1,.3,1) both}
+/* forwards, not both: a finished animation that keeps its end state leaves a
+   transform on this wrapper, and a transform turns every position:fixed child
+   into a child of this box - which is why the phone dock sat at the bottom of
+   the document and the notification panel drew over the header. */
+.route-in{animation:rk-route-in .24s cubic-bezier(.16,1,.3,1) forwards}
+.route-in{transform:none}
 @media (prefers-reduced-motion:reduce){.route-in{animation:none}}
 /* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
 /* the tournament page keeps its own width at every viewport: border-box, no
