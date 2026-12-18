@@ -147,8 +147,9 @@ body:has(dialog[open]) .rm-dock{display:none!important}
 
 /* The notifications panel hangs below the header on a phone instead of drawing
    over the logo. */
+/* The panel - not the bell wrapper - hangs below the header on a phone. */
 @media (max-width:900px){
- .notif{position:fixed!important;top:76px!important;left:12px!important;right:12px!important;max-height:64vh!important;overflow:auto!important;z-index:95!important;box-shadow:0 18px 40px rgba(17,17,17,.18)}
+ .notif-panel{position:fixed!important;top:76px!important;left:12px!important;right:12px!important;max-height:64vh!important;overflow:auto!important;z-index:95!important;box-shadow:var(--rm-shadow)}
 }
 
 /* The dock floats over the page, so the page keeps room for it: the last card
