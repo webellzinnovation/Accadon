@@ -70,3 +70,13 @@
  .door-header .login-menu-panel{position:static;width:100%;min-width:0;margin-top:8px}
  .door-header .door-here{margin:12px 0 4px}
 }
+
+/* the door header, made to hold: the drawer button is a phone control only, the
+   LOGIN control is an ink block on paper, and the door label reads at body ink */
+@media(min-width:901px){.door-header .menu-toggle{display:none!important}}
+@media(max-width:900px){.door-header .menu-toggle{display:inline-flex!important}}
+.door-header .login-link{background:var(--app-ink)!important;color:var(--app-surface)!important;border:1px solid var(--app-ink)!important}
+.door-header .login-link .pill-label,.door-header .login-link svg{color:var(--app-surface)!important;stroke:currentColor}
+.door-header .door-here{color:var(--app-ink)!important;opacity:.62}
+main.live-login>section:last-child,main.live-login>section.live-form-card{background:var(--app-surface)!important;
+ border:1px solid var(--app-ink)!important;border-radius:16px!important;padding:clamp(18px,2.4vw,28px)!important}
