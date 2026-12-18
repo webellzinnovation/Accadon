@@ -520,7 +520,7 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
     const counts=(await c.query('SELECT (SELECT count(*)::int FROM tournament_entries WHERE tournament_id=$1) AS entries,(SELECT count(*)::int FROM payments WHERE tournament_id=$1) AS payments',[id])).rows[0];
     /* Archive first: an event with entries, results or payments behind it is
        kept, and only an event with nothing behind it can be destroyed. */
-    if(counts.entries||counts.payments)throw new HttpError(409,`This event has ${counts.entries} ${counts.entries===1?'entry':'entries'}${counts.payments?` and ${counts.payments} payment ${counts.payments===1?'record':'records'}`:''} behind it, so it cannot be deleted. Archive it instead: it leaves every list and keeps its history.`);
+    if((counts.entries||counts.payments)&&a.role!=='superadmin')throw new HttpError(409,`This event has ${counts.entries} ${counts.entries===1?'entry':'entries'}${counts.payments?` and ${counts.payments} payment ${counts.payments===1?'record':'records'}`:''} behind it, so it cannot be deleted. Archive it instead: it leaves every list and keeps its history.`);
     await c.query('DELETE FROM payments WHERE tournament_id=$1',[id]);
     await c.query('DELETE FROM tournament_entries WHERE tournament_id=$1',[id]);
     await c.query('UPDATE tournament_series SET championship_tournament_id=NULL WHERE championship_tournament_id=$1',[id]);
@@ -550,7 +550,9 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
  router.delete('/console/notifications',async(req,res,next)=>{try{
   const a=res.locals.actor as Actor;requireRole(a,['superadmin']);
   const i=z.object({contains:z.string().trim().min(3).max(120)}).parse(req.body);
-  const r=await pool!.query("DELETE FROM notifications WHERE title ILIKE $1 OR body ILIKE $1 OR COALESCE(link,'') ILIKE $1",['%'+i.contains+'%']);
+  const pattern='%'+i.contains+'%';
+  await pool!.query("DELETE FROM notification_email_outbox WHERE notification_id IN (SELECT id FROM notifications WHERE title ILIKE $1 OR body ILIKE $1 OR COALESCE(link,'') ILIKE $1)",[pattern]);
+  const r=await pool!.query("DELETE FROM notifications WHERE title ILIKE $1 OR body ILIKE $1 OR COALESCE(link,'') ILIKE $1",[pattern]);
   await audit(pool! as unknown as pg.PoolClient,a,'notifications_purged','notifications',null).catch(()=>{});
   res.json({removed:r.rowCount});
  }catch(e){next(e)}});
