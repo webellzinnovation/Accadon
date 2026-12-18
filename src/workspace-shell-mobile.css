@@ -144,3 +144,9 @@ body:has(dialog[open]) .rm-dock{display:none!important}
 /* A metrics tile shows a dash, not a zero, until its number has arrived. */
 .live-metrics article.is-loading strong{color:transparent;position:relative}
 .live-metrics article.is-loading strong::after{content:'—';position:absolute;inset:0;color:var(--rm-ink-soft)}
+
+/* The notifications panel hangs below the header on a phone instead of drawing
+   over the logo. */
+@media (max-width:900px){
+ .notif{position:fixed!important;top:76px!important;left:12px!important;right:12px!important;max-height:64vh!important;overflow:auto!important;z-index:95!important;box-shadow:0 18px 40px rgba(17,17,17,.18)}
+}
