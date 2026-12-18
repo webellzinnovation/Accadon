@@ -68,6 +68,13 @@ function ensureEventTimeColumns(pool:pg.Pool){
   /* A session belongs to an account, not to a token: a deactivated account keeps
      no live sessions. The request check already refuses them (the join requires
      active=true), and this removes the rows as well so nothing lingers. */
+  /* The constraint lists are widened here as well as in the migrations, because
+     a deploy that skips the migration step would otherwise refuse a waitlisted
+     entry or a manual walk-in. Idempotent: drop-if-exists then add. */
+  await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_status_check');
+  await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_status_check CHECK (status IN ('submitted','accepted','rejected','withdrawn','waitlisted'))");
+  await pool.query('ALTER TABLE tournament_entries DROP CONSTRAINT IF EXISTS tournament_entries_entry_source_check');
+  await pool.query("ALTER TABLE tournament_entries ADD CONSTRAINT tournament_entries_entry_source_check CHECK (entry_source IN ('self','academy','manual'))");
   const revoked=await pool.query('DELETE FROM app_sessions WHERE user_id IN (SELECT id FROM app_users WHERE active=false)');
   if(revoked.rowCount)console.log('[boot] revoked sessions for deactivated accounts:',revoked.rowCount);
   await pool.query('ALTER TABLE tournaments DROP CONSTRAINT IF EXISTS tournaments_status_check');
