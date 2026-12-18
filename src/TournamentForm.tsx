@@ -96,7 +96,7 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
   }));
   void onSubmit({
    name:v.name,sport:v.sport,format:v.format,status:v.status,
-   venue:v.venue||'',starts_on:v.starts_on||null,ends_on:v.ends_on||null,
+   venue:v.venue||'',reporting_time:v.reporting_time||null,rules:v.rules||'',starts_on:v.starts_on||null,ends_on:v.ends_on||null,
    registration_opens:v.registration_opens||null,registration_closes:v.registration_closes||null,
    series_id:seriesSel||null,/* a disabled control is not submitted, so an edited tournament keeps its own
       academy from the record rather than sending null */
@@ -125,7 +125,9 @@ export function TournamentForm({editing,initialCategories,initialPrizes,series,u
     <DateFormField label="Start date" name="starts_on" defaultValue={editing?.starts_on?.slice(0,10)||''}/>
     <DateFormField label="End date" name="ends_on" defaultValue={editing?.ends_on?.slice(0,10)||''}/>
     <label>Venue<input name="venue" maxLength={200} defaultValue={editing?.venue}/></label>
+   <label>Reporting time<input name="reporting_time" type="time" defaultValue={(editing as unknown as {reporting_time?:string|null})?.reporting_time?.slice(0,5)||''}/></label>
    </div>
+   <label className="tf-full">Rules<textarea name="rules" rows={4} maxLength={4000} defaultValue={(editing as unknown as {rules?:string})?.rules||''} placeholder="Scoring, dress code, ball, no-shows."/></label>
    <label className="tf-full">Description<textarea name="description" rows={3} maxLength={2000} defaultValue={editing?.description||''} placeholder="Shown on the public tournament page - rules, schedule notes, contact details."/></label>
   </fieldset>
   <fieldset className="tf-section">

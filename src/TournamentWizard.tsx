@@ -161,6 +161,8 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const [endDate,setEndDate]=useState('');
  const [endTime,setEndTime]=useState('');
  const [venue,setVenue]=useState('');
+ const [reportingTime,setReportingTime]=useState('');
+ const [rules,setRules]=useState('');
  /* The place an event is held in, chosen from records that exist: a state, the
     cities in it that have a registered venue, and the venues themselves. No
     free text, so a venue name is always one the platform knows. */
@@ -372,7 +374,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   }));
   void onSubmit({
    name:name.trim(),sport,format:eventFormat,status,
-   venue:venue.trim(),city:placeCity,state:placeState,venue_latitude:venuePick?.latitude??null,venue_longitude:venuePick?.longitude??null,venue_address:venuePick?.address??'',starts_on:startDate||null,ends_on:endDate||null,
+   venue:venue.trim(),reporting_time:reportingTime||null,rules:rules.trim(),city:placeCity,state:placeState,venue_latitude:venuePick?.latitude??null,venue_longitude:venuePick?.longitude??null,venue_address:venuePick?.address??'',starts_on:startDate||null,ends_on:endDate||null,
    starts_at_time:startTime||null,ends_at_time:endTime||null,
    registration_opens:regOpen||null,registration_closes:regClose||null,
    registration_opens_time:regOpenTime||null,registration_closes_time:regCloseTime||null,
@@ -390,7 +392,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   ['Event types',etypes.map(e=>ETYPES[e].label).join(' + ')],
   ['Name',name||'-'],['Academy',academies.find(a=>a.id===academyId)?.name||(user.role==='organizer'?'Own events':'-')],
   ['Status',status],['Event structure',formats[eventFormat]||eventFormat],
-  ['Dates',(startDate||'not set')+(startTime?' '+startTime:'')+' to '+(endDate||'not set')+(endTime?' '+endTime:'')],['Venue',venue||'-'],['City and state',[placeCity,placeState].filter(Boolean).join(', ')||'-'],['Description',desc||'-'],
+  ['Dates',(startDate||'not set')+(startTime?' '+startTime:'')+' to '+(endDate||'not set')+(endTime?' '+endTime:'')],['Venue',venue||'-'],['Reporting time',reportingTime||'-'],['Rules',rules?rules.slice(0,60)+(rules.length>60?'…':''):'-'],['City and state',[placeCity,placeState].filter(Boolean).join(', ')||'-'],['Description',desc||'-'],
   ['Registration',(regOpen||'open')+(regOpenTime?' '+regOpenTime:'')+' to '+(regClose||'close at publish')+(regCloseTime?' '+regCloseTime:'')],
   ['Entry fee',fee==='0'||!fee?'Free':'₹'+fee],['Who can enter',scope==='open'?'Open tournament':'Club only'],
   ['Categories',cats.length?cats.map(c=>c.n+' ('+ETYPES[c.et].label+', '+c.fmt+(c.fmt==='Groups + knockout'&&c.qual?' top '+c.qual:'')+')').join(', '):'None - one open event'],
@@ -500,6 +502,10 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
          <div className="frow"><KitSelect label="State" value={placeState} options={[{value:'',label:places.length?'Select state':'No state has a registered venue yet'},...places.map(p=>({value:p.state,label:p.state}))]} onChange={v=>{setPlaceState(v);setPlaceCity('');setVenue('');setVenuePick(null);setVenueQuery('')}}/></div>
          <div className="frow"><KitSelect label="City" value={placeCity} disabled={!placeState} options={[{value:'',label:placeState?'Select city':'Select a state first'},...(places.find(p=>p.state===placeState)?.cities||[]).map(c=>({value:c.city,label:c.city}))]} onChange={v=>{setPlaceCity(v);setVenue('');setVenuePick(null);setVenueQuery('')}}/></div>
         </div>
+        <div className="frow2">
+         <div className="frow"><label className="fl" htmlFor="wzReporting">Reporting time</label><input className="fld" id="wzReporting" type="time" value={reportingTime} onChange={e=>setReportingTime(e.target.value)}/><small className="fieldnote">When players must be at the table.</small></div>
+        </div>
+        <div className="frow"><label className="fl" htmlFor="wzRules">Rules</label><textarea className="fld" id="wzRules" rows={4} maxLength={4000} placeholder="Scoring, dress code, ball, service rules, what happens on a no-show." value={rules} onChange={e=>setRules(e.target.value)}/><small className="fieldnote">Shown to every player and parent on the event page.</small></div>
         <div className="frow"><label className="fl" htmlFor="wzVenue">Venue</label>
          {(()=>{
           const cities=places.find(p=>p.state===placeState)?.cities||[];
