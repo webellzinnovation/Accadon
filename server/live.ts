@@ -139,6 +139,11 @@ export function liveRouter(pool?:pg.Pool){
    not a password path - the server opens the session for the seeded account it
    finds by role, and no credential is ever sent to the browser. */
 const TEST_SIGNIN=true;
+ /* The demo door is a demo door: it stays available for walkthroughs, and a
+    deployment turns it off with ACCADON_DEMO_PANEL=0 without touching code.
+    Its three routes are rate limited like every other unauthenticated entry
+    point, so nobody can mint sessions in a loop. */
+const DEMO_PANEL=process.env.ACCADON_DEMO_PANEL!=='0';
  /* Superadmin recovery code: server environment only. It is never sent to the
     browser, never written to a response, never logged, and it is compared in
     constant time. With no code set the route refuses rather than half-working. */
@@ -153,11 +158,11 @@ const TEST_SIGNIN=true;
   return {enabled:!!r?.member_ids_enabled,prefix:String(r?.member_id_prefix||'')};
  };
  const memberIdPrefix=(academyPrefix:string,role:string)=>((academyPrefix||ROLE_PREFIX[role]||'MB').toUpperCase().slice(0,4));
- router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null,test_signin:TEST_SIGNIN,recovery:!!RECOVERY_CODE})});
+ router.get('/auth/config',(_req,res)=>{res.json({google_client_id:process.env.GOOGLE_CLIENT_ID||null,test_signin:TEST_SIGNIN&&DEMO_PANEL,demo_panel:DEMO_PANEL,recovery:!!RECOVERY_CODE})});
  /* Test-only: a picker of every account on this database, and a real sign-in
     for the one chosen. Registered only when ACCADON_TEST_SIGNIN=1 and the build
     is not production, so a production server has no such path at all. */
- if(TEST_SIGNIN){
+ if(TEST_SIGNIN&&DEMO_PANEL){
   /* One seeded demo account per role, and nothing else. No account list, no
      emails on the wire, no way to reach a real account: the demo domain is the
      marker, so a production database has no demo user and every role reports
@@ -231,7 +236,8 @@ const TEST_SIGNIN=true;
     await pool!.query('INSERT INTO demo_credentials(email,password) VALUES($1,$2) ON CONFLICT (email) DO UPDATE SET password=EXCLUDED.password',[addr,fresh]);
    }
   })().catch(e=>{demoPasswordsReady=null;throw e}));
-  router.get('/test/roles',async(_req,res,next)=>{try{
+  const demoLimit=rateLimit({windowMs:15*60*1000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
+  router.get('/test/roles',demoLimit,async(_req,res,next)=>{try{
    await ensureDemoPasswords();
    const passes=demoPasswords();
    const stored:Record<string,string>={};
@@ -242,7 +248,7 @@ const TEST_SIGNIN=true;
      email:addr,password:passes[addr]||stored[addr]||null}}));
    res.json({roles});
   }catch(e){next(e)}});
-  router.post('/test/signin-role',async(req,res,next)=>{try{
+  router.post('/test/signin-role',demoLimit,async(req,res,next)=>{try{
    const i=z.object({role:z.string().trim().min(2).max(40).optional(),email:z.email().max(254).optional()}).parse(req.body);
    const spec=i.email?DEMO_ROLES.find(([, ,mail])=>mail.toLowerCase()===i.email!.toLowerCase()):DEMO_ROLES.find(([k])=>k===i.role);
    if(!spec)throw new HttpError(404,'No demo account is seeded for that role.');
@@ -253,7 +259,7 @@ const TEST_SIGNIN=true;
    res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`);
    res.json({signedIn:true,role:user.role,display_name:user.display_name});
   }catch(e){next(e)}});
-  router.post('/test/signin',async(req,res,next)=>{try{
+  router.post('/test/signin',demoLimit,async(req,res,next)=>{try{
    const i=z.object({email:z.string().trim().min(3).max(254)}).parse(req.body);
    if(!i.email.toLowerCase().endsWith(DEMO_DOMAIN))throw new HttpError(403,'Only a seeded demo account can be signed in this way.');
    const user=(await pool!.query('SELECT * FROM app_users WHERE lower(email)=lower($1) AND active=true',[i.email])).rows[0];
@@ -491,8 +497,38 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
  for(const method of ['put','delete'] as const)router[method]('/tournaments/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);const input=method==='put'?tournamentInput.parse(req.body):null;if(input)await ensureEventTimeColumns(pool!);await transaction(pool!,async c=>{const t=(await c.query('SELECT * FROM tournaments WHERE id=$1 FOR UPDATE',[id])).rows[0];if(!t||(a.role==='academy_admin'&&t.academy_id!==a.academy_id)||(a.role==='organizer'&&t.owner_id!==a.id))throw new HttpError(404,'Tournament not found in your permitted workspace.');if(input){if(a.role!=='organizer'&&input.academy_id!==t.academy_id)throw new HttpError(422,'A tournament cannot be moved between academies.');const scope=a.role==='organizer'?'open':input.entry_scope;if(scope==='club'&&!t.academy_id)throw new HttpError(422,'An in-club event belongs to an academy.');checkTournamentDates(input);await checkSeries(c,input.series_id,a,t.academy_id);await checkSeasonCategoryLinks(c,input.series_id,input.categories);await c.query('UPDATE tournaments SET name=$1,sport=$2,format=$3,status=$4,venue=$5,starts_on=$6,ends_on=$7,registration_opens=$8,registration_closes=$9,series_id=$10,entry_fee_paise=$11,entry_scope=$12,description=$13,updated_at=now(),starts_at_time=$15,ends_at_time=$16,registration_opens_time=$17,registration_closes_time=$18,city=$19,state=$20,venue_latitude=$21,venue_longitude=$22,venue_address=$23 WHERE id=$14',[input.name,input.sport,input.format,input.status,input.venue,input.starts_on,input.ends_on??null,input.registration_opens??null,input.registration_closes??null,input.series_id??null,input.entry_fee_paise,scope,input.description,id,input.starts_at_time??t.starts_at_time??null,input.ends_at_time??t.ends_at_time??null,input.registration_opens_time??t.registration_opens_time??null,input.registration_closes_time??t.registration_closes_time??null,input.city??t.city??'',input.state??t.state??'',input.venue_latitude??t.venue_latitude??null,input.venue_longitude??t.venue_longitude??null,input.venue_address??t.venue_address??'']);
     const catCount=(await c.query('SELECT count(*)::int AS n FROM tournament_categories WHERE tournament_id=$1',[id])).rows[0].n;
     if(input.categories.length||catCount){if(t.status!=='draft'&&(await c.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND category_id IS NOT NULL LIMIT 1',[id])).rowCount)throw new HttpError(409,'Categories are locked once players have entered them.');
-     await c.query('DELETE FROM tournament_prizes WHERE tournament_id=$1',[id]);await c.query('DELETE FROM tournament_categories WHERE tournament_id=$1',[id]);await saveCategories(c,id,input.categories,input.series_id);await savePrizes(c,id,null,input.prizes)}}else{if(t.status!=='draft')throw new HttpError(409,'Only a draft tournament may be deleted. Cancel other events to retain their history.');const entries=await c.query('SELECT id FROM tournament_entries WHERE tournament_id=$1 LIMIT 1',[id]);if(entries.rowCount)throw new HttpError(409,'This event has entry history. Cancel it instead of deleting.');await c.query('DELETE FROM tournaments WHERE id=$1',[id])}await audit(c,a,input?'tournament_updated':'tournament_deleted',id,t.academy_id)});res.json({saved:true})}catch(e){next(e)}});
+     await c.query('DELETE FROM tournament_prizes WHERE tournament_id=$1',[id]);await c.query('DELETE FROM tournament_categories WHERE tournament_id=$1',[id]);await saveCategories(c,id,input.categories,input.series_id);await savePrizes(c,id,null,input.prizes)}}else{
+    /* An event can be deleted whatever its status, which is what the organiser
+       asked for: a published event that should never have existed has to be
+       removable, not just cancellable. Entries and their payment rows go with
+       it, so the first call tells the caller what it would destroy and the
+       second, with confirm, does it. */
+    const counts=(await c.query('SELECT (SELECT count(*)::int FROM tournament_entries WHERE tournament_id=$1) AS entries,(SELECT count(*)::int FROM payments WHERE tournament_id=$1) AS payments',[id])).rows[0];
+    const confirmed=(req.query.confirm==='1')||((req.body as {confirm?:boolean}|undefined)?.confirm===true);
+    if((counts.entries||counts.payments)&&!confirmed)throw new HttpError(409,`This event has ${counts.entries} ${counts.entries===1?'entry':'entries'}${counts.payments?` and ${counts.payments} payment ${counts.payments===1?'record':'records'}`:''}. Deleting it removes them too. Send confirm to delete it.`);
+    await c.query('DELETE FROM payments WHERE tournament_id=$1',[id]);
+    await c.query('DELETE FROM tournament_entries WHERE tournament_id=$1',[id]);
+    await c.query('UPDATE tournament_series SET championship_tournament_id=NULL WHERE championship_tournament_id=$1',[id]);
+    await c.query('DELETE FROM tournaments WHERE id=$1',[id]);
+   }await audit(c,a,input?'tournament_updated':'tournament_deleted',id,t.academy_id)});res.json({saved:true})}catch(e){next(e)}});
 
+ /* Publish, unpublish or cancel in one call. The edit form sends the whole
+    tournament and needs every field to be present; changing a status alone
+    should not depend on that, and the organiser asked for exactly this: back to
+    draft has to save. */
+ router.post('/tournaments/:id/status',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);
+  const id=z.uuid().parse(req.params.id);
+  const i=z.object({status:z.enum(['draft','published','completed','cancelled'])}).parse(req.body);
+  const t=(await pool!.query('SELECT id,status,owner_id,academy_id FROM tournaments WHERE id=$1',[id])).rows[0];
+  const mine=!!t&&(a.role==='superadmin'||(a.role==='organizer'&&t.owner_id===a.id)||(a.role==='academy_admin'&&t.academy_id&&t.academy_id===a.academy_id));
+  if(!mine)throw new HttpError(404,'Tournament not found in your permitted workspace.');
+  await transaction(pool!,async c=>{
+   await c.query('UPDATE tournaments SET status=$1,updated_at=now() WHERE id=$2',[i.status,id]);
+   await audit(c,a,'tournament_status',id,t.academy_id);
+  });
+  res.json({saved:true,status:i.status});
+ }catch(e){next(e)}});
  router.get('/entries',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer','player','family','parent']);const rows=await pool!.query(`SELECT e.id,e.tournament_id,e.player_id,e.profile_id,e.category_id,e.status,e.seed,e.created_at,e.entry_source,t.name AS tournament_name,t.sport,t.venue,t.starts_on,t.status AS tournament_status,COALESCE(ac.name,ou.display_name) AS academy_name,u.display_name AS player_name,COALESCE(pp.display_name,u.display_name) AS participant_name FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users u ON u.id=e.player_id JOIN app_users ou ON ou.id=t.owner_id LEFT JOIN player_profiles pp ON pp.id=e.profile_id WHERE ($1::text='superadmin' OR ($1::text IN ('player','family','parent') AND (e.player_id=$2 OR e.profile_id IN (SELECT child_profile_id FROM guardian_profile_links g WHERE g.guardian_account_id=$2 AND g.status='verified'))) OR ($1::text='academy_admin' AND t.academy_id=$3) OR ($1::text='organizer' AND t.owner_id=$2)) ORDER BY e.created_at DESC LIMIT 2000`,[a.role,a.id,a.academy_id]);res.json({entries:rows.rows})}catch(e){next(e)}});
  // ---- Seasons: a ranking series holding several tournaments -----------------
  // Points come from the season's own table; the ranking is computed from the
@@ -547,6 +583,32 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
   const sql=`SELECT s.*,(SELECT count(*)::int FROM tournaments t WHERE t.series_id=s.id) AS events,(SELECT count(*)::int FROM series_categories c WHERE c.series_id=s.id) AS categories,(SELECT name FROM tournaments t WHERE t.id=s.championship_tournament_id) AS championship_name FROM tournament_series s`;
   const rows=a.role==='superadmin'?(await pool!.query(`${sql} ORDER BY s.created_at DESC LIMIT 100`)).rows:(await pool!.query(`${sql} WHERE s.owner_id=$1 OR (s.academy_id IS NOT NULL AND s.academy_id=$2) ORDER BY s.created_at DESC LIMIT 100`,[a.id,a.academy_id])).rows;
   res.json({series:rows})}catch(e){next(e)}});
+ /* Deleting a season. It refuses while events are still under it unless the
+    caller confirms, and then removes those events (with their entries and
+    payments) before the season itself. Nothing is left pointing at a season
+    that no longer exists. */
+ router.delete('/series/:id',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);
+  const id=z.uuid().parse(req.params.id);
+  const season=(await pool!.query('SELECT id,owner_id,academy_id FROM tournament_series WHERE id=$1',[id])).rows[0];
+  if(!season)throw new HttpError(404,'That season does not exist.');
+  const mine=a.role==='superadmin'||season.owner_id===a.id||(a.role==='academy_admin'&&season.academy_id&&season.academy_id===a.academy_id);
+  if(!mine)throw new HttpError(404,'That season is not in your workspace.');
+  const events=(await pool!.query('SELECT id,name FROM tournaments WHERE series_id=$1',[id])).rows as {id:string;name:string}[];
+  const confirmed=(req.query.confirm==='1')||((req.body as {confirm?:boolean}|undefined)?.confirm===true);
+  if(events.length&&!confirmed)throw new HttpError(409,`This season holds ${events.length} ${events.length===1?'event':'events'} (${events.map(e=>e.name).join(', ')}). Deleting the season removes them too. Send confirm to delete it.`);
+  await transaction(pool!,async c=>{
+   for(const e of events){
+    await c.query('DELETE FROM payments WHERE tournament_id=$1',[e.id]);
+    await c.query('DELETE FROM tournament_entries WHERE tournament_id=$1',[e.id]);
+    await c.query('DELETE FROM tournaments WHERE id=$1',[e.id]);
+   }
+   await c.query('UPDATE tournament_series SET championship_tournament_id=NULL WHERE id=$1',[id]);
+   await c.query('DELETE FROM tournament_series WHERE id=$1',[id]);
+   await audit(c,a,'season_deleted',id,a.academy_id);
+  });
+  res.json({deleted:true,events:events.length});
+ }catch(e){next(e)}});
  router.get('/series/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);const season=await loadSeason(a,id);
   const categories=(await pool!.query('SELECT * FROM series_categories WHERE series_id=$1 ORDER BY sort,label',[id])).rows;
   const points=await seasonPoints(id);

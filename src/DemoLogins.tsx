@@ -19,11 +19,20 @@ type DemoRole={role:string;label:string;available:boolean;display_name:string|nu
 
 export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner';onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [roles,setRoles]=useState<DemoRole[]|null>(null);
+ const [open,setOpen]=useState(false);
  const [busy,setBusy]=useState('');
- useEffect(()=>{void (async()=>{try{setRoles((await api('/test/roles') as {roles:DemoRole[]}).roles)}catch{setRoles([])}})()},[]);
+ /* The deployment decides whether this door exists at all: /auth/config reports
+    demo_panel, and with it off the panel renders nothing and the server has no
+    demo routes to call either. */
+ useEffect(()=>{void (async()=>{try{
+  const cfg=await api('/auth/config') as {demo_panel?:boolean};
+  if(!cfg.demo_panel){setRoles([]);return}
+  setOpen(true);
+  setRoles((await api('/test/roles') as {roles:DemoRole[]}).roles);
+ }catch{setRoles([])}})()},[]);
  const want=PAGE_ROLES[portal]||[];
  const shown=(roles||[]).filter(r=>want.includes(r.role)).sort((a,b)=>want.indexOf(a.role)-want.indexOf(b.role));
- if(!shown.length)return null;
+ if(!open||!shown.length)return null;
  const signIn=async(r:DemoRole)=>{
   setBusy(r.role);
   try{
