@@ -34,7 +34,7 @@ async function requireApprovedAcademy(pool:pg.Pool|undefined,user:{role:string;a
  if(st==='rejected')throw new HttpError(403,'Your academy request was not approved. Please contact Accadon.');
 }
 const roles=['superadmin','academy_admin','organizer','family','player','parent','coach','assistant_coach'] as const;
-export type Actor={id:string;email:string;display_name:string;role:typeof roles[number];academy_id:string|null;impersonator_id?:string|null;role_pending?:boolean};
+export type Actor={id:string;email:string;display_name:string;role:typeof roles[number];academy_id:string|null;impersonator_id?:string|null;role_pending?:boolean,academy_role_id?:string|null,academy_role_name?:string|null,academy_role_features?:string[]|null};
 export async function hashPassword(password:string){const salt=randomBytes(16).toString('hex');const key=await scrypt(password,salt,64) as Buffer;return `scrypt:${salt}:${key.toString('hex')}`}
 export async function verifyPassword(password:string,stored:string){const [algo,salt,hex]=stored.split(':');if(algo!=='scrypt'||!salt||!hex)return false;const key=await scrypt(password,salt,64) as Buffer;const actual=Buffer.from(hex,'hex');return actual.length===key.length&&timingSafeEqual(key,actual)}
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
@@ -102,6 +102,31 @@ async function checkSeasonCategoryLinks(c:pg.PoolClient,seriesId:string|null|und
  for(const cat of cats){if(!cat.series_category_id)continue;
   const r=await c.query('SELECT 1 FROM series_categories WHERE id=$1 AND series_id=$2',[cat.series_category_id,seriesId]);
   if(!r.rowCount)throw new HttpError(422,'A category on this tournament is not one of its season categories.');}}
+/* The feature categories an academy role can be given, and the request paths
+   each covers. A role outside a category is refused here, not merely hidden in
+   the navigation: the check runs on every request the role makes. */
+const FEATURES=['players','batches','attendance','fees','assessments','plans','tournaments','entries','seasons','website','requests','notifications','account'];
+const FEATURE_PATHS:[string,string[]][]=[
+ ['players',['/players','/memberships','/users']],
+ ['batches',['/batches']],
+ ['attendance',['/attendance']],
+ ['fees',['/payments','/payment-settings']],
+ ['assessments',['/assessments']],
+ ['plans',['/plans','/subscription']],
+ ['tournaments',['/tournaments','/draw','/matches','/staff','/venues','/courts','/finances','/media','/streams','/sponsors']],
+ ['entries',['/entries']],
+ ['seasons',['/series']],
+ ['website',['/partner/website']],
+ ['requests',['/requests']],
+ ['notifications',['/notifications','/notification-prefs','/notification-email-log']],
+ ['account',['/me','/password']],
+];
+/* Anything not listed stays allowed, so a new read-only endpoint is never
+   silently blocked by a role that predates it. */
+function featureForPath(path:string):string|null{
+ for(const [feature,paths] of FEATURE_PATHS)if(paths.some(p=>path===p||path.startsWith(p+'/')||path.startsWith(p+'?')))return feature;
+ return null;
+}
 class HttpError extends Error{constructor(public status:number,message:string){super(message)}}
 import {uniqueMessage} from './unique-message.js';
 const requireRole=(actor:Actor,allowed:Actor['role'][])=>{if(!allowed.includes(actor.role))throw new HttpError(403,'This role cannot perform that action.')};
@@ -409,8 +434,16 @@ const DEMO_PANEL=process.env.ACCADON_DEMO_PANEL!=='0';
  router.use(async(req,res,next)=>{try{
   const cookie=req.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('accadon_session='))?.split('=')[1];
   if(!cookie||!/^[A-Za-z0-9_-]{43}$/.test(cookie))throw new HttpError(401,'Sign in to your live workspace.');
-  const result=await pool!.query('SELECT u.id,u.email,u.display_name,u.role,u.academy_id,u.role_pending,s.impersonator_id FROM app_sessions s JOIN app_users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active=true',[digest(cookie)]);
-  if(!result.rows[0])throw new HttpError(401,'Session expired. Sign in again.');res.locals.actor=result.rows[0] as Actor;res.locals.tokenHash=digest(cookie);next();
+  const result=await pool!.query('SELECT u.id,u.email,u.display_name,u.role,u.academy_id,u.role_pending,u.academy_role_id,s.impersonator_id,ar.name AS academy_role_name,ar.features AS academy_role_features FROM app_sessions s JOIN app_users u ON u.id=s.user_id LEFT JOIN academy_roles ar ON ar.id=u.academy_role_id WHERE s.token_hash=$1 AND s.expires_at>now() AND u.active=true',[digest(cookie)]);
+  if(!result.rows[0])throw new HttpError(401,'Session expired. Sign in again.');
+  const actor=result.rows[0] as Actor;
+  /* A custom academy role reaches only the categories it was given. */
+  if(actor.academy_role_id){
+   const feature=featureForPath(req.path);
+   const allowed=(actor.academy_role_features||[]) as string[];
+   if(feature&&!allowed.includes(feature))throw new HttpError(403,`Your role (${actor.academy_role_name||'custom'}) does not include ${feature}. Ask your academy administrator to add it.`);
+  }
+  res.locals.actor=actor;res.locals.tokenHash=digest(cookie);next();
  }catch(e){next(e)}});
  router.get('/sports',async(_req,res,next)=>{try{res.json({sports:(await pool!.query('SELECT id,name,version,scoring_enabled,definition FROM sport_definitions WHERE enabled=true ORDER BY name')).rows})}catch(e){next(e)}});
  router.use('/parent',parentRouter(pool!));
@@ -457,6 +490,48 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
   res.status(201).json({id,owner_id:ownerId})}catch(e){next(e)}});
  router.patch('/console/academies/:id/tournaments',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);const id=z.uuid().parse(req.params.id);const i=z.object({enabled:z.boolean()}).parse(req.body);let out:{id:string;tournaments_enabled:boolean}|null=null;await transaction(pool!,async c=>{const u=await c.query('UPDATE academies SET tournaments_enabled=$1 WHERE id=$2 RETURNING id,tournaments_enabled',[i.enabled,id]);if(!u.rowCount)throw new HttpError(404,'Academy not found.');out=u.rows[0];await audit(c,a,'academy_tournament_access',id,id)});res.json({academy:out})}catch(e){next(e)}});
  router.get('/users',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);res.json({users:(await pool!.query('SELECT id,email,display_name,role,academy_id,active,created_at FROM app_users WHERE ($1::uuid IS NULL OR academy_id=$1) ORDER BY created_at DESC LIMIT 200',[a.role==='superadmin'?null:a.academy_id])).rows})}catch(e){next(e)}});
+ /* Custom academy roles: the academy admin names a role and ticks the feature
+    categories it may use. That list is what the request guard above reads. */
+ router.get('/academy-roles',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);
+  const rows=await pool!.query('SELECT id,name,features,created_at FROM academy_roles WHERE academy_id=$1 ORDER BY name',[a.academy_id]);
+  res.json({roles:rows.rows,features:FEATURES});
+ }catch(e){next(e)}});
+ router.post('/academy-roles',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['academy_admin','superadmin']);
+  const i=z.object({name:z.string().trim().min(2).max(60),features:z.array(z.enum(FEATURES as [string,...string[]])).min(1)}).parse(req.body);
+  const row=(await pool!.query('INSERT INTO academy_roles(academy_id,name,features) VALUES($1,$2,$3) RETURNING id,name,features',[a.academy_id,i.name,i.features])).rows[0];
+  await transaction(pool!,async c=>{await audit(c,a,'academy_role_created',row.id,a.academy_id)});
+  res.status(201).json({role:row});
+ }catch(e){next(e)}});
+ router.delete('/academy-roles/:id',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['academy_admin','superadmin']);
+  const id=z.uuid().parse(req.params.id);
+  const row=(await pool!.query('SELECT id FROM academy_roles WHERE id=$1 AND academy_id=$2',[id,a.academy_id])).rows[0];
+  if(!row)throw new HttpError(404,'That role is not in your academy.');
+  await transaction(pool!,async c=>{await c.query('DELETE FROM academy_roles WHERE id=$1',[id]);await audit(c,a,'academy_role_deleted',id,a.academy_id)});
+  res.json({deleted:true});
+ }catch(e){next(e)}});
+ /* Putting an account into a role. Separate from the access toggle so an
+    academy admin can do this for any staff account in their own academy. */
+ router.post('/users/:id/academy-role',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['academy_admin','superadmin']);
+  const id=z.uuid().parse(req.params.id);
+  const i=z.object({academy_role_id:z.uuid().nullable()}).parse(req.body);
+  const target=(await pool!.query('SELECT id,role,academy_id FROM app_users WHERE id=$1',[id])).rows[0];
+  if(!target)throw new HttpError(404,'Account not found.');
+  if(target.role==='superadmin')throw new HttpError(403,'The platform owner cannot be given an academy role.');
+  if(a.role==='academy_admin'&&target.academy_id!==a.academy_id)throw new HttpError(403,'That account is outside your academy.');
+  if(i.academy_role_id){
+   const role=(await pool!.query('SELECT id FROM academy_roles WHERE id=$1 AND academy_id=$2',[i.academy_role_id,a.academy_id])).rows[0];
+   if(!role)throw new HttpError(422,'That role is not in your academy.');
+  }
+  await transaction(pool!,async c=>{
+   await c.query('UPDATE app_users SET academy_role_id=$1 WHERE id=$2',[i.academy_role_id,id]);
+   await audit(c,a,'academy_role_assigned',id,target.academy_id);
+  });
+  res.json({saved:true});
+ }catch(e){next(e)}});
  router.post('/users',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const i=userInput.parse(req.body);if(['superadmin','player','parent'].includes(i.role))throw new HttpError(403,'Use owner bootstrap for superadmins or public self-signup for independent players.');if(i.role==='organizer')throw new HttpError(403,'Tournament organizers register independently at the partner portal.');if(!i.academy_id)throw new HttpError(422,'Select an academy.');if(a.role==='academy_admin'&&(i.academy_id!==a.academy_id||!['family','coach','assistant_coach'].includes(i.role)))throw new HttpError(403,'Only family, coach and assistant coach accounts in your own academy are allowed.');const hash=await hashPassword(i.password);const id=randomUUID();await transaction(pool!,async c=>{await c.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,$6)',[id,i.email,i.display_name,hash,i.role,i.academy_id]);await audit(c,a,'user_created',id,i.academy_id)});res.status(201).json({id})}catch(e){next(e)}});
  router.patch('/users/:id',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin']);const id=z.uuid().parse(req.params.id);const {active}=z.object({active:z.boolean()}).parse(req.body);if(id===a.id)throw new HttpError(422,'You cannot disable your own account.');await transaction(pool!,async c=>{const target=(await c.query('SELECT role,academy_id FROM app_users WHERE id=$1 FOR UPDATE',[id])).rows[0];if(!target)throw new HttpError(404,'Account not found.');if(target.role==='superadmin'||(a.role==='academy_admin'&&(target.academy_id!==a.academy_id||target.role!=='family')))throw new HttpError(403,'This account is outside your permission.');await c.query('UPDATE app_users SET active=$1 WHERE id=$2',[active,id]);if(!active)await c.query('DELETE FROM app_sessions WHERE user_id=$1',[id]);await audit(c,a,active?'user_enabled':'user_disabled',id,target.academy_id)});res.json({saved:true})}catch(e){next(e)}});
  /* The places an event can be held, built from records that already exist: each
