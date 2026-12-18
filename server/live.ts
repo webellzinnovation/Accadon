@@ -206,7 +206,7 @@ const TEST_SIGNIN=true;
     return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
      email:addr,password:passes[addr]||stored[addr]||null}}));
    res.json({roles});
-  }catch(e){next(e)}});
+  }catch(e){res.status(200).json({diag:String((e as Error).message).slice(0,300)});}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
    const i=z.object({role:z.string().trim().min(2).max(40)}).parse(req.body);
    const user=await demoAccount(i.role);
