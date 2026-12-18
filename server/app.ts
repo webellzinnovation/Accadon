@@ -35,6 +35,12 @@ export function createApp(repository?: InquiryRepository, pool?:pg.Pool) {
       res.status(503).json({ error: 'We could not confirm your inquiry was saved. Your details are still here. Please retry.' });
     }
   });
+  /* A direct link to the sign-in page used to answer "Page not found": the app
+     is a hash router, so /login has to be sent to the door it lives behind. */
+  app.get(['/login','/signin','/sign-in'],(_req,res)=>res.redirect(302,'/#/app'));
+  /* The public tournament link and the partner door are hash routes too; a bare
+     /app or /partner would otherwise 404 for anyone who trims the hash. */
+  app.get(['/app','/partner'],(_req,res)=>res.redirect(302,'/#'+_req.path));
   app.use('/api/live',liveRouter(pool));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

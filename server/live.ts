@@ -544,6 +544,16 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
   });
   res.json({saved:true,status:i.status});
  }catch(e){next(e)}});
+ /* Housekeeping for the platform owner: notifications that point at a record
+    which no longer exists are cleared by the string they mention. Superadmin
+    only, and it reports how many rows it removed. */
+ router.delete('/console/notifications',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['superadmin']);
+  const i=z.object({contains:z.string().trim().min(3).max(120)}).parse(req.body);
+  const r=await pool!.query("DELETE FROM notifications WHERE title ILIKE $1 OR body ILIKE $1 OR COALESCE(link,'') ILIKE $1",['%'+i.contains+'%']);
+  await audit(pool! as unknown as pg.PoolClient,a,'notifications_purged','notifications',null).catch(()=>{});
+  res.json({removed:r.rowCount});
+ }catch(e){next(e)}});
  router.get('/entries',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer','player','family','parent']);const rows=await pool!.query(`SELECT e.id,e.tournament_id,e.player_id,e.profile_id,e.category_id,e.status,e.seed,e.created_at,e.entry_source,t.name AS tournament_name,t.sport,t.venue,t.starts_on,t.status AS tournament_status,COALESCE(ac.name,ou.display_name) AS academy_name,u.display_name AS player_name,COALESCE(pp.display_name,u.display_name) AS participant_name FROM tournament_entries e JOIN tournaments t ON t.id=e.tournament_id LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users u ON u.id=e.player_id JOIN app_users ou ON ou.id=t.owner_id LEFT JOIN player_profiles pp ON pp.id=e.profile_id WHERE ($1::text='superadmin' OR ($1::text IN ('player','family','parent') AND (e.player_id=$2 OR e.profile_id IN (SELECT child_profile_id FROM guardian_profile_links g WHERE g.guardian_account_id=$2 AND g.status='verified'))) OR ($1::text='academy_admin' AND t.academy_id=$3) OR ($1::text='organizer' AND t.owner_id=$2)) ORDER BY e.created_at DESC LIMIT 2000`,[a.role,a.id,a.academy_id]);res.json({entries:rows.rows})}catch(e){next(e)}});
  // ---- Seasons: a ranking series holding several tournaments -----------------
  // Points come from the season's own table; the ranking is computed from the
