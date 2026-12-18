@@ -217,7 +217,6 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
    ['coach','Coach','qa-coaching@example.test'],
    ['parent','Parent','demo.parent@accadon.in'],
    ['player','Player','demo.player@accadon.in'],
-   ['superadmin','Super admin','demo.superadmin@accadon.in']
   ] as const;
   /* Looked up by address, not by role: two rows can share a role, and a role
      lookup would hand both of them the same account. Only an address that is
@@ -266,8 +265,8 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
      /* A demo role with no account yet is created here, so every user type has
         a working door without anyone running a seed by hand. It is a demo
         account on a reserved address, and the password is generated below. */
-     const role=label==='Super admin'?'superadmin':label.toLowerCase();
-     const name={superadmin:'Demo Super Admin',player:'Demo Player'}[role]||('Demo '+label);
+     const role=label.toLowerCase();
+     const name={player:'Demo Player'}[role as 'player']||('Demo '+label);
      const created=(await pool!.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,NULL) ON CONFLICT (email) DO NOTHING RETURNING id',[randomUUID(),addr,name,await hashPassword(randomBytes(18).toString('base64url')),role])).rows[0];
      if(created&&role==='player')await pool!.query('INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)',[randomUUID(),created.id,name]);
      account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,id LIMIT 1',[addr])).rows[0];
@@ -280,18 +279,15 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
    }
   })().catch(e=>{demoPasswordsReady=null;throw e}));
   const demoLimit=rateLimit({windowMs:15*60*1000,limit:60,standardHeaders:'draft-8',legacyHeaders:false});
-  router.get('/test/roles',demoLimit,async(_req,res,next)=>{try{
-   await ensureDemoPasswords();
-   const passes=demoPasswords();
-   const stored:Record<string,string>={};
-   for(const row of (await pool!.query('SELECT email,password FROM demo_credentials')).rows)stored[String(row.email).toLowerCase()]=String(row.password);
-   const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(email);
-    const addr=email.toLowerCase();
-    return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
-     email:addr,password:passes[addr]||stored[addr]||null}}));
-   res.json({roles});
-  }catch(e){next(e)}});
-  router.post('/test/signin-role',demoLimit,async(req,res,next)=>{try{
+  /* The demo list, and nothing else: no password is sent from here for any row.
+   A visitor signs in by tapping a row, which calls /test/signin-role with the
+   address; the address and role are all that call needs. */
+ router.get('/test/roles',demoLimit,async(_req,res,next)=>{try{
+    const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(email);
+     return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,email:email.toLowerCase()}}));
+    res.json({roles});
+   }catch(e){next(e)}});
+ router.post('/test/signin-role',demoLimit,async(req,res,next)=>{try{
    const i=z.object({role:z.string().trim().min(2).max(40).optional(),email:z.email().max(254).optional()}).parse(req.body);
    const spec=i.email?DEMO_ROLES.find(([, ,mail])=>mail.toLowerCase()===i.email!.toLowerCase()):DEMO_ROLES.find(([k])=>k===i.role);
    if(!spec)throw new HttpError(404,'No demo account is seeded for that role.');

@@ -15,7 +15,7 @@ const PAGE_ROLES:Record<string,string[]>={
  workspace:['player','coach','parent','umpire'],
  partner:['academy_admin','club_admin','organizer','club_organiser']
 };
-type DemoRole={role:string;label:string;available:boolean;display_name:string|null;email:string;password:string|null};
+type DemoRole={role:string;label:string;available:boolean;display_name:string|null;email:string};
 
 export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner';onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [roles,setRoles]=useState<DemoRole[]|null>(null);
@@ -36,29 +36,16 @@ export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner'
  const signIn=async(r:DemoRole)=>{
   setBusy(r.role);
   try{
-   const form=document.querySelector<HTMLFormElement>('.live-form-card form');
-   if(r.password&&form){
-    const e=form.querySelector<HTMLInputElement>('input[name=email]');
-    const p=form.querySelector<HTMLInputElement>('input[name=password]');
-    if(e&&p){
-     const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-     set?.call(e,r.email);e.dispatchEvent(new Event('input',{bubbles:true}));
-     set?.call(p,r.password);p.dispatchEvent(new Event('input',{bubbles:true}));
-     form.requestSubmit();
-     await onDone();
-     return;
-    }
-   }
    await api('/test/signin-role','POST',{email:r.email,role:r.role});
    await onDone();
   }catch(e){onError((e as Error).message)}finally{setBusy('')}
  };
  return <div className="demo-logins">
-  <p className="demo-logins-head"><b>Demo accounts.</b> Tap a row to fill the form and sign in, or type the details shown.</p>
+  <p className="demo-logins-head"><b>Demo accounts.</b> Tap a row to sign in as that role.</p>
   <ul className="demo-login-list">{shown.map(r=><li key={r.role}>
    <button type="button" className="demo-login-row" disabled={!r.available||!!busy} onClick={()=>void signIn(r)}>
     <span className="demo-login-role">{r.label}</span>
-    <span className="demo-login-cred"><b>{r.email}</b><i>{r.password||'password not published'}</i></span>
+    <span className="demo-login-cred"><b>{r.email}</b></span>
     <span className="demo-login-go">{busy===r.role?'Signing in…':'Sign in ↗'}</span>
    </button>
   </li>)}</ul>
