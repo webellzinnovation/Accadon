@@ -51,11 +51,11 @@
 .door-header nav>a{color:var(--app-ink);text-decoration:none;font-size:14px;white-space:nowrap}
 .door-header nav>a:hover{text-decoration:underline}
 .door-header .login-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:10px;
- background:var(--rm-clay,#b64c24);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+ background:var(--rm-clay);color:var(--rm-card);font:inherit;font-weight:700;cursor:pointer}
 .door-header .login-menu{position:relative}
 .door-header .door-here{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--app-muted);white-space:nowrap}
 .door-header .login-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:280px;display:grid;gap:2px;
- padding:8px;background:var(--app-surface);border:1px solid var(--app-ink);border-radius:16px;box-shadow:0 18px 40px rgba(32,20,52,.16)}
+ padding:8px;background:var(--app-surface);border:1px solid var(--app-ink);border-radius:16px;box-shadow:0 18px 40px var(--app-line)}
 .door-header .login-menu-panel a{display:grid;gap:2px;padding:10px 14px;border-radius:10px;color:var(--app-ink);text-decoration:none}
 .door-header .login-menu-panel a b{display:block;font-size:15px;font-weight:700}
 .door-header .login-menu-panel a small{display:block;font-size:12px;color:var(--app-muted)}
