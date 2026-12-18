@@ -816,7 +816,7 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
    out={profile_id:profile!.id,entry_id:entry.id,status:entry.status,reused:!!i.phone};
   });
   res.status(201).json(out);
- }catch(e){next(new HttpError(500,'Walk-in failed: '+(e as Error).message))}});
+ }catch(e){next(e)}});
  /* A walk-in added by mistake can be removed, but only while nothing depends on
     it: an entry that has been drawn or scored keeps its player. */
  router.delete('/walk-in-profiles/:id',async(req,res,next)=>{try{
