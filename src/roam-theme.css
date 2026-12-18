@@ -225,6 +225,11 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 }
 
 /* ---------- floating phone nav: black pill, raised lime centre ---------- */
+/* The dock wears the logo's own orange as an outline, at the brand's weight,
+   so the phone nav reads as part of the mark rather than a black slab. */
+.rm-dock{border:2px solid var(--roam-orange);box-shadow:0 6px 18px var(--rm-shadow)}
+.rm-dock>button:focus-visible{outline:2px solid var(--roam-orange);outline-offset:2px}
+
 .rm-dock{display:none}
 @media (max-width:900px){
  .rm-dock{
