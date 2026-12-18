@@ -180,6 +180,10 @@ const TEST_SIGNIN=true;
      (ACCADON_DEMO_PASSWORDS) wins over the generated one. */
   let demoPasswordsReady:Promise<void>|null=null;
   const ensureDemoPasswords=()=>demoPasswordsReady||(demoPasswordsReady=(async()=>{
+   /* The table is created here as well as in the migration: this deploy's start
+      command does not run migrations, and a demo page must not fail because a
+      schema step was skipped. Both statements are idempotent. */
+   await pool!.query('CREATE TABLE IF NOT EXISTS demo_credentials(email text PRIMARY KEY,password text NOT NULL,created_at timestamptz NOT NULL DEFAULT now())');
    for(const [,label,email] of DEMO_ROLES){
     const addr=email.toLowerCase();
     const known=(await pool!.query('SELECT password FROM demo_credentials WHERE email=$1',[addr])).rows[0];
