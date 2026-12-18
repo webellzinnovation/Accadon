@@ -12,7 +12,7 @@ import {api} from './LiveWorkspace';
    addresses. With no password configured the row shows the address and says
    the password is not published, instead of inventing one. */
 const PAGE_ROLES:Record<string,string[]>={
- workspace:['coach','parent','player','umpire'],
+ workspace:['player','coach','parent','umpire'],
  partner:['academy_admin','club_admin','organizer','club_organiser']
 };
 type DemoRole={role:string;label:string;available:boolean;display_name:string|null;email:string;password:string|null};

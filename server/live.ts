@@ -186,7 +186,9 @@ const DEMO_PANEL=process.env.ACCADON_DEMO_PANEL!=='0';
    ['organizer','Organiser','demo.organizer@accadon.in'],
    ['academy_admin','Academy','admin@creaseline.in'],
    ['coach','Coach','qa-coaching@example.test'],
-   ['parent','Parent','demo.parent@accadon.in']
+   ['parent','Parent','demo.parent@accadon.in'],
+   ['player','Player','demo.player@accadon.in'],
+   ['superadmin','Super admin','demo.superadmin@accadon.in']
   ] as const;
   /* Looked up by address, not by role: two rows can share a role, and a role
      lookup would hand both of them the same account. Only an address that is
@@ -230,7 +232,17 @@ const DEMO_PANEL=process.env.ACCADON_DEMO_PANEL!=='0';
     const addr=email.toLowerCase();
     const known=(await pool!.query('SELECT password FROM demo_credentials WHERE email=$1',[addr])).rows[0];
     if(known&&known.password)continue;
-    const account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,id LIMIT 1',[addr])).rows[0];
+    let account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,id LIMIT 1',[addr])).rows[0];
+    if(!account){
+     /* A demo role with no account yet is created here, so every user type has
+        a working door without anyone running a seed by hand. It is a demo
+        account on a reserved address, and the password is generated below. */
+     const role=label==='Super admin'?'superadmin':label.toLowerCase();
+     const name={superadmin:'Demo Super Admin',player:'Demo Player'}[role]||('Demo '+label);
+     const created=(await pool!.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,NULL) ON CONFLICT (email) DO NOTHING RETURNING id',[randomUUID(),addr,name,await hashPassword(randomBytes(18).toString('base64url')),role])).rows[0];
+     if(created&&role==='player')await pool!.query('INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3)',[randomUUID(),created.id,name]);
+     account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,id LIMIT 1',[addr])).rows[0];
+    }
     if(!account)continue;
     const fresh=randomBytes(9).toString('base64url');
     await pool!.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[await hashPassword(fresh),account.id]);
