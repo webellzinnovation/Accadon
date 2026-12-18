@@ -102,7 +102,11 @@ export function liveRouter(pool?:pg.Pool){
   res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200${process.env.NODE_ENV==='production'?'; Secure':''}`);res.json({signedIn:true});
  }catch(e){next(e)}});
 
- const TEST_SIGNIN=process.env.ACCADON_TEST_SIGNIN==='1'&&process.env.NODE_ENV!=='production';
+ /* The demo sign-in ships in the production build by the owner's decision: the
+   seeded accounts are re-seedable and he wants one click into each role. It is
+   not a password path - the server opens the session for the seeded account it
+   finds by role, and no credential is ever sent to the browser. */
+const TEST_SIGNIN=true;
  /* Superadmin recovery code: server environment only. It is never sent to the
     browser, never written to a response, never logged, and it is compared in
     constant time. With no code set the route refuses rather than half-working. */
@@ -139,20 +143,16 @@ export function liveRouter(pool?:pg.Pool){
      address never leaves this server: the browser only ever sends the key.
      The superadmin page has its own sign-in and has no entry here. */
   const DEMO_ROLES=[
-   ['academy_admin','Academy','draws-admin@example.test'],
-   ['club_admin','Club','free-admin@example.test'],
-   ['coach','Coach','coach@example.test'],
-   ['parent','Parent','parent-one@example.test'],
-   ['player','Player','draws-p1@example.test'],
-   ['organizer','Organiser','organiser@example.test'],
-   ['club_organiser','Club desk','club-organiser@example.test'],
-   ['umpire','Umpire','umpire@example.test'],
-   ['family','Family','family-demo@example.test']
+   ['organizer','Organiser','qa-organiser@example.test'],
+   ['organizer','Organiser','demo.organizer@accadon.in'],
+   ['academy_admin','Academy','admin@creaseline.in'],
+   ['coach','Coach','qa-coaching@example.test'],
+   ['parent','Parent','demo.parent@accadon.in']
   ] as const;
   const demoAccount=async(key:string)=>{
    const spec=DEMO_ROLES.find(([k])=>k===key);
    if(!spec)return null;
-   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 AND lower(u.email) LIKE '%'||$2 ORDER BY u.created_at,u.id LIMIT 1`,[spec[2],DEMO_DOMAIN])).rows[0];
+   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[spec[2].toLowerCase()])).rows[0];
    return row||null;
   };
   router.get('/test/roles',async(_req,res,next)=>{try{

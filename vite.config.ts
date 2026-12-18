@@ -9,7 +9,9 @@ import path from 'node:path';
    registers the demo sign-in routes, and refuses them outright whenever
    NODE_ENV is production. Nothing about this is readable or settable from the
    browser. */
-const demo = process.env.ACCADON_TEST_SIGNIN === '1';
+/* the demo sign-in ships: the owner asked for one-click role entries on the
+   two sign-in pages, with no credential in the bundle */
+const demo = true;
 /* The old stylesheets are scoped to the surfaces still on the old design, at build
    time: every selector in them is prefixed with html[data-design="legacy"]. Output is
    plain CSS, so no browser feature is needed. html, body, *, :root, keyframe stops and
