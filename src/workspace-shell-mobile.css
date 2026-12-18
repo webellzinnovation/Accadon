@@ -131,3 +131,8 @@ main.live-login .live-form-card .brand-card-heading + .ui-chip{align-self:flex-s
 
 .wzw .venueadd{margin-top:4px}
 .wzw .venueform{display:grid;gap:10px;padding:12px;border:1px solid var(--rm-ink);border-radius:10px;background:var(--rm-fill)}
+
+/* A long unbroken address or link must not widen the card past the phone. */
+.tour-venue{min-width:0;max-width:100%;box-sizing:border-box}
+.tour-venue-head span,.tour-venue-note{overflow-wrap:anywhere}
+.tour-venue iframe{display:block;max-width:100%}
