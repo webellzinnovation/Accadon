@@ -172,11 +172,35 @@ const TEST_SIGNIN=true;
    }
    return map;
   };
+  /* The panel shows each demo password in the open, so the plaintext has to be
+     readable by the server. Nothing is committed to the repository and no
+     outside secret is needed: on first use the server generates one password
+     per demo address, sets that account to it and keeps it, so the panel and
+     the account always agree. A password supplied by the deployment
+     (ACCADON_DEMO_PASSWORDS) wins over the generated one. */
+  let demoPasswordsReady:Promise<void>|null=null;
+  const ensureDemoPasswords=()=>demoPasswordsReady||(demoPasswordsReady=(async()=>{
+   for(const [,label,email] of DEMO_ROLES){
+    const addr=email.toLowerCase();
+    const known=(await pool!.query('SELECT password FROM demo_credentials WHERE email=$1',[addr])).rows[0];
+    if(known&&known.password)continue;
+    const account=(await pool!.query('SELECT id FROM app_users WHERE lower(email)=$1 AND active=true ORDER BY created_at,u.id LIMIT 1',[addr])).rows[0];
+    if(!account)continue;
+    const fresh=randomBytes(9).toString('base64url');
+    await pool!.query('UPDATE app_users SET password_hash=$1 WHERE id=$2',[await hashPassword(fresh),account.id]);
+    await pool!.query('DELETE FROM app_sessions WHERE user_id=$1',[account.id]);
+    await pool!.query('INSERT INTO demo_credentials(email,password) VALUES($1,$2) ON CONFLICT (email) DO UPDATE SET password=EXCLUDED.password',[addr,fresh]);
+   }
+  })().catch(e=>{demoPasswordsReady=null;throw e}));
   router.get('/test/roles',async(_req,res,next)=>{try{
+   await ensureDemoPasswords();
    const passes=demoPasswords();
+   const stored:Record<string,string>={};
+   for(const row of (await pool!.query('SELECT email,password FROM demo_credentials')).rows)stored[String(row.email).toLowerCase()]=String(row.password);
    const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(role);
+    const addr=email.toLowerCase();
     return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
-     email:email.toLowerCase(),password:passes[email.toLowerCase()]||null}}));
+     email:addr,password:passes[addr]||stored[addr]||null}}));
    res.json({roles});
   }catch(e){next(e)}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
