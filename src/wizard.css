@@ -276,3 +276,10 @@ body .app-calendar-actions{display:flex!important;gap:10px!important;justify-con
 .wzw .catchips li{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--rm-ink);border-radius:var(--rm-r-inner);background:var(--rm-lime-pale);color:var(--rm-ink);font-size:13px;font-weight:700}
 .wzw .catchips li em{font-style:normal;font-weight:600;font-size:12px;color:var(--rm-ink-soft)}
 .wzw .catchips li button{border:0;background:transparent;color:var(--rm-ink);font-size:13px;line-height:1;padding:0;cursor:pointer}
+
+/* The month heading is one row: previous, month, next. The dialog itself is
+   wide enough for seven readable day cells. */
+body .app-calendar-heading{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+body .app-calendar-heading h3{flex:1 1 auto!important;text-align:center!important}
+body .dlg{width:min(420px,calc(100vw - 28px))!important;max-width:min(420px,calc(100vw - 28px))!important}
+body .app-calendar-grid button{min-height:44px!important;font-size:15px!important}
