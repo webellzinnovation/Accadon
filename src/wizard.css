@@ -247,20 +247,15 @@
 
 /* The calendar is a real month grid: aligned weekday header, seven columns,
    readable day cells, selected state, actions below. */
-.wzw .app-calendar-grid,
-.dlg .app-calendar-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;margin:18px 0!important;width:100%!important}
-.wzw .app-calendar-grid>span,
-.dlg .app-calendar-grid>span{display:block!important;text-align:center!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--rm-ink-soft)!important;padding:4px 0!important;text-transform:none!important}
-.wzw .app-calendar-grid button,
-.dlg .app-calendar-grid button{display:flex!important;align-items:center!important;justify-content:center!important;min-height:38px!important;width:100%!important;padding:0!important;border:1px solid var(--rm-line)!important;border-radius:10px!important;background:var(--rm-card)!important;color:var(--rm-ink)!important;font-size:14px!important;font-weight:700!important;line-height:1!important}
-.wzw .app-calendar-grid button[aria-pressed=true],
-.dlg .app-calendar-grid button[aria-pressed=true]{background:var(--rm-ink)!important;color:var(--rm-card)!important;border-color:var(--rm-ink)!important}
-.wzw .app-calendar-grid button:disabled,
-.dlg .app-calendar-grid button:disabled{opacity:.35!important}
-.wzw .app-calendar-heading h3,.dlg .app-calendar-heading h3{font-size:17px!important;margin:0!important;color:var(--rm-ink)!important}
-.wzw .app-circle-button,.dlg .app-circle-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;border:1px solid var(--rm-line)!important;border-radius:var(--rm-r-inner)!important;background:var(--rm-card)!important;color:var(--rm-ink)!important;padding:0!important}
-.wzw .app-circle-button svg,.dlg .app-circle-button svg{width:16px!important;height:16px!important;display:block!important;stroke:currentColor!important;fill:none!important}
-.wzw .app-calendar-actions,.dlg .app-calendar-actions{display:flex!important;gap:10px!important;justify-content:flex-end!important;margin-top:4px!important}
+body .app-calendar-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;margin:18px 0!important;width:100%!important}
+body .app-calendar-grid>span{display:block!important;text-align:center!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--rm-ink-soft)!important;padding:4px 0!important;text-transform:none!important}
+body .app-calendar-grid button{display:flex!important;align-items:center!important;justify-content:center!important;min-height:38px!important;width:100%!important;padding:0!important;border:1px solid var(--rm-line)!important;border-radius:10px!important;background:var(--rm-card)!important;color:var(--rm-ink)!important;font-size:14px!important;font-weight:700!important;line-height:1!important}
+body .app-calendar-grid button[aria-pressed=true]{background:var(--rm-ink)!important;color:var(--rm-card)!important;border-color:var(--rm-ink)!important}
+body .app-calendar-grid button:disabled{opacity:.35!important}
+body .app-calendar-heading h3{font-size:17px!important;margin:0!important;color:var(--rm-ink)!important}
+body .app-circle-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;border:1px solid var(--rm-line)!important;border-radius:var(--rm-r-inner)!important;background:var(--rm-card)!important;color:var(--rm-ink)!important;padding:0!important}
+body .app-circle-button svg{width:16px!important;height:16px!important;display:block!important;stroke:currentColor!important;fill:none!important}
+body .app-calendar-actions{display:flex!important;gap:10px!important;justify-content:flex-end!important;margin-top:4px!important}
 
 /* A date field with its time beside it: one control, two columns. */
 .wzw .datetime{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:center}
