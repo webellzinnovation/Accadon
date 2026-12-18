@@ -214,7 +214,7 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
   return <div className="pub-draw-shell">
    <div className="pub-draw-head"><b>{FORMAT_NAMES[data.format]||fmt(data.format)} draw</b></div>
-   <PublicDraw bestOf={data.best_of} finalCrest={!finalIncomplete} rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
+   <PublicDraw bestOf={data.best_of} rounds={cols} onOpenMatch={onOpenMatch?m=>{const hit=data.matches.find(x=>x.round===m.round&&x.position===m.position);if(hit)onOpenMatch(hit)}:undefined}/>
   </div>;
  }
  if(tab==='points'){
