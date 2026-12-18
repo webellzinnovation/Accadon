@@ -779,6 +779,57 @@ router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as A
      null; the owner is checked instead. */
   const allowed=!!t&&(a.role==='superadmin'||(a.role==='organizer'&&t.owner_id===a.id)||(!!t.academy_id&&t.academy_id===a.academy_id)||!!entered);
   if(!allowed)throw new HttpError(404,'Tournament not found in your permitted workspace.');const cats=(await pool!.query('SELECT c.*,(SELECT count(*)::int FROM tournament_entries e WHERE e.category_id=c.id) AS entries FROM tournament_categories c WHERE c.tournament_id=$1 ORDER BY c.created_at',[id])).rows;const prizes=(await pool!.query('SELECT id,category_id,position,kind,amount_paise,image_data AS image,note FROM tournament_prizes WHERE tournament_id=$1 ORDER BY sort',[id])).rows;res.json({categories:cats.map(c=>({...c,prizes:prizes.filter(p=>p.category_id===c.id)})),tournament_prizes:prizes.filter(p=>!p.category_id)})}catch(e){next(e)}});
+ /* A walk-in: someone at the desk who has no account. The organiser types a name
+    and, if they have one, a phone; the profile is created without an account and
+    the entry is made in the same step, so a walk-in is one action rather than
+    three screens. An existing profile with the same phone is reused, never
+    duplicated. */
+ router.post('/tournaments/:id/walk-in',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['organizer','academy_admin','superadmin']);
+  const tid=z.uuid().parse(req.params.id);
+  const i=z.object({display_name:z.string().trim().min(2).max(120),phone:z.string().trim().regex(/^[0-9+() -]{7,20}$/).optional(),category_id:z.uuid().optional(),club_name:z.string().trim().max(120).optional(),gender:z.enum(['male','female']).optional(),date_of_birth:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()}).parse(req.body);
+  let out:{profile_id:string;entry_id:string;status:string;reused:boolean}|null=null;
+  await transaction(pool!,async c=>{
+   const t=(await c.query('SELECT id,academy_id,owner_id,status,auto_accept FROM tournaments WHERE id=$1 FOR UPDATE',[tid])).rows[0];
+   if(!t)throw new HttpError(404,'Tournament not found.');
+   if(a.role==='organizer'&&t.owner_id!==a.id)throw new HttpError(403,'This is not your event.');
+   if(a.role==='academy_admin'&&t.academy_id!==a.academy_id)throw new HttpError(403,'This is not your academy event.');
+   if(t.status==='archived'||t.status==='cancelled')throw new HttpError(409,'This event is closed.');
+   let profile=(i.phone?(await c.query("SELECT id FROM player_profiles WHERE phone=$1 OR verified_mobile=$1 LIMIT 1",[i.phone])).rows[0]:null) as {id:string}|null;
+   if(!profile){
+    profile=(await c.query('INSERT INTO player_profiles(id,account_id,display_name,phone,club_name,gender,date_of_birth) VALUES($1,NULL,$2,$3,$4,$5,$6) RETURNING id',[randomUUID(),i.display_name,i.phone||'',i.club_name||'',i.gender||null,i.date_of_birth||null])).rows[0] as {id:string};
+    await audit(c,a,'walkin_profile_created',profile.id,t.academy_id);
+   }
+   let categoryId:string|null=i.category_id||null,waitlisted=false;
+   if(categoryId){
+    const cat=(await c.query('SELECT id,label,max_entries FROM tournament_categories WHERE id=$1 AND tournament_id=$2',[categoryId,tid])).rows[0];
+    if(!cat)throw new HttpError(404,'That category does not belong to this event.');
+    if(cat.max_entries!==null){
+     const taken=(await c.query("SELECT count(*)::int AS n FROM tournament_entries WHERE category_id=$1 AND status IN('submitted','accepted')",[cat.id])).rows[0].n;
+     if(taken>=cat.max_entries)waitlisted=true;
+    }
+   }
+   const dup=(await c.query('SELECT 1 FROM tournament_entries WHERE tournament_id=$1 AND profile_id=$2 AND category_id IS NOT DISTINCT FROM $3',[tid,profile!.id,categoryId])).rowCount;
+   if(dup)throw new HttpError(409,'That player is already entered in this category.');
+   const entry=(await c.query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,category_id,status,entry_source) VALUES($1,$2,$3,$4,$5,$6,'manual') RETURNING id,status",[randomUUID(),tid,a.id,profile!.id,categoryId,waitlisted?'waitlisted':(t.auto_accept?'accepted':'submitted')])).rows[0];
+   await audit(c,a,'entry_walkin_added',entry.id,t.academy_id);
+   out={profile_id:profile!.id,entry_id:entry.id,status:entry.status,reused:!!i.phone};
+  });
+  res.status(201).json(out);
+ }catch(e){next(e)}});
+ /* A walk-in added by mistake can be removed, but only while nothing depends on
+    it: an entry that has been drawn or scored keeps its player. */
+ router.delete('/walk-in-profiles/:id',async(req,res,next)=>{try{
+  const a=res.locals.actor as Actor;requireRole(a,['organizer','academy_admin','superadmin']);
+  const id=z.uuid().parse(req.params.id);
+  const row=(await pool!.query('SELECT id,account_id FROM player_profiles WHERE id=$1',[id])).rows[0];
+  if(!row)throw new HttpError(404,'That player is not on record.');
+  if(row.account_id)throw new HttpError(409,'That player has their own account and cannot be removed here.');
+  const used=(await pool!.query('SELECT count(*)::int AS n FROM tournament_entries WHERE profile_id=$1',[id])).rows[0].n;
+  if(used)throw new HttpError(409,'This player is entered in an event. Remove the entry first.');
+  await pool!.query('DELETE FROM player_profiles WHERE id=$1',[id]);
+  res.json({deleted:true});
+ }catch(e){next(e)}});
  router.post('/entries',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['academy_admin','superadmin','organizer','player','family','parent']);const byAcademy=a.role==='academy_admin'||a.role==='superadmin'||a.role==='organizer';const {tournament_id,profile_id,category_id,partner_name,team_name,date_of_birth,contact_phone,club_name,guardian_name,guardian_phone}=z.object({tournament_id:z.uuid(),profile_id:z.uuid().optional(),category_id:z.uuid().optional(),partner_name:z.string().trim().min(2).max(120).optional(),team_name:z.string().trim().min(2).max(120).optional(),date_of_birth:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),contact_phone:z.string().trim().regex(/^[0-9+() -]{7,20}$/,'Enter a valid phone number.').optional(),club_name:z.string().trim().max(120).optional(),guardian_name:z.string().trim().min(2).max(120).optional(),guardian_phone:z.string().trim().regex(/^[0-9+() -]{7,20}$/,'Enter a valid guardian phone number.').optional()}).parse(req.body);const id=randomUUID();let payment:null|{id:string;status:string;amount_paise:number;order_id:string|null;key_id:string|null}=null;await transaction(pool!,async c=>{const t=(await c.query('SELECT status,academy_id,name,entry_fee_paise,entry_scope,registration_opens,registration_closes,auto_accept,entry_limit_per_player FROM tournaments WHERE id=$1 FOR UPDATE',[tournament_id])).rows[0];if(!t||t.status!=='published')throw new HttpError(409,'This tournament is not open for registration.');
  const today=new Date().toISOString().slice(0,10);
  const isoDay=(d:unknown)=>d?new Date(d as string).toISOString().slice(0,10):null;
