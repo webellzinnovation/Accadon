@@ -191,6 +191,16 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const [scope,setScope]=useState('open');
  /* single tournament or season */
  const [mode,setMode]=useState<'single'|'season'>('single');
+ /* A season tournament is either the start of a new season or one more event
+    inside a season that already exists. Choosing an existing season brings its
+    own points table with it, so nothing is retyped and the ranking stays one. */
+ const [seasonMode,setSeasonMode]=useState<'new'|'existing'>('new');
+ const [seasonPick,setSeasonPick]=useState('');
+ const [seasonDetail,setSeasonDetail]=useState<{name:string;points:{position:number;points:number;label?:string}[];categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]}|null>(null);
+ useEffect(()=>{
+  if(!seasonPick){setSeasonDetail(null);return}
+  void (async()=>{try{const r=await api('/series/'+seasonPick) as {season:{name:string;points:{position:number;points:number;label?:string}[]};categories:{id:string;label:string;kind:string;family:string;level?:string|null;gender?:string|null;min_age?:number|null;max_age?:number|null}[]};setSeasonDetail({name:r.season.name,points:r.season.points||[],categories:r.categories||[]})}catch{setSeasonDetail(null)}})();
+ },[seasonPick]);
  const [seasonName,setSeasonName]=useState('');
  const [seasonStart,setSeasonStart]=useState('');
  const [seasonEnd,setSeasonEnd]=useState('');
@@ -245,7 +255,8 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
  const go=(to:number)=>{
   if(to===step)return;
   if(to>step&&step===2&&name.trim().length<2){setStepErr('Give the tournament a name (at least 2 characters).');return;}
-  if(to>step&&step===0&&mode==='season'&&seasonCats.length===0){setStepErr('Pick at least one category for the season.');return;}
+  if(to>step&&step===0&&mode==='season'&&seasonMode==='new'&&seasonCats.length===0){setStepErr('Pick at least one category for the season.');return;}
+  if(to>step&&step===0&&mode==='season'&&seasonMode==='existing'&&!seasonPick){setStepErr('Choose the season this event belongs to, or start a new one.');return;}
   setStepErr('');
   dirRef.current=to>step?'fwd':'back';
   prevStepRef.current=step;
@@ -326,10 +337,16 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   if(errs.length)return;
   const seasonPresetCats=SEASON_CATEGORY_PRESETS.filter(c=>seasonCats.includes(c.key));
   const chosenSeasonCats=mode==='season'?(seasonCatPick.length?seasonPresetCats.filter(c=>seasonCatPick.includes(c.key)):seasonPresetCats):[];
-  const categories=mode==='season'?chosenSeasonCats.map(p=>({
+  const existingCats=(seasonMode==='existing'&&seasonDetail?seasonDetail.categories:[]).map(c=>({
+   event_type:'singles' as const,kind:(c.kind==='level'?'open':c.kind) as 'age'|'open'|'mens'|'womens'|'corporate'|'veterans'|'team',
+   label:c.label,gender:(c.gender as 'male'|'female'|'mixed'|null)??null,min_age:c.min_age??null,max_age:c.max_age??null,
+   fee_paise:Math.max(0,Math.round(Number(fee||0)*100)),max_entries:null,format:null,level:(c.level as 'beginner'|'intermediate'|'advanced'|'professional'|null)??null,
+   series_category_id:c.id,series_category_label:c.label,prizes:[],
+  }));
+  const categories=mode==='season'?(seasonMode==='existing'?existingCats:chosenSeasonCats.map(p=>({
    event_type:'singles',kind:p.kind==='level'?'open':p.kind,label:p.label,gender:p.gender,min_age:p.min_age,max_age:p.max_age,
    fee_paise:Math.max(0,Math.round(Number(fee||0)*100)),max_entries:null,format:null,level:p.level,series_category_label:p.label,prizes:[],
-  })):cats.map(c=>({
+  }))):cats.map(c=>({
    event_type:c.et,
    kind:c.t==='Open'?'open':c.t==='Veterans'?'veterans':'age',
    label:c.n,
@@ -348,12 +365,12 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
    starts_at_time:startTime||null,ends_at_time:endTime||null,
    registration_opens:regOpen||null,registration_closes:regClose||null,
    registration_opens_time:regOpenTime||null,registration_closes_time:regCloseTime||null,
-   series_id:seriesSel||null,academy_id:user.role==='organizer'?null:(academyId||null),
+   series_id:(mode==='season'&&seasonMode==='existing'?seasonPick:seriesSel)||null,academy_id:user.role==='organizer'?null:(academyId||null),
    entry_fee_paise:Math.max(0,Math.round(Number(fee||0)*100)),
    entry_scope:user.role==='organizer'?'open':scope,
    description:desc.trim(),categories,prizes:prizes.map(prizePayload),
    ...(newSeries&&newSeriesName.trim()?{new_series:{name:newSeriesName.trim(),sport,ranking_standard:newSeriesStandard.trim()}}:{}),
-   ...(mode==='season'?{new_season:{name:(seasonName.trim()||name.trim()||'New season'),sport,ranking_standard:'Season ranking points',starts_on:seasonStart||null,ends_on:seasonEnd||null,categories:seasonPresetCats.map(p=>({family:p.family,kind:p.kind,level:p.level,label:p.label,gender:p.gender,min_age:p.min_age,max_age:p.max_age})),points:DEFAULT_SEASON_POINTS.map(p=>({position:p.position,points:Math.max(0,Number(seasonPoints[p.position]||0))}))},season_championship:isChampionship}:{}),
+   ...(mode==='season'&&seasonMode==='new'?{new_season:{name:(seasonName.trim()||name.trim()||'New season'),sport,ranking_standard:'Season ranking points',starts_on:seasonStart||null,ends_on:seasonEnd||null,categories:seasonPresetCats.map(p=>({family:p.family,kind:p.kind,level:p.level,label:p.label,gender:p.gender,min_age:p.min_age,max_age:p.max_age})),points:DEFAULT_SEASON_POINTS.map(p=>({position:p.position,points:Math.max(0,Number(seasonPoints[p.position]||0))}))},season_championship:isChampionship}:{}),
   });
  };
 
@@ -369,7 +386,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
   ['Event prizes',prizes.length?prizes.map(p=>p.f+': '+p.k+(p.amt?' ₹'+p.amt:'')).join(', '):'None'],
   ['Tables',String(courts)],
   ['Format of entry',mode==='season'?'Season - ranking series with several tournaments':'Single tournament'],
-  ['Season',mode==='season'?((seasonName||'unnamed season')+' · '+(seasonCatPick.length||SEASON_CATEGORY_PRESETS.filter(c=>seasonCats.includes(c.key)).length)+' categories'+(isChampionship?' · championship':'')):'Not in a season'],
+  ['Season',mode==='season'?(seasonMode==='existing'?(seasonDetail?seasonDetail.name+' · existing season, its points table applies':'No season chosen yet'):((seasonName||'unnamed season')+' · '+(seasonCatPick.length||SEASON_CATEGORY_PRESETS.filter(c=>seasonCats.includes(c.key)).length)+' categories'+(isChampionship?' · championship':''))):'Not in a season'],
   ['Series',newSeries?('New: '+(newSeriesName||'unnamed')):(series.find(s=>s.id===seriesSel)?.name||'No series')],
  ];
 
@@ -397,6 +414,24 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
          </button>
         </div>
         {mode==='season'&&<>
+         <p className="seclabel" style={{marginTop:16}}>Is this the start of a season, or another event in one?</p>
+         <div className="sports">
+          <button type="button" className={'etype'+(seasonMode==='new'?' on':'')} aria-pressed={seasonMode==='new'} onClick={()=>{setSeasonMode('new');setSeasonPick('')}}>
+           <b>Start a new season</b><small>Set the name, the categories and the points table here.</small>
+          </button>
+          <button type="button" className={'etype'+(seasonMode==='existing'?' on':'')} aria-pressed={seasonMode==='existing'} onClick={()=>setSeasonMode('existing')}>
+           <b>Add to an existing season</b><small>File this event under a season that already has its points table.</small>
+          </button>
+         </div>
+         {seasonMode==='existing'&&<>
+          <div className="frow" style={{marginTop:14}}><KitSelect label="Season" value={seasonPick} options={[{value:'',label:series.length?'Select season':'No season exists yet - start a new one'},...series.map(x=>({value:x.id,label:x.name}))]} onChange={setSeasonPick}/></div>
+          {seasonDetail&&<div className="pzsec" style={{marginTop:10}}>
+           <div className="pzsec-head"><b>Points table of {seasonDetail.name}</b><span>comes with the season</span></div>
+           <div className="frow2">{seasonDetail.points.map(pt=><div className="frow" key={pt.position}><label className="fl">{pt.label||('Position '+pt.position)}</label><input className="fld" value={pt.points} readOnly/></div>)}</div>
+           <p className="stephint" style={{margin:'8px 0 0'}}>Every event filed under this season counts into the same ranking table, and its {seasonDetail.categories.length} categories come with it.</p>
+          </div>}
+         </>}
+         {seasonMode==='new'&&<>
          <div className="frow" style={{marginTop:14}}><label className="fl" htmlFor="wzSeasonName">Season name</label><input className="fld" id="wzSeasonName" placeholder="Winter Ranking Series 2026-27" value={seasonName} onChange={e=>setSeasonName(e.target.value)} maxLength={140}/></div>
          <p className="seclabel">Season categories - every option is shown, pick any</p>
          <p className="stephint" style={{margin:'0 0 6px'}}>Age categories</p>
@@ -404,6 +439,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
          <p className="stephint" style={{margin:'12px 0 6px'}}>Level categories</p>
          <div className="etypes seasoncats">{SEASON_LEVEL_CATEGORIES.map(c=>{const on=seasonCats.includes(c.key);return <button type="button" key={c.key} className={'etype'+(on?' on':'')} aria-pressed={on} onClick={()=>toggleSeasonCat(c.key)}><b>{c.label}</b></button>})}</div>
          <p className="stephint" style={{marginTop:10}}>{seasonCats.length?seasonCats.length+' selected. Each one gets its own ranking table across the season.':'Pick at least one category.'}</p>
+         </>}
         </>}
        </section>}
 
@@ -591,7 +627,12 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
        </section>}
 
        {step===7&&<section className={'step'+animClass} data-name="Series">
-        {mode==='season'?<div>
+        {mode==='season'&&seasonMode==='existing'?<div>
+         <p className="seclabel">Season</p>
+         <p className="stephint" style={{margin:'0 0 8px'}}>This event files under <b>{seasonDetail?seasonDetail.name:'the season you chose'}</b> and counts into its ranking. Its points table is set on the season, not here.</p>
+         {seasonDetail&&<div className="frow2">{seasonDetail.points.map(pt=><div className="frow" key={pt.position}><label className="fl">{pt.label||('Position '+pt.position)}</label><input className="fld" value={pt.points} readOnly/></div>)}</div>}
+         <label className="chkrow"><input type="checkbox" checked={isChampionship} onChange={e=>setIsChampionship(e.target.checked)}/> This is the last tournament of the season - mark it the championship</label>
+        </div>:mode==='season'?<div>
          <div className="frow2">
           <div className="frow"><label className="fl" htmlFor="wzSeasonStart">Season starts</label><AppDateInput name="season_start" value={seasonStart} onChange={e=>setSeasonStart(e.target.value)}/></div>
           <div className="frow"><label className="fl" htmlFor="wzSeasonEnd">Season ends</label><AppDateInput name="season_end" value={seasonEnd} onChange={e=>setSeasonEnd(e.target.value)}/></div>
