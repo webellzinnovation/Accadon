@@ -65,6 +65,11 @@ function ensureEventTimeColumns(pool:pg.Pool){
   await pool.query("ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS venue_address text NOT NULL DEFAULT ''");
   await pool.query('ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS reporting_time time');
   await pool.query("ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS rules text NOT NULL DEFAULT ''");
+  /* A session belongs to an account, not to a token: a deactivated account keeps
+     no live sessions. The request check already refuses them (the join requires
+     active=true), and this removes the rows as well so nothing lingers. */
+  const revoked=await pool.query('DELETE FROM app_sessions WHERE user_id IN (SELECT id FROM app_users WHERE active=false)');
+  if(revoked.rowCount)console.log('[boot] revoked sessions for deactivated accounts:',revoked.rowCount);
   await pool.query('ALTER TABLE tournaments DROP CONSTRAINT IF EXISTS tournaments_status_check');
   await pool.query("ALTER TABLE tournaments ADD CONSTRAINT tournaments_status_check CHECK(status IN ('draft','published','completed','cancelled','archived'))");
   await pool.query(`CREATE TABLE IF NOT EXISTS public_venues(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),name text NOT NULL,locality text NOT NULL DEFAULT '',city text NOT NULL DEFAULT '',state text NOT NULL DEFAULT '',address text NOT NULL DEFAULT '',phone text NOT NULL DEFAULT '',email text NOT NULL DEFAULT '',website text NOT NULL DEFAULT '',kind text NOT NULL DEFAULT '',tables text NOT NULL DEFAULT '',latitude double precision,longitude double precision,map_link text NOT NULL DEFAULT '',source_url text NOT NULL DEFAULT '',confidence text NOT NULL DEFAULT '',remark text NOT NULL DEFAULT '',playable boolean NOT NULL DEFAULT true,is_academy boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now())`);
