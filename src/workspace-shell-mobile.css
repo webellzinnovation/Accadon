@@ -105,3 +105,9 @@ main.live-login .live-form-card{display:flex;flex-direction:column;gap:10px}
 main.live-login .live-form-card .brand-card-heading{display:inline-flex!important;align-items:center;gap:8px!important;width:auto!important;max-width:100%}
 main.live-login .live-form-card .brand-card-heading>*{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important}
 main.live-login .live-form-card .ui-chip{position:static!important;flex:0 0 auto;align-self:center;margin:0 0 0 4px}
+
+/* The door card's role pill sits on its own line under the wordmark, flush
+   left with it, instead of floating centred between the wordmark and the
+   heading. At 390 the wordmark and a 123px pill cannot share a row without
+   touching, so the pill gets its own line at every width. */
+main.live-login .live-form-card .brand-card-heading + .ui-chip{align-self:flex-start!important;margin:10px 0 0!important}

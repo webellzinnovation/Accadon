@@ -155,9 +155,28 @@ const TEST_SIGNIN=true;
    const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[spec[2].toLowerCase()])).rows[0];
    return row||null;
   };
+  /* The demo panel shows the credential it signs in with, so the password has
+     to reach the browser. It is never written into this repository or the
+     bundle: the deploy supplies it as ACCADON_DEMO_PASSWORDS, one
+     'address=password' pair per line, and only a demo address listed here is
+     ever read from it. With nothing supplied the panel shows the address and
+     says the password is not published, rather than inventing one. */
+  const demoPasswords=()=>{
+   const raw=process.env.ACCADON_DEMO_PASSWORDS||'';
+   const map:Record<string,string>={};
+   for(const line of raw.split(/[\n;,]+/)){
+    const at=line.indexOf('=');
+    if(at<1)continue;
+    const mail=line.slice(0,at).trim().toLowerCase(),pass=line.slice(at+1).trim();
+    if(mail&&pass)map[mail]=pass;
+   }
+   return map;
+  };
   router.get('/test/roles',async(_req,res,next)=>{try{
-   const roles=await Promise.all(DEMO_ROLES.map(async([role,label])=>{const a=await demoAccount(role);
-    return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null}}));
+   const passes=demoPasswords();
+   const roles=await Promise.all(DEMO_ROLES.map(async([role,label,email])=>{const a=await demoAccount(role);
+    return {role,label,available:!!a,display_name:a?a.display_name:null,academy_name:a?a.academy_name:null,
+     email:email.toLowerCase(),password:passes[email.toLowerCase()]||null}}));
    res.json({roles});
   }catch(e){next(e)}});
   router.post('/test/signin-role',async(req,res,next)=>{try{
