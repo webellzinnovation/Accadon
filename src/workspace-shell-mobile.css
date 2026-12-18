@@ -157,3 +157,13 @@ body:has(dialog[open]) .rm-dock{display:none!important}
 @media (max-width:900px){
  .app-content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
+
+/* The header holds one row at every phone width. It used to let the right-hand
+   group wrap, which pushed the notification bell out of the bar and left it
+   floating over the first card. */
+@media (max-width:900px){
+ .tb-bar{flex-wrap:nowrap!important;height:auto!important;min-height:56px;overflow:visible!important}
+ .tb-bar .tb-right{display:flex;flex-wrap:nowrap!important;align-items:center;gap:6px;flex:0 0 auto}
+ .tb-bar .tb-brand{flex:1 1 auto;min-width:0}
+ .tb-bar .notif,.tb-bar .notif-button{flex:0 0 auto}
+}
