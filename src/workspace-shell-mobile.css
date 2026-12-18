@@ -31,3 +31,9 @@
 .live-login .door-here{font-family:var(--ur-cond-label);font-stretch:88%;font-size:12px;letter-spacing:.12em;
  text-transform:uppercase;color:var(--app-muted);white-space:nowrap}
 @media(max-width:760px){.live-login section:last-of-type{border-radius:16px}}
+
+/* the sign-in column itself: the kit panel, one ink hairline, 16px radius */
+.live-login .live-form-card{background:var(--rm-card,var(--app-surface));border:1px solid var(--rm-ink,var(--app-ink));
+ border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.live-login .live-form-card h1,.live-login .live-form-card h2{font-family:var(--ur-cond-label);font-stretch:88%;
+ letter-spacing:.08em;text-transform:uppercase}
