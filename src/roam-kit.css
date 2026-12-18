@@ -1320,8 +1320,11 @@ html[data-design="kit"] .pub-t.simple-page{max-width:none;margin:0;padding:0 cla
    transform on this wrapper, and a transform turns every position:fixed child
    into a child of this box - which is why the phone dock sat at the bottom of
    the document and the notification panel drew over the header. */
-.route-in{animation:rk-route-in .24s cubic-bezier(.16,1,.3,1) forwards}
-.route-in{transform:none}
+/* The route animation is off. Even with fill-mode forwards the wrapper kept a
+   transform, and a transform on this box traps every position:fixed child - the
+   phone dock and the notification panel were the ones he saw. A page that
+   fades in is not worth a nav that disappears. */
+.route-in{animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){.route-in{animation:none}}
 /* the swipe hint belongs where the draw actually scrolls, not on a wide screen */
 /* the tournament page keeps its own width at every viewport: border-box, no
