@@ -34,6 +34,19 @@
    the block because the draw's match cards are styled through .td-panel. */
 .pub-cat-block.td-panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin-top:0}
 
+/* ---------- the login menu is a drop-down, never a strip ----------
+   On every width where the nav is the horizontal bar, the four entry points
+   hang under the LOGIN control, right-aligned to it. Inline it read as a strip
+   laid across the header, over the wordmark and over the control itself. */
+@media(min-width:761px){
+ .header .login-menu-panel,.login-menu-panel{position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 8px)!important;
+  width:auto!important;min-width:280px;max-width:min(360px,calc(100vw - 32px));margin-top:0!important;
+  background:var(--app-surface);border:1px solid var(--app-ink);border-radius:16px;
+  box-shadow:0 18px 40px rgba(32,20,52,.16);padding:8px;z-index:60}
+ .header .login-menu-panel a{border-bottom:0;border-radius:10px}
+ .header .login-menu-panel a:focus-visible{outline:2px solid var(--app-ink);outline-offset:2px}
+}
+
 /* ---------- public header menu at phone width ----------
    The login panel is positioned for the desktop bar; inside the phone drawer it
    came out as one continuous underlined block with no rows and no padding, and
