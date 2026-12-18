@@ -39,6 +39,7 @@
    hang under the LOGIN control, right-aligned to it. Inline it read as a strip
    laid across the header, over the wordmark and over the control itself. */
 @media(min-width:761px){
+ .header .login-menu{position:relative}
  .header .login-menu-panel,.login-menu-panel{position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 8px)!important;
   width:auto!important;min-width:280px;max-width:min(360px,calc(100vw - 32px));margin-top:0!important;
   background:var(--app-surface);border:1px solid var(--app-ink);border-radius:16px;
