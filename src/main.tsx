@@ -23,7 +23,7 @@ import './kit-v2.css';
 import './concept-dashboard.css';
 import './academy-dashboard.css';
 import './glass-theme.css';
-import './dark-theme.css';
+/* dark-theme.css is not imported: the dark palette is off until it passes the contrast checks */
 import './overview-concept.css';
 import './roam-theme.css';
 import './roam-kit.css';

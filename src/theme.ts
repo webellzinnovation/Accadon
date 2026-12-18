@@ -3,7 +3,7 @@ export type Theme='dark'|'light';
 const KEY='accadon:theme';const subs=new Set<()=>void>();
 function read():Theme{try{return localStorage.getItem(KEY)==='dark'?'dark':'light'}catch{return 'light'}}
 let current:Theme=read();
-function apply(){const dark=current==='dark';document.documentElement.dataset.theme=current;document.body.classList.toggle('glass-on',dark);document.body.classList.toggle('pub-dark',dark&&document.body.dataset.pub==='1')}
+function apply(){const dark=false;/* dark is off until it passes the same contrast checks as light */document.documentElement.dataset.theme=current;document.body.classList.toggle('glass-on',dark);document.body.classList.toggle('pub-dark',dark&&document.body.dataset.pub==='1')}
 export function initTheme(){apply()}
 export function setPublicPage(on:boolean){if(on)document.body.dataset.pub='1';else delete document.body.dataset.pub;apply()}
 export function toggleTheme(origin?:HTMLElement|null){
