@@ -44,7 +44,8 @@
   width:auto!important;min-width:280px;max-width:min(360px,calc(100vw - 32px));margin-top:0!important;
   background:var(--app-surface);border:1px solid var(--app-ink);border-radius:16px;
   box-shadow:0 18px 40px rgba(32,20,52,.16);padding:8px;z-index:60}
- .header .login-menu-panel a{border-bottom:0;border-radius:10px}
+ .header .login-menu-panel a{border-bottom:0;border-radius:10px;display:grid;gap:2px}
+ .header .login-menu-panel a b,.header .login-menu-panel a small{display:block}
  .header .login-menu-panel a:focus-visible{outline:2px solid var(--app-ink);outline-offset:2px}
 }
 
