@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import {Stat} from './kit/Stat';
 import {api} from './LiveWorkspace';
 import {siteTemplates,siteTemplate,siteSections,type SiteSection} from './config/websiteTemplates';
 type SiteRow={template_id:string;slug:string;published:boolean;sections:Record<string,Record<string,unknown>&{hidden?:boolean}>}|null;
@@ -16,7 +17,7 @@ export function WebsiteTab(){
  const save=async()=>{setBusy(true);setError('');setNotice('');try{await api('/partner/website','PUT',{template_id:templateId,slug,sections});await load();setNotice('Website settings saved.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const publish=async(published:boolean)=>{setBusy(true);setError('');setNotice('');try{await api('/partner/website/publish','POST',{published});await load();setNotice(published?'Your website is now live.':'Website unpublished.')}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const published=data.site?.published===true;
- return <><div className="live-metrics"><article><small>Status</small><strong>{published?'Live':'Not published'}</strong><span>{published?`Public at /sites/${data.site!.slug}`:'Save and publish to go live'}</span></article><article><small>Template</small><strong>{siteTemplate(templateId).name}</strong><span>{siteTemplate(templateId).group} template</span></article></div>
+ return <><div className="rk-stats"><Stat label="Status" text={published?'Live':'Not published'} anchor delta={published?'public':'draft'} deltaTone={published?'up':'quiet'} link={published&&data.site?{label:'Open the site',href:`/sites/${data.site.slug}`}:{label:'Choose a template',href:'#/app'}}/><Stat label="Template" text={siteTemplate(templateId).name} delta={`${siteTemplate(templateId).group} template`} deltaTone="quiet"/></div>
  {error&&<div className="live-error" role="alert">{error}</div>}{notice&&<div className="live-success" role="status">{notice}</div>}
  <section className="live-form-card live-wide-form"><h2>Choose a template</h2><div className="website-template-grid">{siteTemplates.map(t=><button type="button" key={t.id} className={'website-template'+(templateId===t.id?' selected':'')} aria-pressed={templateId===t.id} onClick={()=>setTemplateId(t.id)}><span className="website-swatch" style={{background:t.tokens.bg,borderColor:t.tokens.line}}><i style={{background:t.tokens.accent}}/><b style={{color:t.tokens.ink}}>Aa</b></span><b>{t.name}</b><small>{t.group}</small></button>)}</div></section>
  <section className="live-form-card live-wide-form"><h2>Site address</h2><label>Your public address<input value={slug} onChange={e=>setSlug(slugify(e.target.value))} pattern="[a-z0-9][a-z0-9-]{1,60}" required/></label><p className="live-muted">Your site will be public at /sites/{slug||'your-academy'} once published.</p></section>

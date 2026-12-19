@@ -18,3 +18,19 @@
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ---------- the entrance primitives --------------------------------------- */
+@keyframes rk-land{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rk-row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rk-pop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.rk-land{opacity:0}
+.rk-land.is-in{animation:rk-land var(--dur-land) var(--ease-expo) both}
+.rk-row-in{animation:rk-row-in var(--dur-enter) var(--ease-soft) both}
+.rk-badge{display:inline-flex;align-items:center}
+.rk-badge.is-pop{animation:rk-pop var(--dur-fast) var(--ease-back)}
+/* The gate: with the preference on, an entrance is simply the finished state. */
+@media (prefers-reduced-motion: reduce){
+  .rk-land,.rk-land.is-in{opacity:1;animation:none;transform:none}
+  .rk-row-in{animation:none;transform:none}
+  .rk-badge.is-pop{animation:none}
+}
