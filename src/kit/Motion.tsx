@@ -20,6 +20,23 @@ export function RowReveal({children,index=0,className=''}:{children:ReactNode;in
  return <div className={'rk-row-in '+className} style={{animationDelay:`${(capped*0.08).toFixed(2)}s`}}>{children}</div>;
 }
 
+/* True for a moment when a value changes, so an element that is already on the
+   screen can mark the change without a wrapper element and without touching the
+   DOM the component renders. */
+export function usePopOnChange(value:string|number):boolean{
+ const prev=useRef(value);
+ const [pop,setPop]=useState(false);
+ useEffect(()=>{
+  if(prev.current===value){prev.current=value;return}
+  prev.current=value;
+  if(reducedMotion())return;
+  setPop(true);
+  const t=setTimeout(()=>setPop(false),320);
+  return ()=>clearTimeout(t);
+ },[value]);
+ return pop;
+}
+
 /* A badge that pops when its value changes - the one place a small overshoot
    earns its keep, and only on a status change, never on a keystroke. */
 export function BadgePop({children,value}:{children:ReactNode;value:string|number}){

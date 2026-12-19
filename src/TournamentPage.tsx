@@ -3,6 +3,7 @@ import {api} from './LiveWorkspace';
 import {TournamentWorkspace} from './TournamentWorkspace';
 import {KitIcon} from './KitIcon';
 import {dateLabel} from './format-date';
+import {Count} from './kit/Motion';
 
 type T={id:string;name:string;sport:string;format:string;status:string;venue:string;city?:string;state?:string;venue_latitude?:number|null;venue_longitude?:number|null;venue_address?:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;academy_name:string;entry_fee_paise?:number;entry_scope?:'open'|'club'};
 type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;entries?:number;format?:string|null;prizes?:{position:string;kind:string;amount_paise:number|null;note:string|null}[]};
@@ -53,7 +54,7 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     </dl>
    </div>
    <div className="tph-figure">
-    <p className="tour-ws-hero"><strong>{entries.length}</strong><small>{entries.length===1?'entry':'entries'}</small></p>
+    <p className="tour-ws-hero"><strong><Count value={entries.length}/></strong><small>{entries.length===1?'entry':'entries'}</small></p>
     <dl className="tour-ws-facts">
      <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
      <div><dt>Waiting</dt><dd>{pending.length}</dd></div>

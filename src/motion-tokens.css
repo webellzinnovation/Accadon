@@ -71,3 +71,143 @@
   .live-metrics article,.live-record,.app-dialog,.cr-sheet{animation:none;opacity:1;transform:none}
   .tb-nav>button,.tb-drawer>button{transition:none}
 }
+
+/* ---------- the tournament page ------------------------------------------
+   Panels arrive, fixtures reveal in reading order, and the section tabs ease
+   into their fill. Nothing here sets a colour, size, radius or spacing value. */
+@keyframes rk-panel-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rk-fixture-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.tour-page-card{animation:rk-panel-in var(--dur-enter) var(--ease-expo) both}
+.tour-page-card:nth-child(2){animation-delay:.06s}
+.tour-page-crumbs{animation:rk-fixture-in var(--dur-fast) var(--ease-soft) both}
+
+/* a fixture is a row: it reveals, and the ten-row cap keeps the last one legible */
+.tour-ws-round .tour-ws-fixture,.tour-ws-round .draw-bye{animation:rk-fixture-in var(--dur-enter) var(--ease-soft) both}
+.tour-ws-round .tour-ws-fixture:nth-child(2),.tour-ws-round .draw-bye:nth-child(2){animation-delay:.06s}
+.tour-ws-round .tour-ws-fixture:nth-child(3),.tour-ws-round .draw-bye:nth-child(3){animation-delay:.12s}
+.tour-ws-round .tour-ws-fixture:nth-child(4),.tour-ws-round .draw-bye:nth-child(4){animation-delay:.18s}
+.tour-ws-round .tour-ws-fixture:nth-child(5),.tour-ws-round .draw-bye:nth-child(5){animation-delay:.24s}
+.tour-ws-round .tour-ws-fixture:nth-child(6),.tour-ws-round .draw-bye:nth-child(6){animation-delay:.30s}
+.tour-ws-round .tour-ws-fixture:nth-child(7),.tour-ws-round .draw-bye:nth-child(7){animation-delay:.36s}
+.tour-ws-round .tour-ws-fixture:nth-child(8),.tour-ws-round .draw-bye:nth-child(8){animation-delay:.42s}
+.tour-ws-round .tour-ws-fixture:nth-child(9),.tour-ws-round .draw-bye:nth-child(9){animation-delay:.48s}
+.tour-ws-round .tour-ws-fixture:nth-child(n+10),.tour-ws-round .draw-bye:nth-child(n+10){animation-delay:.54s}
+
+/* the section tabs ease into their fill instead of switching */
+.tour-page-tabs button{transition:background-color var(--dur-quick) var(--ease-soft),color var(--dur-quick) var(--ease-soft)}
+
+@media (prefers-reduced-motion: reduce){
+  .tour-page-card,.tour-page-crumbs,.tour-ws-round .tour-ws-fixture,.tour-ws-round .draw-bye{animation:none;opacity:1;transform:none}
+  .tour-page-tabs button{transition:none}
+}
+
+/* ---------- the academy dashboard ----------------------------------------
+   The three figures land, the meters fill, the bars grow and the week's
+   batches reveal. Every one of these grows a thing that already exists. */
+@keyframes rk-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rk-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes rk-draw-line{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+
+.dx-stats article{animation:rk-card-land var(--dur-land) var(--ease-expo) both}
+.dx-stats article:nth-child(2){animation-delay:.07s}
+.dx-stats article:nth-child(3){animation-delay:.14s}
+
+.dx-chip{animation:rk-panel-in var(--dur-enter) var(--ease-expo) both}
+.dx-chip:nth-child(2){animation-delay:.05s}
+.dx-chip:nth-child(3){animation-delay:.10s}
+.dx-chip:nth-child(4){animation-delay:.15s}
+
+/* a meter fills from the left, a bar grows from the baseline, a segment fills */
+.dx-meter span{transform-origin:left center;animation:rk-grow-x var(--dur-land) var(--ease-expo) both}
+.dx-bars i{transform-origin:bottom center;animation:rk-grow-y var(--dur-land) var(--ease-expo) both}
+.dx-bars span:nth-child(2) i{animation-delay:.06s}
+.dx-bars span:nth-child(3) i{animation-delay:.12s}
+.dx-bars span:nth-child(4) i{animation-delay:.18s}
+.dx-bars span:nth-child(5) i{animation-delay:.24s}
+.dx-bars span:nth-child(6) i{animation-delay:.30s}
+.dx-bars span:nth-child(7) i{animation-delay:.36s}
+.dx-seg-track i{transform-origin:left center;animation:rk-grow-x var(--dur-land) var(--ease-expo) both}
+
+/* the joins sparkline draws itself once, from left to right */
+.dx-spark polyline{stroke-dasharray:200;animation:rk-draw-line var(--dur-draw) var(--ease-inOut) both}
+
+/* the roster cards and the attention list reveal in order */
+.dx-navy li,.dx-week .dx-event{animation:rk-fixture-in var(--dur-enter) var(--ease-soft) both}
+.dx-navy li:nth-child(2),.dx-week .dx-event:nth-child(2){animation-delay:.06s}
+.dx-navy li:nth-child(3),.dx-week .dx-event:nth-child(3){animation-delay:.12s}
+.dx-navy li:nth-child(4),.dx-week .dx-event:nth-child(4){animation-delay:.18s}
+.dx-navy li:nth-child(5),.dx-week .dx-event:nth-child(5){animation-delay:.24s}
+.dx-navy li:nth-child(6),.dx-week .dx-event:nth-child(6){animation-delay:.30s}
+.dx-navy li:nth-child(n+7){animation-delay:.36s}
+
+/* the note under an opened row fades in with it */
+.dx-acc-row p{animation:rk-fixture-in var(--dur-quick) var(--ease-soft) both}
+
+@media (prefers-reduced-motion: reduce){
+  .dx-stats article,.dx-chip,.dx-navy li,.dx-week .dx-event,.dx-acc-row p{animation:none;opacity:1;transform:none}
+  .dx-meter span,.dx-bars i,.dx-seg-track i{animation:none;transform:none}
+  .dx-spark polyline{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+}
+
+/* ---------- the bracket ---------------------------------------------------
+   The draw builds left to right: round one lands, the next round follows it,
+   and the elbows draw themselves once the cards are in place. Only opacity and
+   the dash offset move, because the bracket measures its own cards to place the
+   connectors - a transform would move a card while it is being measured. */
+@keyframes rk-bracket-col{from{opacity:0}to{opacity:1}}
+@keyframes rk-bracket-link{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+
+.wttx-bcol{animation:rk-bracket-col var(--dur-enter) var(--ease-soft) both}
+.wttx-bcol:nth-child(2){animation-delay:.14s}
+.wttx-bcol:nth-child(3){animation-delay:.28s}
+.wttx-bcol:nth-child(4){animation-delay:.42s}
+.wttx-bcol:nth-child(n+5){animation-delay:.56s}
+
+.wttx-node{animation:rk-bracket-col var(--dur-enter) var(--ease-soft) both}
+.wttx-node:nth-child(2){animation-delay:.06s}
+.wttx-node:nth-child(3){animation-delay:.12s}
+.wttx-node:nth-child(4){animation-delay:.18s}
+.wttx-node:nth-child(5){animation-delay:.24s}
+.wttx-node:nth-child(6){animation-delay:.30s}
+.wttx-node:nth-child(7){animation-delay:.36s}
+.wttx-node:nth-child(8){animation-delay:.42s}
+.wttx-node:nth-child(9){animation-delay:.48s}
+.wttx-node:nth-child(n+10){animation-delay:.54s}
+
+.wttx-links path{stroke-dasharray:100;animation:rk-bracket-link var(--dur-draw) var(--ease-inOut) .25s both}
+
+/* the list view of the same draw */
+.draw-round{animation:rk-panel-in var(--dur-enter) var(--ease-expo) both}
+.draw-round:nth-child(2){animation-delay:.08s}
+.draw-round:nth-child(3){animation-delay:.16s}
+.draw-round:nth-child(4){animation-delay:.24s}
+.draw-round:nth-child(n+5){animation-delay:.32s}
+.draw-match{animation:rk-fixture-in var(--dur-enter) var(--ease-soft) both}
+.draw-match:nth-child(2){animation-delay:.06s}
+.draw-match:nth-child(3){animation-delay:.12s}
+.draw-match:nth-child(4){animation-delay:.18s}
+.draw-match:nth-child(5){animation-delay:.24s}
+.draw-match:nth-child(6){animation-delay:.30s}
+.draw-match:nth-child(7){animation-delay:.36s}
+.draw-match:nth-child(8){animation-delay:.42s}
+.draw-match:nth-child(9){animation-delay:.48s}
+.draw-match:nth-child(n+10){animation-delay:.54s}
+
+@media (prefers-reduced-motion: reduce){
+  .wttx-bcol,.wttx-node,.draw-round,.draw-match{animation:none;opacity:1}
+  .wttx-links path{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+}
+
+/* ---------- the sheets that are not the dialog ----------------------------
+   The notification panel and the phone's navigation drawer arrive instead of
+   appearing, and a chip that carries a real status change marks it. */
+@keyframes rk-panel-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes rk-drawer-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.notif-panel{animation:rk-panel-drop var(--dur-quick) var(--ease-expo) both}
+.tb-drawer{animation:rk-drawer-in var(--dur-quick) var(--ease-expo) both}
+.ui-chip.is-pop,.notif-count.is-pop{animation:rk-pop var(--dur-fast) var(--ease-back)}
+@media (prefers-reduced-motion: reduce){
+  .notif-panel,.tb-drawer{animation:none;opacity:1;transform:none}
+  .ui-chip.is-pop,.notif-count.is-pop{animation:none}
+}

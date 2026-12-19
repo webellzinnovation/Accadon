@@ -88,7 +88,7 @@ export function WttBracket({rounds,activeRound}:{rounds:BracketRound[];activeRou
  },[rounds]);
  return <div className="wttx-bracket-scroll" tabIndex={0} role="region" aria-label="Scrollable knockout bracket">
   <div className="wttx-bracket-wrap" ref={wrap}>
-   <svg className="wttx-links" width={size[0]} height={size[1]} aria-hidden="true">{paths.map((p,i)=><path key={i} d={p.d} className={p.hot?'hot':undefined}/>)}</svg>
+   <svg className="wttx-links" width={size[0]} height={size[1]} aria-hidden="true">{paths.map((p,i)=><path key={i} d={p.d} pathLength={100} className={p.hot?'hot':undefined}/>)}</svg>
    <div className="competition-bracket wttx-bracket">{rounds.map((r,ri)=><div className={`competition-round wttx-bcol${activeRound===r.name?' active-round':''}`} id={`wttx-round-${r.name.replace(/\W+/g,'-')}`} key={r.name}><h4>{r.name}</h4><div className="wttx-bcol-matches">{r.cards.map((c,mi)=><div className="wttx-node" data-brk={`${ri}-${mi}`} key={c.key}>{c.node}</div>)}</div></div>)}</div>
   </div>
  </div>;

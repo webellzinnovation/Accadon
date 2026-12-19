@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import {api} from './LiveWorkspace';
+import {usePopOnChange} from './kit/Motion';
 
 /* One bell in every workspace. The count is the unread number; opening it lists
    what happened, which event or player it concerns, and when. Tapping an item
@@ -13,6 +14,7 @@ const go=(link:string)=>{if(link.startsWith('#')){window.location.hash=link}else
 
 export function NotificationBell(){
  const [count,setCount]=useState(0),[open,setOpen]=useState(false),[rows,setRows]=useState<Notice[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const popCount=usePopOnChange(count);
  async function loadCount(){try{const r=await api('/notifications/unread-count') as {unread:number};setCount(r.unread||0)}catch{/* a quiet bell beats an error banner */}}
  async function openPanel(){setOpen(true);setBusy(true);setError('');try{const r=await api('/notifications') as {notifications:Notice[]};setRows(r.notifications||[])}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function tap(n:Notice){
@@ -23,7 +25,7 @@ export function NotificationBell(){
  useEffect(()=>{void loadCount();const t=setInterval(()=>void loadCount(),60000);return()=>clearInterval(t)},[]);
  return <div className="notif">
   <button type="button" className="notif-button" aria-expanded={open} aria-label={count?`Notifications, ${count} unread`:'Notifications'} onClick={()=>{if(open){setOpen(false)}else{void openPanel()}}}>
-   <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>{count>0&&<b className="notif-count">{count>9?'9+':count}</b>}
+   <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>{count>0&&<b className={'notif-count'+(popCount?' is-pop':'')}>{count>9?'9+':count}</b>}
   </button>
   {open&&<div className="notif-panel" role="dialog" aria-label="Notifications">
    <div className="notif-head"><b>Notifications</b><button type="button" className="live-secondary" disabled={busy||!count} onClick={()=>void readAll()}>Mark all read</button></div>

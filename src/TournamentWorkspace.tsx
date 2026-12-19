@@ -5,6 +5,7 @@ import {DrawPanel} from './DrawPanel';
 import {AppDialog} from './AppDialog';
 import {MatchSheet,MatchSheetHead,type SheetMatch} from './MatchSheet';
 import {plural} from './plural';
+import {usePopOnChange} from './kit/Motion';
 import {VenuesPanel} from './VenuesPanel';
 import {StaffPanel} from './StaffPanel';
 import {OptionsPanel} from './OptionsPanel';
@@ -34,6 +35,13 @@ const toLocalInput=(iso:string)=>{const d=new Date(iso);const p=(n:number)=>Stri
 const roundName=(r:number,total:number)=>{const left=total-r+1;if(left===1)return 'Final';if(left===2)return 'Semi-finals';if(left===3)return 'Quarter-finals';return `Round ${r}`};
 const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
+
+/* the status chip marks a real change: it pops when an entry is accepted or
+   declined in front of the organiser, and stays still otherwise */
+function StatusChip({status}:{status:string}){
+ const pop=usePopOnChange(status);
+ return <span className={'ui-chip '+(status==='accepted'?'green':status==='submitted'?'amber':'red')+(pop?' is-pop':'')}>{status}</span>;
+}
 
 const TABS=[['home','Home'],['participants','Participants'],['schedule','Schedule'],['standings','Standings'],['results','All Results'],['statistics','Statistics'],['gallery','Gallery'],['streams','Streams'],['finances','Finances'],['settings','Settings']] as const;
 type TabId=typeof TABS[number][0];
@@ -173,7 +181,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
 
   {tab==='participants'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Participants</h2><span className="tour-page-counts">{accepted.length} accepted · {pending.length} waiting · {entries.filter(e=>e.status==='rejected'||e.status==='withdrawn').length} not playing</span></div>
    {!entries.length?<Empty title="No entries yet" copy="When a player enters, their name, category and status appear here. Entry details are filled from the player's profile."/>:
-    <div className="tour-page-table"><table className="is-stacked"><thead><tr><th>Player</th><th>Category</th><th>Entered</th><th>Status</th>{canManage&&pending.length>0?<th>Decision</th>:null}</tr></thead><tbody>{entries.map(e=><tr key={e.id}><th>{e.participant_name||e.player_name}{e.seed?<small>Seed {e.seed}</small>:null}</th><td data-label="Category">{catName(e.category_id)}</td><td data-label="Entered">{dateLabel(e.created_at)}</td><td data-label="Status"><span className={'ui-chip '+(e.status==='accepted'?'green':e.status==='submitted'?'amber':'red')}>{e.status}</span></td>{canManage&&pending.length>0?<td className="tour-page-decide" data-label="Decision">{e.status==='submitted'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'rejected'});await reload()},'Entry declined.')}>Decline</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'accepted'});await reload()},'Entry accepted.')}>Accept</button></>:null}</td>:null}</tr>)}</tbody></table></div>}
+    <div className="tour-page-table"><table className="is-stacked"><thead><tr><th>Player</th><th>Category</th><th>Entered</th><th>Status</th>{canManage&&pending.length>0?<th>Decision</th>:null}</tr></thead><tbody>{entries.map(e=><tr key={e.id}><th>{e.participant_name||e.player_name}{e.seed?<small>Seed {e.seed}</small>:null}</th><td data-label="Category">{catName(e.category_id)}</td><td data-label="Entered">{dateLabel(e.created_at)}</td><td data-label="Status"><StatusChip status={e.status}/></td>{canManage&&pending.length>0?<td className="tour-page-decide" data-label="Decision">{e.status==='submitted'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'rejected'});await reload()},'Entry declined.')}>Decline</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/entries/'+e.id,'PATCH',{status:'accepted'});await reload()},'Entry accepted.')}>Accept</button></>:null}</td>:null}</tr>)}</tbody></table></div>}
   </section>:null}
 
   <datalist id="tour-ws-courts">{courts.map(c=><option key={c} value={c}/>)}</datalist>
