@@ -64,10 +64,10 @@
 .app-dialog,.cr-sheet{animation:rk-dialog-in var(--dur-fast) var(--ease-expo) both}
 
 /* the active nav item eases into its fill rather than switching */
-.tb-nav>button,.rm-dock>button,.tb-drawer>button{transition:background-color var(--dur-quick) var(--ease-soft),color var(--dur-quick) var(--ease-soft)}
+.tb-nav>button,.tb-drawer>button{transition:background-color var(--dur-quick) var(--ease-soft),color var(--dur-quick) var(--ease-soft)}
 
 /* one gate for all of it */
 @media (prefers-reduced-motion: reduce){
   .live-metrics article,.live-record,.app-dialog,.cr-sheet{animation:none;opacity:1;transform:none}
-  .tb-nav>button,.rm-dock>button,.tb-drawer>button{transition:none}
+  .tb-nav>button,.tb-drawer>button{transition:none}
 }
