@@ -1,10 +1,16 @@
 import {useEffect,useState} from 'react';
 import {KitSelect} from './KitPickers';
 import {api} from './LiveWorkspace';
+import {usePopOnChange} from './kit/Motion';
 
 /* Gallery, Streams and Finances. Each one adds a record, shows it, and survives a
    reload; the stream state and the fee ledger also reach the public page. */
 
+/* a fee status marks a real change: paid, waived or pending, the chip pops when it moves */
+function PayChip({status}:{status:string}){
+ const pop=usePopOnChange(status);
+ return <span className={'ui-chip '+(status==='paid'?'green':status==='waived'?'':'amber')+(pop?' is-pop':'')}>{status}</span>;
+}
 const inr=(p:number)=>'₹'+(p/100).toLocaleString('en-IN');
 const readFile=(f:File)=>new Promise<string>((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error('Could not read that file.'));r.readAsDataURL(f)});
 
@@ -90,7 +96,7 @@ export function FinancesPanel({tournamentId,canManage,onTotals}:{tournamentId:st
    <div className="tour-page-table"><table><thead><tr><th>What</th><th>Kind</th><th>Amount</th><th>Status</th>{canManage?<th>Action</th>:null}</tr></thead><tbody>{data.entries.map(e=><tr key={e.id}>
     <th>{e.label||e.participant_name||e.player_name||'Entry'}<small>{new Date((e as unknown as {recorded_at:string}).recorded_at).toLocaleDateString()}</small></th>
     <td>{e.kind.replaceAll('_',' ')}</td><td>{inr(e.amount_paise)}</td>
-    <td><span className={'ui-chip '+(e.status==='paid'?'green':e.status==='waived'?'':'amber')}>{e.status}</span></td>
+    <td><PayChip status={e.status}/></td>
     {canManage?<td className="tour-page-decide">{e.status==='due'?<><button className="live-secondary" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'PATCH',{status:'waived'})},'Marked waived.')}>Waive</button><button className="button primary" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'PATCH',{status:'paid'})},'Marked paid.')}>Mark paid</button></>:<button className="live-danger" disabled={busy} onClick={()=>void run(async()=>{await api('/finances/'+e.id,'DELETE')},'Removed.')}>Remove</button>}</td>:null}
    </tr>)}</tbody></table></div>}
   {canManage?<div className="tour-ws-media-add">

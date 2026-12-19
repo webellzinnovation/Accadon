@@ -55,6 +55,8 @@ function FixtureRow({m,rounds,canManage,busy,save,courts,onOpen}:{m:Match;rounds
  const [court,setCourt]=useState(m.court||'');
  const done=m.status==='completed';
  const score=done?(m.sets?.length?m.sets.map(s=>`${s.a}–${s.b}`).join(' '):`${m.score_a??''}–${m.score_b??''}`):'';
+ const chipText=done?(score||'Completed'):m.status==='bye'?'Bye':'Scheduled';
+ const popChip=usePopOnChange(chipText);
  /* a bye is not a fixture: one quiet line, no opponent, no chip. */
  if(m.status==='bye')return <div className="draw-bye"><b>{m.player_a_name||m.player_b_name||'A player'}</b> had the bye</div>;
  return <div className="tour-ws-fixture" onClick={e=>{if(!onOpen)return;if((e.target as HTMLElement).closest('button,input,select'))return;onOpen(m)}}>
@@ -62,7 +64,7 @@ function FixtureRow({m,rounds,canManage,busy,save,courts,onOpen}:{m:Match;rounds
    <span className="tour-ws-fixture-when">{m.scheduled_at?fmtWhen(m.scheduled_at):'Time not set'}</span>
    <span className="tour-ws-fixture-court">{m.court||'Table not set'}</span>
    <span className="tour-ws-fixture-players">{m.player_a_name||'Winner of earlier match'} <em>v</em> {m.player_b_name||'Winner of earlier match'}</span>
-   <span className={'ui-chip '+(done?'green':m.status==='bye'?'amber':'')}>{done?score||'Completed':m.status==='bye'?'Bye':'Scheduled'}</span>
+   <span className={'ui-chip '+(done?'green':m.status==='bye'?'amber':'')+(popChip?' is-pop':'')}>{chipText}</span>
    {done&&m.winner_name?<span className="tour-ws-fixture-winner">{m.winner_name} won</span>:null}
    {canManage&&!done&&m.status!=='bye'?<button type="button" className="live-secondary" disabled={busy} onClick={()=>setOpen(v=>!v)}>{open?'Close':'Set time'}</button>:null}
   </div>

@@ -211,3 +211,13 @@
   .notif-panel,.tb-drawer{animation:none;opacity:1;transform:none}
   .ui-chip.is-pop,.notif-count.is-pop{animation:none}
 }
+
+/* ---------- the menus -----------------------------------------------------
+   The account menu, the overflow menu and the pickers' dropdowns arrive the
+   same way the panel does. Each one is mounted on demand, so this only ever
+   plays on the opening. */
+.tb-more-menu,.tb-account-menu,.kit-select-menu,.kit-date-menu{animation:rk-panel-drop var(--dur-quick) var(--ease-expo) both}
+.kit-picker-dialog,.kit-match-dialog{animation:rk-dialog-in var(--dur-fast) var(--ease-expo) both}
+@media (prefers-reduced-motion: reduce){
+  .tb-more-menu,.tb-account-menu,.kit-select-menu,.kit-date-menu,.kit-picker-dialog,.kit-match-dialog{animation:none;opacity:1;transform:none}
+}

@@ -3,7 +3,7 @@ import {api} from './LiveWorkspace';
 import {TournamentWorkspace} from './TournamentWorkspace';
 import {KitIcon} from './KitIcon';
 import {dateLabel} from './format-date';
-import {Count} from './kit/Motion';
+import {Count,usePopOnChange} from './kit/Motion';
 
 type T={id:string;name:string;sport:string;format:string;status:string;venue:string;city?:string;state?:string;venue_latitude?:number|null;venue_longitude?:number|null;venue_address?:string;starts_on:string|null;ends_on?:string|null;registration_opens?:string|null;registration_closes?:string|null;description?:string;series_id?:string|null;academy_id:string|null;academy_name:string;entry_fee_paise?:number;entry_scope?:'open'|'club'};
 type Cat={id:string;label:string;event_type:string;kind?:string;fee_paise:number;max_entries:number|null;entries?:number;format?:string|null;prizes?:{position:string;kind:string;amount_paise:number|null;note:string|null}[]};
@@ -18,6 +18,11 @@ const prizeText=(p:Prize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'
 function mapsHref(lat:number,lng:number,label:string){
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  return ios?`https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(label)}`:`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+/* the event's own status marks a real change: publishing or cancelling it pops */
+function TourStatusChip({status}:{status:string}){
+ const pop=usePopOnChange(status);
+ return <span className={statusChip(status)+(pop?' is-pop':'')}>{status}</span>;
 }
 const POSITION:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 
@@ -42,7 +47,7 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
   <nav className="tour-page-crumbs" aria-label="Breadcrumb"><button type="button" onClick={onBack}>← All tournaments</button><span>/</span><b>{t.name}</b></nav>
   <header className="tour-page-hero">
    <div className="tour-page-hero-main">
-    <p className="tph-status"><span className={statusChip(t.status)}>{t.status}</span></p>
+    <p className="tph-status"><TourStatusChip status={t.status}/></p>
     <h1>{t.name}</h1>
     <p className="tour-page-org">Organised by {t.academy_name}</p>
     <p className="tour-ws-meta"><span>{t.sport.replaceAll('_',' ')}</span><span>{fmt(t.format)}</span>{t.entry_scope==='club'?<span>Club event</span>:null}</p>
