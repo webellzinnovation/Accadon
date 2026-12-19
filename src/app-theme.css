@@ -839,3 +839,4 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 /* the state sits at the right of the first row, where the score will sit once the
    match is played, so the row is never half empty */
 .wttx-match .wttx-state{font-family:var(--ur-mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#111111;white-space:nowrap}
+

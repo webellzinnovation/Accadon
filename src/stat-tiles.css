@@ -1,0 +1,44 @@
+/* ---------- stat tiles: one figure, one delta, one micro-visual, one link ----
+   The anatomy is shared so a figure looks the same on every screen. Numbers are
+   tabular and money is right-aligned; the tile that anchors a row is the only
+   filled one. */
+.rk-stat{
+  display:flex;flex-direction:column;gap:10px;
+  background:var(--rm-card);border:1px solid var(--rm-line);border-radius:var(--rm-r,16px);
+  padding:18px 18px 14px;min-height:150px;
+}
+.live-shell .rk-stat.is-anchor{background:var(--rm-ink)!important;border-color:var(--rm-ink)!important;color:var(--rm-card)!important}
+.live-shell .rk-stat.is-anchor .rk-stat-label,.live-shell .rk-stat.is-anchor .rk-stat-link,.live-shell .rk-stat.is-anchor .rk-num,.live-shell .rk-stat.is-anchor .rk-stat-text{color:var(--rm-card)!important}
+.rk-stat.is-anchor .rk-stat-delta{background:rgba(255,255,255,.14);color:var(--rm-paper)}
+.rk-stat-label{font-family:var(--rk-mono,ui-monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.rk-stat-figure{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rk-num{font-family:var(--rm-display);font-size:44px;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk-stat-text{font-family:var(--rm-display);font-size:24px;line-height:1.1}
+.rk-stat-delta{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--rm-wash,rgba(17,17,17,.06));color:var(--rm-ink)}
+.rk-stat-delta.is-up{color:var(--rm-positive,inherit)}
+.rk-stat-delta.is-down{color:var(--rm-negative,inherit)}
+.rk-stat-bars{display:flex;align-items:flex-end;gap:5px;height:34px;margin-top:auto}
+.rk-stat-bar{flex:1;min-width:6px;background:var(--rm-ink);opacity:.22;border-radius:3px 3px 0 0}
+.rk-stat-bar.is-accent{opacity:.9}
+.rk-stat-bar.is-quiet{opacity:.14}
+.rk-stat.is-anchor .rk-stat-bar{background:var(--rm-card);opacity:.45}
+.rk-stat.is-anchor .rk-stat-bar.is-accent{opacity:1}
+.rk-stat-rule{height:1px;background:currentColor;opacity:.12;margin-top:auto}
+.rk-stat-link{margin-top:2px;font-size:13px;font-weight:600;color:var(--rm-ink);text-decoration:none;align-self:flex-start}
+.rk-stat-link:hover{text-decoration:underline}
+.rk-stat.is-loading .rk-num{color:transparent}
+.rk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+@media(max-width:650px){.rk-stats{grid-template-columns:1fr 1fr}.rk-num{font-size:34px}}
+
+/* ---------- grouped rows: hairlines and small mono labels, no side stripes --- */
+.rk-group{border:1px solid var(--rm-line);border-radius:var(--rm-r,16px);background:var(--rm-card);overflow:hidden}
+.rk-group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--rm-line)}
+.rk-group-head small{font-family:var(--rk-mono,ui-monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.rk-group-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--rm-line)}
+.rk-group-row:last-child{border-bottom:0}
+.rk-group-row .rk-money{font-variant-numeric:tabular-nums;text-align:right;min-width:96px}
+
+/* ---------- empty bodies hold their shape ---------------------------------- */
+.rk-empty-row td{padding:34px 16px;text-align:center;border-bottom:0}
+.rk-empty-what{margin:0;font-weight:600;color:var(--rm-ink)}
+.rk-empty-next{margin:6px 0 0;color:var(--rm-ink-soft);font-size:14px}
