@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {DUR,STAGGER_MAX,staggerDelay} from '../motion';
+import {DUR,STAGGER_MAX,staggerDelay,reducedMotion} from '../motion';
 
 /* The entrance primitives. Both read the shared gate through the CSS class the
    app sets on <html>, so prefers-reduced-motion turns them off in one place
@@ -27,4 +27,29 @@ export function BadgePop({children,value}:{children:ReactNode;value:string|numbe
  const [pop,setPop]=useState(false);
  useEffect(()=>{if(prev.current===value){prev.current=value;return}prev.current=value;setPop(true);const t=setTimeout(()=>setPop(false),DUR.fast*1000);return()=>clearTimeout(t)},[value]);
  return <span className={'rk-badge'+(pop?' is-pop':'')}>{children}</span>;
+}
+
+/* The count-up, for a figure that already exists on the screen. It renders the
+   same text the component rendered before, so the layout is identical: only the
+   way the number arrives is different, and it arrives once per mount. */
+export function Count({value}:{value:number}){
+ const [shown,setShown]=useState(reducedMotion()?value:0);
+ const done=useRef(false);
+ useEffect(()=>{
+  if(done.current){setShown(value);return}
+  done.current=true;
+  if(reducedMotion()||!Number.isFinite(value)){setShown(value);return}
+  const start=performance.now();let raf=0;
+  const tick=(now:number)=>{
+   const p=Math.min(1,(now-start)/(DUR.count*1000));
+   const eased=1-Math.pow(1-p,3);
+   setShown(Math.round(value*eased));
+   if(p<1)raf=requestAnimationFrame(tick);else setShown(value);
+  };
+  raf=requestAnimationFrame(tick);
+  return ()=>cancelAnimationFrame(raf);
+ },[value]);
+ /* a fragment, not a span: the app has a `.live-metrics span` colour rule and a
+    wrapper element would quietly change the figure's colour */
+ return <>{shown}</>;
 }

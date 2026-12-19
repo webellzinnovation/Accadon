@@ -34,3 +34,40 @@
   .rk-row-in{animation:none;transform:none}
   .rk-badge.is-pop{animation:none}
 }
+
+/* ---------- motion on the components that already exist -------------------
+   No selector here changes a colour, a size, a radius, a shadow or a spacing
+   value. Each one only adds the way an element arrives. */
+@keyframes rk-card-land{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rk-list-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rk-dialog-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* the metric block: each tile lands, 70ms apart, once per mount */
+.live-metrics article{animation:rk-card-land var(--dur-land) var(--ease-expo) both}
+.live-metrics article:nth-child(2){animation-delay:.07s}
+.live-metrics article:nth-child(3){animation-delay:.14s}
+.live-metrics article:nth-child(4){animation-delay:.21s}
+
+/* list cards reveal in reading order, capped at ten */
+.live-record{animation:rk-list-in var(--dur-enter) var(--ease-soft) both}
+.live-record:nth-child(2){animation-delay:.08s}
+.live-record:nth-child(3){animation-delay:.16s}
+.live-record:nth-child(4){animation-delay:.24s}
+.live-record:nth-child(5){animation-delay:.32s}
+.live-record:nth-child(6){animation-delay:.40s}
+.live-record:nth-child(7){animation-delay:.48s}
+.live-record:nth-child(8){animation-delay:.56s}
+.live-record:nth-child(9){animation-delay:.64s}
+.live-record:nth-child(n+10){animation-delay:.72s}
+
+/* a dialog arrives instead of appearing */
+.app-dialog,.cr-sheet{animation:rk-dialog-in var(--dur-fast) var(--ease-expo) both}
+
+/* the active nav item eases into its fill rather than switching */
+.tb-nav>button,.rm-dock>button,.tb-drawer>button{transition:background-color var(--dur-quick) var(--ease-soft),color var(--dur-quick) var(--ease-soft)}
+
+/* one gate for all of it */
+@media (prefers-reduced-motion: reduce){
+  .live-metrics article,.live-record,.app-dialog,.cr-sheet{animation:none;opacity:1;transform:none}
+  .tb-nav>button,.rm-dock>button,.tb-drawer>button{transition:none}
+}

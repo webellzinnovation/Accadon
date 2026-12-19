@@ -28,7 +28,6 @@ import './overview-concept.css';
 import './roam-theme.css';
 import './roam-kit.css';
 import './kit-chrome.css';
-import './stat-tiles.css';
 import './motion-tokens.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
