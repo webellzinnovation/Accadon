@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {DUR,reducedMotion} from '../motion';
 
 /* One stat tile, used wherever a figure is shown: a dashboard, a page header, a
    section. The anatomy is fixed on purpose - one figure, one delta, one
@@ -6,21 +7,21 @@ import {useEffect,useRef,useState} from 'react';
    made these read as blank. Nothing here animates on a refetch or a keystroke:
    the count-up runs once, on mount, and never again. */
 
-const reduced=()=>typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /* Counts from zero to the value once. A figure that is text (a role, a scope)
    is never counted. */
-export function useCountUp(value:number,duration=520){
- const [shown,setShown]=useState(reduced()?value:0);
+export function useCountUp(value:number,duration=DUR.count*1000){
+ const [shown,setShown]=useState(reducedMotion()?value:0);
  const done=useRef(false);
  useEffect(()=>{
   if(done.current){setShown(value);return}
   done.current=true;
-  if(reduced()||!Number.isFinite(value)){setShown(value);return}
+  if(reducedMotion()||!Number.isFinite(value)){setShown(value);return}
   const start=performance.now();let raf=0;
   const tick=(now:number)=>{
    const p=Math.min(1,(now-start)/duration);
    /* ease-out, so the number settles rather than stopping dead */
+   /* the reference's counter curve, expressed as an ease-out cubic */
    const eased=1-Math.pow(1-p,3);
    setShown(Math.round(value*eased));
    if(p<1)raf=requestAnimationFrame(tick);else setShown(value);
