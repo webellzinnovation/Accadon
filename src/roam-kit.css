@@ -1355,3 +1355,26 @@ html[data-design="kit"] .app-date-field .app-date-open{
  padding:0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--rk-ink);cursor:pointer}
 html[data-design="kit"] .app-date-field .app-date-open:hover{border-color:var(--rk-hair);background:var(--rk-fill)}
 html[data-design="kit"] .app-date-field .app-date-open .kit-icon-art{width:18px;height:18px;flex:none}
+
+/* ---------- the door pages sit in the viewport, not in its top third -------
+   The sign-in pages were laid out from the top with nothing under them, which
+   reads as a page that stopped loading. The two columns now sit centred in the
+   space under the header. The phone layout keeps its natural flow so nothing is
+   clipped or pushed under the fold. */
+html[data-design="kit"] main.live-login{min-height:calc(100dvh - 64px);align-items:center}
+html[data-design="kit"] main.live-login:not(:has(.live-login-intro)){min-height:100dvh}
+@media(max-width:900px){
+ html[data-design="kit"] main.live-login{min-height:calc(100dvh - 64px);align-items:start}
+}
+
+/* the head sets as one line where the column allows it, and as a deliberate
+   caps line plus a serif line on a phone - never as a single dangling word */
+html[data-design="kit"] main.live-login .live-login-intro{max-width:none}
+html[data-design="kit"] main.live-login .live-login-intro p{max-width:52ch}
+@media(max-width:900px){
+ html[data-design="kit"] main.live-login .live-login-intro h1 em{display:block}
+}
+/* both columns start on the same line; the pair is what sits centred */
+html[data-design="kit"] main.live-login{align-items:start;align-content:center}
+/* the superadmin door has no header above it, so it owns the whole viewport */
+html[data-design="kit"] main.live-login.is-bare{min-height:100dvh}
