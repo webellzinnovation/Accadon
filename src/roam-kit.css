@@ -1378,3 +1378,32 @@ html[data-design="kit"] main.live-login .live-login-intro p{max-width:52ch}
 html[data-design="kit"] main.live-login{align-items:start;align-content:center}
 /* the superadmin door has no header above it, so it owns the whole viewport */
 html[data-design="kit"] main.live-login.is-bare{min-height:100dvh}
+
+/* ---------- the door pages, brought onto the kit's own rules --------------
+   Measured against the token rule: the card was paper with a black outline at
+   16px radius, inputs sat at 12, the button was not a pill, the card padding
+   was 28 and the stage note 18, the headline's italic line ran at 1.04em
+   (45.76px) off the type scale, the wordmark was purple and the secondary
+   button was slate. Each line below moves one value onto the scale and nothing
+   else. */
+html[data-design="kit"] main.live-login{font-size:15px}
+html[data-design="kit"] main.live-login .live-form-card{
+ background:var(--rk-card);border:0;border-radius:24px;padding:24px;
+ box-shadow:0 8px 24px rgba(17,17,17,.08)}
+html[data-design="kit"] main.live-login .live-form-card :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:24px}
+/* one lime action per screen: the state chip is a label, not a second accent */
+html[data-design="kit"] main.live-login .live-form-card>.ui-chip{background:var(--rk-card);color:var(--rk-ink)}
+html[data-design="kit"] main.live-login .live-login-intro h1 em{font-size:1em}
+html[data-design="kit"] main.live-login .live-stage-note{padding:16px}
+html[data-design="kit"] main.live-login .live-stage-note b{margin-bottom:8px}
+/* the wordmark is ink, not purple, and the lockup gap is 7px everywhere */
+html[data-design="kit"] .door-header .accadon-brand,
+html[data-design="kit"] main.live-login .accadon-brand{color:var(--rk-ink);gap:7px}
+html[data-design="kit"] .door-header .wordmark{text-decoration:none}
+@media(max-width:900px){
+ html[data-design="kit"] main.live-login .live-form-card{padding:16px}
+}
+/* 320px: one step down the type scale so the serif line stays whole */
+@media(max-width:360px){
+ html[data-design="kit"] main.live-login .live-login-intro h1{font-size:24px}
+}

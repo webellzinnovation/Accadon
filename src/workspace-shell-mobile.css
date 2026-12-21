@@ -78,8 +78,23 @@
 .door-header .login-link{background:var(--app-ink)!important;color:var(--app-surface)!important;border:1px solid var(--app-ink)!important}
 .door-header .login-link .pill-label,.door-header .login-link svg{color:var(--app-surface)!important;stroke:currentColor}
 .door-header .door-here{color:var(--app-ink)!important;opacity:.62}
-main.live-login>section:last-child,main.live-login>section.live-form-card{background:var(--app-surface)!important;
- border:1px solid var(--app-ink)!important;border-radius:16px!important;padding:clamp(18px,2.4vw,28px)!important}
+/* the card is a kit card: white, no outline, one soft shadow, radius on the
+   card scale (24-48) and padding on the spacing scale. The outline stays on the
+   inputs and the lime button, which is where the rule allows it. */
+main.live-login>section:last-child,main.live-login>section.live-form-card{
+ background:var(--rk-card,var(--app-surface))!important;border:0!important;border-radius:24px!important;
+ padding:24px!important;box-shadow:0 8px 24px rgba(17,17,17,.08)!important}
+@media(max-width:900px){
+ main.live-login>section:last-child,main.live-login>section.live-form-card{padding:16px!important}
+}
+/* buttons are pills, the secondary is a fill block, the lockup keeps its 7px */
+main.live-login .live-form-card .button.primary{border-radius:999px!important}
+main.live-login .live-secondary{background:var(--rk-fill,var(--app-surface))!important;border:1px solid var(--rk-ink,var(--app-ink))!important;
+ border-radius:999px!important;color:var(--rk-ink,var(--app-ink))!important}
+main.live-login .accadon-brand,.door-header .accadon-brand{color:var(--rk-ink,var(--app-ink))!important;gap:7px!important}
+main.live-login .accadon-brand>span,.door-header .accadon-brand>span{color:inherit!important}
+main.live-login .wordmark,.door-header .wordmark{text-decoration:none!important}
+html[data-design="kit"] main.live-login .live-form-card .brand-card-heading{gap:7px!important}
 
 /* the wordmark is one line here, mark then letters, as it is on the public pages;
    Brand's own rules stack it inside this route's shell */
