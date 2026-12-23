@@ -55,6 +55,8 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
    <div className="tph-figure">
     <p className="tour-ws-hero"><strong>{entries.length}</strong><small>{entries.length===1?'entry':'entries'}</small></p>
     <dl className="tour-ws-facts">
+     {/* on a phone the big number reads as a label with a hole beside it: same fact, as a row */}
+     <div className="tph-entries-row"><dt>Entries</dt><dd>{entries.length}</dd></div>
      <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
      <div><dt>Waiting</dt><dd>{pending.length}</dd></div>
     </dl>

@@ -916,7 +916,12 @@ html .rm-dock>button{min-width:44px}
 }
 /* a fact list on a phone is a list, not a grid of fields: one label column, one value
    column, the same two edges on every row, so no row can stagger against the one above */
+.tph-entries-row{display:none}
 @media (max-width:650px){
+ /* on a phone the entries figure becomes a row like every other row, and the big
+    number steps aside so the same fact is not printed twice */
+ html .tph-figure .tour-ws-hero{display:none}
+ html .tph-entries-row{display:grid}
  /* one shape, every fact list: label column, value column, same two edges on every row.
     tournament page and panels, public event pages, academy sheets. */
  html .tour-ws-facts{grid-template-columns:1fr;gap:0}
