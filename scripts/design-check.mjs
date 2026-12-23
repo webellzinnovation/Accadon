@@ -118,8 +118,21 @@ const collect = () => {
     for (let i = 1; i < cells.length; i++) {
       const stacked = getComputedStyle(tr).display === 'block';
       if (stacked) break;
-      const box = el => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-        return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) }; };
+      const box = el => {
+        // the text itself, not the cell: cells expand to fit, so cell boxes never prove separation
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let minL = Infinity, maxR = -Infinity;
+        while (walker.nextNode()) {
+          const t = walker.currentNode;
+          if (!t.textContent.trim()) continue;
+          const rg = document.createRange(); rg.selectNodeContents(t);
+          const rr = rg.getBoundingClientRect();
+          if (!rr.width) continue;
+          minL = Math.min(minL, rr.left); maxR = Math.max(maxR, rr.right);
+        }
+        if (minL === Infinity) { const r = el.getBoundingClientRect(); return { left: r.left, right: r.left }; }
+        return { left: minL, right: maxR };
+      };
       const a = box(cells[i-1]), b = box(cells[i]);
       if (b.left - a.right < 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), gap:+ (b.left-a.right).toFixed(1), why:'columns touch'});
       // content must stay inside its own cell, and no cell may overflow its row's height
@@ -231,6 +244,10 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments')) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
+    }
+    if (process.env.CHECK_BREAK) {
+      await p.addStyleTag({ content: 'html .tour-page-table th,html .tour-page-table td{padding:0!important;white-space:normal!important}html .tour-page-table table{table-layout:auto!important}' });
+      await p.waitForTimeout(300);
     }
     const v = await p.evaluate(collect);
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });

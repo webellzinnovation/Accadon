@@ -898,3 +898,5 @@ html .tour-page-table thead th{font-family:var(--ur-mono);font-size:12px;letter-
 html .tour-page-table tbody th{font-weight:700}
 html .tour-page-table .tour-page-decide{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}
+html .tour-page-table .tour-page-decide>*{flex:0 0 auto}
+html .tour-page-table .tour-page-decide>button{width:auto!important;flex:0 0 auto!important;min-width:0!important}
