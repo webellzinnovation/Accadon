@@ -56,14 +56,20 @@ const collect = () => {
       } else if (isCardEl2) {
         if (bt < 24 || bt > 48) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'card 24-48'});
       }
+      // concentric: a child sitting near its parent's edge takes parent radius minus the gap
       const parent = el.parentElement;
-      if (parent && bt > 0) {
+      if (parent) {
         const pcs = getComputedStyle(parent);
-        const pr = parseFloat(pcs.borderTopLeftRadius);
-        if (pr > 0) {
+        const pr = parseFloat(pcs.borderTopLeftRadius) || 0;
+        if (pr > 0 && pr < 900 && bt < 900) {
           const prr = parent.getBoundingClientRect();
-          const gap = Math.min(Math.abs(r.left - prr.left), Math.abs(r.top - prr.top));
-          if (gap > 0 && Math.abs(bt - (pr - gap)) > 2 && bt < 999) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'parent-gap ' + Math.round(pr - gap)});
+          const pl = prr.left + parseFloat(pcs.borderLeftWidth), pt2 = prr.top + parseFloat(pcs.borderTopWidth);
+          const prt = prr.right - parseFloat(pcs.borderRightWidth), pb = prr.bottom - parseFloat(pcs.borderBottomWidth);
+          const gap = Math.min(r.left - pl, r.top - pt2, prt - r.right, pb - r.bottom);
+          if (gap >= 0 && gap <= 8) {
+            const want = Math.max(0, pr - gap);
+            if (Math.abs(bt - want) > 2) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'parent-gap ' + Math.round(want)});
+          }
         }
       }
     }

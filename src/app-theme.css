@@ -924,3 +924,10 @@ html .tour-page-tabs{
  -webkit-mask-image:linear-gradient(to right,var(--ur-black) calc(100% - 24px),transparent 100%);
  mask-image:linear-gradient(to right,var(--ur-black) calc(100% - 24px),transparent 100%);
 }
+html .tour-page-tabs>button{padding:8px 16px!important}
+html .tour-page-crumbs>button{padding:8px 16px!important}
+html .tb-account-btn{gap:8px!important}
+html .live-stage-note{padding-left:16px!important;padding-right:16px!important}
+html .tb-main article{padding-top:32px}
+html .live-shell .live-metrics article{padding-top:32px}
+html .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle,.tb-avatar){border-radius:999px!important}
