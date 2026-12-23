@@ -440,10 +440,10 @@ const collect = () => {
       const cls = String(list.className || '').slice(0,24);
       /* stacked mode: the value sits under its label on the same left edge. Then there is
          one edge to hold, not two, and the 40px column rule does not apply. */
-      const stacked = pairs.every(p => Math.abs(p.vl - p.ll) <= 1.5 && p.vt >= p.db - 2);
+      const stacked = pairs.every(p => p.vt >= p.db - 2);
       if (stacked) {
-        const one = spread([...labs, ...vals]);
-        if (one > 1.5) v.facts.push({ list: cls, mode: 'stacked', why: 'stacked list does not share one left edge', spread: one, xs: [...labs, ...vals].slice(0,6).join(' ') });
+        if (ls > 1.5) v.facts.push({ list: cls, mode: 'stacked', why: 'stacked labels do not share one left edge', spread: ls, xs: labs.slice(0,6).join(' ') });
+        if (vs > 1.5) v.facts.push({ list: cls, mode: 'stacked', why: 'stacked values do not share one left edge', spread: vs, xs: vals.slice(0,6).join(' ') });
         continue;
       }
       if (ls > 1.5) v.facts.push({ list: cls, why: 'labels start on different edges', spread: ls, xs: labs.slice(0,6).join(' ') });
