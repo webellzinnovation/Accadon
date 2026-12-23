@@ -249,8 +249,28 @@ for (const width of WIDTHS) {
       await p.addStyleTag({ content: 'html .tour-page-table th,html .tour-page-table td{padding:0!important;white-space:normal!important}html .tour-page-table table{table-layout:auto!important}' });
       await p.waitForTimeout(300);
     }
+    // route transition: a view change must actually animate
+    let moved = 0;
+    if (route.includes('tournaments')) {
+      const before = await p.evaluate(() => document.querySelector('.tour-page-tabs button[aria-selected="true"]')?.textContent?.trim() || '');
+      const target = before.startsWith('Schedule') ? 'Participants' : 'Schedule';
+      await p.locator('.tour-page-tabs button', { hasText: target }).first().click().catch(()=>{});
+      await p.waitForTimeout(40);
+      moved = await p.evaluate(() => {
+        const anims = document.getAnimations ? document.getAnimations() : [];
+        return anims.filter(a => {
+          const t = a.effect && a.effect.target;
+          if (!t || !t.closest || !t.closest('.live-main')) return false;
+          const d = (a.effect.getTiming && a.effect.getTiming().duration) || 0;
+          return a.playState === 'running' && d > 0;
+        }).length;
+      });
+      await p.waitForTimeout(500);
+    }
     const v = await p.evaluate(collect);
+    if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
+    if (process.env.DUMP === 'spacing') { const agg = {}; for (const t of v.spacing) { const k = t.prop + ':' + t.val + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('SPACING', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25))); }
     if (process.env.DUMP === 'type') { const agg = {}; for (const t of v.type) { const k = t.size + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('TYPE', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,40))); }
     await p.close();
   }
@@ -266,6 +286,7 @@ const RULES = {
   badge: 'count badge clear of its icon glyph',
   hit: '44px hit area',
   table: 'stacked table must stack at phone width',
+  transition: 'a route change runs a real transition',
   rule: 'a rule at every grouping change (row hairline, heading rule)',
   column: 'table columns separated (no cell touching its neighbour)',
   action: 'a row action sits inside its own row and over no other row',
