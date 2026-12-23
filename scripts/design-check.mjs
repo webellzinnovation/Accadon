@@ -96,7 +96,7 @@ const collect = () => {
       (el.tagName === 'A' && (el.getAttribute('role') === 'button' || /btn|button|tab|cta/.test(el.className)));
     const isLabel = el.classList && (el.classList.contains('ui-chip') || el.getAttribute('role') === 'status');
     if (isControl && inApp && !devChrome && !isLabel && (r.width < 44 || r.height < 44) && r.width > 0) {
-      v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), w: Math.round(r.width), h: Math.round(r.height)});
+      v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), txt:(el.innerText||"").trim().slice(0,16), parent:(el.parentElement && el.parentElement.className||"").toString().slice(0,24), w: Math.round(r.width), h: Math.round(r.height)});
     }
   }
   // gaps between adjacent element siblings in flex/grid stacks

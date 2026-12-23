@@ -904,6 +904,8 @@ html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px
 /* the decision that was made, not a blank cell: what it was, and when */
 html .tour-page-table .tour-page-decision{display:inline-flex;flex-direction:column;gap:2px;line-height:1.2}
 html .tour-page-table .tour-page-decision small{font-size:12px;font-weight:500;color:var(--ink-body);opacity:.6}
+/* his 44px hit area: the dock cell shrank to 42 when the label became "Alerts" */
+html .rm-dock>button{min-width:44px}
 html .tour-page-table .tour-page-decide>*:last-child{margin-right:0}
 html .tour-page-table .tour-page-decide>button{width:auto!important;min-width:44px!important}
 /* spacing: the off-scale padding on controls, mapped to the nearest step */
