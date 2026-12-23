@@ -696,7 +696,12 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
  html .tour-page-table table.is-stacked,html .tour-page-table table.is-stacked tbody{display:block;width:100%}
  html .tour-page-table table.is-stacked tr{display:block;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.12)}
  html .tour-page-table table.is-stacked th,html .tour-page-table table.is-stacked td{display:block;border:0;padding:2px 0;white-space:normal;font-size:12px}
- html .tour-page-table table.is-stacked tbody th{font-size:15px;font-weight:800}
+ html .tour-page-table table.is-stacked tbody th{font-size:15px;font-weight:800;text-align:left}
+ /* one axis per row: the name sits on the same left edge as its labels */
+ html .tour-page-table table.is-stacked tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}
+ /* a label with no value is not a definition: do not render it */
+ html .tour-page-table table.is-stacked .tour-page-decide:empty{display:none}
+ html .tour-page-table table.is-stacked .tour-page-decide:empty::before{content:none}
  html .tour-page-table table.is-stacked td::before{content:attr(data-label) " ";font-family:var(--ur-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#111111}
  html .tour-page-table table.is-stacked .tour-page-decide{display:flex;gap:var(--ur-sm);padding-top:8px}}
 
