@@ -963,7 +963,6 @@ html .rm-dock>button{min-width:44px}
  html[data-design] .live-shell .live-record-actions>*:last-child:nth-child(odd){grid-column:1/-1}
  /* three identical stat cards, three different accent strips: decoration, not meaning.
     One accent for the block. */
- html[data-design] .live-shell .live-metrics>article:nth-child(n)::after{background:var(--rk-lime,var(--lime))}
  html .tour-ws-facts>div,
  html dl:not([class])>div,
  html .onboarding-review>div,
@@ -1016,3 +1015,6 @@ html .live-stage-note{padding-left:16px!important;padding-right:16px!important}
 html .tb-main article{padding-top:32px}
 html .live-shell .live-metrics article{padding-top:32px}
 html .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle,.tb-avatar){border-radius:999px!important}
+/* three identical stat cards, three different accent strips: decoration, not meaning.
+   One accent for the block, at every width - this rule sits outside the phone block. */
+html[data-design] body .live-metrics>article:nth-child(n)::after{background:var(--rk-lime,var(--lime))}

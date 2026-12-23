@@ -513,7 +513,17 @@ for (const width of WIDTHS) {
     await p.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(900);
     if (run.tab) {
-      await p.locator('button,a', { hasText: new RegExp('^' + run.tab + '$', 'i') }).first().click({ timeout: 5000 }).catch(()=>{});
+      /* more than one control carries the same label (console tab and legacy nav); click
+         them in turn and keep the one that actually renders a page, never assume the first */
+      const label = new RegExp('^' + run.tab + '$', 'i');
+      const n = await p.locator('button', { hasText: label }).count();
+      for (let i = 0; i < n; i++) {
+        if (i) { await p.goto(`http://127.0.0.1:${port}/#/app`, { waitUntil: 'networkidle' }); await p.waitForTimeout(600); }
+        await p.locator('button', { hasText: label }).nth(i).click({ timeout: 4000 }).catch(()=>{});
+        await p.waitForTimeout(700);
+        const t = await p.evaluate(() => document.body.innerText.trim().length);
+        if (t > 80) break;
+      }
       await p.waitForTimeout(1000);
     }
     if (route.includes('tournaments')) {
