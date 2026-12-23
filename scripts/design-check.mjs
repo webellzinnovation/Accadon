@@ -77,7 +77,7 @@ const collect = () => {
       if (isBtn) {
         if (bt < Math.min(w, h) / 2 - 0.5 && bt < 20) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'fully round'});
       } else if (isInput) {
-        if (bt < 24 || bt > 30) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'input 24-30'});
+        if (bt < 24 || bt > 30) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'input 24-30', name:(el.getAttribute('name')||el.getAttribute('type')||'').slice(0,18), where:(el.closest('form')||{}).className||''});
       } else if (isCardEl2) {
         if (bt < 24 || bt > 48) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'card 24-48'});
       }
