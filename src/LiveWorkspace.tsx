@@ -33,6 +33,19 @@ import {flushSync} from 'react-dom';
    tried here and a transition that gets interrupted leaves the previous frame
    on screen - a headline stuck mid-reveal and a nav that does not repaint. */
 function smoothSwap(change:()=>void){change()}
+/* A view change gets a short enter animation on the shell's own content section.
+   No old view is held and no snapshot is taken, so an interrupted change cannot
+   leave a stale frame behind: the class is removed, reflowed, then re-added. */
+function useViewEnter(dep:unknown){
+ useEffect(()=>{
+  const el=document.querySelector<HTMLElement>('.tb-main');
+  if(!el)return;
+  el.classList.remove('view-enter');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  void el.offsetWidth;
+  el.classList.add('view-enter');
+ },[dep]);
+}
 type User={id:string;email:string;display_name:string;role:'superadmin'|'academy_admin'|'organizer'|'family'|'player'|'parent'|'coach'|'assistant_coach';academy_id:string|null;active?:boolean;role_pending?:boolean};
 type Entry={id:string;tournament_id:string;status:string;tournament_name:string;player_name:string;participant_name?:string;academy_name:string;starts_on:string|null;venue:string;tournament_status:string};
 type Academy={id:string;name:string;city:string;published?:boolean;onboarding_step?:number};
@@ -112,6 +125,7 @@ export function LiveWorkspace({portal,tournamentId}:{portal?:'superadmin'|'partn
  const [ownMatch,setOwnMatch]=useState<{m:SheetMatch;last:number;event:string}|null>(null);
  const [entries,setEntries]=useState<Entry[]>([]),[signup,setSignup]=useState(false);
  const [view,setView]=useState(()=>{const q=location.hash.includes('?')?location.hash.split('?')[1]:location.search.replace(/^\?/,'');return new URLSearchParams(q).get('tab')||'tournaments'}),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[editing,setEditing]=useState<Tournament|null>(null),[create,setCreate]=useState(false),[seasonId,setSeasonId]=useState<string|null>(null),[seasonCreate,setSeasonCreate]=useState(false),[consentMsg,setConsentMsg]=useState(''),[refreshTick,setRefreshTick]=useState(0);
+ useViewEnter(view);
  const [drawFor,setDrawFor]=useState<Tournament|null>(null);
  const [editCats,setEditCats]=useState<CatRow[]>([]),[editPrizes,setEditPrizes]=useState<PrizeRow[]>([]),[seriesList,setSeriesList]=useState<SeriesRow[]>([]);
  const [regDob,setRegDob]=useState('');const regMinor=(()=>{if(!regDob)return false;const d=new Date(regDob+'T00:00:00Z'),n=new Date();let a=n.getUTCFullYear()-d.getUTCFullYear();if(n.getUTCMonth()<d.getUTCMonth()||(n.getUTCMonth()===d.getUTCMonth()&&n.getUTCDate()<d.getUTCDate()))a--;return a<18})();const [regFor,setRegFor]=useState<{t:Tournament;cats:RegCat[];child:string|null}|null>(null),[regCat,setRegCat]=useState('');  const [regChild,setRegChild]=useState('');

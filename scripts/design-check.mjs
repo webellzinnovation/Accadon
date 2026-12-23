@@ -251,6 +251,7 @@ for (const width of WIDTHS) {
     }
     // route transition: a view change must actually animate
     let moved = 0;
+    let rapidFail = '';
     if (route.includes('tournaments')) {
       const before = await p.evaluate(() => document.querySelector('.tour-page-tabs button[aria-selected="true"]')?.textContent?.trim() || '');
       const target = before.startsWith('Schedule') ? 'Participants' : 'Schedule';
@@ -260,15 +261,36 @@ for (const width of WIDTHS) {
         const anims = document.getAnimations ? document.getAnimations() : [];
         return anims.filter(a => {
           const t = a.effect && a.effect.target;
-          if (!t || !t.closest || !t.closest('.live-main')) return false;
+          if (!t || !t.closest || !t.closest('.live-main, .tb-main')) return false;
           const d = (a.effect.getTiming && a.effect.getTiming().duration) || 0;
           return a.playState === 'running' && d > 0;
         }).length;
       });
       await p.waitForTimeout(500);
+      // rapid switches during the transition: five in a row, then no stale frame
+      const tabs = await p.locator('.tour-page-tabs button').all();
+      const order = [];
+      for (let i = 0; i < 5 && tabs.length; i++) { const t = tabs[i % tabs.length]; order.push((await t.textContent() || '').trim()); await t.click().catch(()=>{}); await p.waitForTimeout(45); }
+      await p.waitForTimeout(450);
+      const stale = await p.evaluate((want) => {
+        const main = document.querySelector('.tb-main');
+        if (!main) return { bad: 1, why: 'no view container' };
+        const sel = document.querySelector('.tour-page-tabs button[aria-selected="true"]');
+        const shown = (sel && sel.textContent || '').trim();
+        // a stale frame is the view container itself left translucent, or an animation still running long after its 200ms
+        const mainOpacity = parseFloat(getComputedStyle(main).opacity);
+        const stillRunning = (document.getAnimations ? document.getAnimations() : []).filter(a => {
+          const t = a.effect && a.effect.target;
+          return t === main && a.playState === 'running';
+        }).length;
+        const leftovers = (mainOpacity < 0.99 ? 1 : 0) + stillRunning;
+        return { bad: (shown === want ? 0 : 1) + (leftovers ? 1 : 0), why: 'shown=' + shown + ' want=' + want + ' leftovers=' + leftovers };
+      }, order[order.length - 1]);
+      if (stale.bad) rapidFail = stale.why;
     }
     const v = await p.evaluate(collect);
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
+    if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
     if (process.env.DUMP === 'spacing') { const agg = {}; for (const t of v.spacing) { const k = t.prop + ':' + t.val + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('SPACING', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25))); }
     if (process.env.DUMP === 'type') { const agg = {}; for (const t of v.type) { const k = t.size + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('TYPE', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,40))); }

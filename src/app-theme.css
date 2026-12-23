@@ -908,3 +908,8 @@ html .rm-dock-centre{gap:4px!important;padding-top:4px!important;padding-bottom:
 html .tb-bar .tb-menu{padding:4px 16px!important}
 html .rm-dock>button{padding:8px 4px!important}
 html .rm-dock>button{gap:4px!important}
+
+/* the view change itself: 200ms enter, no held frame, off under reduced motion */
+@keyframes accdo-view-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+html .tb-main.view-enter{animation:accdo-view-enter 200ms cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion: reduce){html .tb-main.view-enter{animation:none}}

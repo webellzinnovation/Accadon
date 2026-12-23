@@ -68,6 +68,15 @@ function FixtureRow({m,rounds,canManage,busy,save,courts,onOpen}:{m:Match;rounds
 
 export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit,reload}:{t:T;role:string;cats:Cat[];entries:Entry[];prizes:Prize[];canManage:boolean;onEdit:()=>void;reload:()=>Promise<void>}){
  const [tab,setTab]=useState<TabId>('home');const [sheetMatch,setSheetMatch]=useState<SheetMatch|null>(null);
+ /* a section change inside a tournament gets the same short enter as a view change */
+ useEffect(()=>{
+  const el=document.querySelector<HTMLElement>('.tb-main');
+  if(!el)return;
+  el.classList.remove('view-enter');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  void el.offsetWidth;
+  el.classList.add('view-enter');
+ },[tab]);
  const [reloadTick,setReloadTick]=useState(0);
  const [cat,setCat]=useState<string>('');
  const [draw,setDraw]=useState<{matches:Match[];draw:{format:string;category_label?:string|null}}|null>(null);
