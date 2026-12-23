@@ -115,7 +115,7 @@ h1,h2,h3,h4{font-family:var(--font-head)!important;font-weight:800!important;fon
 .live-shell .live-form-card h2{color:var(--ink-strong)}
 .live-shell .live-form-card label{color:var(#111111);font-size:14px;font-weight:600}
 .live-shell .live-form-card label small{color:#111111}
-:is(.live-shell,.live-login) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:12px;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
+:is(.live-shell,.live-login) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:24px;padding:12px 14px;min-height:48px;width:100%;font-size:14px;font-weight:500;font-family:inherit;box-sizing:border-box}
 :is(.live-shell) :is(input,select,textarea)::placeholder{color:#111111}
 :is(.live-shell) select option{background:var(--rm-ink-soft);color:var(--ink-strong)}
 :is(.live-shell) input:focus-visible,:is(.live-shell) select:focus-visible,:is(.live-shell) textarea:focus-visible{outline-color:var(--focus-ring)}
@@ -1018,3 +1018,7 @@ html .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle,.tb-avatar){borde
 /* three identical stat cards, three different accent strips: decoration, not meaning.
    One accent for the block, at every width - this rule sits outside the phone block. */
 html[data-design] body .live-metrics>article:nth-child(n)::after{background:var(--rk-lime,var(--lime))}
+/* two spacing values off the 4/8/12/16/24/32/40/48/64 scale: a form card's top padding at
+   20 and the academy shell's gap at 18. One shape each, so one value each. */
+html[data-design] .live-wide-form{padding-top:24px}
+html[data-design] .academy-shell{gap:16px}

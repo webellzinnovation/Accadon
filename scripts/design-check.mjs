@@ -697,7 +697,7 @@ const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
   const total = hits.reduce((a,b)=>a+b.count,0);
   const worst = hits.slice().sort((a,b)=>b.count-a.count)[0];
-  if (rule === 'rule' || rule === 'type') console.error('RULE-DETAIL', rule, JSON.stringify(hits.filter(h=>h.count).map(h=>[h.width,h.route,h.count,h.sample])));
+  if (rule === 'rule' || rule === 'type' || rule === 'spacing' || rule === 'radius') console.error('RULE-DETAIL', rule, JSON.stringify(hits.filter(h=>h.count).map(h=>[h.width,h.route,h.count,h.sample])));
   return { rule: RULES[rule], violations: total, worst: worst && worst.count ? `${worst.width}px ${worst.route} x${worst.count} ${worst.sample}` : '' };
 });
 const pad = (s,n) => String(s).padEnd(n).slice(0,n);
