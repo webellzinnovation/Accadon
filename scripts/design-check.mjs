@@ -24,7 +24,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], transition: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -172,6 +172,19 @@ const collect = () => {
         if (!(br.right <= sr.left || br.left >= sr.right || br.bottom <= sr.top || br.top >= sr.bottom)) { other = true; break; }
       }
       if (!inside || other) v.action.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), inside, overOtherRow: other});
+    }
+  }
+  // dock and bottom-bar labels must fit their own cell: no overflow, no clipping, no ellipsis
+  for (const dock of Array.from(document.querySelectorAll('.rm-dock'))) {
+    for (const cell of Array.from(dock.children)) {
+      const label = cell.querySelector('span, small');
+      if (!label) continue;
+      const cr = cell.getBoundingClientRect();
+      const lr = label.getBoundingClientRect();
+      const cs2 = getComputedStyle(label);
+      const overflows = lr.right > cr.right + 1 || lr.left < cr.left - 1 || label.scrollWidth > label.clientWidth + 1;
+      const ellipsis = cs2.textOverflow === 'ellipsis' && label.scrollWidth > label.clientWidth + 1;
+      if (overflows || ellipsis) v.label.push({text: (label.textContent || '').trim().slice(0, 16), cell: Math.round(cr.width), label: Math.round(lr.width), why: overflows ? 'overflows its cell' : 'ellipsis'});
     }
   }
   // grouping rules: a table row is separated by a hairline, a section heading by a rule
@@ -359,6 +372,7 @@ const RULES = {
   table: 'stacked table must stack at phone width',
   transition: 'a route change runs a real transition',
   rule: 'a rule at every grouping change (row hairline, heading rule)',
+  label: 'a dock or bottom-bar label fits its own cell at 320 and 390',
   column: 'table columns separated (no cell touching its neighbour)',
   action: 'a row action sits inside its own row and over no other row',
 };
