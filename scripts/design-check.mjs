@@ -30,7 +30,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -448,6 +448,14 @@ for (const width of WIDTHS) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
     }
+    if (process.env.CHECK_BREAK_OCCLUDE) {
+      await p.addStyleTag({ content: 'html .tour-page-table table.is-stacked tbody tr:last-child{transform:translateY(260px)}' });
+      await p.waitForTimeout(200);
+    }
+    if (process.env.CHECK_BREAK_DOCK) {
+      await p.addStyleTag({ content: 'html body:has(.rm-dock){padding-bottom:0!important}' });
+      await p.waitForTimeout(200);
+    }
     if (process.env.CHECK_BREAK_STACKED) {
       await p.addStyleTag({ content: 'html .tour-page-table table.is-stacked td[data-label]{display:block!important}' });
       await p.waitForTimeout(300);
@@ -505,11 +513,54 @@ for (const width of WIDTHS) {
       await p.waitForTimeout(700);
     }
     const v = await p.evaluate(collect);
+    /* occlusion (row 18): a fixed bar may sit over the page only if every item can be
+       scrolled clear of it. So the check is reachability, not "no overlap at rest":
+       at the bottom of the page nothing may sit under the dock, at the top nothing
+       may sit under the header. */
+    const occl = async (where) => p.evaluate((w) => {
+      const bars = Array.from(document.querySelectorAll('body *')).filter(e => {
+        const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+        return (cs.position === 'fixed' || cs.position === 'sticky') && cs.display !== 'none' && r.height > 20 && r.width > 150 && !e.classList.contains('skip-link');
+      });
+      const items = Array.from(document.querySelectorAll('table.is-stacked tbody tr, .live-record, .tour-page-card > p, main li'));
+      const out = [];
+      for (const it of items) {
+        const ir = it.getBoundingClientRect();
+        if (!ir.width || !ir.height) continue;
+        for (const bar of bars) {
+          if (bar.contains(it)) continue;
+          const br = bar.getBoundingClientRect();
+          /* a bar at the bottom of the screen is checked at the bottom of the page;
+             a bar at the top is checked at the top. Content passing under a sticky
+             header mid-scroll is the pattern, not the fault. */
+          const zone = br.top > innerHeight / 2 ? 'bottom' : 'top';
+          if (zone !== w) continue;
+          const ox = Math.min(ir.right, br.right) - Math.max(ir.left, br.left);
+          const oy = Math.min(ir.bottom, br.bottom) - Math.max(ir.top, br.top);
+          if (ox <= 1 || oy <= 1) continue;
+          out.push({ where: w, item: String(it.className || it.tagName).slice(0,20), text: (it.innerText || '').trim().slice(0,16), bar: String(bar.className || bar.tagName).slice(0,18), overlapY: Math.round(oy) });
+        }
+      }
+      return out;
+    }, where);
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await p.waitForTimeout(500);
+    v.occlude = await occl('bottom');
+    if (process.env.DUMP === 'dock') console.error('GEOM', width, route, JSON.stringify(await p.evaluate(() => {
+      const d = document.querySelector('.rm-dock');
+      const items = Array.from(document.querySelectorAll('table.is-stacked tbody tr, .live-record'));
+      const last = items[items.length - 1];
+      return { dockTop: d ? Math.round(d.getBoundingClientRect().top) : null, n: items.length, lastBottom: last ? Math.round(last.getBoundingClientRect().bottom) : null, scrollY: Math.round(window.scrollY), docH: Math.round(document.documentElement.scrollHeight), vh: innerHeight };
+    })));
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(400);
+    v.occlude = v.occlude.concat(await occl('top'));
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
     const activeTab = await p.evaluate(() => { const b = document.querySelector('.tour-page-tabs button[aria-selected="true"]'); return b ? (b.textContent || '').trim() : ''; }).catch(() => '');
     measuredRuns.push({ width, route, tab: activeTab, ...v.measured });
     for (const [rule, list] of Object.entries(v)) { if (rule === 'measured') continue; results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list }); }
+    if (process.env.DUMP === 'dock') console.error('DOCK', width, route, await p.evaluate(() => getComputedStyle(document.body).paddingBottom + ' | dock=' + (document.querySelector('.rm-dock') ? getComputedStyle(document.querySelector('.rm-dock')).display : 'none')));
     if (process.env.DUMP === 'colour') { console.error('COLOUR', width, route, JSON.stringify(v.colour.slice(0,12))); }
     if (process.env.DUMP === 'radius') { console.error('RADIUS', width, route, JSON.stringify(v.radius.slice(0,16))); }
     if (process.env.DUMP === 'gap') { console.error('GAPS', width, route, JSON.stringify(v.gap.slice(0,14))); }
@@ -541,6 +592,7 @@ const RULES = {
   overlap: 'no two painted boxes in a row intersect unless one contains the other',
   stray: 'no text rendered outside a card, table, dock or named section that owns it',
   stacked: 'a stacked phone item is one item: divider at one offset, label/value columns aligned down the list, item gap on the scale',
+  occlude: 'nothing readable sits under a fixed or sticky bar (dock, header) at any width',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
