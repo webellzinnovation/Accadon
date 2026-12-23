@@ -936,6 +936,15 @@ html .rm-dock>button{min-width:44px}
  html[data-design] .live-shell .live-record dl>div,
  html[data-design] .live-record dl:not([class])>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:0}
  html[data-design] .live-record dl dd{text-align:left}
+ /* record card actions: one block, every row two equal columns, a lone button spans both.
+    Rows of unequal widths (one stretched, one shrunk) read as a ragged list in button form. */
+ html[data-design] .live-shell .live-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-design] .live-shell .live-record-actions>*{min-width:0;justify-content:center;padding-left:8px;padding-right:8px}
+ html[data-design] .live-shell .live-record-actions>*:only-child,
+ html[data-design] .live-shell .live-record-actions>*:last-child:nth-child(odd){grid-column:1/-1}
+ /* three identical stat cards, three different accent strips: decoration, not meaning.
+    One accent for the block. */
+ html[data-design] .live-shell .live-metrics>article:nth-child(n)::after{background:var(--rk-lime,var(--lime))}
  html .tour-ws-facts>div,
  html dl:not([class])>div,
  html .onboarding-review>div,
