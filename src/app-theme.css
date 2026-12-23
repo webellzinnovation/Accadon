@@ -1037,3 +1037,17 @@ html[data-design] .ap-toggle-view button{gap:8px}
 html[data-design] .tour-page-counts{font-size:12px}
 /* 3px top padding on the academy count chip, off the 4/8/12 scale */
 html[data-design] .ap-count{padding:4px 8px}
+/* a primary button inside a card's form pushed 31px past the card's right edge at 320:
+   the button is wider than its box because its width is set without border-box. */
+html[data-design] .live-form-card form > .button.primary,
+html[data-design] .live-form-card form > .button{box-sizing:border-box;width:100%;max-width:100%}
+/* a grid child's min-width defaults to auto, so one wide field widens the column past the
+   card and the button with width:100% inherits that width and hangs out of the card */
+html[data-design] .live-form-card form{min-width:0}
+html[data-design] .live-form-card form > *{min-width:0}
+/* the same box model on the fields: width 100% plus padding without border-box hangs
+   each input out of its card by its own padding */
+html[data-design] .live-form-card :is(input,select,textarea){box-sizing:border-box;max-width:100%}
+/* the label is the grid item and its min-width was auto, so the field inside it kept the
+   column at its own min-content and hung 31px out of the card */
+html[data-design] .live-form-card label{min-width:0;max-width:100%}
