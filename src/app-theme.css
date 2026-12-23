@@ -1030,6 +1030,6 @@ html[data-design] :is(input:not([type=checkbox]):not([type=radio]):not([type=fil
    and fixing one edge at a time just moved the violation to the next edge. */
 html[data-design] .live-wide-form{padding:24px}
 /* the select trigger carried a 14px right padding against 12px everywhere else */
-html[data-design] .kit-select-trigger{padding-right:12px}
+html[data-design] .kit-select-trigger{padding-left:12px;padding-right:12px;gap:8px}
 /* 6px gap on the view-toggle buttons, off the scale */
 html[data-design] .ap-toggle-view button{gap:8px}

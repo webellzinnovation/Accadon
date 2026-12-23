@@ -186,7 +186,7 @@ export function LiveWorkspace({portal,tournamentId}:{portal?:'superadmin'|'partn
  /* Academy-internal pages belong to academy staff. An organiser who is not
    academy staff runs events: tournaments, seasons, entries, umpiring and their
    own account, and never sees players, batches, attendance, fees or plans. */
- if(user.role==='academy_admin')tabs.unshift(['players','Players'],['batches','Batches'],['attendance','Attendance'],['fees','Fees'],['assess','Assessments'],['subs','Player plans']);
+ if(user.role==='academy_admin')tabs.unshift(['players','Players'],['batches','Batches'],['attendance','Attend'],['fees','Fees'],['assess','Assessments'],['subs','Player plans']);
  /* Players, assessments and plans bring their own page head from AcademyPages,
    so the shell does not print a second one above them. */
  const ownPageHead=view==='players'||view==='assess'||view==='subs'||view==='seasons'||view==='batches'||view==='attendance'||view==='fees';
