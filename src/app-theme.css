@@ -914,6 +914,13 @@ html .rm-dock>button{min-width:44px}
 @media (max-width:900px){
  html body:has(.rm-dock){padding-bottom:calc(71px + 14px + 16px + env(safe-area-inset-bottom,0px))}
 }
+/* a fact list on a phone is a list, not a grid of fields: one label column, one value
+   column, the same two edges on every row, so no row can stagger against the one above */
+@media (max-width:650px){
+ html .tour-ws-facts{grid-template-columns:1fr;gap:0}
+ html .tour-ws-facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0}
+ html .tour-ws-facts dd{text-align:left}
+}
 html .tour-page-table .tour-page-decide>*:last-child{margin-right:0}
 html .tour-page-table .tour-page-decide>button{width:auto!important;min-width:44px!important}
 /* spacing: the off-scale padding on controls, mapped to the nearest step */
