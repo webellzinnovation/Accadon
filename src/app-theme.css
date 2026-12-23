@@ -925,12 +925,27 @@ html .rm-dock>button{min-width:44px}
  /* one shape, every fact list: label column, value column, same two edges on every row.
     tournament page and panels, public event pages, academy sheets. */
  html .tour-ws-facts{grid-template-columns:1fr;gap:0}
+ /* the same shape inside a card: the pair grid becomes one column of rows, or each
+    value is squeezed into the width of half a card. The kit theme sets its own
+    two-column pair grid on .live-record dl, so it is named here to win the cascade. */
+ html dl:not([class]){grid-template-columns:1fr}
+ /* the record card's pair grid lives in kit-workspace.css unscoped, so it beats any
+    theme-scoped rule here. Name the same elements at one step higher and stay global. */
+ html[data-design] .live-shell .live-record dl,
+ html[data-design] .live-record dl:not([class]){grid-template-columns:1fr;gap:0}
+ html[data-design] .live-shell .live-record dl>div,
+ html[data-design] .live-record dl:not([class])>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:0}
+ html[data-design] .live-record dl dd{text-align:left}
  html .tour-ws-facts>div,
+ html dl:not([class])>div,
+ html .onboarding-review>div,
  html .pub-t-facts li,
  html[data-design="kit"] ul.pub-t-facts>li,
  html .ap-sheet-facts>div,
  html .ap-acct-facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;justify-content:start;padding:6px 0}
  html .tour-ws-facts dd,
+ html dl:not([class]) dd,
+ html .onboarding-review dd,
  html .pub-t-facts b,
  html[data-design="kit"] ul.pub-t-facts>li>b,
  html .ap-sheet-facts dd,

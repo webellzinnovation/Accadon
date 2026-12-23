@@ -418,7 +418,7 @@ const collect = () => {
   /* fact list (row 19): on a phone a fact list is one list - every label on one edge,
      every value on the next, the same two edges on every row, measured from the boxes. */
   if (innerWidth <= 650) {
-    for (const list of Array.from(document.querySelectorAll('.tour-ws-facts, .pub-t-facts, .ap-sheet-facts, .ap-acct-facts'))) {
+    for (const list of Array.from(document.querySelectorAll('.tour-ws-facts, .pub-t-facts, .ap-sheet-facts, .ap-acct-facts, dl:not([class]), .onboarding-review'))) {
       const rowSel = list.matches('.pub-t-facts') ? 'li' : 'div';
       const labSel = list.matches('.pub-t-facts') ? 'span' : 'dt';
       const valSel = list.matches('.pub-t-facts') ? 'b' : 'dd';
