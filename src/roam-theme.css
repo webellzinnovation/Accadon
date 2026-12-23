@@ -1327,7 +1327,7 @@ body:has(dialog[open]) .app-content{transform:scale(var(--settle,.986)) translat
       buttons                pill
    ============================================================ */
 :root{
- --ur-rs-chip:10px;--ur-rs-icon:12px;--ur-rs-input:12px;--ur-rs-card-short:24px;--ur-rs-card-tall:24px;--ur-rs-sheet:16px;--ur-rs-pill:999px;
+ --ur-rs-chip:10px;--ur-rs-icon:12px;--ur-rs-input:24px;--ur-rs-card-short:24px;--ur-rs-card-tall:24px;--ur-rs-sheet:16px;--ur-rs-pill:999px;
  --app-input-radius:var(--ur-rs-input);
 }
 /* the figure card's label and note take the card's full content width.

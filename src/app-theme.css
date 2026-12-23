@@ -1026,3 +1026,10 @@ html[data-design] .academy-shell{gap:16px}
    .live-shell or the login card, so inputs in dialogs and sheets kept 12. This names
    the elements themselves, not the container they happen to sit in. */
 html[data-design] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border-radius:24px}
+/* every edge of the wide form card at once: top 20 and right 18 were both off the scale,
+   and fixing one edge at a time just moved the violation to the next edge. */
+html[data-design] .live-wide-form{padding:24px}
+/* the select trigger carried a 14px right padding against 12px everywhere else */
+html[data-design] .kit-select-trigger{padding-right:12px}
+/* 6px gap on the view-toggle buttons, off the scale */
+html[data-design] .ap-toggle-view button{gap:8px}
