@@ -424,7 +424,7 @@ const collect = () => {
       const valSel = list.matches('.pub-t-facts') ? 'b' : 'dd';
       const rows = Array.from(list.querySelectorAll(':scope > ' + rowSel));
       if (rows.length < 2) continue;
-      const labs = [], vals = [];
+      const labs = [], vals = [], pairs = [];
       for (const r of rows) {
         const l = r.querySelector(labSel), v = r.querySelector(valSel);
         if (!l || !v) continue;
@@ -432,11 +432,20 @@ const collect = () => {
         if (!lr.width || !vr.width) continue;
         labs.push(Math.round(lr.left * 10) / 10);
         vals.push(Math.round(vr.left * 10) / 10);
+        pairs.push({ ll: lr.left, vl: vr.left, vt: vr.top, db: lr.bottom });
       }
       if (labs.length < 2) continue;
       const spread = (a) => Math.round((Math.max(...a) - Math.min(...a)) * 10) / 10;
       const ls = spread(labs), vs = spread(vals);
       const cls = String(list.className || '').slice(0,24);
+      /* stacked mode: the value sits under its label on the same left edge. Then there is
+         one edge to hold, not two, and the 40px column rule does not apply. */
+      const stacked = pairs.every(p => Math.abs(p.vl - p.ll) <= 1.5 && p.vt >= p.db - 2);
+      if (stacked) {
+        const one = spread([...labs, ...vals]);
+        if (one > 1.5) v.facts.push({ list: cls, mode: 'stacked', why: 'stacked list does not share one left edge', spread: one, xs: [...labs, ...vals].slice(0,6).join(' ') });
+        continue;
+      }
       if (ls > 1.5) v.facts.push({ list: cls, why: 'labels start on different edges', spread: ls, xs: labs.slice(0,6).join(' ') });
       if (vs > 1.5) v.facts.push({ list: cls, why: 'values start on different edges', spread: vs, xs: vals.slice(0,6).join(' ') });
       if (Math.min(...vals) - Math.min(...labs) < 40) v.facts.push({ list: cls, why: 'label and value columns too close to read as two columns', gap: Math.round(Math.min(...vals) - Math.min(...labs)) });
