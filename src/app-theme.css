@@ -888,3 +888,13 @@ html button,html .live-secondary,html .live-danger,html .tb-menu,html .tb-icon,h
 html :is(input,select,textarea){border-radius:24px!important;min-height:44px}
 html :is(.tour-page-card,.live-form-card,.live-record,.rk-card,.tour-page-hero){border-radius:24px!important}
 html .tb-avatar{color:var(--ur-black)!important}
+
+/* The table's own base rules were legacy-scoped too: without them a desktop table
+   had no cell padding and no column widths, so every column ran into the next. */
+html .tour-page-table{overflow-x:auto;margin-top:16px}
+html .tour-page-table table{width:100%;border-collapse:collapse;font-size:14px;table-layout:auto}
+html .tour-page-table th,html .tour-page-table td{text-align:left;padding:12px 10px;white-space:nowrap;vertical-align:middle}
+html .tour-page-table thead th{font-family:var(--ur-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+html .tour-page-table tbody th{font-weight:700}
+html .tour-page-table .tour-page-decide{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}

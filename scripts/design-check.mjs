@@ -121,7 +121,20 @@ const collect = () => {
       const box = el => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
         return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) }; };
       const a = box(cells[i-1]), b = box(cells[i]);
-      if (b.left - a.right < 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), gap:+ (b.left-a.right).toFixed(1)});
+      if (b.left - a.right < 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), gap:+ (b.left-a.right).toFixed(1), why:'columns touch'});
+      // content must stay inside its own cell, and no cell may overflow its row's height
+      const ca = cells[i-1], cb = cells[i];
+      for (const cell of [ca, cb]) {
+        const ccs = getComputedStyle(cell);
+        const cr = cell.getBoundingClientRect();
+        const inner = { left: cr.left + parseFloat(ccs.paddingLeft), right: cr.right - parseFloat(ccs.paddingRight) };
+        if (cell.scrollWidth > cell.clientWidth + 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), why:'content wider than cell'});
+        if (cell.scrollHeight > cell.clientHeight + 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), why:'content taller than row'});
+        for (const child of Array.from(cell.children)) {
+          const kr = child.getBoundingClientRect();
+          if (kr.left < inner.left - 1 || kr.right > inner.right + 1) { v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), why:'child outside cell'}); break; }
+        }
+      }
     }
   }
   // row actions: an action belongs to its row, centre inside it, no intersection with another row
