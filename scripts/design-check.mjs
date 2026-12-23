@@ -30,7 +30,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -291,6 +291,66 @@ const collect = () => {
     const spread = Math.round((Math.max(...bots) - Math.min(...bots)) * 10) / 10;
     if (spread > 1) v.align.push({ table: String((tr.closest('table') && tr.closest('table').className) || '').slice(0,20), cols: cells.map(c => c.dataset.label || c.tagName).join('/').slice(0,44), spread, bottoms: bots.join(' ') });
   }
+  /* stacked phone list (row 17): a stacked item is one item.
+     - its divider belongs to it and sits at one offset from its content, same for every item
+     - every label/value pair starts on the same two columns as the item above it
+     - the gap between items is one value from his spacing scale */
+  if (innerWidth <= 650) {
+    const scaleGap = [0, 4, 8, 12, 16, 24, 32, 40, 48, 64];
+    const textLeft = (el) => {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        const r = rg.getBoundingClientRect();
+        if (r.width) return Math.round(r.left * 10) / 10;
+      }
+      return null;
+    };
+    /* the value column starts where the cell's content starts: the first child box
+       if there is one (a chip has its own padding), otherwise the text itself */
+    const valueX = (c) => {
+      const t = textLeft(c);
+      const first = Array.from(c.children).find(x => { const r = x.getBoundingClientRect(); return r.width && r.height; });
+      const b = first ? Math.round(first.getBoundingClientRect().left * 10) / 10 : null;
+      if (t === null) return b;
+      if (b === null) return t;
+      return Math.min(t, b);
+    };
+    for (const tb of Array.from(document.querySelectorAll('table.is-stacked'))) {
+      const items = Array.from(tb.querySelectorAll('tbody > tr')).filter(tr => getComputedStyle(tr).display !== 'table-row');
+      if (items.length < 2) continue;
+      const rows = items.map(tr => {
+        const cells = Array.from(tr.children).filter(c => getComputedStyle(c).display !== 'none');
+        const labelled = cells.filter(c => c.dataset.label);
+        const valueXs = labelled.map(valueX).filter(v => v !== null);
+        const lastBottom = Math.max(...cells.map(c => { const r = c.getBoundingClientRect(); return r.bottom; }));
+        const trr = tr.getBoundingClientRect();
+        return { tr, cells, labelled, valueXs, dividerOffset: Math.round((trr.bottom - lastBottom) * 10) / 10, bottom: trr.bottom, top: trr.top };
+      });
+      // one value column per item, and the same columns down the list
+      const spreadOf = (arr) => arr.length > 1 ? Math.round((Math.max(...arr) - Math.min(...arr)) * 10) / 10 : 0;
+      for (const r of rows) {
+        const sp = spreadOf(r.valueXs);
+        if (sp > 1.5) v.stacked.push({ why: 'value column moves inside one item', spread: sp, cols: r.labelled.map(c => c.dataset.label).join('/').slice(0,40) });
+      }
+      const labels = [...new Set(rows.flatMap(r => r.labelled.map(c => c.dataset.label)))];
+      for (const lab of labels) {
+        const xs = rows.map(r => { const c = r.labelled.find(x => x.dataset.label === lab); return c ? valueX(c) : null; }).filter(x => x !== null);
+        const sp = spreadOf(xs);
+        if (sp > 1.5) v.stacked.push({ why: 'same label starts at a different column between items', label: lab, spread: sp, xs: xs.slice(0,6).join(' ') });
+      }
+      // divider offset identical on every item
+      const offs = rows.map(r => r.dividerOffset);
+      const offSpread = spreadOf(offs);
+      if (offSpread > 1.5) v.stacked.push({ why: 'divider sits at a different offset from its content', spread: offSpread, offsets: offs.slice(0,8).join(' ') });
+      // item gap from his scale
+      for (let i = 1; i < rows.length; i++) {
+        const gap = Math.round((rows[i].top - rows[i - 1].bottom) * 10) / 10;
+        if (!scaleGap.some(g => Math.abs(g - gap) <= 0.5)) v.stacked.push({ why: 'gap between items is off the spacing scale', gap });
+      }
+    }
+  }
   // box bleed: a painted box must not extend past the padding box of the card that holds it
   for (const el of Array.from(document.querySelectorAll('.live-card *, .tour-page-card *, .rk-card *, .live-form-card *'))) {
     const parent = el.parentElement; if (!parent) continue;
@@ -328,6 +388,33 @@ const collect = () => {
       v.table.push({sel:'table.is-stacked', display: cs.display, w: Math.round(r.width), vw: innerWidth});
     }
   }
+  // overlap: two painted boxes side by side may not intersect unless one contains the other
+  for (const parent of Array.from(document.querySelectorAll('.tour-page-card, .live-card, .live-record, .rk-card, .live-form-card, .rm-dock'))) {
+    const kids = Array.from(parent.children).filter(e => {
+      const cs = getComputedStyle(e);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0 || (e.innerText || '').trim());
+    });
+    for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) {
+      const a = kids[i].getBoundingClientRect(), b = kids[j].getBoundingClientRect();
+      const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox <= 1 || oy <= 1) continue;
+      const contains = (a.left <= b.left && a.top <= b.top && a.right >= b.right && a.bottom >= b.bottom) || (b.left <= a.left && b.top <= a.top && b.right >= a.right && b.bottom >= a.bottom);
+      if (contains) continue;
+      if (ox * oy < 16) continue;
+      v.overlap.push({ parent: String(parent.className || parent.tagName).slice(0,24), a: String(kids[i].className || kids[i].tagName).slice(0,24), b: String(kids[j].className || kids[j].tagName).slice(0,24), x: Math.round(ox), y: Math.round(oy) });
+    }
+  }
+  // stray: text rendered with no card, table, dock or named section owning it
+  for (const el of Array.from(document.querySelectorAll('body *'))) {
+    const ownText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 1);
+    if (!ownText) continue;
+    if (el.closest('.skip-link, [aria-hidden="true"], .sr-only')) continue;
+    if (el.closest('table, .live-card, .tour-page-card, .rk-card, .live-form-card, .live-record, .rm-dock, header, footer, nav, .live-page-heading, .tour-page-head, section, article, li, dl, form, dialog')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    v.stray.push({ sel: String(el.className || el.tagName).slice(0,32), text: (el.innerText || '').trim().slice(0,24) });
+  }
   /* what this run actually looked at: a zero because nothing was measured
      must not read like a zero because the screen is clean */
   v.measured = {
@@ -360,6 +447,10 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments')) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
+    }
+    if (process.env.CHECK_BREAK_STACKED) {
+      await p.addStyleTag({ content: 'html .tour-page-table table.is-stacked td[data-label]{display:block!important}' });
+      await p.waitForTimeout(300);
     }
     if (process.env.CHECK_BREAK_ALIGN) {
       await p.addStyleTag({ content: 'html .tour-page-table .tour-page-decide{display:flex!important}' });
@@ -447,6 +538,9 @@ const RULES = {
   bleed: 'no painted box extends past the padding box of the card that holds it',
   clip: 'no content cut by a hidden-overflow ancestor',
   empty: 'no empty cell in a row that has content elsewhere (flagged for review, not silently passed)',
+  overlap: 'no two painted boxes in a row intersect unless one contains the other',
+  stray: 'no text rendered outside a card, table, dock or named section that owns it',
+  stacked: 'a stacked phone item is one item: divider at one offset, label/value columns aligned down the list, item gap on the scale',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);

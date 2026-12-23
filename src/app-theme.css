@@ -703,7 +703,10 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
  html .tour-page-table table.is-stacked .tour-page-decide:empty{display:none}
  html .tour-page-table table.is-stacked .tour-page-decide:empty::before{content:none}
  html .tour-page-table table.is-stacked td::before{content:attr(data-label) " ";font-family:var(--ur-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#111111}
- html .tour-page-table table.is-stacked .tour-page-decide{display:flex;gap:var(--ur-sm);padding-top:8px}}
+ /* two columns, not one: every label starts on the same edge and every value on the next,
+    the same edge in every item down the list (row 17) */
+ html .tour-page-table table.is-stacked td[data-label]{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:start;justify-items:start}
+ html .tour-page-table table.is-stacked .tour-page-decide{display:grid;grid-template-columns:88px auto auto;gap:8px;align-items:center;justify-items:start;padding-top:8px}}
 
 /* A tournament page carries its own title, so the workspace heading steps aside. */
 .live-main-tournament .live-page-heading{display:none}
