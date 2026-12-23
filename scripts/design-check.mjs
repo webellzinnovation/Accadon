@@ -1,0 +1,127 @@
+/* Design-rules check. One command, one table, non-zero exit on any violation.
+   Every rule below traces to something he stated; the source is named per row. */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+
+const cwd = process.argv[2] || process.cwd();
+const port = 9101;
+const ROUTES = ['#/app/tournaments/t1', '#/app'];
+const WIDTHS = [320, 390, 1280];
+
+const T1 = { id:'t1', name:'Whitefield Smash Open 2026', sport:'table_tennis', format:'knockout', status:'published', venue:'SmashCrafters Hall A', city:'Bengaluru', state:'Karnataka', academy_id:'a1', academy_name:'SmashCrafters Academy', entry_fee_paise:50000, starts_on:'2026-12-20', ends_on:'2026-12-21', registration_closes:'2026-12-18' };
+const names = ['Aarav Menon','Ishaan Rao','Diya Nair','Kabir Shetty','Meera Pillai','Rohan Iyer','Sara Kulkarni','Vihaan Gupta','Anaya Bose','Neel Joshi'];
+let entries = names.map((n,i)=>({id:'e'+i,tournament_id:'t1',status:i<8?'accepted':'submitted',player_name:n,participant_name:n,category_id:i%2?'c2':'c1',seed:i<4?i+1:null,created_at:'2026-12-05T10:00:00Z'}));
+const matches = [];
+for(let i=0;i<4;i++)matches.push({id:'m1'+i,round:1,position:i+1,player_a_name:names[i*2],player_b_name:names[i*2+1],winner_name:i<2?names[i*2]:null,score_a:i<2?3:null,score_b:i<2?1:null,sets:i<2?[{a:11,b:7},{a:9,b:11},{a:11,b:6},{a:11,b:8}]:null,result_type:i<2?'played':null,status:i<2?'completed':'scheduled',scheduled_at:'2026-12-20T04:30:00Z',court:'Table 1'});
+for(let i=0;i<2;i++)matches.push({id:'m2'+i,round:2,position:i+1,player_a_name:i===0?names[0]:null,player_b_name:i===0?names[2]:null,winner_name:null,score_a:null,score_b:null,sets:null,result_type:null,status:'scheduled',scheduled_at:'2026-12-21T05:00:00Z',court:'Table 1'});
+const FX = {'/me':{user:{id:'u1',email:'o@x.in',display_name:'Vikram Shetty',role:'organizer',academy_id:'a1'},academy:{id:'a1',name:'SmashCrafters Academy'}},'/tournaments':{tournaments:[T1]},'/partner/subscription':{plan:null},'/notifications':{notifications:[]},'/notification-email-log':{log:[]},'/notification-prefs':{},'/me/officiating':{officiating:[]},'/notifications/unread-count':{unread:2},'/auth/config':{demo_panel:false},'/sports':{sports:[]},'/venues':{places:[]},'/academy-roles':{roles:[],features:[]},'/users':{users:[]},'/activity':{sections:[]},'/academies':{academies:[]},'/tournaments/t1/categories':{categories:[{id:'c1',label:'Under-19 Boys',event_type:'singles',fee_paise:50000,max_entries:32,entries:6,format:'single_elimination'},{id:'c2',label:'Under-15 Girls',event_type:'singles',fee_paise:40000,max_entries:16,entries:4,format:'single_elimination'}],tournament_prizes:[]},'/tournaments/t1/draw':{matches,draw:{format:'single_elimination'}},'/tournaments/t1/results':{format:'single_elimination',complete:false,rounds:[{round:1,matches:matches.filter(m=>m.round===1)}],played:matches.filter(m=>m.status==='completed')},'/tournaments/t1/courts':{courts:['Table 1']},'/tournaments/t1/staff':{staff:[]},'/tournaments/t1/sponsors':{sponsors:[]}};
+
+const server = spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',cwd+'/dist'],{stdio:'ignore'});
+await new Promise(r=>setTimeout(r,1200));
+
+const collect = () => {
+  const scale = [44,34,24,20,17,15,14,12];
+  const spacing = [4,8,12,16,24,32,40,48,64];
+  const radii = [0,8,11,12,999];
+  const palette = ['rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], transition: [] };
+  const seen = new Set();
+  for (const el of Array.from(document.querySelectorAll('body *'))) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) continue;
+    const ownText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim());
+    if (ownText) {
+      const size = parseFloat(cs.fontSize);
+      if (!scale.includes(Math.round(size * 100) / 100)) v.type.push({sel: el.className || el.tagName, size: +size.toFixed(2)});
+      const col = cs.color;
+      if (!palette.includes(col)) v.colour.push({sel: (el.className||el.tagName).toString().slice(0,40), color: col});
+    }
+    const bt = parseFloat(cs.borderTopLeftRadius);
+    if (bt && !radii.includes(Math.round(bt))) v.radius.push({sel:(el.className||el.tagName).toString().slice(0,40), r: bt});
+    for (const p of ['paddingTop','paddingRight','paddingBottom','paddingLeft','gap']) {
+      const n = parseFloat(cs[p]);
+      if (n && !spacing.includes(Math.round(n))) v.spacing.push({sel:(el.className||el.tagName).toString().slice(0,40), prop:p, val:n});
+    }
+    if (/BUTTON|A|INPUT|SELECT/.test(el.tagName) && (r.width < 44 || r.height < 44) && r.width > 0) {
+      v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), w: Math.round(r.width), h: Math.round(r.height)});
+    }
+  }
+  // gaps between adjacent element siblings in flex/grid stacks
+  for (const el of Array.from(document.querySelectorAll('*'))) {
+    const cs = getComputedStyle(el);
+    if (!/flex|grid/.test(cs.display)) continue;
+    const kids = Array.from(el.children).filter(k => k.getClientRects().length);
+    if (kids.length < 2) continue;
+    const col = cs.flexDirection.startsWith('column');
+    for (let i = 1; i < kids.length; i++) {
+      const a = kids[i-1].getBoundingClientRect(), b = kids[i].getBoundingClientRect();
+      const gap = col ? b.top - a.bottom : b.left - a.right;
+      if (gap < 4 && gap > -40) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,40), gap: Math.round(gap)});
+    }
+  }
+  // badges: any element whose text is a number and which sits over a glyph
+  for (const b of Array.from(document.querySelectorAll('b,span'))) {
+    const t = (b.textContent || '').trim();
+    if (!/^\d{1,3}$/.test(t)) continue;
+    const br = b.getBoundingClientRect();
+    if (br.width > 40 || br.height > 40 || !br.width) continue;
+    const icon = b.parentElement && b.parentElement.querySelector('svg');
+    if (!icon) continue;
+    const ir = icon.getBoundingClientRect();
+    const overlap = !(br.right <= ir.left || br.left >= ir.right || br.bottom <= ir.top || br.top >= ir.bottom);
+    if (overlap) v.badge.push({sel:(b.className||b.tagName).toString().slice(0,40), overlap: true});
+  }
+  // tables: stacked tables must actually stack on a phone
+  for (const t of Array.from(document.querySelectorAll('table.is-stacked'))) {
+    const cs = getComputedStyle(t);
+    if (innerWidth <= 650 && cs.display !== 'block') v.table.push({sel:'table.is-stacked', display: cs.display, w: Math.round(t.getBoundingClientRect().width), vw: innerWidth});
+  }
+  return v;
+};
+
+const results = [];
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+for (const width of WIDTHS) {
+  for (const route of ROUTES) {
+    const p = await browser.newPage({ viewport: { width, height: 900 } });
+    await p.route('**/api/live/**', async r => {
+      const path = new URL(r.request().url()).pathname.replace('/api/live','');
+      const hit = Object.keys(FX).sort((a,b)=>b.length-a.length).find(k => path === k || path.startsWith(k));
+      const body = path === '/entries' ? { entries } : (hit ? FX[hit] : {});
+      await r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(body) });
+    });
+    await p.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle' });
+    await p.waitForTimeout(900);
+    const v = await p.evaluate(collect);
+    for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '' });
+    await p.close();
+  }
+}
+await browser.close(); server.kill();
+
+const RULES = {
+  type: 'type steps 44/34/24/20/17/15/14/12 (his scale)',
+  spacing: 'spacing scale 4/8/12/16/24/32/40/48/64',
+  radius: 'radius scale 0/8/11/12/999',
+  colour: 'ten colours only (roam palette)',
+  gap: 'adjacent controls gap >= 4px',
+  badge: 'count badge clear of its icon glyph',
+  hit: '44px hit area',
+  table: 'stacked table must stack at phone width',
+};
+const rows = Object.keys(RULES).map(rule => {
+  const hits = results.filter(r => r.rule === rule);
+  const total = hits.reduce((a,b)=>a+b.count,0);
+  const worst = hits.slice().sort((a,b)=>b.count-a.count)[0];
+  return { rule: RULES[rule], violations: total, worst: worst && worst.count ? `${worst.width}px ${worst.route} x${worst.count} ${worst.sample}` : '' };
+});
+const pad = (s,n) => String(s).padEnd(n).slice(0,n);
+console.log('\n' + pad('RULE',46) + pad('VIOLATIONS',12) + 'WORST');
+console.log('-'.repeat(110));
+for (const r of rows) console.log(pad(r.rule,46) + pad(r.violations,12) + r.worst);
+const failed = rows.filter(r => r.violations > 0).length;
+console.log('-'.repeat(110));
+console.log(`${rows.length - failed}/${rows.length} rules pass`);
+process.exit(failed ? 1 : 0);
