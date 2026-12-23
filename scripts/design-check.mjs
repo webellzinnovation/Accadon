@@ -48,7 +48,7 @@ const collect = () => {
         if (n && !spacing.includes(Math.round(n))) v.spacing.push({sel:(el.className||el.tagName).toString().slice(0,40), prop:p, val:n});
       }
     }
-    const isControl = /BUTTON|INPUT|SELECT|TEXTAREA/.test(el.tagName) ||
+    const isControl = /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) ||
       (el.tagName === 'A' && (el.getAttribute('role') === 'button' || /btn|button|tab|cta/.test(el.className)));
     if (isControl && inApp && !devChrome && (r.width < 44 || r.height < 44) && r.width > 0) {
       v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), w: Math.round(r.width), h: Math.round(r.height)});
@@ -58,13 +58,51 @@ const collect = () => {
   for (const el of Array.from(document.querySelectorAll('*'))) {
     const cs = getComputedStyle(el);
     if (!/flex|grid/.test(cs.display)) continue;
-    const kids = Array.from(el.children).filter(k => k.getClientRects().length);
+    const kids = Array.from(el.children).filter(k => {
+      const kcs = getComputedStyle(k);
+      return k.getClientRects().length && kcs.position !== 'absolute' && kcs.position !== 'fixed';
+    });
     if (kids.length < 2) continue;
     const col = cs.flexDirection.startsWith('column');
+    const isControl = k => /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(k.tagName);
+    const isCard = k => {
+      if (k.namespaceURI !== 'http://www.w3.org/1999/xhtml') return false;
+      const kcs = getComputedStyle(k);
+      const filled = kcs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(kcs.borderTopWidth) > 0;
+      const boxy = !kcs.display.startsWith('inline');
+      return filled && boxy && parseFloat(kcs.borderTopLeftRadius) >= 4;
+    };
     for (let i = 1; i < kids.length; i++) {
-      const a = kids[i-1].getBoundingClientRect(), b = kids[i].getBoundingClientRect();
+      const A = kids[i-1], B = kids[i];
+      // scope: controls next to anything, and card next to card. Line spacing inside a tile is not a gap between controls.
+      if (!(isControl(A) || isControl(B) || (isCard(A) && isCard(B)))) continue;
+      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
       const gap = col ? b.top - a.bottom : b.left - a.right;
-      if (gap < 4 && gap > -40) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,40), gap: Math.round(gap)});
+      if (gap < 4 && gap > -40) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,40), pair: (A.className||A.tagName).toString().slice(0,20)+'|'+(B.className||B.tagName).toString().slice(0,20), gap: Math.round(gap)});
+    }
+  }
+  // block flow: cards and controls stacked by margins rather than flex gap
+  for (const el of Array.from(document.querySelectorAll('*'))) {
+    const cs = getComputedStyle(el);
+    if (/flex|grid/.test(cs.display)) continue;
+    const kids = Array.from(el.children).filter(k => {
+      const kcs = getComputedStyle(k);
+      return k.getClientRects().length && kcs.position !== 'absolute' && kcs.position !== 'fixed' && !kcs.display.startsWith('inline');
+    });
+    if (kids.length < 2) continue;
+    const isControl2 = k => /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(k.tagName);
+    const isCard2 = k => {
+      if (k.namespaceURI !== 'http://www.w3.org/1999/xhtml') return false;
+      const kcs = getComputedStyle(k);
+      const filled = kcs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(kcs.borderTopWidth) > 0;
+      return filled && parseFloat(kcs.borderTopLeftRadius) >= 4;
+    };
+    for (let i = 1; i < kids.length; i++) {
+      const A = kids[i-1], B = kids[i];
+      if (!(isControl2(A) || isControl2(B) || (isCard2(A) && isCard2(B)))) continue;
+      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
+      const gap = b.top - a.bottom;
+      if (gap < 4 && gap > -40) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,40), pair:(A.className||A.tagName).toString().slice(0,20)+'|'+(B.className||B.tagName).toString().slice(0,20), gap: Math.round(gap), flow:'block'});
     }
   }
   // badges: any element whose text is a number and which sits over a glyph
@@ -122,7 +160,7 @@ const RULES = {
   spacing: 'spacing scale 4/8/12/16/24/32/40/48/64',
   radius: 'radius scale 0/8/11/12/999',
   colour: 'ten colours only (roam palette)',
-  gap: 'adjacent controls gap >= 4px',
+  gap: 'adjacent controls and card-to-card gap >= 4px',
   badge: 'count badge clear of its icon glyph',
   hit: '44px hit area',
   table: 'stacked table must stack at phone width',

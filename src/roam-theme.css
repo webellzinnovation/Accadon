@@ -234,7 +234,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 @media (max-width:900px){
  .rm-dock{
   display:flex;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;
-  width:min(92vw,420px);align-items:center;justify-content:space-between;gap:2px;
+  width:min(92vw,420px);align-items:center;justify-content:space-between;gap:8px;
   background:var(--rm-ink);border-radius:var(--rm-pill);padding:8px 12px;
   box-shadow:0 14px 34px rgba(17,17,17,.3);
  }
@@ -1409,7 +1409,7 @@ html{background:var(--ur-ivory)!important}
 /* 320 is the narrowest phone still in use: the dock must not overlap its own
    centre button and the header must not run the wordmark into the controls */
 @media (max-width:380px){
- .rm-dock{width:96vw;padding:8px 8px;gap:0}
+ .rm-dock{width:96vw;padding:8px 8px;gap:4px}
  .rm-dock>button{flex:1 1 0;min-width:0;max-width:none;padding:6px 2px;font-size:8px;letter-spacing:0}
  .rm-dock>button>span,.rm-dock>button>small{font-size:8px!important;width:100%;text-align:center;overflow-wrap:anywhere}
  .rm-dock .kit-icon-art{width:17px;height:17px}

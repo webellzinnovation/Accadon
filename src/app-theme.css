@@ -844,3 +844,11 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
 /* the state sits at the right of the first row, where the score will sit once the
    match is played, so the row is never half empty */
 .wttx-match .wttx-state{font-family:var(--ur-mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#111111;white-space:nowrap}
+
+/* Gaps and badge clearance, measured: the tab row computed gap:normal (0) and the
+   notification count collapsed to 8x15 because its host was not a positioning
+   context. Both are the kit's own values, restored. */
+html .tour-page-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--ur-sm);overflow-x:auto;scroll-padding-inline:4px;padding-inline:4px}
+html .tour-page-tabs>button{flex:0 0 auto}
+html .notif-button{position:relative}
+html .notif-count{position:absolute;top:-9px;right:-9px;min-width:18px;height:18px;line-height:18px;padding:0 4px;box-sizing:content-box;border-radius:999px;text-align:center}
