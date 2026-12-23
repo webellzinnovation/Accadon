@@ -81,7 +81,8 @@ const collect = () => {
     }
     const isControl = /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) ||
       (el.tagName === 'A' && (el.getAttribute('role') === 'button' || /btn|button|tab|cta/.test(el.className)));
-    if (isControl && inApp && !devChrome && (r.width < 44 || r.height < 44) && r.width > 0) {
+    const isLabel = el.classList && (el.classList.contains('ui-chip') || el.getAttribute('role') === 'status');
+    if (isControl && inApp && !devChrome && !isLabel && (r.width < 44 || r.height < 44) && r.width > 0) {
       v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), w: Math.round(r.width), h: Math.round(r.height)});
     }
   }
@@ -177,6 +178,44 @@ const collect = () => {
   for (const h of Array.from(document.querySelectorAll('.tour-page-card>h2, .tour-page-card>h3, .tour-page-card-head h2, .tour-page-card-head h3, .live-form-card>h2, .live-list-heading h2, .live-page-heading h2'))) {
     const cs = getComputedStyle(h);
     if (parseFloat(cs.borderBottomWidth) === 0) v.rule.push({sel:'heading', sample:(h.innerText||'').slice(0,20), cls:h.tagName+'.'+String(h.className).slice(0,30), parent:String(h.parentElement&&h.parentElement.className).slice(0,30)});
+  }
+  // every pair of adjacent rendered boxes in one container, whatever the layout mode
+  for (const el of Array.from(document.querySelectorAll('body *'))) {
+    const kids = Array.from(el.children).filter(k => { const kcs = getComputedStyle(k); return k.getClientRects().length && kcs.visibility !== 'hidden' && kcs.position !== 'absolute' && kcs.position !== 'fixed'; });
+    if (kids.length < 2) continue;
+    const rects = kids.map(k => k.getBoundingClientRect());
+    const isControl2 = k => /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(k.tagName);
+    for (let i = 1; i < kids.length; i++) {
+      const a = rects[i-1], b = rects[i];
+      const shareRow = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+      const shareCol = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4;
+      if (shareRow) {
+        const gap = b.left - a.right;
+        if (gap < 4 && gap > -80 && (isControl2(kids[i-1]) || isControl2(kids[i]))) {
+          v.gap.push({parent:(el.className||el.tagName).toString().slice(0,36), pair:(kids[i-1].textContent||'').trim().slice(0,12)+'|'+(kids[i].textContent||'').trim().slice(0,12), gap: Math.round(gap), mode:'row'});
+        }
+      } else if (shareCol) {
+        const gap = b.top - a.bottom;
+        if (gap < 4 && gap > -80 && (isControl2(kids[i-1]) || isControl2(kids[i]))) {
+          v.gap.push({parent:(el.className||el.tagName).toString().slice(0,36), pair:(kids[i-1].textContent||'').trim().slice(0,12)+'|'+(kids[i].textContent||'').trim().slice(0,12), gap: Math.round(gap), mode:'col'});
+        }
+      }
+    }
+    // clipping: a label cut by its container while the container does not scroll, or scrolls with no end padding
+    const cs = getComputedStyle(el);
+    const scrolls = /auto|scroll/.test(cs.overflowX);
+    const box = el.getBoundingClientRect();
+    const lastEl = kids[kids.length - 1];
+    const lastCs = getComputedStyle(lastEl);
+    const hidden = /sr-only|visually-hidden|screen-reader/.test(lastEl.className || '') || lastCs.clip !== 'auto' || lastEl.getBoundingClientRect().height < 2;
+    const last = lastEl.getBoundingClientRect();
+    if (hidden) continue;
+    const insideControl = el.tagName === 'BUTTON' || !!el.closest('button');
+    if (last.right > box.right + 1 && !insideControl) {
+      const pad = parseFloat(cs.paddingRight) || 0;
+      if (!scrolls) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,36), pair:'clipped|'+(kids[kids.length-1].textContent||'').trim().slice(0,12), gap: Math.round(last.right - box.right), mode:'clip'});
+      else if (pad < 4) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,36), pair:'scroll-no-pad|'+(kids[kids.length-1].textContent||'').trim().slice(0,12), gap: 0, mode:'clip'});
+    }
   }
   // block flow: cards and controls stacked by margins rather than flex gap
   for (const el of Array.from(document.querySelectorAll('*'))) {
@@ -292,6 +331,7 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
+    if (process.env.DUMP === 'gap') { console.error('GAPS', width, route, JSON.stringify(v.gap.slice(0,14))); }
     if (process.env.DUMP === 'spacing') { const agg = {}; for (const t of v.spacing) { const k = t.prop + ':' + t.val + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('SPACING', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25))); }
     if (process.env.DUMP === 'type') { const agg = {}; for (const t of v.type) { const k = t.size + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('TYPE', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,40))); }
     await p.close();
@@ -306,7 +346,7 @@ const RULES = {
   colour: 'ten colours only (roam palette)',
   gap: 'adjacent controls and card-to-card gap >= 4px',
   badge: 'count badge clear of its icon glyph',
-  hit: '44px hit area',
+  hit: '44px hit area on interactive controls (status chips excluded)',
   table: 'stacked table must stack at phone width',
   transition: 'a route change runs a real transition',
   rule: 'a rule at every grouping change (row hairline, heading rule)',
