@@ -35,6 +35,11 @@ FX['/batches'] = { batches: [] };
 FX['/assessments'] = { assessments: [] };
 FX['/memberships'] = { memberships: [] };
 FX['/console'] = {};
+FX['/academy/players'] = { players: [] };
+FX['/academy/dashboard'] = {};
+FX['/academy/assessments'] = { rows: [], totals: {} };
+FX['/academy/subscriptions'] = { rows: [], totals: {} };
+FX['/academy/account'] = {};
 
 const server = spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',cwd+'/dist'],{stdio:'ignore'});
 await new Promise(r=>setTimeout(r,1200));
