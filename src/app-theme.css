@@ -931,10 +931,15 @@ html .rm-dock>button{min-width:44px}
  html dl:not([class]){grid-template-columns:1fr}
  /* the record card's pair grid lives in kit-workspace.css unscoped, so it beats any
     theme-scoped rule here. Name the same elements at one step higher and stay global. */
+ /* label column sized to the widest real label, capped at half the row so one long
+    label can never eat the value column; rows are display:contents so dt and dd are
+    placed by the list's own grid and every value starts on one edge by construction. */
  html[data-design] .live-shell .live-record dl,
- html[data-design] .live-record dl:not([class]){grid-template-columns:1fr;gap:0}
+ html[data-design] .live-record dl:not([class]){display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);gap:8px 16px;margin:0}
  html[data-design] .live-shell .live-record dl>div,
- html[data-design] .live-record dl:not([class])>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:0}
+ html[data-design] .live-record dl:not([class])>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:baseline}
+ html[data-design] .live-record dl dt,
+ html[data-design] .live-record dl dd{min-width:0}
  html[data-design] .live-record dl dd{text-align:left}
  /* a status chip is a pill, not a bar: the record card is a grid in this theme, so a
     bare chip child stretched to the card's full width */
