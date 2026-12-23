@@ -1,7 +1,7 @@
 /* Design-rules check. One command, one table, non-zero exit on any violation.
    Every rule below traces to something he stated; the source is named per row. */
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 
 const cwd = process.argv[2] || process.cwd();
 const port = 9101;
@@ -328,10 +328,23 @@ const collect = () => {
       v.table.push({sel:'table.is-stacked', display: cs.display, w: Math.round(r.width), vw: innerWidth});
     }
   }
+  /* what this run actually looked at: a zero because nothing was measured
+     must not read like a zero because the screen is clean */
+  v.measured = {
+    tables: document.querySelectorAll('table').length,
+    rows: Array.from(document.querySelectorAll('table tr')).filter(t => getComputedStyle(t).display === 'table-row').length,
+    controls: document.querySelectorAll('button,a,input,select,textarea').length,
+    textNodes: Array.from(document.querySelectorAll('body *')).filter(e => Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim())).length,
+    dockCells: document.querySelectorAll('.rm-dock>button').length,
+  };
   return v;
 };
 
 const results = [];
+const measuredRuns = [];
+let buildHash = 'unknown';
+try { buildHash = execSync('git rev-parse --short HEAD', { cwd }).toString().trim(); } catch {}
+console.log(`dist measured: branch ${buildHash} · ${ROUTES.length} route(s) · widths ${WIDTHS.join('/')} · ${new Date().toISOString().slice(0,16).replace('T',' ')}Z`);
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 for (const width of WIDTHS) {
   for (const route of ROUTES) {
@@ -403,7 +416,9 @@ for (const width of WIDTHS) {
     const v = await p.evaluate(collect);
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
-    for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
+    const activeTab = await p.evaluate(() => { const b = document.querySelector('.tour-page-tabs button[aria-selected="true"]'); return b ? (b.textContent || '').trim() : ''; }).catch(() => '');
+    measuredRuns.push({ width, route, tab: activeTab, ...v.measured });
+    for (const [rule, list] of Object.entries(v)) { if (rule === 'measured') continue; results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list }); }
     if (process.env.DUMP === 'colour') { console.error('COLOUR', width, route, JSON.stringify(v.colour.slice(0,12))); }
     if (process.env.DUMP === 'radius') { console.error('RADIUS', width, route, JSON.stringify(v.radius.slice(0,16))); }
     if (process.env.DUMP === 'gap') { console.error('GAPS', width, route, JSON.stringify(v.gap.slice(0,14))); }
@@ -441,9 +456,12 @@ const rows = Object.keys(RULES).map(rule => {
   return { rule: RULES[rule], violations: total, worst: worst && worst.count ? `${worst.width}px ${worst.route} x${worst.count} ${worst.sample}` : '' };
 });
 const pad = (s,n) => String(s).padEnd(n).slice(0,n);
-console.log('\n' + pad('RULE',46) + pad('VIOLATIONS',12) + 'WORST');
-console.log('-'.repeat(110));
-for (const r of rows) console.log(pad(r.rule,46) + pad(r.violations,12) + r.worst);
+const totals = measuredRuns.reduce((a, m) => ({ tables: a.tables + m.tables, rows: a.rows + m.rows, controls: a.controls + m.controls, textNodes: a.textNodes + m.textNodes, dockCells: a.dockCells + m.dockCells }), { tables: 0, rows: 0, controls: 0, textNodes: 0, dockCells: 0 });
+const MEASURED = `tables ${totals.tables} · rows ${totals.rows} · controls ${totals.controls} · text ${totals.textNodes} · dock ${totals.dockCells}`;
+for (const m of measuredRuns) console.log('  measured ' + pad(m.route, 26) + pad(m.width + 'px', 8) + (m.tab ? 'tab ' + pad(m.tab, 14) : 'tab -             ') + `tables ${m.tables} rows ${m.rows} controls ${m.controls} text ${m.textNodes} dock ${m.dockCells}`);
+console.log('\n' + pad('RULE',46) + pad('VIOLATIONS',12) + pad('MEASURED (this run)',34) + 'WORST');
+console.log('-'.repeat(140));
+for (const r of rows) console.log(pad(r.rule,46) + pad(r.violations,12) + pad(MEASURED,34) + r.worst);
 /* advisory rows are reported for a human to accept or reject; they never gate the build */
 const ADVISORY = ['empty'];
 const gating = rows.filter(r => !ADVISORY.some(a => RULES.empty === r.rule && a === 'empty'));
