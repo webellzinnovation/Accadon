@@ -40,11 +40,17 @@ const collect = () => {
     }
     const bt = parseFloat(cs.borderTopLeftRadius);
     if (bt && !radii.includes(Math.round(bt))) v.radius.push({sel:(el.className||el.tagName).toString().slice(0,40), r: bt});
-    for (const p of ['paddingTop','paddingRight','paddingBottom','paddingLeft','gap']) {
-      const n = parseFloat(cs[p]);
-      if (n && !spacing.includes(Math.round(n))) v.spacing.push({sel:(el.className||el.tagName).toString().slice(0,40), prop:p, val:n});
+    const inApp = !!el.closest('.live-main, .live-shell, .tour-page-card, .tour-page-table, .wttx-bracket, .draw-panel, .rk-card, .rk-table, .tour-ws-round, .live-form-card, .live-record, .live-list');
+    const devChrome = !!el.closest('.skip-link, [aria-hidden="true"], .sr-only');
+    if (inApp && !devChrome) {
+      for (const p of ['paddingTop','paddingRight','paddingBottom','paddingLeft','gap']) {
+        const n = parseFloat(cs[p]);
+        if (n && !spacing.includes(Math.round(n))) v.spacing.push({sel:(el.className||el.tagName).toString().slice(0,40), prop:p, val:n});
+      }
     }
-    if (/BUTTON|A|INPUT|SELECT/.test(el.tagName) && (r.width < 44 || r.height < 44) && r.width > 0) {
+    const isControl = /BUTTON|INPUT|SELECT|TEXTAREA/.test(el.tagName) ||
+      (el.tagName === 'A' && (el.getAttribute('role') === 'button' || /btn|button|tab|cta/.test(el.className)));
+    if (isControl && inApp && !devChrome && (r.width < 44 || r.height < 44) && r.width > 0) {
       v.hit.push({sel:(el.className||el.tagName).toString().slice(0,40), w: Math.round(r.width), h: Math.round(r.height)});
     }
   }
@@ -70,13 +76,19 @@ const collect = () => {
     const icon = b.parentElement && b.parentElement.querySelector('svg');
     if (!icon) continue;
     const ir = icon.getBoundingClientRect();
-    const overlap = !(br.right <= ir.left || br.left >= ir.right || br.bottom <= ir.top || br.top >= ir.bottom);
-    if (overlap) v.badge.push({sel:(b.className||b.tagName).toString().slice(0,40), overlap: true});
+    const dx = Math.max(0, Math.max(ir.left - br.right, br.left - ir.right));
+    const dy = Math.max(0, Math.max(ir.top - br.bottom, br.top - ir.bottom));
+    const clear = Math.hypot(dx, dy);
+    if (clear < 2) v.badge.push({sel:(b.className||b.tagName).toString().slice(0,40), clearance: +clear.toFixed(1)});
   }
   // tables: stacked tables must actually stack on a phone
   for (const t of Array.from(document.querySelectorAll('table.is-stacked'))) {
     const cs = getComputedStyle(t);
-    if (innerWidth <= 650 && cs.display !== 'block') v.table.push({sel:'table.is-stacked', display: cs.display, w: Math.round(t.getBoundingClientRect().width), vw: innerWidth});
+    const r = t.getBoundingClientRect();
+    const overflow = Math.round(r.width) > innerWidth - 2;
+    if (innerWidth <= 650 && (cs.display !== 'block' || overflow)) {
+      v.table.push({sel:'table.is-stacked', display: cs.display, w: Math.round(r.width), vw: innerWidth});
+    }
   }
   return v;
 };
@@ -94,6 +106,10 @@ for (const width of WIDTHS) {
     });
     await p.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(900);
+    if (route.includes('tournaments')) {
+      await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
+      await p.waitForTimeout(700);
+    }
     const v = await p.evaluate(collect);
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '' });
     await p.close();
