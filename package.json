@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "concurrently -k \"vite --host 0.0.0.0\" \"tsx watch server/index.ts\"",
-    "build": "npm run design:check && npm run typecheck && vite build && tsc -p tsconfig.server.json",
+    "build": "npm run design:check && npm run design:render && npm run typecheck && vite build && tsc -p tsconfig.server.json",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
     "start": "node dist-server/index.js",
     "db:migrate": "tsx server/migrate.ts",
@@ -24,7 +24,8 @@
     "test:tournaments": "tsx tests/tournaments-visual.ts",
     "test:officials": "tsx tests/officials-visual.ts",
     "test:organizer": "tsx tests/organizer-visual.ts",
-    "design:check": "node tests/design-rules.mjs"
+    "design:check": "node tests/design-rules.mjs",
+    "design:render": "node scripts/design-check.mjs ."
   },
   "dependencies": {
     "dotenv": "^16.6.1",

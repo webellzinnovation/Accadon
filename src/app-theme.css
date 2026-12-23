@@ -896,10 +896,13 @@ html .tour-page-table table{width:100%;border-collapse:collapse;font-size:14px;t
 html .tour-page-table th,html .tour-page-table td{text-align:left;padding:12px 10px;white-space:nowrap;vertical-align:middle}
 html .tour-page-table thead th{font-family:var(--ur-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 html .tour-page-table tbody th{font-weight:700}
-html .tour-page-table .tour-page-decide{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+/* A table cell stays a table cell: display:flex on a td takes it out of the row's
+   height equalisation, so its hairline sat 43px above the other four columns'. */
+html .tour-page-table .tour-page-decide{display:table-cell;vertical-align:middle;white-space:nowrap}
+html .tour-page-table .tour-page-decide>*{display:inline-flex;align-items:center;vertical-align:middle;margin-right:8px}
 html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}
-html .tour-page-table .tour-page-decide>*{flex:0 0 auto}
-html .tour-page-table .tour-page-decide>button{width:auto!important;flex:0 0 auto!important;min-width:0!important}
+html .tour-page-table .tour-page-decide>*:last-child{margin-right:0}
+html .tour-page-table .tour-page-decide>button{width:auto!important;min-width:44px!important}
 /* spacing: the off-scale padding on controls, mapped to the nearest step */
 html :is(.tb-icon,.notif-button,.theme-toggle){padding:4px 8px!important}
 html .tb-menu{padding:4px 16px!important}

@@ -5,7 +5,13 @@ import { spawn } from 'node:child_process';
 
 const cwd = process.argv[2] || process.cwd();
 const port = 9101;
-const ROUTES = ['#/app/tournaments/t1', '#/app'];
+const PROOF_ROUTES = ['#/app/tournaments/t1', '#/app'];
+const ALL_ROUTES = [
+  '#/app', '#/app/tournaments/t1', '#/app/login', '#/superadmin', '#/partner',
+  '#/academy/dashboard', '#/academy/players', '#/academy/assessments', '#/academy/subscriptions', '#/academy/account',
+  '#/', '#/tournaments', '#/t/t1', '#/inquiry', '#/privacy', '#/partner/register', '#/partner/onboarding', '#/onboarding',
+];
+const ROUTES = process.env.CHECK_ALL ? ALL_ROUTES : PROOF_ROUTES;
 const WIDTHS = [320, 390, 1280];
 
 const T1 = { id:'t1', name:'Whitefield Smash Open 2026', sport:'table_tennis', format:'knockout', status:'published', venue:'SmashCrafters Hall A', city:'Bengaluru', state:'Karnataka', academy_id:'a1', academy_name:'SmashCrafters Academy', entry_fee_paise:50000, starts_on:'2026-12-20', ends_on:'2026-12-21', registration_closes:'2026-12-18' };
@@ -24,7 +30,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -275,6 +281,44 @@ const collect = () => {
     const clear = Math.hypot(dx, dy);
     if (clear < 2) v.badge.push({sel:(b.className||b.tagName).toString().slice(0,40), clearance: +clear.toFixed(1)});
   }
+  // row alignment (row 14): one row is one row - every column's divider at the same y.
+  // Measured from rendered boxes, not from CSS.
+  for (const tr of Array.from(document.querySelectorAll('table tr'))) {
+    if (getComputedStyle(tr).display !== 'table-row') continue;
+    const cells = Array.from(tr.children).filter(c => getComputedStyle(c).display !== 'none');
+    if (cells.length < 2) continue;
+    const bots = cells.map(c => Math.round(c.getBoundingClientRect().bottom * 10) / 10);
+    const spread = Math.round((Math.max(...bots) - Math.min(...bots)) * 10) / 10;
+    if (spread > 1) v.align.push({ table: String((tr.closest('table') && tr.closest('table').className) || '').slice(0,20), cols: cells.map(c => c.dataset.label || c.tagName).join('/').slice(0,44), spread, bottoms: bots.join(' ') });
+  }
+  // box bleed: a painted box must not extend past the padding box of the card that holds it
+  for (const el of Array.from(document.querySelectorAll('.live-card *, .tour-page-card *, .rk-card *, .live-form-card *'))) {
+    const parent = el.parentElement; if (!parent) continue;
+    const cs = getComputedStyle(el), pcs = getComputedStyle(parent);
+    const painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0;
+    if (!painted) continue;
+    const r = el.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+    if (!r.width || !pr.width) continue;
+    const over = Math.max((pr.left + parseFloat(pcs.paddingLeft)) - r.left, r.right - (pr.right - parseFloat(pcs.paddingRight)));
+    if (over > 1.5) v.bleed.push({ sel: String(el.className || el.tagName).slice(0,36), parent: String(parent.className || parent.tagName).slice(0,24), over: +over.toFixed(1) });
+  }
+  // clip: content cut by an ancestor's hidden overflow (scroll strips are his own pattern, so auto/scroll is exempt)
+  for (const el of Array.from(document.querySelectorAll('body *'))) {
+    const cs = getComputedStyle(el);
+    if (!/(hidden|clip)/.test(cs.overflowX) || /(auto|scroll)/.test(cs.overflowX)) continue;
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) v.clip.push({ sel: String(el.className || el.tagName).slice(0,36), scrollW: el.scrollWidth, clientW: el.clientWidth });
+  }
+  // empty cell: a cell with nothing in it while its row has content elsewhere (a human decides)
+  for (const tr of Array.from(document.querySelectorAll('table tr'))) {
+    if (getComputedStyle(tr).display !== 'table-row') continue;
+    const cells = Array.from(tr.children).filter(c => getComputedStyle(c).display !== 'none');
+    const rowHasText = cells.some(c => (c.innerText || '').trim().length > 0);
+    if (!rowHasText) continue;
+    for (const c of cells) {
+      const has = (c.innerText || '').trim().length > 0 || c.querySelector('img,svg,input,select,button,a,canvas');
+      if (!has) v.empty.push({ table: String((tr.closest('table') && tr.closest('table').className) || '').slice(0,20), col: c.dataset.label || c.tagName, rowText: (tr.innerText || '').trim().slice(0,30) });
+    }
+  }
   // tables: stacked tables must actually stack on a phone
   for (const t of Array.from(document.querySelectorAll('table.is-stacked'))) {
     const cs = getComputedStyle(t);
@@ -303,6 +347,10 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments')) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
+    }
+    if (process.env.CHECK_BREAK_ALIGN) {
+      await p.addStyleTag({ content: 'html .tour-page-table .tour-page-decide{display:flex!important}' });
+      await p.waitForTimeout(300);
     }
     if (process.env.CHECK_BREAK) {
       await p.addStyleTag({ content: 'html .tour-page-table th,html .tour-page-table td{padding:0!important;white-space:normal!important}html .tour-page-table table{table-layout:auto!important}' });
@@ -347,6 +395,11 @@ for (const width of WIDTHS) {
       }, order[order.length - 1]);
       if (stale.bad) rapidFail = stale.why;
     }
+    // measure the entries table itself: the transition test leaves another tab active
+    if (route.includes('tournaments')) {
+      await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
+      await p.waitForTimeout(700);
+    }
     const v = await p.evaluate(collect);
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
@@ -375,6 +428,10 @@ const RULES = {
   label: 'a dock or bottom-bar label fits its own cell at 320 and 390',
   column: 'table columns separated (no cell touching its neighbour)',
   action: 'a row action sits inside its own row and over no other row',
+  align: 'one row is one row: every column divider at the same y, measured from the rendered boxes',
+  bleed: 'no painted box extends past the padding box of the card that holds it',
+  clip: 'no content cut by a hidden-overflow ancestor',
+  empty: 'no empty cell in a row that has content elsewhere (flagged for review, not silently passed)',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
@@ -387,7 +444,10 @@ const pad = (s,n) => String(s).padEnd(n).slice(0,n);
 console.log('\n' + pad('RULE',46) + pad('VIOLATIONS',12) + 'WORST');
 console.log('-'.repeat(110));
 for (const r of rows) console.log(pad(r.rule,46) + pad(r.violations,12) + r.worst);
-const failed = rows.filter(r => r.violations > 0).length;
+/* advisory rows are reported for a human to accept or reject; they never gate the build */
+const ADVISORY = ['empty'];
+const gating = rows.filter(r => !ADVISORY.some(a => RULES.empty === r.rule && a === 'empty'));
+const failed = gating.filter(r => r.violations > 0).length;
 console.log('-'.repeat(110));
-console.log(`${rows.length - failed}/${rows.length} rules pass`);
+console.log(`${gating.length - failed}/${gating.length} rules pass` + (rows.length - gating.length ? ` (+${rows.length - gating.length} advisory row reported, does not gate)` : ''));
 process.exit(failed ? 1 : 0);
