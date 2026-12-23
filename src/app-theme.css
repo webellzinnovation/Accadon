@@ -917,9 +917,23 @@ html .rm-dock>button{min-width:44px}
 /* a fact list on a phone is a list, not a grid of fields: one label column, one value
    column, the same two edges on every row, so no row can stagger against the one above */
 @media (max-width:650px){
+ /* one shape, every fact list: label column, value column, same two edges on every row.
+    tournament page and panels, public event pages, academy sheets. */
  html .tour-ws-facts{grid-template-columns:1fr;gap:0}
- html .tour-ws-facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0}
- html .tour-ws-facts dd{text-align:left}
+ html .tour-ws-facts>div,
+ html .pub-t-facts li,
+ html[data-design="kit"] ul.pub-t-facts>li,
+ html .ap-sheet-facts>div,
+ html .ap-acct-facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;justify-content:start;padding:6px 0}
+ html .tour-ws-facts dd,
+ html .pub-t-facts b,
+ html[data-design="kit"] ul.pub-t-facts>li>b,
+ html .ap-sheet-facts dd,
+ html .ap-acct-facts dd{text-align:left;margin:0}
+ /* the breadcrumb separator has nothing to separate once the title takes its own line */
+ html .tour-page-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ html .tour-page-crumbs>b{flex:1 1 100%}
+ html .tour-page-crumbs>span{display:none}
 }
 html .tour-page-table .tour-page-decide>*:last-child{margin-right:0}
 html .tour-page-table .tour-page-decide>button{width:auto!important;min-width:44px!important}

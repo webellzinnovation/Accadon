@@ -30,7 +30,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [], facts: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -415,6 +415,33 @@ const collect = () => {
     if (!r.width || !r.height) continue;
     v.stray.push({ sel: String(el.className || el.tagName).slice(0,32), text: (el.innerText || '').trim().slice(0,24) });
   }
+  /* fact list (row 19): on a phone a fact list is one list - every label on one edge,
+     every value on the next, the same two edges on every row, measured from the boxes. */
+  if (innerWidth <= 650) {
+    for (const list of Array.from(document.querySelectorAll('.tour-ws-facts, .pub-t-facts, .ap-sheet-facts, .ap-acct-facts'))) {
+      const rowSel = list.matches('.pub-t-facts') ? 'li' : 'div';
+      const labSel = list.matches('.pub-t-facts') ? 'span' : 'dt';
+      const valSel = list.matches('.pub-t-facts') ? 'b' : 'dd';
+      const rows = Array.from(list.querySelectorAll(':scope > ' + rowSel));
+      if (rows.length < 2) continue;
+      const labs = [], vals = [];
+      for (const r of rows) {
+        const l = r.querySelector(labSel), v = r.querySelector(valSel);
+        if (!l || !v) continue;
+        const lr = l.getBoundingClientRect(), vr = v.getBoundingClientRect();
+        if (!lr.width || !vr.width) continue;
+        labs.push(Math.round(lr.left * 10) / 10);
+        vals.push(Math.round(vr.left * 10) / 10);
+      }
+      if (labs.length < 2) continue;
+      const spread = (a) => Math.round((Math.max(...a) - Math.min(...a)) * 10) / 10;
+      const ls = spread(labs), vs = spread(vals);
+      const cls = String(list.className || '').slice(0,24);
+      if (ls > 1.5) v.facts.push({ list: cls, why: 'labels start on different edges', spread: ls, xs: labs.slice(0,6).join(' ') });
+      if (vs > 1.5) v.facts.push({ list: cls, why: 'values start on different edges', spread: vs, xs: vals.slice(0,6).join(' ') });
+      if (Math.min(...vals) - Math.min(...labs) < 40) v.facts.push({ list: cls, why: 'label and value columns too close to read as two columns', gap: Math.round(Math.min(...vals) - Math.min(...labs)) });
+    }
+  }
   /* what this run actually looked at: a zero because nothing was measured
      must not read like a zero because the screen is clean */
   v.measured = {
@@ -447,6 +474,10 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments')) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
+    }
+    if (process.env.CHECK_BREAK_FACTS) {
+      await p.addStyleTag({ content: 'html .tour-ws-facts>div{display:flex!important;justify-content:space-between!important;gap:12px!important}' });
+      await p.waitForTimeout(200);
     }
     if (process.env.CHECK_BREAK_OCCLUDE) {
       await p.addStyleTag({ content: 'html .tour-page-table table.is-stacked tbody tr:last-child{transform:translateY(260px)}' });
@@ -593,6 +624,7 @@ const RULES = {
   stray: 'no text rendered outside a card, table, dock or named section that owns it',
   stacked: 'a stacked phone item is one item: divider at one offset, label/value columns aligned down the list, item gap on the scale',
   occlude: 'nothing readable sits under a fixed or sticky bar (dock, header) at any width',
+  facts: 'a fact list on a phone is one list: labels on one edge, values on the next, the same two edges on every row',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
