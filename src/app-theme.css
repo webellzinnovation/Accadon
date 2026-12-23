@@ -1033,3 +1033,7 @@ html[data-design] .live-wide-form{padding:24px}
 html[data-design] .kit-select-trigger{padding-left:12px;padding-right:12px;gap:8px}
 /* 6px gap on the view-toggle buttons, off the scale */
 html[data-design] .ap-toggle-view button{gap:8px}
+/* 11px is not on his scale; 12 is the smallest step he uses */
+html[data-design] .tour-page-counts{font-size:12px}
+/* 3px top padding on the academy count chip, off the 4/8/12 scale */
+html[data-design] .ap-count{padding:4px 8px}

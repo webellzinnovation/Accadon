@@ -481,7 +481,7 @@ const collect = () => {
     const c = document.createElement('canvas').getContext('2d');
     c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const need = c.measureText(el.placeholder).width;
-    if (need > inner - 4) v.placeholder.push({ ph: el.placeholder.slice(0,28), need: Math.round(need), inner: Math.round(inner), room: Math.round(inner - need) });
+    if (need > inner - 4) { const par = el.parentElement, gp = par && par.parentElement; v.placeholder.push({ ph: el.placeholder.slice(0,28), need: Math.round(need), inner: Math.round(inner), room: Math.round(inner - need), parent: String((par && par.className) || '').slice(0,32), cols: par ? getComputedStyle(par).gridTemplateColumns : '', gparent: String((gp && gp.className) || '').slice(0,32), gcols: gp ? getComputedStyle(gp).gridTemplateColumns : '' }); }
   }
   /* what this run actually looked at: a zero because nothing was measured
      must not read like a zero because the screen is clean */
