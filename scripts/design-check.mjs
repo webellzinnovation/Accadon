@@ -28,6 +28,7 @@ const collect = () => {
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
+    const devChrome = !!el.closest('.skip-link, [aria-hidden="true"], .sr-only');
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) continue;
@@ -40,10 +41,33 @@ const collect = () => {
       const col = cs.color;
       if (!palette.includes(col)) v.colour.push({sel: (el.className||el.tagName).toString().slice(0,40), color: col});
     }
+    // his spec sheet: cards 24-48, inputs 24-30, buttons fully round, nested radius = parent radius - gap
     const bt = parseFloat(cs.borderTopLeftRadius);
-    if (bt && !radii.includes(Math.round(bt))) v.radius.push({sel:(el.className||el.tagName).toString().slice(0,40), r: bt});
+    if (bt > 0 && !devChrome) {
+      const w = r.width, h = r.height;
+      const isBtn = /^(BUTTON|A)$/.test(el.tagName);
+      const isInput = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+      const isCardEl2 = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && !cs.display.startsWith('inline') &&
+        (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0) && w > 120 && h > 60;
+      if (isBtn) {
+        if (bt < Math.min(w, h) / 2 - 0.5 && bt < 20) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'fully round'});
+      } else if (isInput) {
+        if (bt < 24 || bt > 30) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'input 24-30'});
+      } else if (isCardEl2) {
+        if (bt < 24 || bt > 48) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'card 24-48'});
+      }
+      const parent = el.parentElement;
+      if (parent && bt > 0) {
+        const pcs = getComputedStyle(parent);
+        const pr = parseFloat(pcs.borderTopLeftRadius);
+        if (pr > 0) {
+          const prr = parent.getBoundingClientRect();
+          const gap = Math.min(Math.abs(r.left - prr.left), Math.abs(r.top - prr.top));
+          if (gap > 0 && Math.abs(bt - (pr - gap)) > 2 && bt < 999) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'parent-gap ' + Math.round(pr - gap)});
+        }
+      }
+    }
     const inApp = !!el.closest('.live-main, .live-shell, .tour-page-card, .tour-page-table, .wttx-bracket, .draw-panel, .rk-card, .rk-table, .tour-ws-round, .live-form-card, .live-record, .live-list');
-    const devChrome = !!el.closest('.skip-link, [aria-hidden="true"], .sr-only');
     const boxy = !cs.display.startsWith('inline');
     const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0;
     const isCardEl = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && boxy && filled && parseFloat(cs.borderTopLeftRadius) >= 4;
@@ -206,7 +230,7 @@ await browser.close(); server.kill();
 const RULES = {
   type: 'type steps 44/34/24/20/17/15/14/12 (his scale)',
   spacing: 'spacing scale on cards and controls only (4/8/12/16/24/32/40/48/64)',
-  radius: 'radius scale 0/8/11/12/999',
+  radius: 'his radius sheet: cards 24-48, inputs 24-30, buttons round, nested = parent-gap',
   colour: 'ten colours only (roam palette)',
   gap: 'adjacent controls and card-to-card gap >= 4px',
   badge: 'count badge clear of its icon glyph',
