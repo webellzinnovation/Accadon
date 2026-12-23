@@ -5,13 +5,20 @@ import { spawn, execSync } from 'node:child_process';
 
 const cwd = process.argv[2] || process.cwd();
 const port = 9101;
-const PROOF_ROUTES = ['#/app/tournaments/t1', '#/app'];
+/* the academy side is half the product and sat outside every row until now. It lives
+   inside the console as tabs, so it is reached by clicking, as an academy admin. */
+const ACADEMY_TABS = ['batches','players','attendance','fees'];
+const PROOF_RUNS = [
+  { route:'#/app/tournaments/t1' },
+  { route:'#/app' },
+  ...ACADEMY_TABS.map(tab => ({ route:'#/app', tab, role:'academy_admin' })),
+];
 const ALL_ROUTES = [
   '#/app', '#/app/tournaments/t1', '#/app/login', '#/superadmin', '#/partner',
   '#/academy/dashboard', '#/academy/players', '#/academy/assessments', '#/academy/subscriptions', '#/academy/account',
   '#/', '#/tournaments', '#/t/t1', '#/inquiry', '#/privacy', '#/partner/register', '#/partner/onboarding', '#/onboarding',
 ];
-const ROUTES = process.env.CHECK_ALL ? ALL_ROUTES : PROOF_ROUTES;
+const ROUTES = process.env.CHECK_ALL ? ALL_ROUTES.map(route => ({ route })) : PROOF_RUNS;
 const WIDTHS = [320, 390, 1280];
 
 const T1 = { id:'t1', name:'Whitefield Smash Open 2026', sport:'table_tennis', format:'knockout', status:'published', venue:'SmashCrafters Hall A', city:'Bengaluru', state:'Karnataka', academy_id:'a1', academy_name:'SmashCrafters Academy', entry_fee_paise:50000, starts_on:'2026-12-20', ends_on:'2026-12-21', registration_closes:'2026-12-18' };
@@ -30,7 +37,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [], facts: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [], facts: [], placeholder: [], coverage: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -451,6 +458,19 @@ const collect = () => {
       if (Math.min(...vals) - Math.min(...labs) < 40) v.facts.push({ list: cls, why: 'label and value columns too close to read as two columns', gap: Math.round(Math.min(...vals) - Math.min(...labs)) });
     }
   }
+  /* a placeholder is a hint inside a field: if the hint does not fit, the field is
+     telling the person a truncated sentence. Flag anything within 4px of the edge,
+     not only what already clips. */
+  for (const el of Array.from(document.querySelectorAll('input[placeholder],textarea[placeholder]'))) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const inner = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    if (!(inner > 0) || !el.placeholder) continue;
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const need = c.measureText(el.placeholder).width;
+    if (need > inner - 4) v.placeholder.push({ ph: el.placeholder.slice(0,28), need: Math.round(need), inner: Math.round(inner), room: Math.round(inner - need) });
+  }
   /* what this run actually looked at: a zero because nothing was measured
      must not read like a zero because the screen is clean */
   v.measured = {
@@ -470,16 +490,25 @@ try { buildHash = execSync('git rev-parse --short HEAD', { cwd }).toString().tri
 console.log(`dist measured: branch ${buildHash} · ${ROUTES.length} route(s) · widths ${WIDTHS.join('/')} · ${new Date().toISOString().slice(0,16).replace('T',' ')}Z`);
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 for (const width of WIDTHS) {
-  for (const route of ROUTES) {
+  for (const run of ROUTES) {
+    const route = run.route;
     const p = await browser.newPage({ viewport: { width, height: 900 } });
+    const asAcademy = run.role === 'academy_admin';
     await p.route('**/api/live/**', async r => {
       const path = new URL(r.request().url()).pathname.replace('/api/live','');
       const hit = Object.keys(FX).sort((a,b)=>b.length-a.length).find(k => path === k || path.startsWith(k));
-      const body = path === '/entries' ? { entries } : (hit ? FX[hit] : {});
+      const me = asAcademy
+        ? { user: { ...FX['/me'].user, role:'academy_admin', display_name:'Anita Rao' }, academy: FX['/me'].academy }
+        : FX['/me'];
+      const body = path === '/entries' ? { entries } : path === '/me' ? me : (hit ? FX[hit] : {});
       await r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(body) });
     });
     await p.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(900);
+    if (run.tab) {
+      await p.locator('button,a', { hasText: new RegExp('^' + run.tab + '$', 'i') }).first().click({ timeout: 5000 }).catch(()=>{});
+      await p.waitForTimeout(1000);
+    }
     if (route.includes('tournaments')) {
       await p.locator('.tour-page-tabs button', { hasText: 'Participants' }).first().click().catch(()=>{});
       await p.waitForTimeout(700);
@@ -598,7 +627,9 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
     const activeTab = await p.evaluate(() => { const b = document.querySelector('.tour-page-tabs button[aria-selected="true"]'); return b ? (b.textContent || '').trim() : ''; }).catch(() => '');
-    measuredRuns.push({ width, route, tab: activeTab, ...v.measured });
+    /* a proof route that rendered nothing is not a pass, it is a blind spot */
+    if (!v.measured.textNodes) v.coverage.push({ route: route + (run.tab ? ' /' + run.tab : ''), width });
+    measuredRuns.push({ width, route: route + (run.tab ? ' /' + run.tab : ''), tab: activeTab, ...v.measured });
     for (const [rule, list] of Object.entries(v)) { if (rule === 'measured') continue; results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list }); }
     if (process.env.DUMP === 'dock') console.error('DOCK', width, route, await p.evaluate(() => getComputedStyle(document.body).paddingBottom + ' | dock=' + (document.querySelector('.rm-dock') ? getComputedStyle(document.querySelector('.rm-dock')).display : 'none')));
     if (process.env.DUMP === 'colour') { console.error('COLOUR', width, route, JSON.stringify(v.colour.slice(0,12))); }
@@ -634,6 +665,8 @@ const RULES = {
   stacked: 'a stacked phone item is one item: divider at one offset, label/value columns aligned down the list, item gap on the scale',
   occlude: 'nothing readable sits under a fixed or sticky bar (dock, header) at any width',
   facts: 'a fact list on a phone is one list: labels on one edge, values on the next, the same two edges on every row',
+  placeholder: 'a placeholder fits its field with room at the edge (4px minimum)',
+  coverage: 'every proof route renders something (a route with no text is a blind spot, not a pass)',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
