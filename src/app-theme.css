@@ -901,6 +901,9 @@ html .tour-page-table tbody th{font-weight:700}
 html .tour-page-table .tour-page-decide{display:table-cell;vertical-align:middle;white-space:nowrap}
 html .tour-page-table .tour-page-decide>*{display:inline-flex;align-items:center;vertical-align:middle;margin-right:8px}
 html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}
+/* the decision that was made, not a blank cell: what it was, and when */
+html .tour-page-table .tour-page-decision{display:inline-flex;flex-direction:column;gap:2px;line-height:1.2}
+html .tour-page-table .tour-page-decision small{font-size:12px;font-weight:500;color:var(--ink-body);opacity:.6}
 html .tour-page-table .tour-page-decide>*:last-child{margin-right:0}
 html .tour-page-table .tour-page-decide>button{width:auto!important;min-width:44px!important}
 /* spacing: the off-scale padding on controls, mapped to the nearest step */

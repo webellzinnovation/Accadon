@@ -16,7 +16,7 @@ const WIDTHS = [320, 390, 1280];
 
 const T1 = { id:'t1', name:'Whitefield Smash Open 2026', sport:'table_tennis', format:'knockout', status:'published', venue:'SmashCrafters Hall A', city:'Bengaluru', state:'Karnataka', academy_id:'a1', academy_name:'SmashCrafters Academy', entry_fee_paise:50000, starts_on:'2026-12-20', ends_on:'2026-12-21', registration_closes:'2026-12-18' };
 const names = ['Aarav Menon','Ishaan Rao','Diya Nair','Kabir Shetty','Meera Pillai','Rohan Iyer','Sara Kulkarni','Vihaan Gupta','Anaya Bose','Neel Joshi'];
-let entries = names.map((n,i)=>({id:'e'+i,tournament_id:'t1',status:i<8?'accepted':'submitted',player_name:n,participant_name:n,category_id:i%2?'c2':'c1',seed:i<4?i+1:null,created_at:'2026-12-05T10:00:00Z'}));
+let entries = names.map((n,i)=>({id:'e'+i,tournament_id:'t1',status:i<8?'accepted':'submitted',player_name:n,participant_name:n,category_id:i%2?'c2':'c1',seed:i<4?i+1:null,created_at:'2026-12-05T10:00:00Z',updated_at:'2026-12-06T09:15:00Z'}));
 const matches = [];
 for(let i=0;i<4;i++)matches.push({id:'m1'+i,round:1,position:i+1,player_a_name:names[i*2],player_b_name:names[i*2+1],winner_name:i<2?names[i*2]:null,score_a:i<2?3:null,score_b:i<2?1:null,sets:i<2?[{a:11,b:7},{a:9,b:11},{a:11,b:6},{a:11,b:8}]:null,result_type:i<2?'played':null,status:i<2?'completed':'scheduled',scheduled_at:'2026-12-20T04:30:00Z',court:'Table 1'});
 for(let i=0;i<2;i++)matches.push({id:'m2'+i,round:2,position:i+1,player_a_name:i===0?names[0]:null,player_b_name:i===0?names[2]:null,winner_name:null,score_a:null,score_b:null,sets:null,result_type:null,status:'scheduled',scheduled_at:'2026-12-21T05:00:00Z',court:'Table 1'});
