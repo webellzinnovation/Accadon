@@ -29,6 +29,13 @@ for(let i=0;i<4;i++)matches.push({id:'m1'+i,round:1,position:i+1,player_a_name:n
 for(let i=0;i<2;i++)matches.push({id:'m2'+i,round:2,position:i+1,player_a_name:i===0?names[0]:null,player_b_name:i===0?names[2]:null,winner_name:null,score_a:null,score_b:null,sets:null,result_type:null,status:'scheduled',scheduled_at:'2026-12-21T05:00:00Z',court:'Table 1'});
 const FX = {'/me':{user:{id:'u1',email:'o@x.in',display_name:'Vikram Shetty',role:'organizer',academy_id:'a1'},academy:{id:'a1',name:'SmashCrafters Academy'}},'/tournaments':{tournaments:[T1]},'/partner/subscription':{plan:null},'/notifications':{notifications:[]},'/notification-email-log':{log:[]},'/notification-prefs':{},'/me/officiating':{officiating:[]},'/notifications/unread-count':{unread:2},'/auth/config':{demo_panel:false},'/sports':{sports:[]},'/venues':{places:[]},'/academy-roles':{roles:[],features:[]},'/users':{users:[]},'/activity':{sections:[]},'/academies':{academies:[]},'/tournaments/t1/categories':{categories:[{id:'c1',label:'Under-19 Boys',event_type:'singles',fee_paise:50000,max_entries:32,entries:6,format:'single_elimination'},{id:'c2',label:'Under-15 Girls',event_type:'singles',fee_paise:40000,max_entries:16,entries:4,format:'single_elimination'}],tournament_prizes:[]},'/tournaments/t1/draw':{matches,draw:{format:'single_elimination'}},'/tournaments/t1/results':{format:'single_elimination',complete:false,rounds:[{round:1,matches:matches.filter(m=>m.round===1)}],played:matches.filter(m=>m.status==='completed')},'/tournaments/t1/courts':{courts:['Table 1']},'/tournaments/t1/staff':{staff:[]},'/tournaments/t1/sponsors':{sponsors:[]}};
 
+/* academy endpoints the console calls on its own tabs; without them the page throws and
+   renders nothing, which reads as a coverage failure rather than a missing stub */
+FX['/batches'] = { batches: [] };
+FX['/assessments'] = { assessments: [] };
+FX['/memberships'] = { memberships: [] };
+FX['/console'] = {};
+
 const server = spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',cwd+'/dist'],{stdio:'ignore'});
 await new Promise(r=>setTimeout(r,1200));
 
