@@ -916,3 +916,11 @@ html .tb-main.view-enter{animation:accdo-view-enter 200ms cubic-bezier(.22,1,.36
 /* the toolbar and breadcrumb rows: real gaps between adjacent controls */
 html .tour-page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 html .tour-page-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* a horizontal tab strip that does not fit fades at its right edge instead of
+   slicing a tab, and keeps 24px of end padding so the last tab clears the fade */
+html .tour-page-tabs{
+ padding-right:24px;
+ -webkit-mask-image:linear-gradient(to right,var(--ur-black) calc(100% - 24px),transparent 100%);
+ mask-image:linear-gradient(to right,var(--ur-black) calc(100% - 24px),transparent 100%);
+}
