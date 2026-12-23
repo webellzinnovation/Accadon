@@ -32,11 +32,11 @@
 }
 .tb-nav>button,.tb-more>button{
  flex:0 0 auto;
- border:0!important;border-radius:8px!important;background:none!important;
- font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:13px!important;font-weight:600!important;
+ border:0!important;border-radius:var(--ur-rs-pill)!important;background:none!important;
+ font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important;
  letter-spacing:0!important;text-transform:none!important;
  color:var(--kit-shell-ink)!important;
- padding:0 12px!important;min-height:36px!important;
+ padding:0 12px!important;min-height:44px!important;
 }
 .tb-nav>button:hover,.tb-more>button:hover{background:rgba(35,17,57,.08)!important;color:var(--shell-sidebar)!important}
 .tb-nav>button[aria-current=page],.tb-more>button[aria-expanded=true]{background:var(--shell-sidebar)!important;color:var(--surface-card)!important}
@@ -71,8 +71,8 @@
 .tb-bar :is(.notif-button,.tb-icon,.tb-avatar,.theme-toggle){display:inline-flex!important}
 .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle):hover{background:color-mix(in srgb,var(--app-ink) 8%,transparent)!important;border-color:var(--app-line)!important}
 .tb-bar :is(.notif-button,.tb-icon,.tb-menu,.theme-toggle) .kit-icon-art{width:18px!important;height:18px!important}
-.tb-bar .tb-menu{width:auto!important;min-width:44px!important;padding:0 14px!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
-.tb-account-btn{background:transparent!important;border:0!important;border-radius:12px!important;padding:0!important;gap:10px!important;min-height:44px!important}
+.tb-bar .tb-menu{width:auto!important;min-width:44px!important;padding:0 14px!important;font-size:14px!important;font-weight:700!important;letter-spacing:0!important;text-transform:none!important}
+.tb-account-btn{background:transparent!important;border:0!important;border-radius:var(--ur-rs-pill)!important;padding:0!important;gap:10px!important;min-height:44px!important}
 .tb-avatar{font-size:14px!important;font-weight:700!important;letter-spacing:0!important}
 .tb-account-id b{color:var(--shell-sidebar)!important;font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;font-size:14px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
 .tb-account-id small{color:var(--kit-shell-ink)!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important}
@@ -97,7 +97,7 @@
 .header nav{flex:0 1 auto!important;min-width:0!important;gap:18px!important;justify-content:flex-end!important}
 .header nav>a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
  color:var(--kit-shell-ink)!important;font-family:'FunnelSans','Noto Sans',system-ui,sans-serif!important;
- font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+ font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
 .header nav>a:hover{color:var(--shell-sidebar)!important}
 .header .login-menu,.header .theme-toggle{flex:0 0 auto}
 html[data-design="kit"] .header .theme-toggle,

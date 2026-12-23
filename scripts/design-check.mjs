@@ -23,7 +23,7 @@ const collect = () => {
   const scale = [44,34,24,20,17,15,14,12];
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
-  const palette = ['rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
+  const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
   const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], transition: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
@@ -61,6 +61,7 @@ const collect = () => {
       if (parent) {
         const pcs = getComputedStyle(parent);
         const pr = parseFloat(pcs.borderTopLeftRadius) || 0;
+        // a pill (>=900) has no corner to be concentric with, so it is not a concentric pair
         if (pr > 0 && pr < 900 && bt < 900) {
           const prr = parent.getBoundingClientRect();
           const pl = prr.left + parseFloat(pcs.borderLeftWidth), pt2 = prr.top + parseFloat(pcs.borderTopWidth);
@@ -68,7 +69,7 @@ const collect = () => {
           const gap = Math.min(r.left - pl, r.top - pt2, prt - r.right, pb - r.bottom);
           if (gap >= 0 && gap <= 8) {
             const want = Math.max(0, pr - gap);
-            if (Math.abs(bt - want) > 2) v.radius.push({sel:String(el.className||el.tagName).slice(0,40), r: bt, want:'parent-gap ' + Math.round(want)});
+            if (Math.abs(bt - want) > 2) v.radius.push({sel:String(el.className||el.tagName).slice(0,24), r: bt, want:'parent-gap ' + Math.round(want), parent:String(parent.className||parent.tagName).slice(0,24), pR: pr, gap: Math.round(gap), pPad: getComputedStyle(parent).padding.slice(0,18)});
           }
         }
       }
@@ -337,6 +338,8 @@ for (const width of WIDTHS) {
     if (route.includes('tournaments') && moved === 0) v.transition.push({sel:'view change', running: 0});
     if (rapidFail) v.transition.push({sel:'rapid switch', why: rapidFail});
     for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
+    if (process.env.DUMP === 'colour') { console.error('COLOUR', width, route, JSON.stringify(v.colour.slice(0,12))); }
+    if (process.env.DUMP === 'radius') { console.error('RADIUS', width, route, JSON.stringify(v.radius.slice(0,16))); }
     if (process.env.DUMP === 'gap') { console.error('GAPS', width, route, JSON.stringify(v.gap.slice(0,14))); }
     if (process.env.DUMP === 'spacing') { const agg = {}; for (const t of v.spacing) { const k = t.prop + ':' + t.val + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('SPACING', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,25))); }
     if (process.env.DUMP === 'type') { const agg = {}; for (const t of v.type) { const k = t.size + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('TYPE', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,40))); }
