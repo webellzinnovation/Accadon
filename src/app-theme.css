@@ -936,6 +936,9 @@ html .rm-dock>button{min-width:44px}
  html[data-design] .live-shell .live-record dl>div,
  html[data-design] .live-record dl:not([class])>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:baseline;padding:6px 0;border-top:0}
  html[data-design] .live-record dl dd{text-align:left}
+ /* a status chip is a pill, not a bar: the record card is a grid in this theme, so a
+    bare chip child stretched to the card's full width */
+ html[data-design] .live-record>.ui-chip{justify-self:start}
  /* record card actions: one block, every row two equal columns, a lone button spans both.
     Rows of unequal widths (one stretched, one shrunk) read as a ragged list in button form. */
  html[data-design] .live-shell .live-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
