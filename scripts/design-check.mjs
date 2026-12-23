@@ -24,7 +24,7 @@ const collect = () => {
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
   const palette = ['rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
-  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], transition: [] };
+  const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], transition: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
     const cs = getComputedStyle(el);
@@ -32,9 +32,11 @@ const collect = () => {
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) continue;
     const ownText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim());
-    if (ownText) {
+    // the wordmark is a mark, not a type step: his logo is never redrawn
+    const isMark = !!el.closest('.brand, .tb-brand, [class*="wordmark"], [class*="logo"], .rk-brand');
+    if (ownText && !isMark) {
       const size = parseFloat(cs.fontSize);
-      if (!scale.includes(Math.round(size * 100) / 100)) v.type.push({sel: el.className || el.tagName, size: +size.toFixed(2)});
+      if (!scale.includes(Math.round(size * 100) / 100)) v.type.push({sel: String(el.className || el.tagName).slice(0,40), size: +size.toFixed(2), tag: el.tagName});
       const col = cs.color;
       if (!palette.includes(col)) v.colour.push({sel: (el.className||el.tagName).toString().slice(0,40), color: col});
     }
@@ -42,7 +44,12 @@ const collect = () => {
     if (bt && !radii.includes(Math.round(bt))) v.radius.push({sel:(el.className||el.tagName).toString().slice(0,40), r: bt});
     const inApp = !!el.closest('.live-main, .live-shell, .tour-page-card, .tour-page-table, .wttx-bracket, .draw-panel, .rk-card, .rk-table, .tour-ws-round, .live-form-card, .live-record, .live-list');
     const devChrome = !!el.closest('.skip-link, [aria-hidden="true"], .sr-only');
-    if (inApp && !devChrome) {
+    const boxy = !cs.display.startsWith('inline');
+    const filled = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderTopWidth) > 0;
+    const isCardEl = el.namespaceURI === 'http://www.w3.org/1999/xhtml' && boxy && filled && parseFloat(cs.borderTopLeftRadius) >= 4;
+    const isCtlEl = /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || (el.tagName === 'A' && el.getAttribute('role') === 'button');
+    // scope: a box that holds content (card) and a control. Padding on a bare text span is line spacing, not a spacing step.
+    if (inApp && !devChrome && (isCardEl || isCtlEl)) {
       for (const p of ['paddingTop','paddingRight','paddingBottom','paddingLeft','gap']) {
         const n = parseFloat(cs[p]);
         if (n && !spacing.includes(Math.round(n))) v.spacing.push({sel:(el.className||el.tagName).toString().slice(0,40), prop:p, val:n});
@@ -80,6 +87,46 @@ const collect = () => {
       const gap = col ? b.top - a.bottom : b.left - a.right;
       if (gap < 4 && gap > -40) v.gap.push({parent:(el.className||el.tagName).toString().slice(0,40), pair: (A.className||A.tagName).toString().slice(0,20)+'|'+(B.className||B.tagName).toString().slice(0,20), gap: Math.round(gap)});
     }
+  }
+  // table columns: no cell's text box touches or overlaps a neighbouring cell's text
+  for (const tr of Array.from(document.querySelectorAll('table tbody tr'))) {
+    const cells = Array.from(tr.children).filter(c => c.getClientRects().length);
+    for (let i = 1; i < cells.length; i++) {
+      const stacked = getComputedStyle(tr).display === 'block';
+      if (stacked) break;
+      const box = el => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+        return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight) }; };
+      const a = box(cells[i-1]), b = box(cells[i]);
+      if (b.left - a.right < 1) v.column.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), gap:+ (b.left-a.right).toFixed(1)});
+    }
+  }
+  // row actions: an action belongs to its row, centre inside it, no intersection with another row
+  for (const tr of Array.from(document.querySelectorAll('table tbody tr'))) {
+    const trr = tr.getBoundingClientRect();
+    for (const btn of Array.from(tr.querySelectorAll('button,a.button'))) {
+      const br = btn.getBoundingClientRect();
+      const centre = br.top + br.height/2;
+      const inside = centre >= trr.top && centre <= trr.bottom;
+      let other = false;
+      for (const sib of Array.from(tr.parentElement.children)) {
+        if (sib === tr) continue;
+        const sr = sib.getBoundingClientRect();
+        if (!(br.right <= sr.left || br.left >= sr.right || br.bottom <= sr.top || br.top >= sr.bottom)) { other = true; break; }
+      }
+      if (!inside || other) v.action.push({row:(tr.innerText||'').slice(0,24).replace(/\s+/g,' '), inside, overOtherRow: other});
+    }
+  }
+  // grouping rules: a table row is separated by a hairline, a section heading by a rule
+  for (const tr of Array.from(document.querySelectorAll('table tbody tr'))) {
+    const cs = getComputedStyle(tr);
+    const first = tr.querySelector('td,th');
+    const fcs = first ? getComputedStyle(first) : null;
+    const has = parseFloat(cs.borderBottomWidth) > 0 || (fcs && parseFloat(fcs.borderBottomWidth) > 0);
+    if (!has) v.rule.push({sel:'tr', sample:(tr.innerText||'').slice(0,20).replace(/\s+/g,' ')});
+  }
+  for (const h of Array.from(document.querySelectorAll('.tour-page-card>h2, .tour-page-card>h3, .tour-page-card-head h2, .tour-page-card-head h3, .live-form-card>h2, .live-list-heading h2, .live-page-heading h2'))) {
+    const cs = getComputedStyle(h);
+    if (parseFloat(cs.borderBottomWidth) === 0) v.rule.push({sel:'heading', sample:(h.innerText||'').slice(0,20), cls:h.tagName+'.'+String(h.className).slice(0,30), parent:String(h.parentElement&&h.parentElement.className).slice(0,30)});
   }
   // block flow: cards and controls stacked by margins rather than flex gap
   for (const el of Array.from(document.querySelectorAll('*'))) {
@@ -149,7 +196,8 @@ for (const width of WIDTHS) {
       await p.waitForTimeout(700);
     }
     const v = await p.evaluate(collect);
-    for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '' });
+    for (const [rule, list] of Object.entries(v)) results.push({ rule, width, route, count: list.length, sample: list[0] ? JSON.stringify(list[0]) : '', all: list });
+    if (process.env.DUMP === 'type') { const agg = {}; for (const t of v.type) { const k = t.size + ' ' + t.sel; agg[k] = (agg[k]||0)+1; } console.error('TYPE', width, route, JSON.stringify(Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,40))); }
     await p.close();
   }
 }
@@ -157,18 +205,22 @@ await browser.close(); server.kill();
 
 const RULES = {
   type: 'type steps 44/34/24/20/17/15/14/12 (his scale)',
-  spacing: 'spacing scale 4/8/12/16/24/32/40/48/64',
+  spacing: 'spacing scale on cards and controls only (4/8/12/16/24/32/40/48/64)',
   radius: 'radius scale 0/8/11/12/999',
   colour: 'ten colours only (roam palette)',
   gap: 'adjacent controls and card-to-card gap >= 4px',
   badge: 'count badge clear of its icon glyph',
   hit: '44px hit area',
   table: 'stacked table must stack at phone width',
+  rule: 'a rule at every grouping change (row hairline, heading rule)',
+  column: 'table columns separated (no cell touching its neighbour)',
+  action: 'a row action sits inside its own row and over no other row',
 };
 const rows = Object.keys(RULES).map(rule => {
   const hits = results.filter(r => r.rule === rule);
   const total = hits.reduce((a,b)=>a+b.count,0);
   const worst = hits.slice().sort((a,b)=>b.count-a.count)[0];
+  if (rule === 'rule' || rule === 'type') console.error('RULE-DETAIL', rule, JSON.stringify(hits.filter(h=>h.count).map(h=>[h.width,h.route,h.count,h.sample])));
   return { rule: RULES[rule], violations: total, worst: worst && worst.count ? `${worst.width}px ${worst.route} x${worst.count} ${worst.sample}` : '' };
 });
 const pad = (s,n) => String(s).padEnd(n).slice(0,n);
