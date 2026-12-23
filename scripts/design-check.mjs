@@ -35,7 +35,7 @@ FX['/batches'] = { batches: [] };
 FX['/assessments'] = { assessments: [] };
 FX['/memberships'] = { memberships: [] };
 FX['/console'] = {};
-FX['/academy/players'] = { players: [] };
+FX['/academy/players'] = { players: [], counts: { players: 0, parents: 0 }, packages: [], categories: [], package_options: [] };
 FX['/academy/dashboard'] = {};
 FX['/academy/assessments'] = { rows: [], totals: {} };
 FX['/academy/subscriptions'] = { rows: [], totals: {} };
@@ -526,8 +526,11 @@ for (const width of WIDTHS) {
         if (i) { await p.goto(`http://127.0.0.1:${port}/#/app`, { waitUntil: 'networkidle' }); await p.waitForTimeout(600); }
         await p.locator('button', { hasText: label }).nth(i).click({ timeout: 4000 }).catch(()=>{});
         await p.waitForTimeout(700);
-        const t = await p.evaluate(() => document.body.innerText.trim().length);
-        if (t > 80) break;
+        /* the page must also still be the console: a control that navigates to another
+           route has not opened the tab, it has left the screen being measured */
+        const st = await p.evaluate(() => ({ len: document.body.innerText.trim().length, hash: location.hash }));
+        if (st.len > 80 && st.hash === '#/app') break;
+        if (st.len > 80) { await p.goto(`http://127.0.0.1:${port}/#/app`, { waitUntil: 'networkidle' }); await p.waitForTimeout(500); }
       }
       await p.waitForTimeout(1000);
     }
