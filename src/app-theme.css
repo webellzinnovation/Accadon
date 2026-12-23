@@ -900,3 +900,11 @@ html .tour-page-table .tour-page-decide{display:flex;gap:8px;align-items:center;
 html .tour-page-table tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:500}
 html .tour-page-table .tour-page-decide>*{flex:0 0 auto}
 html .tour-page-table .tour-page-decide>button{width:auto!important;flex:0 0 auto!important;min-width:0!important}
+/* spacing: the off-scale padding on controls, mapped to the nearest step */
+html :is(.tb-icon,.notif-button,.theme-toggle){padding:4px 8px!important}
+html .tb-menu{padding:4px 16px!important}
+html :is(.live-secondary,.live-danger){padding:8px 16px!important}
+html .rm-dock-centre{gap:4px!important;padding-top:4px!important;padding-bottom:4px!important}
+html .tb-bar .tb-menu{padding:4px 16px!important}
+html .rm-dock>button{padding:8px 4px!important}
+html .rm-dock>button{gap:4px!important}
