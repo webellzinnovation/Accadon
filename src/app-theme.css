@@ -692,13 +692,13 @@ footer,footer p,footer .footer-place,.footer-place{color:var(--ur-black)!importa
  .tour-page-table thead th{font-size:9px;letter-spacing:.08em}
  .tour-page-table tbody th{font-size:12px}
  /* the entry list becomes rows on a phone: name as the title, each value under it with its column name */
- .tour-page-table table.is-stacked thead{display:none}
- .tour-page-table table.is-stacked,.tour-page-table table.is-stacked tbody{display:block;width:100%}
- .tour-page-table table.is-stacked tr{display:block;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.12)}
- .tour-page-table table.is-stacked th,.tour-page-table table.is-stacked td{display:block;border:0;padding:2px 0;white-space:normal;font-size:12px}
- .tour-page-table table.is-stacked tbody th{font-size:15px;font-weight:800}
- .tour-page-table table.is-stacked td::before{content:attr(data-label) " ";font-family:var(--ur-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#111111}
- .tour-page-table table.is-stacked .tour-page-decide{display:flex;gap:var(--ur-sm);padding-top:8px}}
+ html .tour-page-table table.is-stacked thead{display:none}
+ html .tour-page-table table.is-stacked,html .tour-page-table table.is-stacked tbody{display:block;width:100%}
+ html .tour-page-table table.is-stacked tr{display:block;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.12)}
+ html .tour-page-table table.is-stacked th,html .tour-page-table table.is-stacked td{display:block;border:0;padding:2px 0;white-space:normal;font-size:12px}
+ html .tour-page-table table.is-stacked tbody th{font-size:15px;font-weight:800}
+ html .tour-page-table table.is-stacked td::before{content:attr(data-label) " ";font-family:var(--ur-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#111111}
+ html .tour-page-table table.is-stacked .tour-page-decide{display:flex;gap:var(--ur-sm);padding-top:8px}}
 
 /* A tournament page carries its own title, so the workspace heading steps aside. */
 .live-main-tournament .live-page-heading{display:none}
