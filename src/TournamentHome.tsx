@@ -26,20 +26,26 @@ export function TournamentHome({tournamentsUrl}:{tournamentsUrl:string}){
  const [realList,setRealList]=useState<Featured[]>([]);
  const real=realList.length>0;
  useEffect(()=>{let live=true;void (async()=>{try{
-  const list=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments`).then(r=>r.json()) as {tournaments:{id:string;name:string}[]};
-  const out:Featured[]=[];
-  for(const t of (list.tournaments||[])){
-   if(out.length>=6)break;
-   const d=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${t.id}`).then(r=>r.json()) as {categories?:{label?:string}[];category_draws?:{matches?:MatchRow[]}[]};
-   const cats=d.categories||[];
-   const played=(d.category_draws||[]).flatMap((c,ci)=>(c.matches||[]).map(m=>({...m,label:cats[ci]?.label||'',best_of:(c as {best_of?:number|null}).best_of??null}))).filter(m=>m.status==='completed'&&(m.sets||[]).length);
-   /* a match that has a court printed on it leads: the featured banner names it */
-   played.sort((a,b)=>(b.court?1:0)-(a.court?1:0));
-   /* one match per tournament, so the board shows the season's events, not one event six times */
-   const m=played[0];
-   if(m)out.push(toFeatured(t.name,m));
-  }
-  if(live&&out.length)setRealList(out);
+  /* The list first: it carries each event's draw count, so the board only asks for
+     the tournaments that can already hold a played match. The draws then load in
+     parallel and each one paints the moment it arrives, instead of the board
+     waiting on every tournament in turn. */
+  const list=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments`).then(r=>r.json()) as {tournaments:{id:string;name:string;draws?:number}[]};
+  const candidates=(list.tournaments||[]).filter(t=>Number(t.draws||0)>0);
+  const slots:(Featured|null)[]=candidates.map(()=>null);
+  const paint=()=>{if(!live)return;const picked=slots.filter(Boolean).slice(0,6) as Featured[];if(picked.length)setRealList(picked)};
+  await Promise.all(candidates.map(async(t,index)=>{
+   try{
+    const d=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${t.id}`).then(r=>r.json()) as {categories?:{label?:string}[];category_draws?:{matches?:MatchRow[]}[]};
+    const cats=d.categories||[];
+    const played=(d.category_draws||[]).flatMap((c,ci)=>(c.matches||[]).map(m=>({...m,label:cats[ci]?.label||'',best_of:(c as {best_of?:number|null}).best_of??null}))).filter(m=>m.status==='completed'&&(m.sets||[]).length);
+    /* a match that has a court printed on it leads: the featured banner names it */
+    played.sort((a,b)=>(b.court?1:0)-(a.court?1:0));
+    /* one match per tournament, so the board shows the season's events, not one event six times */
+    const m=played[0];
+    if(m){slots[index]=toFeatured(t.name,m);paint()}
+   }catch{/* a tournament that cannot be read leaves its slot empty */}
+  }));
  }catch{/* sample fixtures stay if the payload cannot be read */}})();return()=>{live=false}},[]);
  const shown:Featured[]=realList;
  const match=shown[selected]??shown[0];

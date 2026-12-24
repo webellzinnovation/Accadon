@@ -1051,3 +1051,8 @@ html[data-design] .live-form-card :is(input,select,textarea){box-sizing:border-b
 /* the label is the grid item and its min-width was auto, so the field inside it kept the
    column at its own min-content and hung 31px out of the card */
 html[data-design] .live-form-card label{min-width:0;max-width:100%}
+/* the phone header keeps Login in the bar, not only inside the collapsed menu:
+   hidden wherever the full nav is on screen, shown once the nav collapses. */
+.header-login{display:none}
+@media(max-width:1000px){.header-login{display:inline-flex;align-items:center;margin-left:auto;margin-right:4px}}
+@media(min-width:901px) and (max-width:1000px){html[data-design="kit"] .header-login{display:none}}@media(max-width:1000px){.header-login .login-menu-panel{position:absolute;right:0;top:calc(100% + 8px);min-width:240px}}

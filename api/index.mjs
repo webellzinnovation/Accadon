@@ -1,0 +1,1 @@
+import{createApp}from'../dist-server/app.js';import{createPool,PostgresInquiries}from'../dist-server/db.js';const u=process.env.DATABASE_URL,p=u?createPool(u):null;export default createApp(p?new PostgresInquiries(p):null,p)
