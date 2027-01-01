@@ -1422,3 +1422,37 @@ html[data-design="kit"] .header-login{display:none}
  html[data-design="kit"] .header-login .login-menu-panel a small{font-size:12px;color:var(--rk-soft)}
  html[data-design="kit"] .header-login .login-menu-panel a:hover,html[data-design="kit"] .header-login .login-menu-panel a:focus-visible{background:var(--rk-paper);outline:none}
 }
+/* ---------- five live defects, fixed in place, no restyle ---------- */
+/* 1. the group table: one grid for both rows, so the index, the name and the
+   score share an edge at every width and nothing touches the rounded border. */
+html[data-design="kit"] .score-competitors>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--rk-s3);align-items:baseline;padding:var(--rk-s3);border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .score-competitors>div:first-child{border-top:0}
+html[data-design="kit"] .score-competitors .player-number{font-variant-numeric:tabular-nums;min-width:2ch}
+html[data-design="kit"] .score-competitors strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-design="kit"] .score-competitors b{justify-self:end;text-align:right;font-variant-numeric:tabular-nums;margin-left:0}
+/* 2. the ON COURT ribbon actually scrolls: two copies in the track, half the
+   track travelled, then it loops. The pause button and reduced motion stop it;
+   reduced motion also drops the duplicate so the row is not left half cut. */
+@keyframes rk-ribbon-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+html[data-design="kit"] .ribbon-track{animation:rk-ribbon-scroll 42s linear infinite}
+html[data-design="kit"] .ribbon-track.is-paused{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ html[data-design="kit"] .ribbon-track{animation:none}
+ html[data-design="kit"] .ribbon-set[aria-hidden="true"]{display:none}
+ html[data-design="kit"] .ribbon-window{overflow-x:auto}
+}
+/* 3. the match card: the sheet button sits inside the card with the card's own
+   padding and radius family instead of bleeding to the edge as a pill, and the
+   divider above it spans the full inner width. */
+html[data-design="kit"] .live-event-card{padding-bottom:14px}
+html[data-design="kit"] .event-open{margin:0 14px;width:auto;border-radius:var(--rk-r-in)!important;border:1px solid var(--rk-ink)}
+html[data-design="kit"] .board-footnote{margin-top:auto;border-top:1px solid var(--rk-hair)}
+/* 4. the numbered list connector: one colour, one width, inset from both cards
+   by the same gap so it never merges with a border. */
+html[data-design="kit"] .node-connector::before{height:calc(100% - 12px);background:var(--rk-line)}
+html[data-design="kit"] .diagram-label + .system-node + .node-connector::before{background:var(--rk-line);box-shadow:none}
+/* 5. the window cards: equal height in a row, a description block that holds two
+   lines, and the footer pinned to the bottom so every divider and arrow aligns. */
+html[data-design="kit"] .showcase-card{height:100%}
+html[data-design="kit"] .showcase-card p{min-height:calc(1.45em * 2)}
+html[data-design="kit"] .showcase-open{margin-top:auto}
