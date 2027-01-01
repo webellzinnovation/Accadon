@@ -770,3 +770,26 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .tour-page .tour-ws-home{width:100%!important;max-width:none!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr)!important;gap:18px!important;align-items:start!important}
 .tour-page .tour-page-card{width:100%!important;max-width:none!important;margin:0!important;padding:20px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important}
 @media(max-width:900px){.tour-page-hero,.tour-page .tour-ws-home{grid-template-columns:minmax(0,1fr)!important}.tour-page-hero{padding:16px!important}}
+
+/* Inner forms use landing system: compact, grouped, radius 12, two-column desktop. */
+.console-main .live-form-card{max-width:none!important;padding:20px!important;border-radius:18px!important}
+.console-main .live-form-card form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important;align-items:start!important}
+.console-main .live-form-card form>fieldset{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 14px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-radius:14px!important;padding:16px!important;margin:0!important;min-width:0!important}
+.console-main .live-form-card legend{font-size:12px!important;font-weight:900!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:var(--rk-script)!important;padding:0 6px!important}
+.console-main .live-form-card label{display:grid!important;gap:6px!important;font-size:13px!important;font-weight:700!important;min-width:0!important}
+.console-main .live-form-card :is(input,select,textarea){width:100%!important;min-height:44px!important;padding:10px 12px!important;border-radius:12px!important;font-size:15px!important}
+.console-main .live-form-card form>button{grid-column:1/-1!important;justify-self:start!important;min-height:44px!important;padding:10px 20px!important;border-radius:12px!important}
+.academy-create{margin-top:18px!important}
+.academy-create>summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;cursor:pointer!important;list-style:none!important;font-size:18px!important;font-weight:900!important}
+.academy-create>summary small{font-size:13px!important;font-weight:600!important;opacity:.65}
+.academy-create>summary::after{content:'Open'!important;font-size:13px!important;font-weight:900!important;color:var(--rk-script)!important}
+.academy-create[open]>summary::after{content:'Close'!important}
+.academy-create form{margin-top:16px!important}
+@media(max-width:900px){.console-main .live-form-card form,.console-main .live-form-card form>fieldset{grid-template-columns:minmax(0,1fr)!important}}
+
+/* List design default everywhere; cards only when owner asks. */
+.ap-tiles{display:flex!important;flex-direction:column!important;gap:8px!important}
+.ap-tile{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 16px!important;padding:14px 16px!important;border-radius:14px!important}
+.ap-tile h3{margin:0!important;font-size:16px!important}
+.ap-tile p{margin:0!important}
+.live-record-grid:not(.tour-list){display:flex!important;flex-direction:column!important;gap:8px!important}
