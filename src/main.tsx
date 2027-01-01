@@ -14,7 +14,10 @@ import { TournamentHome } from './TournamentHome';
 import { TournamentsPage } from './TournamentsPage';
 import { DashboardPreviews } from './DashboardPreviews';
 import { InquiryForm } from './InquiryForm';
-import './styles.css';
+import './styles-1.css';
+import './styles-2.css';
+import './styles-3.css';
+import './styles-4.css';
 import './app-theme.css';
 import { WorkflowReview } from './WorkflowReview';
 import { LiveWorkspace } from './LiveWorkspace';
@@ -28,7 +31,7 @@ const appUrl = (path:string) => {
 
 function Header({kit=false}:{kit?:boolean}) {
   const [open, setOpen] = useState(false);
-  return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/organizer')} onClick={() => setOpen(false)}>Organize</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><a className="login-link" onClick={()=>setOpen(false)} href={appUrl('/#/login')}><span className="pill-label">Demo login</span><span className="pill-icon"><KitIcon name="arrow"/></span></a><a className="login-link" onClick={()=>setOpen(false)} href={appUrl('/workflows')}><span className="pill-label">Workflows</span><span className="pill-icon"><KitIcon name="arrow"/></span></a></nav></header>;
+  return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><a className="mobile-login" href={appUrl('/#/login')}>Login</a><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/organizer')} onClick={() => setOpen(false)}>Organize</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><a className="login-link" onClick={()=>setOpen(false)} href={appUrl('/#/login')}><span className="pill-label">Demo login</span><span className="pill-icon"><KitIcon name="arrow"/></span></a><a className="login-link" onClick={()=>setOpen(false)} href={appUrl('/workflows')}><span className="pill-label">Workflows</span><span className="pill-icon"><KitIcon name="arrow"/></span></a></nav></header>;
 }
 function Footer() { return <footer><a className="wordmark" href={appUrl('/')}><Brand/></a><p>Your sport. Your academy. Your system.</p><div><a href={appUrl('/tournaments')}>Tournaments</a><a href={appUrl('/inquiry')}>Enquire</a><a href={appUrl('/privacy')}>Privacy</a><a href={appUrl('/#/login')}>Demo login</a><a href={appUrl('/academy')}>Academy demo</a><a href={appUrl('/workflows')}>Workflows</a></div><span className="footer-place">Multi-sport academy software</span></footer>; }
 function Landing() {

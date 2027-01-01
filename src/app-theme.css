@@ -125,3 +125,6 @@ h1,h2,h3,h4{font-family:'Trebuchet MS',Arial,sans-serif!important;font-weight:80
 :is(.live-shell,.live-login) button:focus-visible,:is(.live-shell,.live-login) a:focus-visible{outline-color:#bdf522}
 @media(max-width:650px){.live-sidebar{background:#231139}.live-sidebar nav button{background:#3b205966}}
 .live-form-card .accadon-brand,.live-sidebar .accadon-brand{color:#f0e7fb}
+
+.mobile-login{display:none}
+@media(max-width:1000px){.mobile-login{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;margin-left:auto;margin-right:10px;border:1px solid var(--app-line);border-radius:99px;background:var(--app-tint);color:var(--app-ink);font-size:12px;font-weight:700}}
