@@ -1512,3 +1512,33 @@ html[data-design="kit"] .software-mini-ui>div{border-radius:10px}
 html[data-design="kit"] .software-mini-ui{border-radius:calc(var(--rk-r) - 8px)}
 html[data-design="kit"] .software-feature-top{font-size:12px;color:var(--rk-soft)}
 html[data-design="kit"] .software-feature-top svg{width:14px;height:14px;color:var(--rk-soft)}
+/* Mobile tournament cards: height fits content. The carousel grid was
+   stretching every card to the tallest row height and margin-top:auto on
+   the footnote pushed "games / Match sheet" to the bottom, leaving a huge
+   empty middle. Cards now size to their own content; spacing is fixed. */
+html[data-design="kit"] .home-event-grid{align-items:start;grid-auto-rows:auto}
+html[data-design="kit"] .home-event-card{align-self:start;height:auto;min-height:0}
+html[data-design="kit"] .home-event-card .board-footnote{margin-top:14px}
+html[data-design="kit"] .home-event-card .tournament-category-status{padding-bottom:2px}
+/* Tournaments page spacing hierarchy (mobile screenshot): one 8/12/16/24
+   rhythm between heading, status pills, search, sport chips and cards.
+   Chips no longer touch the first card; pills share width evenly. */
+html[data-design="kit"] .tour-directory{margin-top:24px}
+html[data-design="kit"] .tour-directory-bar{gap:16px}
+html[data-design="kit"] .tour-status-tabs{gap:8px}
+html[data-design="kit"] .tournaments-page .home-sport-filters{gap:8px;margin:16px 0}
+html[data-design="kit"] .tour-directory-grid{gap:16px;align-items:start}
+html[data-design="kit"] .tour-list-card{gap:12px;padding:20px;height:auto;align-self:start}
+html[data-design="kit"] .tour-list-card .tour-card-action{margin-top:4px}
+@media(max-width:720px){
+ html[data-design="kit"] .tour-directory-bar{grid-template-columns:minmax(0,1fr);gap:16px}
+ html[data-design="kit"] .tour-status-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+ html[data-design="kit"] .tour-status-tabs button{justify-content:center;padding:8px 6px;gap:6px;min-height:48px}
+ html[data-design="kit"] .tour-status-tabs button span{display:block;line-height:1.2}
+ html[data-design="kit"] .tour-search{gap:8px}
+ html[data-design="kit"] .tour-search input{min-height:48px;padding:0 16px}
+ html[data-design="kit"] .tournaments-page .home-sport-filters{margin:16px 0}
+ html[data-design="kit"] .tournaments-page .home-sport-filters button{min-height:40px;padding:0 16px}
+ html[data-design="kit"] .tour-list-card{padding:20px;gap:12px}
+ html[data-design="kit"] .tour-page-heading{padding:24px 0 8px;gap:16px}
+}
