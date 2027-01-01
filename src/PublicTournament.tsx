@@ -15,7 +15,7 @@ type PStanding={name:string;played:number;won:number;drawn:number;lost:number;po
 type PGroup={group:string;rows:{name:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number}[]};
 type PPrize={position:string;kind:string;amount_paise:number|null;image:string|null;note:string};
 type PCat={best_of?:number|null;id:string;event_type:string;kind:string;label:string;gender:string|null;min_age:number|null;max_age:number|null;fee_paise:number;max_entries:number|null;format?:string|null;prizes?:PPrize[]};
-type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null;brand_primary:string;brand_accent:string;brand_logo:string|null};sponsors:{id:string;name:string;url:string;logo:string|null;placement:'header'|'footer'|'court'}[];media:{id:string;url:string;image:string|null;caption:string}[];streams:{id:string;label:string;url:string;state:'live'|'upcoming'|'offline'}[];categories:PCat[];tournament_prizes?:PPrize[];category_draws?:{category_id:string;format:string;groups:PData['groups'];matches:PData['matches'];standings:PData['standings'];champion:PData['champion']}[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
+type PData={tournament:{id:string;name:string;sport:string;format:string;status:string;venue:string;starts_on:string|null;ends_on:string|null;registration_opens:string|null;registration_closes:string|null;description:string;entry_fee_paise:number;entry_scope:'open'|'club';organizer_name:string;city:string|null;brand_primary:string;brand_accent:string;brand_logo:string|null};sponsors:{id:string;name:string;url:string;logo:string|null;placement:'header'|'footer'|'court'}[];media:{id:string;url:string;image:string|null;caption:string}[];streams:{id:string;label:string;url:string;state:'live'|'upcoming'|'offline'}[];categories:PCat[];tournament_prizes?:PPrize[];category_draws?:{category_id:string;format:string;event_type?:string;groups:PData['groups'];matches:PData['matches'];standings:PData['standings'];champion:PData['champion']}[];drawn:boolean;format:string;matches:PMatch[];standings:PStanding[]|null;groups:PGroup[]|null;champion:string|null};
 
 const sportName=(id:string)=>({table_tennis:'Table tennis',badminton:'Badminton',football:'Football',cricket:'Cricket',pickleball:'Pickleball'} as Record<string,string>)[id]||id.replaceAll('_',' ');
 const fmt=(f:string)=>f.replaceAll('_',' ');
@@ -109,7 +109,7 @@ function PubBracketCard({m,label}:{m:PMatch;label:string}){
  </>;
 }
 
-type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'> & {best_of?:number|null};
+type PDrawData=Pick<PData,'format'|'matches'|'groups'|'standings'|'champion'|'drawn'> & {best_of?:number|null;event_type?:string};
 type Tab=string;
 type CatView={id:string;label:string;view:PDrawData};
 const drawGeo=(data:PDrawData)=>{
@@ -155,13 +155,13 @@ const PubGroups=({view,onOpenMatch}:{view:PDrawData;onOpenMatch?:(m:PMatch)=>voi
     <header className="grp-head"><h3 className="grp-title">Group {g.group}</h3>
      <span className={`td-chip ${done?'td-chip--done':'td-chip--todo'}`}><i/>{done?'Done':'To play'}</span>
      <button className="grp-mxbtn" type="button" onClick={()=>setMx(String(g.group))} aria-haspopup="dialog">Matrix<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></header>
-    <div className="ds-gs-head"><span>Player</span><span>W-L</span><span>Points</span></div>
+    <div className="ds-gs-head"><span>{view.event_type==='doubles'?'Pair':'Player'}</span><span>W-L</span><span>Points</span></div>
     {rows.map((r,i)=>{
      /* both qualifiers carry the same lime row and the same Qualified chip, so the two
         rows read alike and say what they are */
      const qualified=i<2&&rows.length>1;
      return <div className={`ds-gs-row${qualified?' is-lead is-q':''}`} key={r.name}>
-      <span className="ds-gs-name"><i className="ds-gs-rk">{i+1}</i><span className="ds-gs-nm">{r.name}</span>{qualified?<span className="td-chip td-chip--todo td-chip--qual">Qualified</span>:null}</span>
+      <span className="ds-gs-name"><i className="ds-gs-rk">{i+1}</i><span className="ds-gs-nm">{view.event_type==='doubles'&&!r.name.includes(' / ')?`${r.name} / Partner TBC`:r.name}</span>{qualified?<span className="td-chip td-chip--todo td-chip--qual">Qualified</span>:null}</span>
       <span className="ds-gs-wl">{r.won}-{r.lost}</span>
       <span className="ds-gs-pts">{r.points}</span>
      </div>})}
@@ -173,9 +173,9 @@ const PubGroups=({view,onOpenMatch}:{view:PDrawData;onOpenMatch?:(m:PMatch)=>voi
     <div className="grp-dlg-in">
      <div className="grp-dlg-top"><div><p className="grp-dlg-kicker">Group {g.group}</p><h3 className="grp-dlg-title" id={`mx-${g.group}-t`}>Head to <em>head</em></h3></div>
       <button className="grp-dlg-x" type="button" onClick={()=>setMx(null)} aria-label="Close the matrix">×</button></div>
-     <p className="grp-dlg-meta">round robin · {names.length} players · the set score in every cell</p>
+     <p className="grp-dlg-meta">round robin · {names.length} {view.event_type==='doubles'?'pairs':'players'} · the set score in every cell</p>
      <div className="grp-dlg-scroll"><table className="ds-mx">
-      <thead><tr><th scope="col" className="ds-mx-corner">player</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co" tabIndex={0} data-name={n} title={n} aria-label={`Column ${i+1}, ${n}`}>{i+1}</th>)}<th scope="col" className="ds-mx-sum">Wins</th><th scope="col" className="ds-mx-sum">Losses</th><th scope="col" className="ds-mx-sum">Match Points</th><th scope="col" className="ds-mx-sum">Rank</th></tr></thead>
+      <thead><tr><th scope="col" className="ds-mx-corner">{view.event_type==='doubles'?'pair':'player'}</th>{names.map((n,i)=><th key={n} scope="col" className="ds-mx-co" tabIndex={0} data-name={n} title={n} aria-label={`Column ${i+1}, ${n}`}>{i+1}</th>)}<th scope="col" className="ds-mx-sum">Wins</th><th scope="col" className="ds-mx-sum">Losses</th><th scope="col" className="ds-mx-sum">Match Points</th><th scope="col" className="ds-mx-sum">Rank</th></tr></thead>
       <tbody>{names.map((n,i)=>{const row=(g.rows||[])[i];return <tr key={n}>
        <th scope="row"><i className="ds-mx-n">{i+1}</i><span className="ds-mx-full">{n}</span><span className="ds-mx-short">{n.split(' ')[0]}</span></th>
        {names.map(b=>{const c=cell(n,b);return <td key={b} className={c.cls}>{c.match
@@ -221,8 +221,8 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
  if(tab==='points'){
   if(!(data.standings||data.groups))return <p className="pub-t-note">This category runs as a knockout, so it has no points table.</p>;
   return <div className="pub-t-grid2">
-  {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p></article>)}
-  {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
+  {data.groups&&data.groups.map(g=><article className="competition-group wttx-group pub-t-standings" key={g.group}><h4>Group {g.group}</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>{data.event_type==='doubles'?'Pair':'Player'}</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PD</th><th>Pts</th></tr></thead><tbody>{g.rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><th>{data.event_type==='doubles'&&!r.name.includes(' / ')?`${r.name} / Partner TBC`:r.name}</th><td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td><td>{r.score_for-r.score_against}</td><td>{r.points_for-r.points_against}</td><td className="pts">{r.points}</td></tr>)}</tbody></table></div><p>Win 2 pts, draw 1. Ties: game difference, then point difference. Top two advance.</p></article>)}
+  {data.standings&&<article className="competition-group wttx-group pub-t-standings"><h4>Standings</h4><div className="wttx-table-scroll"><table><thead><tr><th>#</th><th>{data.event_type==='doubles'?'Pair':'Player'}</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>{data.standings.map((s,i)=><tr key={s.name}><td>{i+1}</td><th>{data.event_type==='doubles'&&!s.name.includes(' / ')?`${s.name} / Partner TBC`:s.name}</th><td>{s.played}</td><td>{s.won}</td><td>{s.drawn}</td><td>{s.lost}</td><td className="pts">{s.points}</td></tr>)}</tbody></table></div><p>Completed matches only. The organizer certifies final standings.</p></article>}
  </div>}
  if(tab==='league')return <div className="pub-t-matches">
   {data.groups&&data.groups.map(g=>[...new Set(data.matches.filter(m=>m.group_label===g.group).map(m=>m.round))].sort((a,b)=>a-b).map(r=><section className="pub-t-round" key={g.group+r}><h4 className="wttx-round">Group {g.group} · Round {r}</h4><div className="pub-t-grid2">{data.matches.filter(m=>m.group_label===g.group&&m.round===r).map((m,i)=><PubMatch key={`${m.round}-${m.position}`} m={{...m,position:i+1}} format={data.format} maxRound={kMax} onOpen={onOpenMatch}/>)}</div></section>))}

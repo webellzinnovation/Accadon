@@ -298,3 +298,6 @@ html[data-design="kit"] .software-mini-ui,.software-mini-ui{background:transpare
 p{text-wrap:pretty}
 .tour-page-table{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 ::selection{background:var(--lime);color:var(--lime-ink)}
+
+.workflows-hero{padding-top:32px!important;padding-bottom:8px!important}
+.workflows-hero h1{margin:8px 0}
