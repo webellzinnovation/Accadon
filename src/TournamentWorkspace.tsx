@@ -229,7 +229,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
   {tab==='settings'?<section className="tour-page-card"><div className="tour-page-card-head"><h2>Settings</h2><span className="tour-page-counts">one hub for everything this event owns</span></div>
    <div className="tour-ws-settings">
     <SettingsCard title="Information" note="Name, dates, venue, description and the public page" state="Open" action={canManage?{label:'Edit details',run:onEdit}:undefined}/>
-    <SettingsCard title="Categories" note={cats.length?`${cats.length} categories, each with its own event type and fee`:'No categories yet'} state={cats.length?'Open':'Empty'}/>
+    <SettingsCard title="Categories" note={cats.length?`${plural(cats.length,'category','categories')}, each with its own event type and fee`:'No categories yet'} state={cats.length?'Open':'Empty'}/>
     <SettingsCard title="Venues" note={courts.length?`${courts.length} courts across this event's venues`:'Venues and their courts, with the table count the schedule uses'} state={courts.length?'Open':'Empty'}/>
     <SettingsCard title="Payments" note={t.entry_fee_paise?`Entry fee ${inr(t.entry_fee_paise)}, test mode`:'Free entry'} state="Open"/>
     <SettingsCard title="Roles" note={staffCount?`${staffCount} ${staffCount===1?'person helps':'people help'} run this event`:'Co-organisers and umpires per table'} state={staffCount?'Open':'Empty'}/>

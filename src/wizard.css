@@ -299,7 +299,7 @@ body .app-calendar-grid button{min-height:44px!important;font-size:15px!importan
 .wzw .etype{position:relative;border-radius:20px;height:100%;min-height:112px;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
 .wzw .etype b{font-size:17px}
 .wzw .etype.on{border-color:var(--rm-ink);background:var(--rm-fill);box-shadow:none;padding-right:44px}
-.wzw .etype.on::after{content:'';position:absolute;top:16px;right:16px;width:20px;height:20px;border-radius:999px;background:var(--rm-ink)}
+.wzw .etype.on::after{content:'';position:absolute;top:16px;right:16px;width:20px;height:20px;border-radius:var(--rk-r-pill);background:var(--rm-ink)}
 .wzw .etype.on::before{content:'';position:absolute;top:22px;right:22px;width:9px;height:5px;border-left:2px solid var(--rm-card);border-bottom:2px solid var(--rm-card);transform:rotate(-45deg);z-index:1}
 .wzw .actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:24px;padding:16px 0 0;border-top:1px solid var(--rm-line)}
 .wzw .actions .btn.pri{width:auto;min-width:220px}
