@@ -823,3 +823,15 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .tour-page-table table{border-collapse:separate!important;border-spacing:0!important}
 .tour-page-table tbody tr:hover{background:color-mix(in srgb,var(--rk-lime) 18%,transparent)!important}
 @media(max-width:900px){.ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ap-list-row{flex-wrap:wrap!important}}
+
+/* Salary/Welcome dashboard structure, Accadon theme, dashboards only. */
+.rk-dash{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;gap:16px!important;align-items:start!important}
+.rk-panel{border-radius:18px!important;padding:16px!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
+.rk-panel header{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;margin-bottom:10px!important}
+.rk-panel ul{list-style:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important}
+.rk-panel li{display:flex!important;align-items:center!important;gap:12px!important;padding:10px 8px!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important;border-radius:10px!important}
+.rk-panel li:hover,.rk-panel li.is-lead{background:color-mix(in srgb,var(--rk-lime) 20%,transparent)!important}
+.rk-panel li b{flex:1 1 auto!important;min-width:0!important}
+.rk-panel li em{flex:none!important;font-style:normal!important;font-weight:800!important;color:var(--rk-script)!important}
+@media(max-width:1100px){.rk-dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(max-width:700px){.rk-dash{grid-template-columns:minmax(0,1fr)!important}}
