@@ -1471,3 +1471,14 @@ html[data-design="kit"] .showcase-window .panel-heading{font-size:16px;font-weig
 html[data-design="kit"] .dense-review-rail .panel-heading{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
 /* the review rail stops competing with the content: narrower, content takes the room. */
 html[data-design="kit"] .dense-workspace-body{grid-template-columns:200px minmax(0,1fr) 190px}
+/* ---------- the preview windows: every label/value run gets a real gap ----------
+   The walk over the six windows found adjacent inline runs with no gap in these
+   containers, which is what mashed "10 minWarm-up" and "Served11811910" together.
+   One rule per container pattern, not per page. */
+html[data-design="kit"] .showcase-window :is(.session-agenda,.event-meta,.dense-card-top,.games-heading,.rally-row,.match-format-strip,.racket-live-score,.sport-footer-meta,.sport-match-kicker,.sport-rule-note,.serve-state,.distribution,.finance-split,.review-field,.rail-footer,.chosen,.wizard-steps,.wizard-format-options){display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--rk-s2)}
+html[data-design="kit"] .showcase-window :is(.session-agenda,.event-meta,.rally-row,.distribution,.wizard-format-options)>*{min-width:0}
+/* numeric runs and their labels are spans with no text node between them: a
+   sibling margin gives them the separator the markup never carried. */
+html[data-design="kit"] .showcase-window :is(span+b,span+span,span+strong,strong+span,b+span,b+small,small+span){margin-left:var(--rk-s2)}
+/* a chip that only labels a group is not shaped like a tab that switches one */
+html[data-design="kit"] .showcase-window .ui-chip{font-weight:600;color:var(--rk-soft);border-color:var(--rk-line);background:transparent}
