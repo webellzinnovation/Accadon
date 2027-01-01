@@ -23,7 +23,7 @@ import {AppDialog} from './AppDialog';
 import {TournamentPage} from './TournamentPage';
 import {SeasonsPage,SeasonDetailPage,SeasonCreateDialog} from './SeasonPages';
 import {GoogleButton} from './GoogleButton';
-import {LOGIN_DOORS,doorByKey,type DoorKey} from './loginDoors';
+import {doorByKey,type DoorKey} from './loginDoors';
 import {WebsiteTab} from './WebsiteTab';
 import {SuperConsole,SubscriptionCard} from './SuperConsole';
 import {StudentRequests} from './StudentRequests';
@@ -111,7 +111,7 @@ function DoorDesign(){
 }
 
 function DoorHeader({door}:{door?:DoorKey}){
- const [open,setOpen]=useState(false);const [menu,setMenu]=useState(false);
+ const [open,setOpen]=useState(false);
  const base=import.meta.env.BASE_URL;const url=(path:string)=>base+(base!=='/'?'#/':'')+path.replace(/^\//,'');
  const here=doorByKey(door);
  return <header className="header door-header" data-kit-header><a className="wordmark" href={url('/')} aria-label="Accadon home"><Brand/></a>
@@ -121,10 +121,7 @@ function DoorHeader({door}:{door?:DoorKey}){
    <a href={url('/#how-it-works')} onClick={()=>setOpen(false)}>How it works</a>
    <a href={url('/#coaching')} onClick={()=>setOpen(false)}>Coaching tools</a>
    <a href={url('/#contact')} onClick={()=>setOpen(false)}>Contact</a>
-   <div className="login-menu">
-    <button type="button" className="login-link login-menu-trigger" aria-haspopup="menu" aria-expanded={menu} onClick={()=>setMenu(v=>!v)}><span className="pill-label">Login</span><span className="pill-icon login-menu-caret" data-open={menu}><KitIcon name="arrow"/></span></button>
-    {menu&&<div className="login-menu-panel" role="menu">{LOGIN_DOORS.map((d,i)=><div key={d.key}>{d.group!==LOGIN_DOORS[i-1]?.group&&<div className="login-menu-group">{d.group}</div>}<a role="menuitem" aria-current={d.key===door?'page':undefined} className={d.key===door?'is-current-door':undefined} href={url(d.key==='superadmin'?'/superadmin':'/login?focus='+d.key)} onClick={()=>{setMenu(false);setOpen(false)}}><span className="login-option-icon"><KitIcon name={['organiser','umpire','superadmin'].includes(d.key)?'crown':['academy','coach','assistant','staff'].includes(d.key)?'grid':'people'}/></span><span className="login-option-text"><b>{d.label}</b><small>{d.hint}</small></span></a></div>)}</div>}
-   </div>
+   <a className="login-link" href={url(door==='superadmin'?'/superadmin':'/login')} onClick={()=>setOpen(false)}><span className="pill-label">Login</span><span className="pill-icon"><KitIcon name="arrow"/></span></a>
    {here&&<span className="door-here">{here.label} door</span>}
   </nav></header>;
 }

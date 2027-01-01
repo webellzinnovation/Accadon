@@ -30,8 +30,7 @@ import './roam-kit.css';
 import './kit-chrome.css';
 import './design-fixes.css';
 import {ThemeToggle} from './ThemeToggle';
-import {LoginMenu} from './LoginMenu';
-import {LOGIN_DOORS,doorByKey,doorPath,type DoorKey} from './loginDoors';
+import {doorByKey,type DoorKey} from './loginDoors';
 import {enabledSportNames} from './config/sports';
 import {initTheme} from './theme';
 initTheme();
@@ -47,25 +46,40 @@ const appUrl = (path:string) => {
   return appBase + (appBase !== '/' && relative && !relative.startsWith('#') ? '#/' : '') + relative;
 };
 
-/* one door list, used by the header login on every width: on a phone the same
-   Login sits in the header bar, so the CTA is never buried in the menu. */
-const loginItems = LOGIN_DOORS.map(d=>({label:d.label,hint:d.hint,group:d.group,href:appUrl(d.key==='superadmin'?'/superadmin':'/login?focus='+d.key)}));
+/* LOGIN is direct: one click opens the single grouped /login page.
+   No role dropdown anywhere in the header, menu or bottom bar. */
+const LoginLink=({onNavigate}:{onNavigate?:()=>void})=><a className="login-link" href={appUrl('/login')} onClick={onNavigate}><span className="pill-label">Login</span><span className="pill-icon"><KitIcon name="arrow"/></span></a>;
 
 function Header({kit=false}:{kit?:boolean}) {
   const [open, setOpen] = useState(false);
-  return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><div className="header-login"><LoginMenu onNavigate={()=>setOpen(false)} items={loginItems}/></div><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><LoginMenu onNavigate={()=>setOpen(false)} items={loginItems}/><ThemeToggle/></nav></header>;
+  return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><div className="header-login"><LoginLink onNavigate={()=>setOpen(false)}/></div><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><LoginLink onNavigate={()=>setOpen(false)}/><ThemeToggle/></nav></header>;
 }
 /* Mobile app tab bar: four big choices, icon + plain word, always visible.
    A child should not need a hidden menu to move around. */
 function BottomNav({route}:{route:string}) {
+  const [moreOpen,setMoreOpen]=useState(false);
   const tabs=[
-    {label:'Home',icon:'grid',href:appUrl('/'),active:route==='/'},
-    {label:'Matches',icon:'crown',href:appUrl('/tournaments'),active:route.startsWith('/tournaments')||route.startsWith('/t/')},
+    {label:'Home',icon:'home',href:appUrl('/'),active:route==='/'},
+    {label:'Matches',icon:'trophy',href:appUrl('/tournaments'),active:route.startsWith('/tournaments')||route.startsWith('/t/')},
     {label:'Roles',icon:'people',href:appUrl('/workflows'),active:route==='/workflows'},
     {label:'Ask us',icon:'edit',href:appUrl('/inquiry'),active:route==='/inquiry'}];
-  return <nav className="bottom-tab-bar" aria-label="Main">{tabs.map(tab=>
-    <a key={tab.label} href={tab.href} aria-current={tab.active?'page':undefined} className={tab.active?'is-active':undefined}>
-      <KitIcon name={tab.icon}/><span>{tab.label}</span></a>)}</nav>;
+  const extra=[
+    {group:'Play',label:'Tournaments',hint:'Draws, results and entries',icon:'trophy',href:appUrl('/tournaments')},
+    {group:'Learn',label:'How it works',hint:'The Accadon system',icon:'layers',href:appUrl('/#how-it-works')},
+    {group:'Learn',label:'Coaching tools',hint:'Batches and assessments',icon:'clipboard',href:appUrl('/#coaching')},
+    {group:'Learn',label:'Roles & workflows',hint:'Every user type',icon:'people',href:appUrl('/workflows')},
+    {group:'Account',label:'Login',hint:'One sign-in, every user type',icon:'user',href:appUrl('/login')},
+    {group:'Account',label:'Contact',hint:'Talk to Accadon',icon:'megaphone',href:appUrl('/#contact')}];
+  return <><nav className="bottom-tab-bar bottom-tab-bar-more" aria-label="Main">
+    {tabs.slice(0,2).map(tab=><a key={tab.label} href={tab.href} aria-current={tab.active?'page':undefined} className={tab.active?'is-active':undefined}><KitIcon name={tab.icon}/><span>{tab.label}</span></a>)}
+    <button type="button" className="bottom-more-centre" aria-label="More pages" aria-expanded={moreOpen} aria-haspopup="dialog" onClick={()=>setMoreOpen(true)}><KitIcon name="more"/><span>More</span></button>
+    {tabs.slice(2).map(tab=><a key={tab.label} href={tab.href} aria-current={tab.active?'page':undefined} className={tab.active?'is-active':undefined}><KitIcon name={tab.icon}/><span>{tab.label}</span></a>)}
+  </nav>
+  {moreOpen&&<div className="cr-backdrop rm-more-backdrop" onClick={e=>{if(e.target===e.currentTarget)setMoreOpen(false)}}>
+   <div className="cr-sheet rm-more-sheet" role="dialog" aria-label="More pages" aria-modal="true">
+    <header><h2>More pages</h2><button type="button" className="app-circle-button" aria-label="Close more pages" onClick={()=>setMoreOpen(false)}><KitIcon name="close"/></button></header>
+    {['Play','Learn','Account'].map(g=><div key={g}><h3 className="rm-more-group">{g}</h3><ul>{extra.filter(x=>x.group===g).map(x=><li key={x.label}><a href={x.href} onClick={()=>setMoreOpen(false)}><span className="rm-more-icon"><KitIcon name={x.icon}/></span><span><b>{x.label}</b><small>{x.hint}</small></span><KitIcon name="arrow"/></a></li>)}</ul></div>)}
+   </div></div>}</>;
 }
 function Footer() { return <footer><a className="wordmark" href={appUrl('/')}><Brand/></a><p>Your sport. Your academy. Your system.</p><div><a href={appUrl('/tournaments')}>Tournaments</a><a href={appUrl('/inquiry')}>Enquire</a><a href={appUrl('/privacy')}>Privacy</a></div><span className="footer-place">Table tennis academy software</span></footer>; }
 function Landing() {
@@ -142,7 +156,7 @@ function App() {
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
   else if (route === '/privacy') content = <SimplePage><div className="eyebrow">DRAFT NOTICE / OWNER REVIEW REQUIRED</div><h1>Your inquiry<br/><em>details.</em></h1><p>This notice describes the phase-one inquiry form. It needs owner review before accepting real inquiries.</p><h2>What the form collects</h2><p>Your name, mobile number, academy or club name, sport or sports, city, role, software interest, consent and any optional email or message.</p><h2>Why it is collected</h2><p>To save your inquiry for Accadon to review and contact you about the academy software. An inquiry does not create an academy account, enroll a player or process payment. Do not include medical details, identity documents or payment information.</p><h2>Where it goes</h2><p>Inquiry details and a record of contact consent are stored in the configured Postgres database. This form does not send automatic email or WhatsApp messages. The website host handles network requests as part of serving this website.</p><h2>Before public launch</h2><p>The owner must approve this notice, configure a contact for privacy requests and decide retention and deletion practices. Those details are not yet configured. The site must not accept real personal information until that review is complete.</p></SimplePage>;
   else if (route.startsWith('/app/tournaments/')) content = <LiveWorkspace tournamentId={route.slice('/app/tournaments/'.length)}/>;
-  else if (route.startsWith('/login/')) { const d=doorByKey(route.slice('/login/'.length)==='organizer'?'organiser':route.slice('/login/'.length)); content = d ? <LiveWorkspace door={d.key as DoorKey}/> : <SimplePage><h1>Login door not found.</h1><p>Choose your user type from Login.</p></SimplePage>; }
+  else if (route.startsWith('/login/')) { const d=doorByKey(route.slice('/login/'.length)==='organizer'?'organiser':route.slice('/login/'.length)); content = d ? <LiveWorkspace door={d.key as DoorKey}/> : <SimplePage><h1>Login door not found.</h1><p>Open Login and choose your user type there.</p></SimplePage>; }
   else if (route==='/login') { const f=new URLSearchParams((location.hash.split('?')[1]||location.search.replace(/^\?/,''))).get('focus'); const d=doorByKey(f==='organizer'?'organiser':f); content=<LiveWorkspace door={(d?.key||'player') as DoorKey}/>; }
   else if (['/app','/app/login'].includes(route)) content = <LiveWorkspace/>;
   else if (route==='/superadmin') content = <LiveWorkspace portal="superadmin"/>;
