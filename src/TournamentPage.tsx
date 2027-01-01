@@ -49,15 +49,13 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
      <div><dt>Dates</dt><dd>{t.starts_on?dateLabel(t.starts_on):'Start date not set'}{t.ends_on?` – ${dateLabel(t.ends_on)}`:''}</dd></div>
      <div><dt>Venue</dt><dd>{t.venue||'Venue not set'}{t.city||t.state?<small className="tour-ws-place">{[t.city,t.state].filter(Boolean).join(', ')}</small>:null}</dd></div>
      <div><dt>Entry fee</dt><dd>{entryFee}</dd></div>
-     <div><dt>Categories</dt><dd>{cats.length}</dd></div>
+     
     </dl>
    </div>
    <div className="tph-figure">
     <dl className="tour-ws-facts">
      {/* on a phone the big number reads as a label with a hole beside it: same fact, as a row */}
-     <div className="tph-entries-row"><dt>Entries</dt><dd>{entries.length}</dd></div>
-     <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
-     <div><dt>Waiting</dt><dd>{pending.length}</dd></div>
+     <div className="tph-tally"><dt>Participation</dt><dd>{entries.length} entries · {accepted.length} accepted · {pending.length} waiting</dd></div>
     </dl>
     <p className="tph-reg"><i aria-hidden="true"/><span>{t.status==='published'?(t.registration_closes?`Registration open · closes ${dateLabel(t.registration_closes)}`:'Registration open'):(t.registration_closes?`Registration closed on ${dateLabel(t.registration_closes)}`:'Registration closed')}</span></p>
    </div>
