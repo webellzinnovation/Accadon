@@ -1492,3 +1492,23 @@ html[data-design="kit"] .showcase-window button+button{margin-left:var(--rk-s2)}
    from the word after it. */
 html[data-design="kit"] .showcase-window :is(span,strong,b,button)>small{display:block;margin-top:2px;font-size:12px;font-weight:400;letter-spacing:.02em;color:var(--rk-soft)}
 html[data-design="kit"] .showcase-window button>span:first-child{margin-right:var(--rk-s2)}
+/* the ribbon item reads in levels: the sport is a quiet label, the names are the
+   value, the score is the loudest thing and lands first, the losing side steps
+   back, and the separator is lighter than any text. */
+html[data-design="kit"] .ribbon-set button b{font-size:12px}
+html[data-design="kit"] .ribbon-set .ribbon-name{font-size:14px;font-weight:600;color:var(--rk-ink)}
+html[data-design="kit"] .ribbon-set .ribbon-name.is-loser{color:var(--rk-soft);font-weight:500}
+html[data-design="kit"] .ribbon-set .ribbon-score{font-family:var(--rk-mono);font-size:15px;font-weight:700;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+html[data-design="kit"] .ribbon-set .ribbon-colon{color:var(--rk-line);font-style:normal}
+html[data-design="kit"] .ribbon-set .ribbon-separator{color:var(--rk-line)}
+/* the four workspace cards: one footer line for all four, the pill demoted to a
+   label, one glyph weight, concentric radii inside the card, and the index line
+   quiet above the headline. */
+html[data-design="kit"] .software-feature{height:100%}
+html[data-design="kit"] .software-mini-ui{flex:1}
+html[data-design="kit"] .software-feature-bottom{margin-top:auto;border-top:1px solid var(--rk-hair);padding-top:12px}
+html[data-design="kit"] .software-feature-state{background:transparent;border:1px solid var(--rk-line);color:var(--rk-soft);font-weight:600}
+html[data-design="kit"] .software-mini-ui>div{border-radius:10px}
+html[data-design="kit"] .software-mini-ui{border-radius:calc(var(--rk-r) - 8px)}
+html[data-design="kit"] .software-feature-top{font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .software-feature-top svg{width:14px;height:14px;color:var(--rk-soft)}
