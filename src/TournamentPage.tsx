@@ -38,7 +38,7 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
  const catName=(id:string|null)=>cats.find(c=>c.id===id)?.label||'Category not set';
  const entryFee=t.entry_fee_paise?inr(t.entry_fee_paise):'Free entry';
  return <div className="tour-page">
-  <nav className="tour-page-crumbs" aria-label="Breadcrumb"><button type="button" onClick={onBack}>← All tournaments</button><span>/</span><b>{t.name}</b></nav>
+  <nav className="tour-page-crumbs" aria-label="Breadcrumb"><button type="button" onClick={onBack}>All tournaments</button><span>/</span><b>{t.name}</b></nav>
   <header className="tour-page-hero">
    <div className="tour-page-hero-main">
     <p className="tph-status"><span className={statusChip(t.status)}>{t.status}</span></p>
@@ -64,12 +64,12 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
    <div className="tour-venue-head"><b>{t.venue||'Venue'}</b><span>{t.venue_address||[t.city,t.state].filter(Boolean).join(', ')}</span></div>
    <iframe title={'Map of '+(t.venue||'the venue')} className="tour-venue-map" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
     src={`https://www.openstreetmap.org/export/embed.html?bbox=${(t.venue_longitude-0.006).toFixed(4)},${(t.venue_latitude-0.004).toFixed(4)},${(t.venue_longitude+0.006).toFixed(4)},${(t.venue_latitude+0.004).toFixed(4)}&layer=mapnik&marker=${t.venue_latitude},${t.venue_longitude}`}/>
-   <a className="live-secondary tour-venue-open" href={mapsHref(t.venue_latitude,t.venue_longitude,t.venue||'Venue')} target="_blank" rel="noreferrer">Open the route in maps ↗</a>
+   <a className="live-secondary tour-venue-open" href={mapsHref(t.venue_latitude,t.venue_longitude,t.venue||'Venue')} target="_blank" rel="noreferrer">Open the route in maps</a>
    <p className="tour-venue-note">Opens in the phone's own maps app - Apple Maps on an iPhone, Google Maps on Android - or in the browser on a computer. No account or key needed.</p>
   </section>}
   {canManage&&<div className="tour-page-actions">
    <button className="live-secondary" disabled={busy} onClick={onEdit}>Edit details</button>
-   {t.status==='published'&&<a className="live-secondary" href={publicHref} target="_blank" rel="noreferrer">Public page ↗</a>}
+   {t.status==='published'&&<a className="live-secondary" href={publicHref} target="_blank" rel="noreferrer">Public page</a>}
    <button className="live-secondary" onClick={()=>{void navigator.clipboard?.writeText(`${location.origin}${publicHref}`);setCopied(true);setTimeout(()=>setCopied(false),1600)}}>{copied?'Link copied':'Copy public link'}</button>
    {t.status==='draft'&&<button className="live-danger" disabled={busy} onClick={onDelete}>Delete draft</button>}
   </div>}

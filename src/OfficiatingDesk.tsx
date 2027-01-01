@@ -41,7 +41,7 @@ export function OfficiatingDesk({rows,onScored}:{rows:OfficiatingRow[];onScored:
     read in full before it is scored */
  const [sheet,setSheet]=useState<{m:OfficiatingRow['matches'][number];last:number;event:string}|null>(null);
  if(!rows.length)return <div className="live-empty"><h3>You are not umpiring anywhere yet</h3>
-  <p>An organiser adds you to an event from the tournament's Settings → Roles, with the table you own. Once they do, the fixtures waiting at your table appear here and you score them from this page.</p></div>;
+  <p>An organiser adds you to an event from the tournament's Settings / Roles, with the table you own. Once they do, the fixtures waiting at your table appear here and you score them from this page.</p></div>;
  return <div className="off-desk">
   {rows.map(r=><section key={r.id} className="off-event">
    <header className="off-event-head">

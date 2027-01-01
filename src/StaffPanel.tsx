@@ -38,6 +38,6 @@ export function StaffPanel({tournamentId,canManage,onCount}:{tournamentId:string
     await api('/tournaments/'+tournamentId+'/staff','POST',{email:email.trim(),role,court_id:role==='umpire'&&court?court:null});
     setEmail('');setCourt('')},'Added to this event.')}>Add</button>
   </div>:null}
-  {!data.courts.length&&role==='umpire'?<p className="live-muted">Add tables in Settings → Venues first if an umpire should be tied to one table.</p>:null}
+  {!data.courts.length&&role==='umpire'?<p className="live-muted">Add tables in Settings / Venues first if an umpire should be tied to one table.</p>:null}
  </div>;
 }

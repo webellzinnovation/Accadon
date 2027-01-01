@@ -95,3 +95,26 @@ test('mark-all-read works and the session cookie persists 30 days',async()=>{
  const me=await request(app).get('/api/live/me').set('Cookie',cookie.split(';')[0]);
  assert.equal(me.status,200);assert.equal(me.body.user.email,'player@example.test');
 });
+
+test('allocated match reminder reaches player and parent once',async()=>{
+ const{db,query,app,player,profile,t,login}=await setup();
+ try{
+  const hash=await hashPassword(pw);const parent=randomUUID();
+  await query("INSERT INTO app_users(id,email,display_name,password_hash,role) VALUES($1,'parent@example.test','Parent One',$2,'parent')",[parent,hash]);
+  await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[parent,profile]);
+  const opp=randomUUID();await query("INSERT INTO player_profiles(id,display_name) VALUES($1,'Opponent')",[opp]);
+  const draw=randomUUID();await query("INSERT INTO tournament_draws(id,tournament_id,format,status,created_by) VALUES($1,$2,'round_robin','active',$3)",[draw,t,player]);
+  const match=randomUUID();
+  await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,status,scheduled_at,court) VALUES($1,$2,1,1,$3,$4,'scheduled',now()+interval '1 day','Table 1')",[match,draw,profile,opp]);
+  const pc=await login('player@example.test');
+  const first=await request(app).get('/api/live/notifications').set('Cookie',pc);
+  assert.equal(first.status,200,JSON.stringify(first.body));
+  assert(first.body.notifications.some((n:{kind:string})=>n.kind==='match_reminder'));
+  await request(app).get('/api/live/notifications').set('Cookie',pc);
+  const rows=(await query("SELECT * FROM notifications WHERE account_id=$1 AND kind='match_reminder'",[player])).rows;
+  assert.equal(rows.length,1);
+  const parentCookie=await login('parent@example.test');
+  const parentNotes=await request(app).get('/api/live/notifications').set('Cookie',parentCookie);
+  assert(parentNotes.body.notifications.some((n:{kind:string})=>n.kind==='match_reminder'));
+ }finally{await db.close()}
+});

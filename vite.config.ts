@@ -11,7 +11,7 @@ import path from 'node:path';
    browser. */
 /* the demo sign-in ships: the owner asked for one-click role entries on the
    two sign-in pages, with no credential in the bundle */
-const demo = process.env.ACCADON_TEST_SIGNIN==='1' && process.env.NODE_ENV!=='production';
+const demo = process.env.ACCADON_DEMO_PANEL!=='0';
 /* The old stylesheets are scoped to the surfaces still on the old design, at build
    time: every selector in them is prefixed with html[data-design="legacy"]. Output is
    plain CSS, so no browser feature is needed. html, body, *, :root, keyframe stops and

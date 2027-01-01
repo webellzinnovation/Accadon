@@ -24,7 +24,7 @@ export function InquiryForm({ interest = 'tournaments', full = false }: { intere
     finally { setBusy(false); }
   }
   const fieldError = (name: string) => fields[name] ? <span className="field-error" id={`${name}-error`}>{fields[name][0]}</span> : null;
-  if (saved) return <div className="saved" role="status"><span className="success-mark"><KitIcon name="check"/></span><h3>Inquiry received.</h3><p>Your details have been saved for Accadon to review. This does not create an academy account or start a paid subscription.</p><button className="text-link" onClick={() => { setSaved(false); key.current = null; hasSent.current = false; }}>Send another inquiry ↗</button></div>;
+  if (saved) return <div className="saved" role="status"><span className="success-mark"><KitIcon name="check"/></span><h3>Inquiry received.</h3><p>Your details have been saved for Accadon to review. This does not create an academy account or start a paid subscription.</p><button className="text-link" onClick={() => { setSaved(false); key.current = null; hasSent.current = false; }}>Send another inquiry</button></div>;
   return <form onSubmit={submit} onChange={change} className="inquiry-form" aria-label="Academy software inquiry">
     <div className="form-grid">
       <label>Your name<input required name="name" autoComplete="name" minLength={2} maxLength={100} aria-invalid={!!fields.name} aria-describedby={fields.name ? 'name-error' : undefined}/>{fieldError('name')}</label>

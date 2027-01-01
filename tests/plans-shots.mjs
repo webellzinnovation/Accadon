@@ -2,7 +2,7 @@ import {chromium} from 'playwright';import {spawn} from 'node:child_process';
 const v=spawn('node',['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{stdio:'ignore'});
 const s=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{stdio:'ignore',env:{...process.env,FIXTURE_PAYMENTS:'1',FIXTURE_DRAWS:'1'}});await new Promise(r=>setTimeout(r,7000));
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader']});
-async function login(p,th,email,portal){await p.addInitScript(t=>localStorage.setItem('accadon:theme',t),th);await p.goto('http://127.0.0.1:5173/'+portal);await p.getByLabel('Email',{exact:true}).fill(email);await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();await p.waitForTimeout(2500)}
+async function login(p,th,email,portal){await p.addInitScript(t=>localStorage.setItem('accadon:theme',t),th);await p.goto('http://127.0.0.1:5173/'+portal);await p.getByLabel('Email',{exact:true}).fill(email);await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in',exact:true}).click();await p.waitForTimeout(2500)}
 for(const th of ['light','dark'])for(const w of [1440,390]){
  let p=await b.newPage({viewport:{width:w,height:900},reducedMotion:'reduce'});p.setDefaultTimeout(8000);
  try{await login(p,th,'synthetic-admin@example.test','superadmin');const nav=p.getByRole('navigation',{name:'Superadmin console'});

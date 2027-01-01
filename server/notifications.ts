@@ -43,10 +43,43 @@ export async function notify(pool:pg.Pool,accountId:string,n:Notice):Promise<voi
  }
 }
 
+/* Match reminders: an allocated player (and their parent/guardian) is reminded
+   about a scheduled match inside the next 72 hours. Generated when the bell or
+   centre is read, de-duplicated per match, so no scheduler is needed and the
+   reminder is visible the moment they open Accadon. In-app only: push,
+   WhatsApp and SMS are not configured and are never claimed. */
+export async function ensureMatchReminders(pool:pg.Pool,accountId:string):Promise<void>{
+ try{
+  await ensureNotificationColumns(pool);
+  const rows=(await pool.query(`SELECT m.id,m.scheduled_at,m.court,t.name AS tournament_name,
+    pa.display_name AS a_name,pb.display_name AS b_name
+    FROM tournament_matches m
+    JOIN tournament_draws d ON d.id=m.draw_id AND d.status='active'
+    JOIN tournaments t ON t.id=d.tournament_id
+    LEFT JOIN player_profiles pa ON pa.id=m.player_a
+    LEFT JOIN player_profiles pb ON pb.id=m.player_b
+    WHERE m.scheduled_at IS NOT NULL AND m.scheduled_at>now()-interval '2 hours'
+      AND m.scheduled_at<now()+interval '72 hours'
+      AND m.status NOT IN ('completed','bye')
+      AND EXISTS (SELECT 1 FROM player_profiles p WHERE p.id IN (m.player_a,m.player_b)
+        AND (p.account_id=$1 OR EXISTS (SELECT 1 FROM guardian_profile_links g
+          WHERE g.child_profile_id=p.id AND g.guardian_account_id=$1 AND g.status='verified')))
+    ORDER BY m.scheduled_at LIMIT 20`,[accountId])).rows as {id:string;scheduled_at:string;court:string|null;tournament_name:string;a_name:string|null;b_name:string|null}[];
+  for(const m of rows){
+   const link='#/app?match='+m.id;
+   const seen=(await pool.query("SELECT 1 FROM notifications WHERE account_id=$1 AND kind='match_reminder' AND link=$2 LIMIT 1",[accountId,link])).rows[0];
+   if(seen)continue;
+   const when=new Date(m.scheduled_at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+   await notify(pool,accountId,{kind:'match_reminder',title:'Match reminder',
+    body:`${m.a_name||'Player'} vs ${m.b_name||'Player'} in ${m.tournament_name} at ${when}${m.court?' on '+m.court:''}.`,
+    link,subject:m.tournament_name,eventAt:m.scheduled_at});
+  }
+ }catch{/* reminders never block the notification centre */}
+}
 export function notificationsRouter(pool:pg.Pool){
  const router=express.Router();
- router.get('/notifications',async(_req,res,next)=>{try{await ensureNotificationColumns(pool);const a=res.locals.actor as Actor;const rows=await pool.query('SELECT id,kind,title,body,link,read_at,created_at,actor_name,subject,event_at FROM notifications WHERE account_id=$1 ORDER BY created_at DESC LIMIT 100',[a.id]);res.json({notifications:rows.rows.map((r:{body:string})=>({...r,text:r.body}))})}catch(e){next(e)}});
- router.get('/notifications/unread-count',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;const r=await pool.query('SELECT count(*)::int AS n FROM notifications WHERE account_id=$1 AND read_at IS NULL',[a.id]);res.json({unread:r.rows[0].n})}catch(e){next(e)}});
+ router.get('/notifications',async(_req,res,next)=>{try{await ensureNotificationColumns(pool);const a=res.locals.actor as Actor;await ensureMatchReminders(pool,a.id);const rows=await pool.query('SELECT id,kind,title,body,link,read_at,created_at,actor_name,subject,event_at FROM notifications WHERE account_id=$1 ORDER BY created_at DESC LIMIT 100',[a.id]);res.json({notifications:rows.rows.map((r:{body:string})=>({...r,text:r.body}))})}catch(e){next(e)}});
+ router.get('/notifications/unread-count',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;await ensureMatchReminders(pool,a.id);const r=await pool.query('SELECT count(*)::int AS n FROM notifications WHERE account_id=$1 AND read_at IS NULL',[a.id]);res.json({unread:r.rows[0].n})}catch(e){next(e)}});
  router.post('/notifications/:id/read',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);const r=await pool.query('UPDATE notifications SET read_at=now() WHERE id=$1 AND account_id=$2 AND read_at IS NULL',[id,a.id]);if(!r.rowCount)res.status(404).json({error:'Notification not found.'});else res.json({read:true})}catch(e){next(e)}});
  router.post('/notifications/read-all',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;await pool.query('UPDATE notifications SET read_at=now() WHERE account_id=$1 AND read_at IS NULL',[a.id]);res.json({read:true})}catch(e){next(e)}});
  router.get('/notification-prefs',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;const p=(await pool.query('SELECT email_enabled FROM notification_prefs WHERE account_id=$1',[a.id])).rows[0];res.json({email_enabled:p?p.email_enabled:true,whatsapp_enabled:false,whatsapp_note:'WhatsApp notifications need API access, which is not configured. Nothing is sent over WhatsApp.'})}catch(e){next(e)}});

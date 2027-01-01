@@ -6,7 +6,7 @@ const server=spawn('node',['--import','tsx','tests/bracket-fixture-server.ts'],{
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/partner');
- await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor();
  const apiH={'Origin':'http://127.0.0.1:5173'};
  const tlist=(await (await page.request.get('http://127.0.0.1:5173/api/live/tournaments')).json()) as {tournaments:{id:string;name:string}[]};
@@ -28,15 +28,15 @@ try{
  assert((await score(sf[0].id,{sets:[{a:11,b:5},{a:11,b:5}]})).ok(),'SF1 straight games');
  const sched=await page.request.patch(`http://127.0.0.1:5173/api/live/matches/${sf[1].id}/schedule`,{headers:apiH,data:{scheduled_at:'2026-12-13T10:30:00.000Z',court:'Court 2'}});assert(sched.ok(),'SF2 fixture set');
  // console DrawPanel: seeds + game scores + scoring editor
- await page.getByRole('button',{name:'Draw & scoring ↗',exact:true}).first().waitFor();
+ await page.getByRole('button',{name:'Draw & scoring',exact:true}).first().waitFor();
  const card=page.locator('.live-record',{hasText:'Bracket 8'});
- await card.getByRole('button',{name:'Draw & scoring ↗'}).click();
+ await card.getByRole('button',{name:'Draw & scoring'}).click();
  await page.getByText('Seeds',{exact:true}).waitFor();
  await page.waitForTimeout(700);
  await page.screenshot({path:'artifacts/matchday/panel-1440.png',fullPage:true});
  // open the SF2 result dock so the editing pattern is visible
  const sfCard=page.locator('.wttx-node',{hasText:'Player 2'}).last();
- await sfCard.getByRole('button',{name:'Result ↗',exact:true}).click();
+ await sfCard.getByRole('button',{name:'Result',exact:true}).click();
  await page.getByRole('dialog').waitFor();await page.waitForTimeout(300);
  await page.screenshot({path:'artifacts/matchday/panel-dock-1440.png',fullPage:true});
  await page.getByRole('button',{name:'Close detail',exact:true}).click();

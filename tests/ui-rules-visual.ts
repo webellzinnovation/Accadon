@@ -42,13 +42,13 @@ for(const width of [1440,390]){
   const pairProps=[...BTN_PROPS,'width'] as const;
   // 1. workspace login (signed out)
   await page.goto('http://127.0.0.1:5173/#/app');
-  await page.getByRole('button',{name:'Sign in ↗',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
   expectBtn('app-login primary',await probe(page,'.live-login .button.primary',pairProps),false,true);
   expectBtn('app-login secondary',await probe(page,'.live-login .live-secondary',pairProps));
   expectField('app-login email',await probe(page,'.live-login input[type=email]',FIELD_PROPS));
   // 2. partner login
   await page.goto('http://127.0.0.1:5173/partner');
-  await page.getByRole('button',{name:'Sign in ↗',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
   expectBtn('partner-login primary',await probe(page,'.live-login .button.primary',pairProps),false,true);
   // 3. public tournament page
   await page.goto('http://127.0.0.1:5173/#/t/'+tid);
@@ -59,7 +59,7 @@ for(const width of [1440,390]){
   await page.goto('http://127.0.0.1:5173/partner');
   await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
-  await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByRole('button',{name:'+ Create tournament'}).waitFor();
   expectBtn('list create primary',await probe(page,'.live-list-heading .button.primary',pairProps),false,true);
   expectBtn('list record secondary (small)',await probe(page,'.live-record-actions .live-secondary',pairProps),true);
@@ -75,8 +75,8 @@ for(const width of [1440,390]){
   await page.keyboard.press('Escape');
   // 6. bracket geometry (docs/ui-rules.md): headers in one row, every later-round card
   // centred between its feeders, one shared trunk x per column pair, elbows card-edge to card-edge
-  await page.locator('.live-record').filter({hasText:'Bracket 8'}).getByRole('button',{name:'Draw & scoring ↗'}).click();
-  await page.getByRole('button',{name:'Generate draw ↗'}).click();
+  await page.locator('.live-record').filter({hasText:'Bracket 8'}).getByRole('button',{name:'Draw & scoring'}).click();
+  await page.getByRole('button',{name:'Generate draw'}).click();
   await page.getByRole('heading',{name:'Final',exact:true}).waitFor();
   await page.locator('.wttx-bracket').waitFor();await page.waitForTimeout(400);
   const brkDevs=await page.evaluate(()=>{
@@ -126,7 +126,7 @@ for(const width of [1440,390]){
   await p2.getByLabel('Email',{exact:true}).waitFor();
   await p2.getByLabel('Email',{exact:true}).fill('pending-parent@example.test');
   await p2.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
-  await p2.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+  await p2.getByRole('button',{name:'Sign in',exact:true}).click();
   await p2.getByRole('button',{name:/^Player Enter tournaments/}).click();
   await p2.getByText('Register - Rules Cup').waitFor({timeout:20000});
   expectPair('register dialog actions',await probe(p2,'.app-dialog .live-form-actions .button.primary',pairProps),await probe(p2,'.app-dialog .live-form-actions .live-secondary',pairProps));

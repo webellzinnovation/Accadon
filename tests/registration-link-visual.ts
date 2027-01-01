@@ -29,7 +29,7 @@ for(const width of [1440,390]){
   // 3. sign in, pick Player, dialog opens on its own
   await page.getByLabel('Email',{exact:true}).fill('pending-parent@example.test');
   await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
-  await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByRole('button',{name:/^Player Enter tournaments/}).click();
 
   await page.getByText('Register - Monsoon Open').waitFor({timeout:20000});
@@ -47,11 +47,11 @@ for(const width of [1440,390]){
   await pp.getByLabel('Email',{exact:true}).fill('link-parent@example.test');
   await pp.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
   await pp.getByLabel(/I agree to create my account/).check();
-  await pp.getByRole('button',{name:'Create account ↗'}).click();
+  await pp.getByRole('button',{name:'Create account'}).click();
   await pp.getByLabel('Email',{exact:true}).waitFor();
   await pp.getByLabel('Email',{exact:true}).fill('link-parent@example.test');
   await pp.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
-  await pp.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+  await pp.getByRole('button',{name:'Sign in',exact:true}).click();
   await pp.getByRole('button',{name:'My kids',exact:true}).waitFor({timeout:20000});
   await pp.getByRole('button',{name:'My kids',exact:true}).click();
   await pp.getByRole('button',{name:'+ Add a kid'}).click();

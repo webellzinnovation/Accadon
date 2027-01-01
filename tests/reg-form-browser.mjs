@@ -7,7 +7,7 @@ for(const width of (process.env.WIDTHS||"1440,390,320").split(",").map(Number)){
  await new Promise(r=>{server.stdout.on('data',d=>{if(/listen|ready|http/i.test(String(d)))r()});setTimeout(r,6000)});
  const page=await browser.newPage({viewport:{width,height:1000}});
  await page.goto('http://127.0.0.1:5173/app');
- await page.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('button',{name:'Sign out'}).waitFor({timeout:15000}).catch(async e=>{await page.screenshot({path:'/tmp/regdbg.png'});throw e});await page.getByRole('button',{name:/tournaments/i}).first().click({timeout:8000}).catch(async e=>{await page.screenshot({path:'/tmp/regdbg.png'});throw e});await page.waitForTimeout(1200);
  const rec=page.locator('.live-record').filter({hasText:'Form Demo Open'});
  await rec.getByRole('button',{name:/Register/}).first().click({timeout:5000}).catch(async e=>{await page.screenshot({path:'/tmp/regdbg.png',fullPage:true});throw e});

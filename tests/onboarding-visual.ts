@@ -8,7 +8,7 @@ for(const width of [1440,390]){
  await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Fixture timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(timer);resolve()}})});
  try{const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:5173/#/app');
- await page.getByLabel('Email',{exact:true}).fill('pending-parent@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('pending-parent@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('heading',{name:'How will you use Accadon?'}).waitFor();
  await page.screenshot({path:`artifacts/onboarding/chooser-${width}.png`});
  await page.getByRole('button',{name:/Parent \/ guardian/}).click();

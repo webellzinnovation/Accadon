@@ -279,20 +279,23 @@ function PubDetails({data}:{data:PData}){
   <article className="pub-card"><h3>About the event</h3>
    <p className="pub-t-desc">{t.description||'No description added by the organizer.'}</p>
   </article>
-  <article className="pub-card"><h3>Format and timing</h3>
+  {/* Hero already states sport, format, dates, venue, organiser and the
+      registration window; this card carries only what the hero does not. */}
+  <article className="pub-card"><h3>Entry</h3>
    <ul className="pub-t-facts">
-    <li><span>Format</span><b>{FORMAT_NAMES[t.format]||fmt(t.format)}</b></li>
+    <li><span>Entry fee</span><b>{t.entry_fee_paise>0?inr(t.entry_fee_paise):'Free'}</b></li>
+    <li><span>Who can enter</span><b>{t.entry_scope==='club'?'This academy’s players':'Open to all players'}</b></li>
     {matchLength&&<li><span>Match length</span><b>Best of {matchLength}</b></li>}
-    <li><span>Dates</span><b>{dates||'Not scheduled'}</b></li>
-    <li><span>Entries</span><b>{regLine(t)||'Entry dates not set'}</b></li>
-    <li><span>Venue</span><b>{t.venue||t.city||'To be confirmed'}</b></li>
+    {!dates&&<li><span>Dates</span><b>Not scheduled yet</b></li>}
+    {!regLine(t)&&<li><span>Entries</span><b>Entry dates not set</b></li>}
+    {!t.venue&&!t.city&&<li><span>Venue</span><b>To be confirmed</b></li>}
    </ul>
   </article>
   <article className="pub-card"><h3>Categories</h3>
-   {data.categories.length>0?<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{typeof c.best_of==='number'&&c.best_of>1?<span>Match length: Best of {c.best_of}</span>:null}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>:<p className="pub-t-note">No categories published yet.</p>}
+   {data.categories.length>0?<div className="pub-t-cats">{data.categories.map(c=><article key={c.id} className="pub-t-cat"><b>{c.label}</b><span>{catMeta(c)}</span><span>{c.fee_paise>0?inr(c.fee_paise):'Free entry'}</span>{c.format&&c.format!==t.format&&<span>Format: {FORMAT_NAMES[c.format]||c.format}</span>}{typeof c.best_of==='number'&&c.best_of>1&&c.best_of!==matchLength?<span>Match length: Best of {c.best_of}</span>:null}{c.prizes&&c.prizes.length>0&&<PrizeList prizes={c.prizes}/>}</article>)}</div>:<p className="pub-t-note">No categories published yet.</p>}
   </article>
   <article className="pub-card"><h3>Prizes and trophies</h3>
-   {data.tournament_prizes&&data.tournament_prizes.length>0?<PrizeList prizes={data.tournament_prizes}/>:<p className="pub-t-note">No prize list published yet.</p>}
+   {data.tournament_prizes&&data.tournament_prizes.length>0?<PrizeList prizes={data.tournament_prizes}/>:<p className="pub-t-note pub-prize-empty">No prize list published yet.</p>}
   </article>
  </div>;
 }
@@ -306,15 +309,17 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
  const [loading,setLoading]=useState(!demoData);
  const [cats,setCats]=useState<string[]|null>(null);
  const [tabSel,setTabSel]=useState<Tab|''>('');
- const [copied,setCopied]=useState(false);
+ const [copied,setCopied]=useState(false);const [updatedAt,setUpdatedAt]=useState<Date|null>(null);
  useEffect(()=>{setPublicPage(true);return()=>setPublicPage(false)},[]);
- useEffect(()=>{if(demoData)return;let off=false;(async()=>{try{
+ useEffect(()=>{if(demoData)return;let off=false;const load=async(first:boolean)=>{try{
   const r=await fetch(`${import.meta.env.BASE_URL}api/live/public/tournaments/${id}`);
   if(!r.ok)throw new Error(r.status===404?'not-found':'load-failed');
-  const d=await r.json();if(!off)setData(d)
- }catch(e){if(!off)setError((e as Error).message)}finally{if(!off)setLoading(false)}})();return()=>{off=true}},[id]);
+  const d=await r.json();if(!off){setData(d);setUpdatedAt(new Date())}
+ }catch(e){if(!off&&first)setError((e as Error).message)}finally{if(!off&&first)setLoading(false)}};
+ void load(true);const timer=setInterval(()=>{if(!document.hidden)void load(false)},30000);
+ return()=>{off=true;clearInterval(timer)}},[id]);
  if(loading)return <main className="simple-page pub-t"><p role="status">Loading tournament…</p></main>;
- if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon ↗</a></main>;
+ if(error||!data)return <main className="simple-page pub-t"><div className="eyebrow">TOURNAMENT</div><h1>This tournament page<br/><em>is not available.</em></h1><p>The event may be unpublished, cancelled, or the link may be wrong. Public pages appear once the organizer publishes the tournament.</p><a className="button primary" href={import.meta.env.BASE_URL}>Explore Accadon</a></main>;
  const t=data.tournament;
  const cds=data.category_draws||[];
  /* Categories are a multi-select: every picked category gets its own block, one
@@ -325,7 +330,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
  const drawnViews:CatView[]=cds.map(c=>({id:c.category_id,label:catLabelOf(c.category_id),view:{...c,drawn:true} as PDrawData}));
  const views:CatView[]=drawnViews.length?drawnViews:[{id:'',label:'',view:data as PDrawData}];
  const tabs:Tab[]=drawnViews.length?['details',...drawnViews.map(v=>v.id)]:(data.drawn?['details','competition']:['details']);
- const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:'details';
+ const tab:Tab=tabSel&&tabs.includes(tabSel)?tabSel:(drawnViews.length?drawnViews[0].id:data.drawn?'competition':'details');
  /* an event with no categories still needs one tab for its competition, named
    by its format rather than by a word like Bracket */
  const tabLabel=(x:Tab)=>x==='details'?'Details':(drawnViews.find(v=>v.id===x)?.label||FORMAT_NAMES[data.format]||fmt(data.format));
@@ -366,9 +371,9 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
      {t.city&&!t.venue&&<li><KitIcon name="pin"/>{t.city}</li>}
      <li>By {t.organizer_name}</li>
     </ul>
-    {regLine(t)&&<p className="pub-hero-reg">{regLine(t)}</p>}
+    {regLine(t)&&<p className="pub-hero-reg">{regLine(t)}</p>}{updatedAt&&<p className="pub-updated" role="status">Results update automatically · Updated {updatedAt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</p>}
    </div>
-   <div className="pub-hero-cta">
+   <div className={`pub-hero-cta${canEnter?'':' is-closed'}`}>
     {canEnter&&<a className="button primary" href={`${import.meta.env.BASE_URL}#/app?register=${t.id}`}>Register now <KitIcon name="arrow"/></a>}
     <button type="button" className="button pub-share" onClick={share}>{copied?'Link copied':'Share'}</button>
    </div>
@@ -384,7 +389,7 @@ export function PublicTournament({id,demoData}:{id:string;demoData?:PData}){
   <section className="pub-panel route-in" key={tab} aria-live="polite">
    {tab==='details'?<PubDetails data={data}/>:<>
     {(()=>{const v=views.find(x=>x.id===tab)||views[0];return v?<>
-     {v.view.champion&&<p className="live-success" role="status">{v.label?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
+     {v.view.champion&&<p className="live-success pub-champion" role="status">{v.label?`${v.label} champion`:'Champion'}: <b>{v.view.champion}</b></p>}
      <PubCategory view={v.view} tournament={data.tournament.name}/>
     </>:null})()}
    </>}

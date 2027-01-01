@@ -20,6 +20,6 @@ await rec('login-390','http://127.0.0.1:5173/app','h1',390,844);
 await rec('console-1440','http://127.0.0.1:5173/superadmin','.live-page-heading h1',1440,900,async p=>{
  await p.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');
  await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
- await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await p.getByRole('button',{name:'Sign in',exact:true}).click();
 });
 await b.close();vite.kill();srv.kill();

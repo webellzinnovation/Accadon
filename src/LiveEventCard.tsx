@@ -7,10 +7,10 @@ export type BoardFixture={sport:string;event:string;academy:string;city:string;s
 
 export function LiveEventCard({fixture:f,expanded,onOpen,children,compact=false}:{fixture:BoardFixture;expanded:boolean;onOpen:()=>void;children?:ReactNode;compact?:boolean}){
  const finished=f.status==='completed';
- return <article className={`home-event-card live-event-card tournament-event-card status-event-card ${compact?'compact-status-card':''} ${finished?'is-inplay':'is-inplay'}`} data-state={finished?'final':'in-play'}>
+ return <article className={`home-event-card live-event-card tournament-event-card status-event-card ${compact?'compact-status-card':''} ${finished?'is-final':'is-inplay'}`} data-state={finished?'final':'in-play'}>
   <div className="event-card-top">
    <span className="board-sport"><span className="board-sport-icon"><SportIcon sport={f.sport}/></span>{f.sport}</span>
-   <span className="board-status"><i className="rk-dot" aria-hidden="true"/>{finished?'FINAL':'LIVE'}</span>
+   <span className={`board-status ${finished?'is-final':'is-live'}`}><i className="rk-dot" aria-hidden="true"/>{finished?'FINAL':'LIVE'}</span>
   </div>
   <div className="board-event-heading"><h3>{f.event}</h3></div>
   <div className="tournament-location"><KitIcon name="pin"/><div><b>{f.academy}</b><span>{f.city}</span></div></div>

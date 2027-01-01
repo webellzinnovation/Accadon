@@ -9,7 +9,7 @@ for(const width of [1440,390]){
  await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Fixture timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(timer);resolve()}})});
  try{const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/partner');
- await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor();
  await page.getByRole('button',{name:'+ Create tournament'}).click();
  await page.locator('.tf-section').first().waitFor();
@@ -58,7 +58,7 @@ for(const width of [1440,390]){
  const card=page.locator('.live-record').filter({hasText:'Visual Cup'});
  await card.waitFor();
  // publish it so the public page is available
- await card.getByRole('button',{name:'Edit details ↗'}).click();
+ await card.getByRole('button',{name:'Edit details'}).click();
  await page.locator('.tf-section').first().waitFor();
  // editing must restore the saved categories and event type
  assert.equal(await page.locator('.tf-et button.is-on').innerText(),'Doubles','edit restores event type');
@@ -68,7 +68,7 @@ for(const width of [1440,390]){
  await page.getByRole('option',{name:'published'}).click();
  await page.getByRole('button',{name:'Save tournament'}).click();
  await page.locator('.live-record').filter({hasText:'Visual Cup'}).waitFor();
- const href=await page.locator('.live-record').filter({hasText:'Visual Cup'}).getByRole('link',{name:'Public page ↗'}).getAttribute('href');
+ const href=await page.locator('.live-record').filter({hasText:'Visual Cup'}).getByRole('link',{name:'Public page'}).getAttribute('href');
  await page.goto('http://127.0.0.1:5173/'+href);
  await page.locator('.pub-t-cats').waitFor();
  assert(await page.locator('.pub-t-cats').getByText('Under 15 Boys Doubles').count()===1,'category 1 on public page');

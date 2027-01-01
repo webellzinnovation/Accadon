@@ -30,7 +30,7 @@ const p=await b.newPage({viewport:{width:1440,height:900}});
 await p.goto('http://127.0.0.1:5173/superadmin');
 await p.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');
 await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
-await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+await p.getByRole('button',{name:'Sign in',exact:true}).click();
 await p.locator('.live-role').waitFor();
 await p.waitForTimeout(60);
 for(let i=1;i<=4;i++){await p.screenshot({path:`artifacts/glass/tr-console-1440-${SHOT}-f${i}.png`});await p.waitForTimeout(80)}

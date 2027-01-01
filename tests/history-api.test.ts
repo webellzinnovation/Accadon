@@ -103,3 +103,26 @@ test('history is scoped to the owning guardian account',async()=>{
  const ok=await request(app).get(`/api/live/parent/kids/${kid}/history`).set('Cookie',pc);
  assert.equal(ok.status,200);assert.deepEqual(ok.body,{entries:[],batches:[],assessments:[]});
 });
+
+test('coach sees own academy player tournament history; other academy coach does not',async()=>{
+ const{query,app,parent,kid,acad,admin,login,mkPlayer,mkTournament,entry,draw,match}=await setup();
+ const t=await mkTournament('Coach View Cup','single_elimination');
+ const q1=await mkPlayer('Coach Rival 1');
+ await entry(t,parent,'accepted',kid);await entry(t,q1);
+ const d=await draw(t,'single_elimination');
+ await match(d,1,1,parent,q1,21,10,parent);
+ const mem=randomUUID();await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,'badminton','active',$4,now())",[mem,acad,kid,admin]);
+ const coach=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'view-coach@example.test','View Coach',$2,'coach',$3)",[coach,await hashPassword(pw),acad]);
+ const cc=await login('view-coach@example.test');
+ const r=await request(app).get(`/api/live/academy/players/${kid}`).set('Cookie',cc);
+ assert.equal(r.status,200,JSON.stringify(r.body));
+ assert.equal(r.body.tournaments.length,1);
+ assert.equal(r.body.tournaments[0].name,'Coach View Cup');
+ assert.equal(r.body.tournaments[0].matches.length,1);
+ assert.equal(r.body.tournaments[0].matches[0].result,'won');
+ const otherAcad=randomUUID();await query("INSERT INTO academies(id,name) VALUES($1,'Other academy')",[otherAcad]);
+ const other=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'other-coach@example.test','Other Coach',$2,'coach',$3)",[other,await hashPassword(pw),otherAcad]);
+ const oc=await login('other-coach@example.test');
+ const denied=await request(app).get(`/api/live/academy/players/${kid}`).set('Cookie',oc);
+ assert.equal(denied.status,404);
+});

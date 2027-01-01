@@ -34,7 +34,7 @@ try{
   for(const width of widths){await start();
     const page=await browser.newPage({viewport:{width,height:1000}});
     await page.goto('http://127.0.0.1:5173/app');await page.waitForTimeout(800);await audit(page,`login ${width}`);
-    await page.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+    await page.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
     await page.getByRole('button',{name:'Sign out'}).waitFor({timeout:15000});
     await page.getByRole('button',{name:/tournaments/i}).first().click();await page.waitForTimeout(1000);await audit(page,`player tournaments ${width}`);
     for(const tab of ['My participation','Payments','My activity','My account']){await page.getByRole('button',{name:tab}).first().click().catch(()=>{});await page.waitForTimeout(700);await audit(page,`player ${tab} ${width}`)}
@@ -42,7 +42,7 @@ try{
     await page.locator('.live-record').filter({hasText:'Form Demo Open'}).getByRole('button',{name:/Register/}).first().click();await page.locator('form.tf').waitFor();await page.waitForTimeout(400);await audit(page,`register dialog ${width}`);
     await page.getByLabel('Date of birth').fill('2014-05-10');await page.waitForTimeout(300);await audit(page,`register dialog minor ${width}`);
     await page.close();
-    const roleAudit=async(email,portal,tabs,tag)=>{const pg=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});pg.setDefaultTimeout(8000);try{await pg.goto('http://127.0.0.1:5173/'+portal);await pg.getByLabel('Email',{exact:true}).fill(email);await pg.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await pg.getByRole('button',{name:'Sign in ↗',exact:true}).click();await pg.getByRole('button',{name:'Sign out'}).waitFor();
+    const roleAudit=async(email,portal,tabs,tag)=>{const pg=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});pg.setDefaultTimeout(8000);try{await pg.goto('http://127.0.0.1:5173/'+portal);await pg.getByLabel('Email',{exact:true}).fill(email);await pg.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await pg.getByRole('button',{name:'Sign in',exact:true}).click();await pg.getByRole('button',{name:'Sign out'}).waitFor();
       for(const t of tabs){await pg.getByRole('button',{name:t}).first().click({force:true}).catch(()=>{});await pg.waitForTimeout(700);await audit(pg,`${tag} ${t} ${width}`)}}catch(e){found.push({label:`${tag} ${width}`,why:'audit could not run: '+String(e).slice(0,80),gap:-99,sel:'',a:'',b:''})}await pg.close()};
     await roleAudit('synthetic-admin@example.test','superadmin',['Overview','Academies','Plans','Tournaments','Users'],'superadmin');
     await roleAudit('draws-admin@example.test','partner',['Subscription','Student requests','Website','Batches','Tournaments','People'],'academy admin');

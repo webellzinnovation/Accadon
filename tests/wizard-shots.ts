@@ -8,7 +8,7 @@ try{
  for(const[label,width]of[['desktop',1440],['mobile',390]]as const){
   const page=await browser.newPage({viewport:{width,height:1000}});
   page.on('dialog',d=>d.accept());
-  const signIn=async(email:string,pw:string)=>{await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();await page.locator('.live-role').waitFor()};
+  const signIn=async(email:string,pw:string)=>{await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('.live-role').waitFor()};
   await page.goto('http://127.0.0.1:5173/superadmin');await page.getByRole('heading',{name:'Superadmin sign in',exact:true}).waitFor();await signIn('synthetic-admin@example.test','Browser-test-only-password');
   await page.getByRole('navigation',{name:'Superadmin console'}).getByRole('button',{name:'Academies'}).click();
   await page.getByLabel('Academy name').fill(`Wizard ${label} academy`);await page.getByLabel('City',{exact:true}).fill('Test city');

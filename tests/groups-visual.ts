@@ -6,7 +6,7 @@ const server=spawn('node',['--import','tsx','tests/bracket-fixture-server.ts'],{
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/partner');
- await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor();
  const apiH={'Origin':'http://127.0.0.1:5173'};
  const tlist=(await (await page.request.get('http://127.0.0.1:5173/api/live/tournaments')).json()) as {tournaments:{id:string;name:string}[]};
@@ -21,13 +21,13 @@ try{
   const r=await page.request.post(`http://127.0.0.1:5173/api/live/matches/${m.id}/score`,{headers:apiH,data:{sets:[{a:11,b:5},{a:8,b:11},{a:11,b:7}].map(g=>aWins?g:{a:g.b,b:g.a})}});assert(r.ok(),'group match scored');}
  // console: group tables + matches + knockout
  const card=page.locator('.live-record',{hasText:'Groups Cup 8'});
- await card.getByRole('button',{name:'Draw & scoring ↗'}).click();
+ await card.getByRole('button',{name:'Draw & scoring'}).click();
  await page.getByRole('heading',{name:'Group A',exact:true}).waitFor();
  await page.waitForTimeout(700);
  await page.screenshot({path:'artifacts/groups/panel-1440.png',fullPage:true});
  // popup open state on a seeded semifinal
  const ko=page.locator('.draw-round',{hasText:'Knockout'});
- await ko.locator('.draw-match').first().getByRole('button',{name:'Result ↗',exact:true}).click();
+ await ko.locator('.draw-match').first().getByRole('button',{name:'Result',exact:true}).click();
  await page.getByRole('dialog').waitFor();await page.waitForTimeout(300);
  await page.screenshot({path:'artifacts/groups/popup-1440.png'});
  await page.getByRole('button',{name:'Close detail',exact:true}).click();

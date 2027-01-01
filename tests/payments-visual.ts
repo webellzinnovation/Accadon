@@ -6,16 +6,16 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  // player: paid receipt row, created row with pay button, honest skipped row
  const ppage=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});ppage.on('pageerror',e=>errors.push(e.message));
  await ppage.goto('http://127.0.0.1:5173/app');
- await ppage.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await ppage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await ppage.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await ppage.getByLabel('Email',{exact:true}).fill('pay-player@example.test');await ppage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await ppage.getByRole('button',{name:'Sign in',exact:true}).click();
  await ppage.getByRole('button',{name:'Sign out'}).waitFor();
  await ppage.getByRole('button',{name:'Payments',exact:true}).click();
  await ppage.getByText('Diwali Open').waitFor();
  await ppage.locator('.live-record .ui-chip.green',{hasText:'paid'}).waitFor();
  await ppage.locator('.live-record .ui-chip.amber',{hasText:'skipped no config'}).waitFor();
  await ppage.getByText('has not connected its payment gateway').waitFor();
- await ppage.getByRole('button',{name:'Pay test fee ↗'}).waitFor();
+ await ppage.getByRole('button',{name:'Pay test fee'}).waitFor();
  await ppage.screenshot({path:`artifacts/payments/player-payments-${width}.png`,fullPage:true});
- await ppage.getByRole('button',{name:'View receipt ↗'}).click();
+ await ppage.getByRole('button',{name:'View receipt'}).click();
  await ppage.getByRole('heading',{name:'Receipt RCPT-DEMOPAID01'}).waitFor();
  await ppage.getByText('Test mode - no live money moved').waitFor();
  await ppage.screenshot({path:`artifacts/payments/player-receipt-${width}.png`,fullPage:true});
@@ -24,7 +24,7 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  // admin: gateway card with masked secret + academy payment list
  const apage=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});apage.on('pageerror',e=>errors.push(e.message));
  await apage.goto('http://127.0.0.1:5173/partner');
- await apage.getByLabel('Email',{exact:true}).fill('pay-admin@example.test');await apage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await apage.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await apage.getByLabel('Email',{exact:true}).fill('pay-admin@example.test');await apage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await apage.getByRole('button',{name:'Sign in',exact:true}).click();
  await apage.getByRole('button',{name:'Payments',exact:true}).click();
  await apage.getByRole('heading',{name:'Payment gateway (test mode)'}).waitFor();
  await apage.getByText('rzp_test_DEMO1234').waitFor();

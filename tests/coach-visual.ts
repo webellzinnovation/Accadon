@@ -5,9 +5,9 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  // academy admin: batches tab, open the seeded batch, add the third player
  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/partner');
- await page.getByLabel('Email',{exact:true}).fill('coach-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();await page.getByRole('button',{name:'Batches',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('coach-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('button',{name:'Batches',exact:true}).click();
  await page.getByRole('heading',{name:'Create a batch'}).waitFor();
- await page.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players ↗'}).click();
+ await page.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players'}).click();
  await page.getByRole('heading',{name:'U-13 Badminton · players'}).waitFor();
  await page.getByLabel('Add a player').click();await page.getByRole('option',{name:'Trainee Player 3',exact:true}).click();await page.getByRole('button',{name:'Add to batch'}).click();
  await page.getByText('Player added to the batch.').waitFor();
@@ -17,10 +17,10 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  // coach: sign in at /app, lands on My batches, assess a player
  const cpage=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});cpage.on('pageerror',e=>errors.push(e.message));
  await cpage.goto('http://127.0.0.1:5173/app');
- await cpage.getByLabel('Email',{exact:true}).fill('coach@example.test');await cpage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await cpage.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await cpage.getByLabel('Email',{exact:true}).fill('coach@example.test');await cpage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await cpage.getByRole('button',{name:'Sign in',exact:true}).click();
  await cpage.getByRole('heading',{name:'My batches'}).waitFor();
- await cpage.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players ↗'}).click();
- await cpage.getByRole('button',{name:'Assess ↗'}).first().click();
+ await cpage.locator('.live-record').filter({hasText:'U-13 Badminton'}).getByRole('button',{name:'Players'}).click();
+ await cpage.getByRole('button',{name:'Assess'}).first().click();
  await cpage.getByRole('heading',{name:'Record an assessment'}).waitFor();
  await cpage.getByLabel('Player',{exact:true}).click();await cpage.getByRole('option').nth(1).click();
  await cpage.getByLabel('Overall rating').click();await cpage.getByRole('option',{name:'4 - Strong',exact:true}).click();
@@ -33,7 +33,7 @@ for(const width of [1440,390]){const server=spawn('node',['--import','tsx','test
  // player: read-only progress view
  const ppage=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});ppage.on('pageerror',e=>errors.push(e.message));
  await ppage.goto('http://127.0.0.1:5173/app');
- await ppage.getByLabel('Email',{exact:true}).fill('coachp1@example.test');await ppage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await ppage.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await ppage.getByLabel('Email',{exact:true}).fill('coachp1@example.test');await ppage.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await ppage.getByRole('button',{name:'Sign in',exact:true}).click();
  await ppage.getByRole('button',{name:'Progress',exact:true}).click();
  await ppage.getByText('Rating 4/5').waitFor();
  assert.equal(await ppage.getByRole('button',{name:'Record assessment'}).count(),0,'players cannot record assessments');
