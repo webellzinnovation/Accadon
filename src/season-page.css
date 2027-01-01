@@ -75,3 +75,46 @@ html[data-design="kit"] .tb-band[data-header="full"]>.tb-bar{
 @media(max-width:380px){
  html[data-design="kit"] .tb-band[data-header="full"]{--season-header-height:90px}
 }
+
+/* Season/championship card pop + loading state */
+html[data-design="kit"] .season-page .grp.season-card-pop{position:relative;overflow:hidden;background:var(--rk-card);
+ border:1.5px solid var(--rk-ink);border-radius:18px;
+ box-shadow:0 3px 0 var(--rk-ink),0 16px 32px var(--rk-line)}
+html[data-design="kit"] .season-page .grp.season-card-pop::before{content:'';position:absolute;inset:0 0 auto 0;height:7px;
+ background:linear-gradient(90deg,var(--rk-script) 0 72%,var(--rk-lime) 72% 100%)}
+html[data-design="kit"] .season-page .season-card-pop .grp-head{padding:20px 20px 12px;align-items:center}
+html[data-design="kit"] .season-page .season-card-pop .grp-title{font-size:26px;line-height:1.05;white-space:normal;overflow:visible;text-overflow:clip}
+html[data-design="kit"] .season-page .season-card-pop .td-chip{font-weight:800;border:1.5px solid var(--rk-ink)}
+html[data-design="kit"] .season-page .season-card-pop .td-chip--done{background:var(--rk-lime);color:var(--rk-ink)}
+html[data-design="kit"] .season-page .season-card-pop .td-chip--todo{background:var(--rk-card);color:var(--rk-script)}
+html[data-design="kit"] .season-page .season-open-primary{background:var(--rk-script)!important;color:var(--rk-card)!important;
+ border:1.5px solid var(--rk-ink)!important;font-weight:800;min-height:44px;padding:0 18px;
+ box-shadow:0 2px 0 var(--rk-ink)}
+html[data-design="kit"] .season-page .season-open-primary:hover{background:var(--rk-ink)!important;color:var(--rk-lime)!important}
+html[data-design="kit"] .season-page .season-card-pop .pub-t-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:0;padding:0 20px 18px}
+html[data-design="kit"] .season-page .season-card-pop .pub-t-facts li{display:grid;gap:4px;align-content:start;
+ padding:12px 14px 12px 0;border-top:1px solid var(--rk-hair)}
+html[data-design="kit"] .season-page .season-card-pop .pub-t-facts li span{font-size:12px;font-weight:800;
+ letter-spacing:.08em;text-transform:uppercase;color:var(--rk-script)}
+html[data-design="kit"] .season-page .season-card-pop .pub-t-facts li b{font-size:17px;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+@media(max-width:760px){
+ html[data-design="kit"] .season-page .season-card-pop .pub-t-facts{grid-template-columns:1fr 1fr;padding:0 16px 14px}
+ html[data-design="kit"] .season-page .season-card-pop .grp-head{padding:18px 16px 10px;flex-wrap:wrap}
+ html[data-design="kit"] .season-page .season-card-pop .grp-title{flex:1 1 100%;font-size:23px}
+ html[data-design="kit"] .season-page .season-open-primary{flex:1;justify-content:center}
+}
+.season-load-state{max-width:760px;margin:24px 0;padding:22px;background:var(--rk-card);border:1.5px solid var(--rk-ink);
+ border-radius:18px;box-shadow:0 3px 0 var(--rk-ink),0 16px 32px var(--rk-line);display:grid;gap:14px}
+.season-load-state h2{margin:0;font-size:26px}.season-load-state p{margin:0;color:var(--rk-soft);font-weight:600}
+.season-skel{display:block;border-radius:14px;background:linear-gradient(90deg,var(--rk-fill),var(--rk-paper),var(--rk-fill));
+ background-size:200% 100%;animation:season-shimmer 1.2s linear infinite}
+.season-skel-chip{width:128px;height:28px;background:var(--rk-lime)}
+.season-skel-title{width:min(520px,86%);height:38px;border-radius:10px}
+.season-skel-line{width:min(420px,72%);height:18px}
+.season-skel-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.season-skel-stats span{height:72px;border-radius:14px;background:var(--rk-fill);border-top:5px solid var(--rk-script)}
+@keyframes season-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.season-skel{animation:none}}
+/* Header rule full width alignment */
+html[data-design="kit"] .tb-band[data-header="full"]>.tb-bar{width:100%;max-width:none}

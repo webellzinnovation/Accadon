@@ -445,7 +445,7 @@ export function TournamentWizard({series,user,academies,sportCatalog,formats,bus
           </div>}
          </>}
          {seasonMode==='new'&&<>
-         <div className="frow" style={{marginTop:14}}><label className="fl" htmlFor="wzSeasonName">Season name</label><input className="fld" id="wzSeasonName" placeholder="Winter Ranking Series 2026-27" value={seasonName} onChange={e=>setSeasonName(e.target.value)} maxLength={140}/></div>
+         <div className="frow" style={{marginTop:14}}><label className="fl" htmlFor="wzSeasonName">Season name</label><input className="fld" id="wzSeasonName" placeholder="Winter Ranking Season 2026-27" value={seasonName} onChange={e=>setSeasonName(e.target.value)} maxLength={140}/></div>
          <p className="seclabel">Season categories - every option is shown, pick any</p>
          <p className="stephint" style={{margin:'0 0 6px'}}>Age categories</p>
          <div className="etypes seasoncats">{SEASON_AGE_CATEGORIES.map(c=>{const on=seasonCats.includes(c.key);return <button type="button" key={c.key} className={'etype'+(on?' on':'')} aria-pressed={on} onClick={()=>toggleSeasonCat(c.key)}><b>{c.label}</b></button>})}</div>

@@ -41,6 +41,7 @@ const POSITION_LABEL: Record<string, string> = {
 };
 const POINT_ORDER: (keyof SeasonPoints)[] = ['winner', 'runner_up', 'semi_finalist', 'quarter_finalist', 'participation'];
 const day = (d: string | null) => (d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : 'Not set');
+const seasonName = (n: string) => (n || '').replace(/\bSeries\b/g, 'Season');
 const sportName = (s: string) => (s || '').replaceAll('_', ' ');
 
 /* The second word of a title is the italic orange one, the way the tournament
@@ -95,17 +96,17 @@ export function SeasonsPage({canManage,onOpen,onCreate}:{canManage:boolean;onOpe
       {loading && <p className="live-muted">Loading seasons…</p>}
       {!loading && rows.length === 0 && <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No seasons yet</h3><p>Create a tournament and choose Season at the first step, or start one here.</p></div>}
       {rows.length > 0 && <div className="pub-t-info">
-        {rows.map(s => <article className="grp" key={s.id}>
+        {rows.map(s => <article className="grp season-card-pop" key={s.id}>
           <header className="grp-head">
-            <h3 className="grp-title">{s.name}</h3>
+            <h3 className="grp-title">{seasonName(s.name)}</h3>
             <span className={s.championship_tournament_id ? 'td-chip td-chip--done' : 'td-chip td-chip--todo'}><i/>{s.championship_tournament_id ? 'Championship' : 'No championship'}</span>
-            <button className="grp-mxbtn" type="button" onClick={() => onOpen(s.id)}>Open<KitIcon name="arrow"/></button>
+            <button className="grp-mxbtn season-open-primary" type="button" onClick={() => onOpen(s.id)}>Open season<KitIcon name="arrow"/></button>
           </header>
           <ul className="pub-t-facts">
             <li><span>Runs</span><b>{day(s.starts_on)} – {day(s.ends_on)}</b></li>
             <li><span>Tournaments</span><b>{s.events}</b></li>
             <li><span>Categories</span><b>{s.categories}</b></li>
-            <li><span>Championship</span><b>{s.championship_name || 'Not marked'}</b></li>
+            <li><span>Championship</span><b>{s.championship_name ? seasonName(s.championship_name) : 'Not marked'}</b></li>
           </ul>
         </article>)}
       </div>}
@@ -126,6 +127,8 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
   const [addOpen,setAddOpen] = useState(false);
   const [newName,setNewName] = useState('');
   const [newDate,setNewDate] = useState('');
+  const [loading,setLoading] = useState(true);
+  const [loadTick,setLoadTick] = useState(0);
 
   async function load() {
     const d = (await api('/series/' + id)) as {season: Season; categories: SeasonCategory[]; tournaments: SeasonTournament[]};
@@ -138,11 +141,17 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
     setActive(cur => cur || d.categories?.[0]?.id || '');
   }
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true); setError('');
+    const timer = setTimeout(() => { if (!cancelled) { setLoading(false); setError('The season is taking too long to load. Check your connection and try again.'); } }, 12000);
     void (async () => {
-      try { await load(); } catch (e) { setError((e as Error).message); }
+      try { await load(); if (!cancelled) setLoading(false); }
+      catch (e) { if (!cancelled) { setError((e as Error).message || 'The season could not load.'); setLoading(false); } }
+      finally { clearTimeout(timer); }
     })();
+    return () => { cancelled = true; clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, loadTick]);
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setError(''); setNotice('');
@@ -156,17 +165,18 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
 
   if (!season) return <div className="pub-t pub-t2 season-page">
     <nav className="pub-crumb" aria-label="Breadcrumb"><a className="pub-back" href="#seasons" onClick={e => { e.preventDefault(); onBack(); }} aria-label="Back to seasons"><KitIcon name="left"/></a><span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b>Season</b></span></nav>
-    {error ? <div className="live-error" role="alert">{error}</div> : <p className="live-muted">Reading the season…</p>}
+    {error && !loading ? <div className="season-load-state" role="alert"><h2>Season could not load</h2><p>{error}</p><button type="button" className="grp-mxbtn season-open-primary" onClick={() => setLoadTick(t => t + 1)}>Try again</button></div>
+      : <div className="season-load-state" role="status" aria-busy="true" aria-label="Loading season"><span className="season-skel season-skel-chip"/><span className="season-skel season-skel-title"/><span className="season-skel season-skel-line"/><div className="season-skel-stats"><span/><span/><span/></div><p>Loading season…</p></div>}
   </div>;
 
   return <div className="pub-t pub-t2 season-page">
     <nav className="pub-crumb" aria-label="Breadcrumb">
       <a className="pub-back" href="#seasons" onClick={e => { e.preventDefault(); onBack(); }} aria-label="Back to seasons"><KitIcon name="left"/></a>
-      <span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b><span className="crumb-long">{season.name}</span><span className="crumb-short">Season</span></b></span>
+      <span><a href="#seasons" onClick={e => { e.preventDefault(); onBack(); }}>Seasons</a><i>/</i><b><span className="crumb-long">{seasonName(season.name)}</span><span className="crumb-short">Season</span></b></span>
     </nav>
     <header className="pub-hero">
       <div className="pub-hero-main">
-        <h1>{twoTone(season.name)}</h1>
+        <h1>{twoTone(seasonName(season.name))}</h1>
         <div className="pub-hero-summary">
           <p>{season.ranking_standard || 'Season ranking'}{season.description ? ` · ${season.description}` : ''}</p>
           <span className="pub-sum-chips">
@@ -288,7 +298,7 @@ export function SeasonCreateDialog({onClose,onCreated}:{onClose:()=>void;onCreat
         .catch(err=>setError((err as Error).message))
         .finally(()=>setBusy(false))}}>
       {error&&<p className="live-error" role="alert">{error}</p>}
-      <label>Season name<input name="name" required minLength={2} maxLength={140} placeholder="2026 Academy Series"/></label>
+      <label>Season name<input name="name" required minLength={2} maxLength={140} placeholder="2026 Academy Season"/></label>
       <KitFormSelect label="Sport" name="sport" defaultValue={ENABLED_SPORT_IDS[1]} options={ENABLED_SPORT_IDS.map(id=>({value:id,label:SPORT_NAMES[id]||id}))}/>
       <label>Ranking standard<input name="ranking_standard" maxLength={200} placeholder="e.g. Best of three, BWF laws"/></label>
       <label>Description<textarea name="description" rows={2} maxLength={2000}/></label>
