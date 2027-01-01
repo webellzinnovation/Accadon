@@ -1460,3 +1460,55 @@ html[data-design="kit"] .showcase-open{margin-top:auto}
    run to its edge, so the black pill sliced the card's rounded bottom corner. */
 html[data-design="kit"] .score-switcher{padding:var(--rk-s3) 14px 14px}
 html[data-design="kit"] .score-switcher button{border-radius:var(--rk-r-in)!important}
+/* ---------- the six preview windows: hierarchy on the kit's own scale ---------- */
+/* label and value were two inline runs with no gap, so every pair read as one
+   word ("FormatGroups + knockout"). Each pair is now a label over its value. */
+html[data-design="kit"] .wizard-field{display:grid;gap:2px;align-content:start;min-width:0}
+html[data-design="kit"] .wizard-field small{font-family:var(--rk-mono);font-size:12px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .wizard-field span{font-size:15px;line-height:1.35;color:var(--rk-ink)}
+/* one reading path: the panel headings carry the weight, the rail headings do not. */
+html[data-design="kit"] .showcase-window .panel-heading{font-size:16px;font-weight:700;letter-spacing:.02em;color:var(--rk-ink)}
+html[data-design="kit"] .dense-review-rail .panel-heading{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+/* the review rail stops competing with the content: narrower, content takes the room. */
+html[data-design="kit"] .dense-workspace-body{grid-template-columns:200px minmax(0,1fr) 190px}
+/* ---------- the preview windows: every label/value run gets a real gap ----------
+   The walk over the six windows found adjacent inline runs with no gap in these
+   containers, which is what mashed "10 minWarm-up" and "Served11811910" together.
+   One rule per container pattern, not per page. */
+html[data-design="kit"] .showcase-window :is(.session-agenda,.event-meta,.dense-card-top,.games-heading,.rally-row,.match-format-strip,.racket-live-score,.sport-footer-meta,.sport-match-kicker,.sport-rule-note,.serve-state,.distribution,.finance-split,.review-field,.rail-footer,.chosen,.wizard-steps,.wizard-format-options){display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--rk-s2)}
+html[data-design="kit"] .showcase-window :is(.session-agenda,.event-meta,.rally-row,.distribution,.wizard-format-options)>*{min-width:0}
+/* numeric runs and their labels are spans with no text node between them: a
+   sibling margin gives them the separator the markup never carried. */
+html[data-design="kit"] .showcase-window :is(span+b,span+span,span+strong,strong+span,b+span,b+small,small+span){margin-left:var(--rk-s2)}
+/* a chip that only labels a group is not shaped like a tab that switches one */
+html[data-design="kit"] .showcase-window .ui-chip{font-weight:600;color:var(--rk-soft);border-color:var(--rk-line);background:transparent}
+/* the rest of the mashed runs sit in elements with no class of their own: any two
+   inline neighbours in a preview window get the separator gap, whatever they are. */
+html[data-design="kit"] .showcase-window :is(span,b,strong,small,time,em,i)+:is(span,b,strong,small,time,em,i){margin-left:var(--rk-s2)}
+html[data-design="kit"] .showcase-window button+button{margin-left:var(--rk-s2)}
+/* the last mashed runs are a label followed by its <small> sublabel inside one
+   inline element ("Player A" + "Serving next"): the sublabel gets its own line,
+   the way the kit stacks every other label/value pair, and an icon keeps a gap
+   from the word after it. */
+html[data-design="kit"] .showcase-window :is(span,strong,b,button)>small{display:block;margin-top:2px;font-size:12px;font-weight:400;letter-spacing:.02em;color:var(--rk-soft)}
+html[data-design="kit"] .showcase-window button>span:first-child{margin-right:var(--rk-s2)}
+/* the ribbon item reads in levels: the sport is a quiet label, the names are the
+   value, the score is the loudest thing and lands first, the losing side steps
+   back, and the separator is lighter than any text. */
+html[data-design="kit"] .ribbon-set button b{font-size:12px}
+html[data-design="kit"] .ribbon-set .ribbon-name{font-size:14px;font-weight:600;color:var(--rk-ink)}
+html[data-design="kit"] .ribbon-set .ribbon-name.is-loser{color:var(--rk-soft);font-weight:500}
+html[data-design="kit"] .ribbon-set .ribbon-score{font-family:var(--rk-mono);font-size:15px;font-weight:700;color:var(--rk-ink);font-variant-numeric:tabular-nums}
+html[data-design="kit"] .ribbon-set .ribbon-colon{color:var(--rk-line);font-style:normal}
+html[data-design="kit"] .ribbon-set .ribbon-separator{color:var(--rk-line)}
+/* the four workspace cards: one footer line for all four, the pill demoted to a
+   label, one glyph weight, concentric radii inside the card, and the index line
+   quiet above the headline. */
+html[data-design="kit"] .software-feature{height:100%}
+html[data-design="kit"] .software-mini-ui{flex:1}
+html[data-design="kit"] .software-feature-bottom{margin-top:auto;border-top:1px solid var(--rk-hair);padding-top:12px}
+html[data-design="kit"] .software-feature-state{background:transparent;border:1px solid var(--rk-line);color:var(--rk-soft);font-weight:600}
+html[data-design="kit"] .software-mini-ui>div{border-radius:10px}
+html[data-design="kit"] .software-mini-ui{border-radius:calc(var(--rk-r) - 8px)}
+html[data-design="kit"] .software-feature-top{font-size:12px;color:var(--rk-soft)}
+html[data-design="kit"] .software-feature-top svg{width:14px;height:14px;color:var(--rk-soft)}
