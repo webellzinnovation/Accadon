@@ -18,8 +18,13 @@ const ALL_ROUTES = [
   '#/academy/dashboard', '#/academy/players', '#/academy/assessments', '#/academy/subscriptions', '#/academy/account',
   '#/', '#/tournaments', '#/t/t1', '#/inquiry', '#/privacy', '#/partner/register', '#/partner/onboarding', '#/onboarding',
 ];
-const ROUTES = process.env.CHECK_ALL ? ALL_ROUTES.map(route => ({ route })) : PROOF_RUNS;
-const WIDTHS = [320, 390, 1280];
+const ROUTES_ALL = process.env.CHECK_ALL ? ALL_ROUTES.map(route => ({ route })) : PROOF_RUNS;
+/* The whole walk in one command runs past the tool limit here, so it can be sliced:
+   ONLY_ROUTE and ONLY_WIDTH run one cell at a time and the cells are summed by hand. */
+const ONLY_ROUTE = process.env.ONLY_ROUTE || '';
+const ONLY_WIDTH = Number(process.env.ONLY_WIDTH || 0);
+const ROUTES = ONLY_ROUTE ? ROUTES_ALL.filter(r => r.route === ONLY_ROUTE) : ROUTES_ALL;
+const WIDTHS = ONLY_WIDTH ? [ONLY_WIDTH] : [320, 390, 1280];
 
 const T1 = { id:'t1', name:'Whitefield Smash Open 2026', sport:'table_tennis', format:'knockout', status:'published', venue:'SmashCrafters Hall A', city:'Bengaluru', state:'Karnataka', academy_id:'a1', academy_name:'SmashCrafters Academy', entry_fee_paise:50000, starts_on:'2026-12-20', ends_on:'2026-12-21', registration_closes:'2026-12-18' };
 const names = ['Aarav Menon','Ishaan Rao','Diya Nair','Kabir Shetty','Meera Pillai','Rohan Iyer','Sara Kulkarni','Vihaan Gupta','Anaya Bose','Neel Joshi'];
