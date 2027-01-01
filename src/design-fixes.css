@@ -806,3 +806,20 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .tb-account-menu{right:0!important;left:auto!important;max-width:calc(100vw - 24px)!important;z-index:120!important}
 @media(max-width:1100px){.tb-account-id b,.tb-account-id small{max-width:110px!important}}
 @media(max-width:760px){.tb-account-id{display:none!important}.tb-nav{display:none!important}}
+
+/* Crextio structure, Accadon theme: summary bar, filters, clean table list. */
+.ap-figures{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:14px!important;border-radius:18px!important;background:color-mix(in srgb,var(--rk-card) 94%,transparent)!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
+.ap-figures article{padding:6px 12px!important;border-left:3px solid var(--rk-lime)!important}
+.ap-list{display:flex!important;flex-direction:column!important;gap:0!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-radius:18px!important;overflow:hidden!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important}
+.ap-list-row{display:flex!important;align-items:center!important;gap:16px!important;padding:14px 16px!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important}
+.ap-list-row:last-child{border-bottom:0!important}
+.ap-list-row:hover{background:color-mix(in srgb,var(--rk-lime) 18%,transparent)!important}
+.ap-row-main{flex:1 1 auto!important;min-width:0!important}
+.ap-row-name{font-weight:900!important;font-size:16px!important}
+.ap-row-sub{font-size:13px!important;opacity:.7!important}
+.ap-row-end{display:flex!important;gap:8px!important;align-items:center!important;flex:none!important}
+.console-filters{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:end!important;padding:14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--rk-card) 94%,transparent)!important;border:1px solid color-mix(in srgb,var(--rk-ink) 14%,transparent)!important;margin-bottom:14px!important}
+.console-filters :is(input,select){min-height:44px!important;border-radius:12px!important;padding:10px 12px!important}
+.tour-page-table table{border-collapse:separate!important;border-spacing:0!important}
+.tour-page-table tbody tr:hover{background:color-mix(in srgb,var(--rk-lime) 18%,transparent)!important}
+@media(max-width:900px){.ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ap-list-row{flex-wrap:wrap!important}}
