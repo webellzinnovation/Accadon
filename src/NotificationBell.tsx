@@ -6,7 +6,7 @@ import {api} from './LiveWorkspace';
    marks it read and opens the exact page it is about, so the bell is a way to
    get somewhere rather than a second inbox. */
 
-type Notice={id:string;kind:string;title:string;body:string;link:string|null;read_at:string|null;created_at:string};
+type Notice={id:string;kind:string;title:string;body:string;link:string|null;read_at:string|null;created_at:string;actor_name?:string|null;subject?:string|null;event_at?:string|null;text?:string};
 
 const when=(iso:string)=>{const d=new Date(iso),now=Date.now(),mins=Math.round((now-d.getTime())/60000);if(mins<1)return 'just now';if(mins<60)return `${mins} min ago`;if(mins<1440)return `${Math.round(mins/60)} h ago`;return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 const go=(link:string)=>{if(link.startsWith('#')){window.location.hash=link}else{window.location.assign(link)}};
@@ -39,8 +39,8 @@ export function NotificationBell(){
     <ul className="notif-list">{g.rows.map(n=><li key={n.id}>
      <button type="button" className={'notif-item'+(n.read_at?'':' unread')} onClick={()=>void tap(n)}>
       <small className="notif-kind">{n.title}</small>
-      <span className="notif-value">{n.body}</span>
-      <small className="notif-meta">{when(n.created_at)}</small>
+      <span className="notif-value">{n.actor_name||n.text||n.body}</span>
+      <small className="notif-meta">{[n.subject,when(n.event_at||n.created_at)].filter(Boolean).join(' · ')}</small>
      </button>
     </li>)}</ul>
    </section>)}</div>:null}
