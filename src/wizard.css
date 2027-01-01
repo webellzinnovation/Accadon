@@ -313,3 +313,6 @@ body .app-calendar-grid button{min-height:44px!important;font-size:15px!importan
 /* The option cards keep the card radius even where a later pill rule tries to round them fully. */
 html .wzw .etype{border-radius:20px!important}
 html .wzw .etype.on::after{border-radius:var(--rk-r-pill)}
+/* Sport tiles and the event-type cards take the same card radius as the option cards. */
+html .wzw .sport{border-radius:20px!important}
+html .wzw .sportcat{border-radius:20px!important}
