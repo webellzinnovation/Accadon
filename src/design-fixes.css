@@ -720,3 +720,22 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
  border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
 .tour-ws-tabs>button{border-radius:12px!important;font-weight:800!important}
 .tour-ws-tabs>button[aria-selected=true]{background:var(--rk-script)!important;color:var(--rk-card)!important;border-color:var(--rk-script)!important}
+
+/* Tournaments: date-wise LIST rows, not messy cards (owner). */
+.live-record-grid.tour-list{display:flex!important;flex-direction:column!important;gap:10px!important}
+.tour-list .live-record.tour-card-pop{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ align-items:center!important;column-gap:16px!important;
+ padding:14px 16px 14px 20px!important;border-radius:16px!important}
+.tour-list .tour-card-pop::before{inset:0 auto 0 0!important;width:6px!important;height:auto!important}
+.tour-list .tour-card-pop h3{font-size:19px!important;margin:6px 0 2px!important}
+.tour-list .tour-card-pop>p{margin:0!important;font-size:13px!important}
+.tour-list .tour-card-pop dl{display:flex!important;flex-wrap:wrap!important;gap:6px 22px!important;margin:8px 0 0!important}
+.tour-list .tour-card-pop dl>div{border:0!important;padding:0!important;display:flex!important;gap:6px!important;align-items:baseline!important}
+.tour-list .tour-card-pop .live-record-actions{grid-column:2!important;grid-row:1/span 4!important;
+ display:flex!important;flex-direction:column!important;gap:6px!important;align-items:stretch!important}
+.tour-list .card-primary-action{background:var(--rk-script)!important;color:var(--rk-card)!important;border-color:var(--rk-script)!important;font-weight:800!important}
+@media(max-width:700px){
+ .tour-list .live-record.tour-card-pop{grid-template-columns:minmax(0,1fr)!important}
+ .tour-list .tour-card-pop .live-record-actions{grid-column:1!important;grid-row:auto!important;flex-direction:row!important;flex-wrap:wrap!important;margin-top:10px!important}
+}
