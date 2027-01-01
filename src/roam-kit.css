@@ -1460,3 +1460,14 @@ html[data-design="kit"] .showcase-open{margin-top:auto}
    run to its edge, so the black pill sliced the card's rounded bottom corner. */
 html[data-design="kit"] .score-switcher{padding:var(--rk-s3) 14px 14px}
 html[data-design="kit"] .score-switcher button{border-radius:var(--rk-r-in)!important}
+/* ---------- the six preview windows: hierarchy on the kit's own scale ---------- */
+/* label and value were two inline runs with no gap, so every pair read as one
+   word ("FormatGroups + knockout"). Each pair is now a label over its value. */
+html[data-design="kit"] .wizard-field{display:grid;gap:2px;align-content:start;min-width:0}
+html[data-design="kit"] .wizard-field small{font-family:var(--rk-mono);font-size:12px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--rk-soft)}
+html[data-design="kit"] .wizard-field span{font-size:15px;line-height:1.35;color:var(--rk-ink)}
+/* one reading path: the panel headings carry the weight, the rail headings do not. */
+html[data-design="kit"] .showcase-window .panel-heading{font-size:16px;font-weight:700;letter-spacing:.02em;color:var(--rk-ink)}
+html[data-design="kit"] .dense-review-rail .panel-heading{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rk-soft)}
+/* the review rail stops competing with the content: narrower, content takes the room. */
+html[data-design="kit"] .dense-workspace-body{grid-template-columns:200px minmax(0,1fr) 190px}
