@@ -15,9 +15,9 @@ test('draw generation: round robin from accepted entries, archived on regenerate
  assert.equal(draws.rows.find((d:{status:string})=>d.status==='active').count,1);assert.equal(draws.rows.find((d:{status:string})=>d.status==='archived').count,1);
 }finally{await s.db.close()}});
 
-test('draw generation refuses: under 2 accepted entries, unsupported format, wrong role',async()=>{const s=await setup('swiss',4);try{
+test('draw generation refuses: under 2 accepted entries, unsupported format, wrong role',async()=>{const s=await setup('double_elimination',4);try{
  const admin=await s.login('admin@example.test');
- assert.equal((await request(s.app).post(`/api/live/tournaments/${s.t}/draw`).set('Origin',origin).set('Cookie',admin).send({})).status,422,'swiss not supported yet');
+ assert.equal((await request(s.app).post(`/api/live/tournaments/${s.t}/draw`).set('Origin',origin).set('Cookie',admin).send({})).status,422,'double elimination not supported yet');
  await s.db.query("UPDATE tournaments SET format='round_robin' WHERE id=$1",[s.t]);
  const p1=await s.login('p1@example.test','workspace');
  assert.equal((await request(s.app).post(`/api/live/tournaments/${s.t}/draw`).set('Origin',origin).set('Cookie',p1).send({})).status,403);
@@ -120,3 +120,21 @@ test('group scoring seeds all six players with byes, and locks group corrections
   assert.deepEqual((await list()).filter(m=>!m.group_label),k);
  } finally {await s.db.close();}
 });
+
+test('swiss draw: round 1 seeded, next round pairs winners, standings explain rank',async()=>{const s=await setup('swiss',8);try{
+ const admin=await s.login('admin@example.test');
+ const r=await request(s.app).post(`/api/live/tournaments/${s.t}/draw`).set('Origin',origin).set('Cookie',admin).send({});assert.equal(r.status,201,JSON.stringify(r.body));
+ assert.equal(r.body.matches,4,'8 players = 4 round-1 matches');
+ const view=(await request(s.app).get(`/api/live/tournaments/${s.t}/draw`).set('Cookie',admin)).body;
+ assert.equal(view.matches.length,4);assert.ok(Array.isArray(view.swiss_standings));
+ // next round refused while results open
+ assert.equal((await request(s.app).post(`/api/live/tournaments/${s.t}/draw/next-round`).set('Origin',origin).set('Cookie',admin).send({})).status,409);
+ for(const m of view.matches)assert.equal((await request(s.app).post(`/api/live/matches/${m.id}/score`).set('Origin',origin).set('Cookie',admin).send({score_a:3,score_b:1})).status,200);
+ const next=await request(s.app).post(`/api/live/tournaments/${s.t}/draw/next-round`).set('Origin',origin).set('Cookie',admin).send({});
+ assert.equal(next.status,201,JSON.stringify(next.body));assert.equal(next.body.round,2);assert.equal(next.body.totalRounds,3);
+ const view2=(await request(s.app).get(`/api/live/tournaments/${s.t}/draw`).set('Cookie',admin)).body;
+ const r2=view2.matches.filter((m:{round:number})=>m.round===2);assert.equal(r2.length,4);
+ const winners=new Set(view.matches.map((m:{player_a:string})=>m.player_a));
+ for(const m of r2)assert.equal(winners.has(m.player_a),winners.has(m.player_b),'winners play winners, losers play losers');
+ assert.equal(view2.swiss_standings.length,8);assert.ok(view2.swiss_standings[0].explanation.includes('Buchholz'));
+}finally{await s.db.close()}});

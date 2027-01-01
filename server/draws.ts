@@ -1,4 +1,12 @@
 // Draw generation: pure functions over entry player ids, unit-tested directly.
+import {swissPairings,defaultRounds} from './swiss.js';
+export {defaultRounds as swissDefaultRounds};
+// Swiss round 1: seeded pairing (top seed vs middle seed), bye for odd counts.
+// Later rounds are paired from results by the next-round endpoint, never pre-drawn.
+export function swissFirstRound(players:string[]):MatchSpec[]{
+ if(players.length<2)throw new Error('need at least 2 players');
+ const ps=players.map((id,i)=>({id,name:id,seed:i+1}));
+ return swissPairings(ps,[]).map((pair,i)=>pair.b?{round:1,position:i+1,player_a:pair.a,player_b:pair.b,status:'scheduled' as const,winner_id:null}:{round:1,position:i+1,player_a:pair.a,player_b:null,status:'bye' as const,winner_id:pair.a})}
 export type MatchSpec={round:number;position:number;player_a:string|null;player_b:string|null;status:'scheduled'|'bye';winner_id:string|null;group_label?:string|null};
 // Round robin via the circle method. Odd player counts get a bye slot each round.
 export function roundRobin(players:string[]):MatchSpec[]{
@@ -60,7 +68,7 @@ export function groupQualifiers(standingsByGroup:Map<string,string[]>):string[]{
  const winners=letters.map(l=>standingsByGroup.get(l)![0]);
  const runners=letters.map(l=>standingsByGroup.get(l)![1]);
  return [...winners,...runners]}
-export const supportedDrawFormats=['round_robin','single_elimination','groups_elimination'] as const;
+export const supportedDrawFormats=['round_robin','single_elimination','groups_elimination','swiss'] as const;
 // Round robin standings: win 2 pts, draw 1, loss 0; tie broken by point difference.
 export type StandingRow={player_id:string;played:number;won:number;drawn:number;lost:number;points:number;score_for:number;score_against:number;points_for:number;points_against:number};
 // Win 2 pts, draw 1, loss 0. Ties: game difference, then point difference
