@@ -793,3 +793,16 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .ap-tile h3{margin:0!important;font-size:16px!important}
 .ap-tile p{margin:0!important}
 .live-record-grid:not(.tour-list){display:flex!important;flex-direction:column!important;gap:8px!important}
+
+/* Header no overlap/clipping all roles. */
+.tb-bar{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+.tb-brand{flex:none!important;min-width:0!important}
+.tb-nav{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+.tb-right{flex:none!important;min-width:0!important}
+.tb-account{flex:none!important;min-width:0!important;position:relative!important}
+.tb-account-btn{max-width:220px!important;overflow:hidden!important}
+.tb-account-id{overflow:hidden!important}
+.tb-avatar{flex:none!important}
+.tb-account-menu{right:0!important;left:auto!important;max-width:calc(100vw - 24px)!important;z-index:120!important}
+@media(max-width:1100px){.tb-account-id b,.tb-account-id small{max-width:110px!important}}
+@media(max-width:760px){.tb-account-id{display:none!important}.tb-nav{display:none!important}}
