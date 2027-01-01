@@ -225,22 +225,23 @@ export function LiveWorkspace({portal,tournamentId}:{portal?:'superadmin'|'partn
   {(()=>{const seen=new Set<string>();const unique=entries.filter(e=>seen.has(e.id)?false:(seen.add(e.id),true));
    const q=entryQuery.trim().toLowerCase();
    const filtered=unique.filter(e=>(entryStatus==='all'||e.status===entryStatus)&&(!q||[e.tournament_name,e.participant_name,e.player_name,e.academy_name,e.category_label,e.venue].join(' ').toLowerCase().includes(q)));
-   const shown=filtered.slice(0,entryLimit);
+   const sorted=[...filtered].sort((a,b)=>(a.starts_on||'').localeCompare(b.starts_on||'')||a.tournament_name.localeCompare(b.tournament_name)||(a.category_label||'General').localeCompare(b.category_label||'General')||a.status.localeCompare(b.status)||(a.participant_name||a.player_name).localeCompare(b.participant_name||b.player_name));
+   const shown=sorted.slice(0,entryLimit);
    const groups=new Map<string,{name:string;date:string;venue:string;rows:Entry[]}>();
    shown.forEach(e=>{const k=e.tournament_id;if(!groups.has(k))groups.set(k,{name:e.tournament_name,date:e.starts_on?.slice(0,10)||'Date not set',venue:e.venue||'Venue not set',rows:[]});groups.get(k)!.rows.push(e)});
    return <section className="entries-panel" aria-label="Tournament entries">
-    <div className="entries-toolbar"><div><h2>{unique.length} entries</h2><p>{filtered.length} shown after filter · grouped by tournament</p></div>
+    <div className="entries-toolbar"><div><h2>{unique.length} entries</h2><p>{filtered.length} shown after filter · grouped by tournament, then category</p></div>
      <label className="entries-search">Search<input value={entryQuery} onChange={e=>{setEntryQuery(e.target.value);setEntryLimit(30)}} placeholder="Player, tournament, category"/></label>
      <div className="entries-filter"><KitSelect label="Status" value={entryStatus} options={[{value:'all',label:'All statuses'},...[...new Set(unique.map(e=>e.status))].map(st=>({value:st,label:st}))]} onChange={v=>{setEntryStatus(v);setEntryLimit(30)}}/></div></div>
     {!unique.length?<div className="live-empty"><h3>{['player','family'].includes(user.role)?'No participation yet':'No entries yet'}</h3><p>{['player','family'].includes(user.role)?'Find an open tournament and register. Entries will appear here.':'Player registrations will appear here for review.'}</p></div>
     :!filtered.length?<div className="live-empty"><h3>No entries match</h3><p>Clear search or choose All statuses.</p><button className="live-secondary" onClick={()=>{setEntryQuery('');setEntryStatus('all')}}>Clear filter</button></div>
     :<div className="entry-groups">{[...groups.values()].map(g=><article className="entry-group" key={g.name+g.date}>
       <header><div><h3>{g.name}</h3><p>{g.date} · {g.venue}</p></div><span className="entry-count">{g.rows.length} {g.rows.length===1?'entry':'entries'}</span></header>
-      <div className="entry-rows">{g.rows.map(e=><div className="entry-row" key={e.id}>
+      <div className="entry-rows">{g.rows.map((e,i)=><>{(i===0||(g.rows[i-1].category_label||'General')!==(e.category_label||'General'))&&<div className="entry-category" key={'cat-'+e.id}>{e.category_label||'General'}<span>{g.rows.filter(r=>(r.category_label||'General')===(e.category_label||'General')).length}</span></div>}<div className="entry-row" key={e.id}>
         <div className="entry-person"><b>{e.participant_name||e.player_name}</b><small>{e.category_label||'General'} · {e.academy_name}</small></div>
         <span className={'ui-chip entry-status '+(e.status==='accepted'?'green':e.status==='rejected'||e.status==='withdrawn'?'red':'amber')}>{e.status}</span>
         {e.status!=='withdrawn'&&<div className="entry-actions">{(['player','family'].includes(user.role)?['withdrawn']:['accepted','rejected']).filter(status=>status!==e.status).map(status=><button className={'live-secondary '+(status==='accepted'?'card-primary-action':'card-quiet-action')} key={status} disabled={busy} onClick={()=>{if(window.confirm(`${status==='withdrawn'?'Withdraw from':status==='accepted'?'Accept entry for':'Reject entry for'} ${e.tournament_name}?`))void action(async()=>{await api('/entries/'+e.id,'PATCH',{status});await load();setNotice('Entry status saved.')})}}>{status==='withdrawn'?'Withdraw':status==='accepted'?'Accept':'Reject'}</button>)}</div>}
-      </div>)}</div></article>)}</div>}
+      </div></>)}</div></article>)}</div>}
     {filtered.length>shown.length&&<button className="live-secondary entries-more" onClick={()=>setEntryLimit(n=>n+30)}>Show more entries ({filtered.length-shown.length} remaining)</button>}
    </section>})()}
   <div className="live-stage-note"><b>Participation history</b><p>Your registration status is saved. Match results and standings appear in My activity for players and families, and in the draw view for staff, as the organizer publishes them. No results are invented. Entry fees use the academy's own test-mode gateway; when none is connected the entry stands and no payment is taken.</p></div></>}
