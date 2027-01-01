@@ -23,7 +23,7 @@ export function NotificationBell(){
   if(!n.read_at){try{await api('/notifications/'+n.id+'/read','POST',{});setCount(c=>Math.max(0,c-1));setRows(rs=>rs.map(r=>r.id===n.id?{...r,read_at:new Date().toISOString()}:r))}catch{/* the item still opens */}}
   setOpen(false);if(n.link)go(n.link);
  }
- async function readAll(){setBusy(true);try{await api('/notifications/read-all','POST',{});setCount(0);setRows(rs=>rs.map(r=>({...r,read_at:r.read_at||new Date().toISOString()})))}finally{setBusy(false)}}
+ async function readAll(){setBusy(true);setError('');try{await api('/notifications/read-all','POST',{});setCount(0);setRows(rs=>rs.map(r=>({...r,read_at:r.read_at||new Date().toISOString()})))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  useEffect(()=>{void loadCount();const t=setInterval(()=>void loadCount(),60000);return()=>clearInterval(t)},[]);
  return <div className="notif">
   <button type="button" className="notif-button" aria-expanded={open} aria-label={count?`Notifications, ${count} unread`:'Notifications'} onClick={()=>{if(open){setOpen(false)}else{void openPanel()}}}>
@@ -33,7 +33,7 @@ export function NotificationBell(){
    <div className="notif-head"><b>Notifications</b><button type="button" className="live-secondary" disabled={busy||!count} onClick={()=>void readAll()}>Mark all read</button></div>
    {error?<p className="live-error" role="alert">{error}</p>:null}
    {busy&&!rows.length?<p className="live-muted" role="status">Reading…</p>:null}
-   {!busy&&!rows.length?<div className="live-empty"><h3>Nothing yet</h3><p>Entries, results, fixtures and payments land here as they happen.</p></div>:null}
+   {!busy&&!error&&!rows.length?<div className="live-empty"><h3>Nothing yet</h3><p>Entries, results, fixtures and payments land here as they happen.</p></div>:null}
    {rows.length?<div className="notif-groups">{groupByDay(rows).map(g=><section key={g.day} className="notif-group">
     <h3 className="notif-day">{g.day}</h3>
     <ul className="notif-list">{g.rows.map(n=><li key={n.id}>

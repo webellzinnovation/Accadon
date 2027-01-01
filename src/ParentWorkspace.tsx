@@ -14,7 +14,7 @@ type Outcome={kind:string;complete:boolean;rank:number|null;of:number;played:num
 type TrainingBatch={id:string;name:string;sport:string;schedule_label:string;venue:string;active:boolean;academy_name:string;coach_name:string|null;joined_at:string};
 type HistoryAssessment={id:string;assessed_on:string;rating:number;strengths:string;focus:string;batch_name:string|null;batch_sport:string|null;coach_name:string|null;academy_name:string};
 type KidHistory={kid:string;entries:Entry[];batches:TrainingBatch[];assessments:HistoryAssessment[]};
-export async function liveApi(path:string,method='GET',body?:unknown){const res=await fetch('/api/live'+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let data;try{data=await res.json()}catch{throw new Error('Live server is unavailable. Nothing has been confirmed.')}if(!res.ok)throw new Error(data.error||'Request failed.');return data}
+export async function liveApi(path:string,method='GET',body?:unknown){const res=await fetch('/api/live'+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let data;try{data=await res.json()}catch{throw new Error('Live server is unavailable. Nothing has been confirmed.')}if(!res.ok){const e=new Error(data.error||'Request failed.') as Error&{status?:number};e.status=res.status;throw e}return data}
 const values=(e:FormEvent<HTMLFormElement>)=>Object.fromEntries(new FormData(e.currentTarget).entries());
 /* One meaning-carrying word per headline in serif italic: the last word. */
 const twoTone=(title:string)=>{

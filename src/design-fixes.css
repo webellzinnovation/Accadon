@@ -112,3 +112,138 @@ img,svg,video{max-width:100%}
 }
 /* Status = colour + dot + word, never colour alone. */
 .ui-chip::before,.tour-live-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+
+/* ---- Header alignment + login sheet (owner screenshots 2027-01-01) ----
+   One row, one centre line: logo lockup, LOGIN and MENU are all 44px tall,
+   vertically centred, 8px gaps, same padding/font/radius. LOGIN is the filled
+   pill, MENU the outline pill at exactly the same size. Specificity beats the
+   kit rules that previously gave each control its own height/padding. */
+html[data-design="kit"] .header,.header{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-height:64px!important;box-sizing:border-box!important;
+  padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))!important;
+  padding-top:calc(10px + env(safe-area-inset-top))!important}
+html[data-design="kit"] .header .wordmark,.header .wordmark{
+  display:inline-flex!important;align-items:center!important;height:44px!important;
+  flex:0 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important}
+html[data-design="kit"] .header .accadon-brand,.header .accadon-brand{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;height:44px!important;
+  font-size:24px!important;line-height:1!important;letter-spacing:-1px!important}
+html[data-design="kit"] .header .accadon-brand-mark,.header .accadon-brand-mark{
+  width:32px!important;height:32px!important;min-width:32px!important;display:block!important}
+html[data-design="kit"] .header .accadon-brand>span:last-child,.header .accadon-brand>span:last-child{
+  display:inline-flex!important;align-items:center!important;height:44px!important;line-height:1!important}
+.header .header-login{display:none;align-items:center;height:44px;margin:0 0 0 auto!important;padding:0!important;flex:none}
+@media(max-width:1000px){.header .header-login{display:inline-flex!important}}
+.header .login-menu{display:inline-flex;align-items:center;height:44px;margin:0;padding:0;flex:none}
+html[data-design="kit"] .header .login-link,html[data-design="kit"] .header .menu-toggle,
+.header .login-link,.header .menu-toggle{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  padding:0 16px!important;margin:0!important;box-sizing:border-box!important;flex:none!important;
+  border:1px solid var(--rk-ink)!important;border-radius:999px!important;
+  font-size:13px!important;font-weight:700!important;letter-spacing:.06em!important;
+  line-height:1!important;text-transform:uppercase!important;white-space:nowrap!important}
+html[data-design="kit"] .header .login-link,.header .login-link{
+  background:var(--roam-orange)!important;border-color:var(--roam-orange)!important;color:var(--rk-paper)!important}
+html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{
+  background:var(--rk-card)!important;color:var(--rk-ink)!important}
+.header .login-link .pill-label,.header .menu-toggle>span:first-child{display:inline-flex;align-items:center;height:16px;line-height:1}
+.header .login-link .pill-icon,.header .menu-toggle span{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:16px!important;height:16px!important;flex:0 0 16px!important;margin:0!important;padding:0!important}
+.header .login-link .kit-icon-art,.header .menu-toggle .kit-icon-art{width:16px!important;height:16px!important;display:block!important}
+@media(max-width:900px){
+  html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{display:inline-flex!important;margin-left:0!important}
+  .header nav{top:100%!important}
+}
+@media(min-width:901px){html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{display:none!important}}
+@media(max-width:430px){
+  html[data-design="kit"] .header .accadon-brand,.header .accadon-brand{font-size:23px!important}
+  html[data-design="kit"] .header .accadon-brand-mark,.header .accadon-brand-mark{width:30px!important;height:30px!important;min-width:30px!important}
+  html[data-design="kit"] .header .login-link,html[data-design="kit"] .header .menu-toggle,
+  .header .login-link,.header .menu-toggle{padding:0 14px!important}
+}
+/* Login dropdown: comfortable sheet, never squeezed or clipped. */
+.header .login-menu-panel,.door-header .login-menu-panel{
+  position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 10px)!important;z-index:90!important;
+  width:320px!important;min-width:0!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important;
+  display:grid!important;gap:4px!important;padding:8px!important;margin:0!important;
+  background:var(--rk-card)!important;color:var(--rk-ink)!important;
+  border:1px solid color-mix(in srgb,currentColor 18%,transparent)!important;border-radius:20px!important;
+  box-shadow:0 24px 48px color-mix(in srgb,var(--rk-ink) 22%,transparent)!important}
+.header .login-menu-panel a,.door-header .login-menu-panel a{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:64px!important;padding:12px 16px!important;box-sizing:border-box!important;
+  border:0!important;border-radius:14px!important;text-decoration:none!important;color:inherit!important}
+.header .login-menu-panel a+a,.door-header .login-menu-panel a+a{border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)!important}
+.header .login-menu-panel a:hover,.header .login-menu-panel a:focus-visible,
+.door-header .login-menu-panel a:hover,.door-header .login-menu-panel a:focus-visible{
+  background:color-mix(in srgb,currentColor 6%,transparent)!important;outline:none!important}
+.login-option-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;
+  border-radius:50%;background:color-mix(in srgb,var(--roam-orange) 12%,transparent);color:var(--roam-orange)}
+.login-option-icon .kit-icon-art{width:20px;height:20px;display:block}
+.login-option-text{display:grid;gap:3px;min-width:0;text-align:left}
+.header .login-menu-panel a b,.door-header .login-menu-panel a b{display:block;font-size:16px!important;font-weight:700;line-height:1.25!important;letter-spacing:0!important;text-transform:none!important}
+.header .login-menu-panel a small,.door-header .login-menu-panel a small{display:block;font-size:13px!important;line-height:1.4!important;opacity:.68;text-transform:none!important;letter-spacing:0!important}
+@media(max-width:640px){
+  /* Full-width sheet under the header, aligned to the page margins. */
+  .header .header-login .login-menu-panel{
+    position:fixed!important;left:max(16px,env(safe-area-inset-left))!important;
+    right:max(16px,env(safe-area-inset-right))!important;width:auto!important;max-width:none!important;
+    top:calc(74px + env(safe-area-inset-top))!important;padding:8px!important}
+  .header nav .login-menu,.door-header nav .login-menu{display:block!important;width:100%!important;height:auto!important}
+  .header nav .login-menu-panel,.door-header nav .login-menu-panel{
+    position:static!important;width:100%!important;max-width:none!important;margin-top:10px!important;box-shadow:none!important}
+  .header nav .login-link,.door-header nav .login-link{width:100%!important;justify-content:space-between!important}
+}
+@media(max-width:900px){.door-header .menu-toggle{margin-left:auto!important}}
+
+/* ---- Notifications + workspace top bar alignment (owner screenshot) ---- */
+.tb-bar{display:flex!important;align-items:center!important;gap:8px!important}
+.tb-right{display:flex!important;align-items:center!important;gap:8px!important;margin-left:auto!important;flex:none!important}
+.tb-right :is(.notif-button,.tb-icon,.theme-toggle,.tb-avatar){
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;border-radius:12px!important;box-sizing:border-box!important;flex:none!important}
+.tb-account-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;height:44px!important;
+  min-height:44px!important;padding:0 4px 0 0!important;margin:0!important;box-sizing:border-box!important;flex:none!important}
+.tb-account-id{display:grid!important;align-content:center!important;gap:1px!important;text-align:left!important;line-height:1.2!important;min-width:0!important}
+.tb-account-id b,.tb-account-id small{display:block!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:150px!important;margin:0!important;padding:0!important}
+@media(max-width:640px){.tb-account-id{display:none!important}.tb-account-btn{padding:0!important}}
+/* Bell badge sits on the button corner, never over the icon or neighbours. */
+.notif{position:relative;display:inline-flex;flex:none}
+.notif-button{position:relative!important;overflow:visible!important}
+.notif-count{position:absolute!important;top:-4px!important;right:-4px!important;z-index:2!important;
+  min-width:20px!important;height:20px!important;padding:0 5px!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:999px!important;border:2px solid var(--rk-paper)!important;
+  font-size:12px!important;font-weight:800!important;line-height:1!important}
+/* Panel: title and Mark-all-read share one row with real spacing. */
+.notif-panel{position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 10px)!important;z-index:90!important;
+  width:380px!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important;
+  max-height:min(72dvh,560px)!important;overflow:auto!important;padding:0!important;margin:0!important;
+  border-radius:20px!important}
+.notif-head{display:flex!important;align-items:center!important;gap:16px!important;
+  padding:16px!important;margin:0!important;box-sizing:border-box!important}
+.notif-head b{flex:1 1 auto!important;min-width:0!important;font-size:17px!important;font-weight:700!important;line-height:1.25!important;text-align:left!important}
+.notif-head .live-secondary{flex:none!important;height:44px!important;min-height:44px!important;padding:0 16px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;border-radius:var(--ctl-r)!important}
+.notif-panel .live-error{margin:0 16px 16px!important;padding:12px 16px!important;border-radius:12px!important;line-height:1.45!important}
+.notif-panel .live-muted{margin:0!important;padding:16px!important}
+.notif-panel .live-empty{margin:16px!important;padding:28px 20px!important;display:grid!important;justify-items:center!important;
+  gap:8px!important;text-align:center!important;border-radius:16px!important;box-sizing:border-box!important}
+.notif-panel .live-empty h3,.notif-panel .live-empty p{margin:0!important;text-align:center!important}
+.notif-list{padding:0 8px 8px!important;margin:0!important;display:grid!important;gap:4px!important}
+.notif-item{min-height:56px!important;padding:12px 16px!important;border-radius:14px!important;box-sizing:border-box!important}
+/* Notifications page heading row: same spacing system. */
+.live-list-heading{display:flex!important;align-items:center!important;gap:16px!important;flex-wrap:wrap!important}
+.live-list-heading h2{flex:1 1 auto!important;min-width:0!important;margin:0!important}
+.live-list-heading .live-secondary{flex:none!important;height:44px!important;min-height:44px!important;padding:0 16px!important;
+  display:inline-flex!important;align-items:center!important;border-radius:var(--ctl-r)!important;white-space:nowrap!important}
+@media(max-width:640px){
+  .notif-panel{position:fixed!important;left:max(16px,env(safe-area-inset-left))!important;
+    right:max(16px,env(safe-area-inset-right))!important;width:auto!important;max-width:none!important;
+    top:calc(74px + env(safe-area-inset-top))!important;bottom:auto!important;
+    max-height:calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+}

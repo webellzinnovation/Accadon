@@ -79,3 +79,19 @@ test('assessments and batch adds notify the player account',async()=>{
  assert.equal(assess.status,201,JSON.stringify(assess.body));
  assert.deepEqual(await kinds(),['batch_added','assessment_recorded']);
 });
+
+test('mark-all-read works and the session cookie persists 30 days',async()=>{
+ const{query,app,player,login}=await setup();
+ const pc=await login('player@example.test');
+ for(let i=0;i<3;i++)await query("INSERT INTO notifications(id,account_id,kind,title,body) VALUES($1,$2,'test','T','B')",[randomUUID(),player]);
+ const all=await request(app).post('/api/live/notifications/read-all').set('Cookie',pc).set('Origin',origin).send({});
+ assert.equal(all.status,200,JSON.stringify(all.body));
+ const unread=await request(app).get('/api/live/notifications/unread-count').set('Cookie',pc);
+ assert.equal(unread.body.unread,0);
+ const relogin=await request(app).post('/api/live/login').set('Origin',origin).send({email:'player@example.test',password:pw});
+ assert.equal(relogin.status,200);
+ const cookie=relogin.headers['set-cookie'][0];
+ assert.match(cookie,/HttpOnly/);assert.match(cookie,/SameSite=Lax/);assert.match(cookie,/Path=\//);assert.match(cookie,/Max-Age=2592000/);
+ const me=await request(app).get('/api/live/me').set('Cookie',cookie.split(';')[0]);
+ assert.equal(me.status,200);assert.equal(me.body.user.email,'player@example.test');
+});
