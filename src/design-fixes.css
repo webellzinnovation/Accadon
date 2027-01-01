@@ -1,0 +1,11 @@
+/* Design fixes adapted to the production kit (2027-01-01 audit).
+   Loaded last; kit identity, colours and hierarchy preserved. */
+/* No justified metadata text (rivers of white space). */
+p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{text-align:left;word-spacing:normal}
+/* Preview/format tabs: safe padding, no oval text clipping. */
+.preview-tabs button,.format-switcher button{padding-left:20px;padding-right:20px;overflow:visible}
+/* Ribbon pause reserves its own space; text never runs under it. */
+.ribbon-pause{position:relative;z-index:2;flex:none}
+.live-ribbon .ribbon-window{margin-right:8px}
+/* Eyebrow/meta size floor for readability. */
+.eyebrow{font-size:max(11px,.72rem)}

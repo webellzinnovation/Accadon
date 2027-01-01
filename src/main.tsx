@@ -28,6 +28,7 @@ import './overview-concept.css';
 import './roam-theme.css';
 import './roam-kit.css';
 import './kit-chrome.css';
+import './design-fixes.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
 import {enabledSportNames} from './config/sports';
@@ -63,7 +64,7 @@ function Landing() {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const context = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => gsap.from(el, { y: 28, opacity: 0, duration: .75, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
+        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => gsap.from(el, { y: 28, opacity: 0, duration: .75, clearProps: 'opacity,transform', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
         gsap.from('.software-feature', { y: 28, opacity: 0, stagger: .13, duration: .8, ease: 'power3.out', immediateRender: false, scrollTrigger: { trigger: '.software-feature-strip', start: 'top 86%' } });
         gsap.from('.process-line', { scaleX: 0, transformOrigin: 'left', duration: 1.2, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
         gsap.from('.system-node', { y: 25, opacity: 0, stagger: .2, duration: .8, scrollTrigger: { trigger: '.system-diagram', start: 'top 85%', once: true } });
@@ -107,6 +108,7 @@ function App() {
     : r === '/partner/onboarding' ? 'public:onboarding'
     : r === '/privacy' ? 'public:privacy'
     : r === '/onboarding' ? 'public:coming-soon'
+    : r === '/workflows' ? 'public:home'
     : 'public:home';
   useEffect(() => {
     if (shellRoute && route !== '/app/login') return;
@@ -120,6 +122,7 @@ function App() {
   if (route === '/') content = <main id="main"><Landing/></main>;
   else if (route === '/design-system') content = <DesignKit/>;
   else if (route === '/overview-concept') content = <OverviewConcept/>;
+  else if (route === '/workflows') content = <main id="main"><section className="section"><div className="eyebrow">ROLE WORKFLOWS / DESIGN PREVIEW</div><h1>Every role.<br/><em>Its own workspace.</em></h1><p>Interactive design preview with fictional data: academy admin, organiser, coach, player and parent each see only their own work.</p></section><DashboardPreviews/></main>;
   else if (route === '/tournaments') content = <TournamentsPage/>;
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
   else if (route === '/privacy') content = <SimplePage><div className="eyebrow">DRAFT NOTICE / OWNER REVIEW REQUIRED</div><h1>Your inquiry<br/><em>details.</em></h1><p>This notice describes the phase-one inquiry form. It needs owner review before accepting real inquiries.</p><h2>What the form collects</h2><p>Your name, mobile number, academy or club name, sport or sports, city, role, software interest, consent and any optional email or message.</p><h2>Why it is collected</h2><p>To save your inquiry for Accadon to review and contact you about the academy software. An inquiry does not create an academy account, enroll a player or process payment. Do not include medical details, identity documents or payment information.</p><h2>Where it goes</h2><p>Inquiry details and a record of contact consent are stored in the configured Postgres database. This form does not send automatic email or WhatsApp messages. The website host handles network requests as part of serving this website.</p><h2>Before public launch</h2><p>The owner must approve this notice, configure a contact for privacy requests and decide retention and deletion practices. Those details are not yet configured. The site must not accept real personal information until that review is complete.</p></SimplePage>;

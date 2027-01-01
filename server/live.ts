@@ -1,5 +1,5 @@
 import {siteTemplateIds} from './siteTemplates.js';
-import {roundRobin,singleElimination,groupsElimination,groupQualifiers,groupKnockoutSlots,roundRobinStandings,supportedDrawFormats} from './draws.js';import {profileTournamentHistory,profileTraining} from './history.js';import {computeSeasonRanking,DEFAULT_SEASON_POINTS} from './seasons.js';
+import {roundRobin,singleElimination,groupsElimination,groupQualifiers,groupKnockoutSlots,roundRobinStandings,supportedDrawFormats,swissFirstRound,swissDefaultRounds} from './draws.js';import {swissPairings,swissStandings} from './swiss.js';import {profileTournamentHistory,profileTraining} from './history.js';import {computeSeasonRanking,DEFAULT_SEASON_POINTS} from './seasons.js';
 import express from 'express';
 import {parentRouter} from './parent.js';
 import {notificationsRouter,notify} from './notifications.js';
@@ -945,7 +945,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    else{const customFormat=(await c.query('SELECT label FROM tournament_categories WHERE tournament_id=$1 AND format IS NOT NULL AND format<>$2 LIMIT 1',[id,t.format])).rows[0];
     if(customFormat)throw new HttpError(422,`Category "${customFormat.label}" has its own format. Draw each category on its own: choose a category to draw.`)}
    const drawFormat:string=cat?.format||t.format;
-   if(!supportedDrawFormats.includes(drawFormat as never))throw new HttpError(422,`Draw generation for ${drawFormat.replaceAll('_',' ')} is not available yet. Round robin, single elimination and groups + elimination are supported.`);
+   if(!supportedDrawFormats.includes(drawFormat as never))throw new HttpError(422,`Draw generation for ${drawFormat.replaceAll('_',' ')} is not available yet. Round robin, single elimination, groups + elimination and Swiss are supported.`);
    const groupCount=bodyGroups;
    // every accepted entry needs an entrant profile before a match can name one
    await c.query(`INSERT INTO player_profiles(id,account_id,display_name) SELECT gen_random_uuid(),u.id,u.display_name FROM app_users u WHERE u.id IN (SELECT player_id FROM tournament_entries WHERE tournament_id=$1 AND status='accepted') AND NOT EXISTS (SELECT 1 FROM player_profiles p WHERE p.account_id=u.id)`,[id]);
@@ -957,7 +957,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    /* the generators refuse a field that is too small by throwing a plain Error, which the
       generic handler would report as a storage failure; turn each refusal into a 422 the
       person who pressed the button can act on. */
-   const specs=(()=>{try{return drawFormat==='round_robin'?roundRobin(ids):drawFormat==='groups_elimination'?groupsElimination(ids,groupCount):singleElimination(ids)}catch(e){const m=e instanceof Error?e.message:'The draw could not be generated.';if(m==='need at least 4 players')throw new HttpError(422,'Groups + elimination needs at least 4 accepted entries. Add entries, or draw a different format.');if(m==='need at least 2 players')throw new HttpError(422,'A draw needs at least 2 accepted entries. Review entries first.');if(m==='Expected 2–8 groups')throw new HttpError(422,'Choose between 2 and 8 groups.');throw new HttpError(422,m)}})();
+   const specs=(()=>{try{return drawFormat==='round_robin'?roundRobin(ids):drawFormat==='groups_elimination'?groupsElimination(ids,groupCount):drawFormat==='swiss'?swissFirstRound(ids):singleElimination(ids)}catch(e){const m=e instanceof Error?e.message:'The draw could not be generated.';if(m==='need at least 4 players')throw new HttpError(422,'Groups + elimination needs at least 4 accepted entries. Add entries, or draw a different format.');if(m==='need at least 2 players')throw new HttpError(422,'A draw needs at least 2 accepted entries. Review entries first.');if(m==='Expected 2–8 groups')throw new HttpError(422,'Choose between 2 and 8 groups.');throw new HttpError(422,m)}})();
    // A category draw replaces only that category's draw (and any whole-event draw); a whole-event draw replaces everything active.
    if(cat)await c.query("UPDATE tournament_draws SET status='archived' WHERE tournament_id=$1 AND status='active' AND (category_id=$2 OR category_id IS NULL)",[id,cat.id]);
    else await c.query("UPDATE tournament_draws SET status='archived' WHERE tournament_id=$1 AND status='active'",[id]);
@@ -970,6 +970,27 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
     await c.query(`UPDATE tournament_matches SET ${m.position%2?'player_a':'player_b'}=$3 WHERE draw_id=$1 AND round=2 AND position=$2`,[drawId,np,m.winner_id]);}
    await audit(c,a,'draw_generated',drawId,t.academy_id);result={drawId,matches:specs.length,entries:entries.length};drawNotice={players:entries.map((e:{account_id:string})=>e.account_id),tname:t.name,academy:t.academy_id}});
   if(drawNotice)for(const p of (drawNotice as {players:string[]}).players)await notify(pool!,p,{kind:'draw_generated',title:'Draw published',body:`The draw for ${(drawNotice as {tname:string}).tname} is out. Check your matches.`,link:'#/app/draws',academyId:(drawNotice as {academy:string|null}).academy}).catch(()=>{});
+  res.status(201).json(result)}catch(e){next(e)}});
+
+ router.post('/tournaments/:id/draw/next-round',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
+  const {category_id:bodyCat,rounds:bodyRounds}=z.object({category_id:z.uuid().optional(),rounds:z.number().int().min(1).max(12).optional()}).parse(req.body??{});
+  let result:{round:number;matches:number;totalRounds:number}|null=null;
+  await transaction(pool!,async c=>{const t=await loadTournament(c,id,a);
+   const draw=(await c.query(`SELECT * FROM tournament_draws WHERE tournament_id=$1 AND status='active' AND category_id IS NOT DISTINCT FROM $2 FOR UPDATE`,[id,bodyCat??null])).rows[0];
+   if(!draw)throw new HttpError(404,'No draw has been generated for this tournament yet.');
+   if(draw.format!=='swiss')throw new HttpError(422,'Next-round pairing is only for Swiss draws. Other formats are fully drawn at generation.');
+   const rows=(await c.query('SELECT * FROM tournament_matches WHERE draw_id=$1 ORDER BY round,position',[draw.id])).rows;
+   const current=Math.max(...rows.map((m:{round:number})=>m.round));
+   const open=rows.filter((m:{round:number;status:string})=>m.round===current&&!['completed','bye'].includes(m.status));
+   if(open.length)throw new HttpError(409,`Round ${current} still has ${open.length} unfinished match${open.length===1?'':'es'}. Record every result before pairing the next round.`);
+   const entries=(await c.query(`SELECT COALESCE(e.profile_id,e.player_id) AS player_id,COALESCE(pp.display_name,u.display_name) AS display_name FROM tournament_entries e JOIN app_users u ON u.id=e.player_id LEFT JOIN player_profiles pp ON pp.id=e.profile_id WHERE e.tournament_id=$1 AND e.status='accepted'${bodyCat?' AND e.category_id=$2':''} ORDER BY e.seed IS NULL, e.seed, e.created_at`,bodyCat?[id,bodyCat]:[id])).rows;
+   const totalRounds=bodyRounds??swissDefaultRounds(entries.length);
+   if(current>=totalRounds)throw new HttpError(409,`This Swiss event is complete after ${totalRounds} rounds. Final standings decide the ranking.`);
+   const players=entries.map((e:{player_id:string;display_name:string},i:number)=>({id:e.player_id,name:e.display_name,seed:i+1}));
+   const played=rows.map((m:{round:number;player_a:string;player_b:string|null;winner_id:string|null;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;status:string})=>({round:m.round,a:m.player_a,b:m.status==='bye'?null:m.player_b,winner:m.winner_id||undefined,gamesA:m.score_a??undefined,gamesB:m.score_b??undefined,pointsA:m.sets?m.sets.reduce((x,g)=>x+g.a,0):undefined,pointsB:m.sets?m.sets.reduce((x,g)=>x+g.b,0):undefined}));
+   const pairs=swissPairings(players,played);
+   for(const [i,pair] of pairs.entries())await c.query('INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,status,winner_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[randomUUID(),draw.id,current+1,i+1,pair.a,pair.b,pair.b?'scheduled':'bye',pair.b?null:pair.a]);
+   await audit(c,a,'swiss_next_round',draw.id,t.academy_id);result={round:current+1,matches:pairs.length,totalRounds}});
   res.status(201).json(result)}catch(e){next(e)}});
  router.post('/tournaments/:id/draw/swap',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
   const {player_x,player_y,category_id:swapCat}=z.object({player_x:z.uuid(),player_y:z.uuid(),category_id:z.uuid().optional()}).parse(req.body);
@@ -1010,7 +1031,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    const mine=(await pool!.query("SELECT id FROM player_profiles WHERE account_id=$1 UNION SELECT child_profile_id FROM guardian_profile_links WHERE guardian_account_id=$1 AND status='verified'",[a.id])).rows as {id:string}[];
    const vis=new Set(mine.map(r=>r.id));
    matches=all.filter(m=>vis.has(m.player_a)||vis.has(m.player_b))}
-  res.json({draw,matches,own_only:ownOnly,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
+  res.json({draw,matches,own_only:ownOnly,swiss_standings:draw.format==='swiss'?(()=>{const ids=[...new Set(all.flatMap((m:{player_a:string;player_b:string|null})=>[m.player_a,m.player_b]).filter(Boolean))] as string[];const names=new Map(all.flatMap((m:{player_a:string;player_a_name:string;player_b:string|null;player_b_name:string|null})=>[[m.player_a,m.player_a_name],...(m.player_b?[[m.player_b,m.player_b_name]]:[])] as [string,string][]));return swissStandings(ids.map((pid,i)=>({id:pid,name:names.get(pid)||'Unknown player',seed:i+1})),all.map((m:{round:number;player_a:string;player_b:string|null;winner_id:string|null;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;status:string})=>({round:m.round,a:m.player_a,b:m.status==='bye'?null:m.player_b,winner:m.winner_id||undefined,gamesA:m.score_a??undefined,gamesB:m.score_b??undefined,pointsA:m.sets?m.sets.reduce((x,g)=>x+g.a,0):undefined,pointsB:m.sets?m.sets.reduce((x,g)=>x+g.b,0):undefined}))).map(x=>({rank:x.rank,player_id:x.player.id,name:x.player.name,wins:x.wins,losses:x.losses,byes:x.byes,buchholz:x.buchholz,sonneborn_berger:x.sonnebornBerger,game_difference:x.gameDifference,explanation:x.explanation}))})():null,draws:activeDraws.map(d=>({id:d.id,category_id:d.category_id,category_label:d.category_label||null,format:d.format}))})}catch(e){next(e)}});
  router.post('/matches/:id/score',async(req,res,next)=>{try{const a=res.locals.actor as Actor;const id=z.uuid().parse(req.params.id);
   const i=z.object({result_type:z.enum(['played','walkover','retired']).default('played'),score_a:z.number().int().min(0).max(999).optional(),score_b:z.number().int().min(0).max(999).optional(),sets:z.array(z.object({a:z.number().int().min(0).max(99),b:z.number().int().min(0).max(99)})).min(1).max(15).optional(),winner_side:z.enum(['a','b']).optional()}).parse(req.body);
   let notice:null|{players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}=null;
