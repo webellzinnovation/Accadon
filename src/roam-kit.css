@@ -1456,3 +1456,7 @@ html[data-design="kit"] .diagram-label + .system-node + .node-connector::before{
 html[data-design="kit"] .showcase-card{height:100%}
 html[data-design="kit"] .showcase-card p{min-height:calc(1.45em * 2)}
 html[data-design="kit"] .showcase-open{margin-top:auto}
+/* the small score cards under the match centre sit inside the card: they used to
+   run to its edge, so the black pill sliced the card's rounded bottom corner. */
+html[data-design="kit"] .score-switcher{padding:var(--rk-s3) 14px 14px}
+html[data-design="kit"] .score-switcher button{border-radius:var(--rk-r-in)!important}
