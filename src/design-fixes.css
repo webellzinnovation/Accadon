@@ -250,3 +250,51 @@ html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{
 
 /* A heading that starts a new group inside a form card gets its rule, per the grouping rule. */
 .live-form-card>h2,.live-form-card>h3{border-bottom:1px solid var(--rm-line);padding-bottom:8px;margin-bottom:16px}
+/* ---- Designer skill pass (2027-01-01): remove AI tells, keep Accadon identity ----
+   Direction: ink + ivory paper + roam orange + lime, Space Grotesk/Archivo.
+   One signature (lime/orange on ink); everything else quiet and flat. */
+/* Flat surfaces, no gradient wash: page, dark stage cards, login card,
+   monogram, concept hero and profile header were gradient-filled. */
+body{background:var(--app-surface)}
+.software-feature,.live-login .live-form-card,.coach-monogram{background:var(--shell-active)}
+.cd-hero-media{background:var(--shell-sidebar)}
+.dx-profile-photo{background:var(--brand-tint)}
+/* No glow: hover/focus emphasis is a flat 2px lime ring, not a blurred halo. */
+:root{--rk-glow:0 0 0 2px var(--rk-lime)}
+/* Grey-on-dark fix: feature headings were slate on the dark stage (~3.9:1). */
+.software-feature h3{color:var(--rm-fill)}
+/* Cards-in-cards: the mini-UI inside each feature card is now a hairline
+   section of the card, not a second boxed card inside it. */
+html[data-design="kit"] .software-mini-ui,.software-mini-ui{background:transparent;border:0;border-top:1px solid color-mix(in srgb,var(--rm-fill) 22%,transparent);border-radius:0;padding:12px 0 0}
+/* Low-contrast tiny muted text: palette grey is 2.84:1 on white, so
+   small labels/nav read in the system's ink-soft instead. The grey
+   token itself stays for large/decorative use and the palette audits. */
+.tb-nav>button,.tb-more>button,.tb-account-id small,.tb-account-menu small,
+.pub-sponsors-label,.kv-head p,.kv-badge small,.kv-section header p,.kv-label,
+.kv-note,.kv-shadows small,.kv-spacing b{color:var(--rm-ink-soft)}
+/* 12px type floor on live labels that sat at 8-11px. */
+.tb-account-id small,.tb-menu,.tour-page-crumbs,.tour-page-crumbs button,
+.tour-page-facts dt,.tour-page-hero-stats small,.tour-page-counts,
+.tour-page-table thead th,.draw-bye small,.dx-stats .dx-stat-note,
+.rm-dock>button>span,.rm-dock>button>small{font-size:12px}
+.rm-dock>button>span,.rm-dock>button>small{letter-spacing:0}
+/* Empty-state and ribbon icons are real SVG (KitIcon), sized to the slot the
+   old font glyphs occupied. */
+.live-empty-icon{display:inline-flex;align-items:center;justify-content:center}
+.live-empty-icon .kit-icon-art{width:30px;height:30px;display:block}
+.ribbon-separator{display:inline-flex;align-items:center}
+.ribbon-separator .kit-icon-art{width:12px;height:12px;display:block}
+.ribbon-pause .kit-icon-art{width:16px;height:16px;display:block}
+.timeline i .kit-icon-art{width:16px;height:16px;display:block}
+/* Same control system for workspace actions as the public buttons. */
+.live-secondary,.workspace-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--ctl-h);padding:var(--ctl-pad);border-radius:var(--ctl-r);
+  font-size:14px;font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
+/* Visible keyboard focus everywhere, even where a component forgot it. */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--roam-orange);outline-offset:2px}
+/* Heading/body rag control; tables scroll inside their box, never the page. */
+:where(h1,h2,h3){text-wrap:balance}
+p{text-wrap:pretty}
+.tour-page-table{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+::selection{background:var(--lime);color:var(--lime-ink)}

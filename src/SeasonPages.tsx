@@ -93,7 +93,7 @@ export function SeasonsPage({canManage,onOpen,onCreate}:{canManage:boolean;onOpe
     <section className="pub-panel" aria-live="polite">
       {error && <div className="live-error" role="alert">{error}</div>}
       {loading && <p className="live-muted">Loading seasons…</p>}
-      {!loading && rows.length === 0 && <div className="live-empty"><span>♜</span><h3>No seasons yet</h3><p>Create a tournament and choose Season at the first step, or start one here.</p></div>}
+      {!loading && rows.length === 0 && <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No seasons yet</h3><p>Create a tournament and choose Season at the first step, or start one here.</p></div>}
       {rows.length > 0 && <div className="pub-t-info">
         {rows.map(s => <article className="grp" key={s.id}>
           <header className="grp-head">
@@ -194,7 +194,7 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
       {notice && <div className="live-success" role="status">{notice}</div>}
 
       {table && (table.rows.length === 0
-        ? <div className="live-empty"><span>♜</span><h3>No results in {table.category_label} yet</h3><p>Points appear here as soon as a tournament in the season has a scored draw.</p></div>
+        ? <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No results in {table.category_label} yet</h3><p>Points appear here as soon as a tournament in the season has a scored draw.</p></div>
         : <article className="grp">
             <header className="grp-head">
               <h3 className="grp-title">{table.category_label}</h3>
@@ -224,7 +224,7 @@ export function SeasonDetailPage({id,canManage,onBack}:{id:string;canManage:bool
           </ul>
         </article>)}
       </div>
-      {tournaments.length === 0 && <div className="live-empty"><span>♜</span><h3>No tournaments in this season yet</h3><p>Add the first one with the button in the header. It runs every season category.</p></div>}
+      {tournaments.length === 0 && <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No tournaments in this season yet</h3><p>Add the first one with the button in the header. It runs every season category.</p></div>}
 
       {canManage && <article className="pub-card">
         <h3>Organiser</h3>

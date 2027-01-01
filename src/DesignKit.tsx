@@ -237,7 +237,7 @@ export function DesignKit() {
         </Block>
 
         <Block title="Empty state" note="One mark, one line of what is missing, one way forward.">
-          <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>
+          <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>
         </Block>
 
         <Block title="Bracket" note="A knockout draw: one column per round, a pair per match, the winner marked, the next match ringed.">

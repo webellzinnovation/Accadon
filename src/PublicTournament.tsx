@@ -209,7 +209,7 @@ function PubPanel({data,tab,onOpenMatch}:{data:PDrawData;tab:Tab;onOpenMatch?:(m
  const needGames=data.best_of&&data.best_of>1?Math.ceil(data.best_of/2):0;
  const finalIncomplete=!!(needGames&&theFinal&&Math.max((theFinal.sets||[]).filter(s=>s.a>s.b).length,(theFinal.sets||[]).filter(s=>s.b>s.a).length)<needGames);
  const {rounds,maxRound,kMatches,kRounds,kMax,roundName}=drawGeo(data);
- if(!data.drawn)return <div className="live-empty"><span>♜</span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
+ if(!data.drawn)return <div className="live-empty"><span className="live-empty-icon"><KitIcon name="crown"/></span><h3>No draw published yet</h3><p>The organizer has published this tournament but has not generated the draw. Check back closer to the start date.</p></div>;
  if(tab==='brackets'){
   if(data.format==='round_robin')return <p className="pub-t-note">This category runs as a league, so it has no bracket.</p>;
   const cols=kRounds.map(r=>({name:roundName(r),cards:kMatches.filter(m=>m.round===r)}));
