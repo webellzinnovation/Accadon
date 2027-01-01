@@ -517,9 +517,11 @@ for (const width of WIDTHS) {
       const me = asAcademy
         ? { user: { ...FX['/me'].user, role:'academy_admin', display_name:'Anita Rao' }, academy: FX['/me'].academy }
         : FX['/me'];
-      const body = path === '/entries' ? { entries } : path === '/me' ? me : (hit ? FX[hit] : {});
+      if(!hit&&path!=='/entries'&&path!=='/me')console.error('UNMATCHED',path);
+      const body = path === '/entries' ? { entries } : path === '/me' ? me : (hit ? FX[hit] : (/s$/.test(path) ? [] : {}));
       await r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(body) });
     });
+    if(process.env.DUMP_ERRORS){p.on('pageerror',e=>console.error('PAGEERROR',e.message.slice(0,200)));p.on('console',m=>{if(m.type()==='error')console.error('CONSOLE',m.text().slice(0,200))});}
     await p.goto(`http://127.0.0.1:${port}/${route}`, { waitUntil: 'networkidle' });
     await p.waitForTimeout(900);
     if (run.tab) {
