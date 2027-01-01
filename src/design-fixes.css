@@ -9,3 +9,106 @@ p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{te
 .live-ribbon .ribbon-window{margin-right:8px}
 /* Eyebrow/meta size floor for readability. */
 .eyebrow{font-size:max(11px,.72rem)}
+
+/* ---- Live-issues batch (2027-01-01): one control system on every page ---- */
+:root{--ctl-h:44px;--ctl-h-sm:36px;--ctl-r:12px;--ctl-font:13px;--ctl-weight:700;--ctl-pad:0 18px;--chip-h:28px}
+/* Content visible by default; reveal animation only enhances. */
+.reveal,.tour-reveal,.software-feature,.system-node{opacity:1}
+/* Header controls: Login, Menu and theme share one height/radius/font. */
+.header .login-link,.header .menu-toggle,.header .theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--ctl-h);height:var(--ctl-h);padding:var(--ctl-pad);
+  border-radius:var(--ctl-r);font-size:var(--ctl-font);font-weight:var(--ctl-weight);
+  line-height:1;white-space:nowrap;box-sizing:border-box}
+.header .theme-toggle{width:var(--ctl-h);padding:0;flex:none}
+.header .menu-toggle span{display:inline-flex;align-items:center}
+.header{gap:10px}
+.header .header-login{margin-left:auto}
+/* Primary / secondary buttons everywhere. */
+.button,.button.primary,a.button,button.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:var(--ctl-h);padding:var(--ctl-pad);border-radius:var(--ctl-r);
+  font-size:14px;font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
+.secondary-link{min-height:var(--ctl-h-sm);display:inline-flex;align-items:center}
+/* Tabs, filters and chips: same tokens on home, tournaments, detail, workflows. */
+.tour-status-tabs button,.home-sport-filters button,.tour-detail-tabs button,
+.preview-tabs button,.format-switcher button,.draw-tabs button,.draw-categories button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:var(--ctl-h-sm);padding:0 16px;border-radius:var(--ctl-r);
+  font-size:var(--ctl-font);font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
+.ui-chip,.tour-live-chip,.concept-pill,.td-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:var(--chip-h);padding:0 10px;border-radius:var(--ctl-r);
+  font-size:12px;font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
+/* Ribbon: label and pause own their space; track never runs under either. */
+.live-ribbon{display:flex;align-items:stretch;overflow:hidden;max-width:100%}
+.ribbon-label{flex:none;position:relative;z-index:2}
+.ribbon-window{flex:1 1 auto;min-width:0;overflow:hidden;margin-right:0;width:var(--ctl-h);min-width:var(--ctl-h);min-height:var(--ctl-h);
+  display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:2}
+@media(max-width:700px){.ribbon-label{padding:0 10px}.ribbon-label small{display:none}}
+/* Loading skeletons instead of zero / empty flash. */
+.skel{display:block;border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,currentColor 7%,transparent) 40%,color-mix(in srgb,currentColor 14%,transparent) 50%,color-mix(in srgb,currentColor 7%,transparent) 60%);background-size:200% 100%;animation:skel-slide 1.2s linear infinite}
+@keyframes skel-slide{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.skel-line{height:14px;width:45%}.skel-title{height:34px;width:75%;margin:14px 0}
+.skel-row{height:52px;margin:10px 0}.skel-card{min-height:190px}
+.score-skeleton{display:grid;align-content:start;gap:4px;padding:22px;min-height:300px}
+.board-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:720px){.board-skeleton{grid-template-columns:1fr}}
+/* Empty states align with the grid, not stranded in one column. */
+.tour-empty{grid-column:1/-1;text-align:center;padding:48px 16px;display:grid;justify-items:center;gap:8px}
+.tour-empty h2,.tour-empty p{margin:0;text-align:center}
+/* Tournament detail: no empty second column; cards fill the row evenly. */
+.pub-t-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.pub-t-info .pub-card{min-width:0;height:100%;box-sizing:border-box}
+@media(max-width:760px){.pub-t-info{grid-template-columns:minmax(0,1fr)}}
+/* Scoring / standings tables styled on every surface, scroll on mobile. */
+.wttx-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wttx-table-scroll table,.pub-t-standings table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.wttx-table-scroll th,.wttx-table-scroll td{padding:10px 8px;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);text-align:center;white-space:nowrap}
+.wttx-table-scroll th:first-child,.wttx-table-scroll td:first-child,
+.wttx-table-scroll th:nth-child(2),.wttx-table-scroll td:nth-child(2){text-align:left}
+.wttx-table-scroll thead th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.wttx-table-scroll td.pts{font-weight:800}
+
+/* ---- Mobile app UX (iPhone-first, kid-simple) ---- */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+img,svg,video{max-width:100%}
+.bottom-tab-bar{display:none}
+@media(max-width:900px){
+  /* Safe areas: notch at top, home indicator at bottom. */
+  .header{padding-top:env(safe-area-inset-top);padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  /* Bottom tab bar: 4 big icon+word choices, thumb height, always visible. */
+  .bottom-tab-bar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:80;
+    padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+    background:color-mix(in srgb,var(--rk-card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+  .bottom-tab-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;border-radius:14px;text-decoration:none;color:inherit;
+    font-size:12px;font-weight:700;line-height:1}
+  .bottom-tab-bar a .kit-icon-art{width:24px;height:24px}
+  .bottom-tab-bar a.is-active{background:color-mix(in srgb,currentColor 10%,transparent)}
+  .bottom-tab-bar a:active{transform:scale(.97)}
+  /* 44pt+ touch targets everywhere; 16px inputs stop iOS auto-zoom. */
+  button,a.button,.button,input,select,textarea{min-height:44px}
+  input,select,textarea{font-size:16px}
+  .tour-status-tabs button,.home-sport-filters button,.tour-detail-tabs button,
+  .preview-tabs button,.format-switcher button{min-height:44px}
+  .header nav>a{min-height:48px;display:flex;align-items:center}
+  /* Cards, not wide tables: one column, full width, no sideways scroll. */
+  .tour-directory-grid,.home-event-grid,.showcase-grid,.pub-t-grid2{grid-template-columns:minmax(0,1fr)}
+  .tour-list-card,.home-event-card,.showcase-card{width:100%;box-sizing:border-box}
+  .wttx-table-scroll{overflow-x:auto}
+  .wttx-table-scroll th:first-child,.wttx-table-scroll td:first-child{position:sticky;left:0;background:inherit}
+  /* Sticky main action above the tab bar on tournament detail. */
+  .pub-hero-cta{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:8px}
+  .pub-hero-cta .button{flex:1}
+  /* One job per screen: generous spacing, big plain headings stay readable. */
+  .section{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+/* Status = colour + dot + word, never colour alone. */
+.ui-chip::before,.tour-live-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}

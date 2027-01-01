@@ -1,0 +1,15 @@
+{
+  "name": "Accadon",
+  "short_name": "Accadon",
+  "description": "Table tennis tournaments and academy software. Enter once, benefit everywhere.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcfaf5",
+  "theme_color": "#fcfaf5",
+  "icons": [
+    {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/accadon-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}

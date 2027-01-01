@@ -57,6 +57,18 @@ function Header({kit=false}:{kit?:boolean}) {
   const [open, setOpen] = useState(false);
   return <header className="header" data-kit-header={kit||undefined}><a className="wordmark" href={appUrl('/')} aria-label="Accadon home"><Brand/></a><div className="header-login"><LoginMenu onNavigate={()=>setOpen(false)} items={loginItems}/></div><button className="menu-toggle" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'} <span><KitIcon name={open?'close':'plus'}/></span></button><nav id="navigation" className={open ? 'open' : ''} aria-label="Main"><a href={appUrl('/tournaments')} onClick={() => setOpen(false)}>Tournaments</a><a href={appUrl('/#how-it-works')} onClick={() => setOpen(false)}>How it works</a><a href={appUrl('/#coaching')} onClick={() => setOpen(false)}>Coaching tools</a><a href={appUrl('/#contact')} onClick={() => setOpen(false)}>Contact</a><LoginMenu onNavigate={()=>setOpen(false)} items={loginItems}/><ThemeToggle/></nav></header>;
 }
+/* Mobile app tab bar: four big choices, icon + plain word, always visible.
+   A child should not need a hidden menu to move around. */
+function BottomNav({route}:{route:string}) {
+  const tabs=[
+    {label:'Home',icon:'grid',href:appUrl('/'),active:route==='/'},
+    {label:'Matches',icon:'crown',href:appUrl('/tournaments'),active:route.startsWith('/tournaments')||route.startsWith('/t/')},
+    {label:'Roles',icon:'people',href:appUrl('/workflows'),active:route==='/workflows'},
+    {label:'Ask us',icon:'edit',href:appUrl('/inquiry'),active:route==='/inquiry'}];
+  return <nav className="bottom-tab-bar" aria-label="Main">{tabs.map(tab=>
+    <a key={tab.label} href={tab.href} aria-current={tab.active?'page':undefined} className={tab.active?'is-active':undefined}>
+      <KitIcon name={tab.icon}/><span>{tab.label}</span></a>)}</nav>;
+}
 function Footer() { return <footer><a className="wordmark" href={appUrl('/')}><Brand/></a><p>Your sport. Your academy. Your system.</p><div><a href={appUrl('/tournaments')}>Tournaments</a><a href={appUrl('/inquiry')}>Enquire</a><a href={appUrl('/privacy')}>Privacy</a></div><span className="footer-place">Table tennis academy software</span></footer>; }
 function Landing() {
   const root = useRef<HTMLDivElement>(null);
@@ -64,10 +76,15 @@ function Landing() {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const context = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => gsap.from(el, { y: 28, opacity: 0, duration: .75, clearProps: 'opacity,transform', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
-        gsap.from('.software-feature', { y: 28, opacity: 0, stagger: .13, duration: .8, ease: 'power3.out', immediateRender: false, scrollTrigger: { trigger: '.software-feature-strip', start: 'top 86%' } });
-        gsap.from('.process-line', { scaleX: 0, transformOrigin: 'left', duration: 1.2, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
-        gsap.from('.system-node', { y: 25, opacity: 0, stagger: .2, duration: .8, scrollTrigger: { trigger: '.system-diagram', start: 'top 85%', once: true } });
+        /* Content is visible by default: immediateRender:false means nothing is
+           hidden before its trigger fires, so fast scroll / late data layout
+           shifts can never leave a section (or the enquiry form) invisible. */
+        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => gsap.from(el, { y: 28, opacity: 0, duration: .75, immediateRender: false, clearProps: 'opacity,transform', scrollTrigger: { trigger: el, start: 'top 95%', once: true } }));
+        gsap.from('.software-feature', { y: 28, opacity: 0, stagger: .13, duration: .8, ease: 'power3.out', immediateRender: false, clearProps: 'opacity,transform', scrollTrigger: { trigger: '.software-feature-strip', start: 'top 92%', once: true } });
+        gsap.from('.process-line', { scaleX: 0, transformOrigin: 'left', duration: 1.2, immediateRender: false, clearProps: 'transform', scrollTrigger: { trigger: '.steps', start: 'top 92%', once: true } });
+        gsap.from('.system-node', { y: 25, opacity: 0, stagger: .2, duration: .8, immediateRender: false, clearProps: 'opacity,transform', scrollTrigger: { trigger: '.system-diagram', start: 'top 92%', once: true } });
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+        setTimeout(() => ScrollTrigger.refresh(), 900);
       }, root);
       return () => context.revert();
     });
@@ -144,6 +161,6 @@ function App() {
   else if (['/onboarding'].includes(route)) content = <SimplePage><div className="eyebrow">COMING IN THE NEXT BUILD PHASE</div><h1>{route === '/onboarding' ? 'Onboarding' : 'Member & staff access'}<br/><em>is not open yet.</em></h1><p>{route === '/onboarding' ? 'The secure onboarding and review workflow is not available in this phase. No enrollment details have been collected here.' : 'Secure login and private academy tools are still being built. No demo login or shared access code is enabled.'}</p><a className="button primary" href={appUrl('/inquiry')}>Enquire about Accadon ↗</a></SimplePage>;
   else content = <SimplePage><h1>Page not found.</h1><p>Use the link above to return to Accadon.</p></SimplePage>;
   if (route.startsWith('/sites/') || route === '/overview-concept' || route === '/design-system') return content;
-  return <><a href="#main" className="skip-link">Skip to content</a>{!shellRoute&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div key={route} className="route-in">{content}</div>}{!shellRoute&&<Footer/>}</>;
+  return <><a href="#main" className="skip-link">Skip to content</a>{!shellRoute&&<Header kit={route==='/design-system'}/>}{route === '/' ? content : <div key={route} className="route-in">{content}</div>}{!shellRoute&&<Footer/>}{!shellRoute&&<BottomNav route={route}/>}</>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);

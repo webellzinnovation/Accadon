@@ -8,6 +8,7 @@ import {wttInitials} from './components/WttBracket';
 import {PublicDraw} from './PublicDraw';
 import {MatchSheet,MatchSheetHead,formatState,type FormatState} from './MatchSheet';
 import {AppDialog} from './AppDialog';
+import {plural} from './plural';
 
 type PMatch={round:number;position:number;status:string;score_a:number|null;score_b:number|null;sets:{a:number;b:number}[]|null;result_type:string;scheduled_at:string|null;court:string;group_label:string|null;player_a_name:string|null;player_b_name:string|null;winner_name:string|null;player_a_academy?:string|null;player_b_academy?:string|null;player_a_city?:string|null;player_b_city?:string|null;player_a_state?:string|null;player_b_state?:string|null;player_a_seed?:number|null;player_b_seed?:number|null};
 type PStanding={name:string;played:number;won:number;drawn:number;lost:number;points:number};
@@ -69,7 +70,7 @@ const FORMAT_NAMES:Record<string,string>={round_robin:'Round robin',single_elimi
 const POSITION_NAMES:Record<string,string>={winner:'Winner',runner_up:'Runner-up',semi_finalist:'Semi-finalist',quarter_finalist:'Quarter-finalist',participation:'Participation',other:'Prize'};
 const prizeText=(p:PPrize)=>p.kind==='cash'?inr(p.amount_paise||0):p.kind==='cup'?'Cup / trophy':p.kind==='medal'?'Medal':p.note||'Prize';
 const PrizeList=({prizes}:{prizes:PPrize[]})=><ul className="pub-prizes">{prizes.map((p,i)=><li key={i}>{p.image&&<img src={p.image} alt={`${POSITION_NAMES[p.position]||p.position} ${p.kind}`}/>}<span><b>{POSITION_NAMES[p.position]||p.position}</b>{prizeText(p)}</span></li>)}</ul>;
-const catMeta=(c:PCat)=>[c.event_type!=='singles'?c.event_type:null,c.gender,c.max_age!=null?`Under ${c.max_age+1}`:c.min_age!=null?`${c.min_age}+`:null,c.max_entries?`${c.max_entries} spots`:null].filter(Boolean).join(' · ');
+const catMeta=(c:PCat)=>[c.event_type!=='singles'?c.event_type:null,c.gender,c.max_age!=null?`Under ${c.max_age+1}`:c.min_age!=null?`${c.min_age}+`:null,c.max_entries?plural(c.max_entries,'spot'):null].filter(Boolean).join(' · ');
 const matchPrefix=(format:string,maxRound:number,m:PMatch)=>format==='single_elimination'?(m.round===maxRound?'F':m.round===maxRound-1?'SF':m.round===maxRound-2?'QF':`R${2**(maxRound-m.round+1)}`):'M';
 
 function PubMatch({m,format,maxRound,onOpen}:{m:PMatch;format:string;maxRound:number;onOpen?:(m:PMatch)=>void}){
