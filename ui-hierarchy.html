@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accadon hierarchy rule - one ranking, eleven levels</title>
+<meta name="description" content="The single base rule for Accadon screens: eleven ranked levels, the rules that follow, the structure rules and the check to run at 320, 390 and 1280.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Funnel+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* the ten colours, from the UR token layer */
+  --black:#111111;--white:#ffffff;--ivory:#f7f5f0;--grey:#475569;--grey-mark:#9998a6;--lime:#d7ff35;
+  --cobalt:#4169f5;--pink:#ea87ed;--cyan:#8ee5f0;--mint:#b6f5b9;--yellow:#f9e99c;
+  /* spacing: only the nine steps */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:40px;--s8:48px;--s9:64px;
+  /* radius by class */
+  --r-card:24px;--r-input:12px;--r-pill:999px;
+  --display:'Funnel Display','Archivo',system-ui,sans-serif;
+  --sans:'Funnel Sans','Archivo',system-ui,sans-serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --shadow:0 8px 24px rgba(17,17,17,.08);
+  --shadow-soft:0 8px 16px rgba(17,17,17,.06);
+  --line:#e2e8f0;--row:#f1f5f9;--page:#f8fafc;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--page);color:var(--black);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:0 var(--s4)}
+
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1040px;margin:0 auto;padding:var(--s3) var(--s4);display:flex;align-items:center;gap:var(--s3)}
+.mark{display:flex;align-items:center;gap:var(--s2);min-height:44px;text-decoration:none;color:var(--black)}
+.mark i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--black);display:block}
+.mark b{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.mark span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--grey);text-transform:uppercase;letter-spacing:.06em}
+.v1{margin-left:auto;background:var(--lime);color:var(--black);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--r-pill);padding:var(--s1) var(--s3)}
+
+/* ---------- type levels, as the ladder defines them ---------- */
+.l1{font-family:var(--display);font-weight:800;font-size:44px;line-height:1.12;letter-spacing:-.01em;text-transform:uppercase;color:var(--black)}
+.l2{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.12;letter-spacing:-.01em;text-transform:uppercase;color:var(--black)}
+.l3{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.22;letter-spacing:-.01em;text-transform:uppercase;color:var(--black)}
+.l4{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.22;letter-spacing:-.01em;text-transform:uppercase;color:var(--black)}
+.l5{font-family:var(--mono);font-weight:700;font-size:12px;line-height:1.6;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.l6{font-family:var(--sans);font-weight:500;font-size:14px;line-height:1.6;color:var(--grey)}
+.l7{font-family:var(--sans);font-weight:700;font-size:17px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--black)}
+.l8{font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.6;color:var(--black)}
+.l9{font-family:var(--mono);font-weight:400;font-size:12px;line-height:1.6;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+.l11{font-family:var(--sans);font-weight:400;font-size:12px;line-height:1.6;color:var(--grey)}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s5);background:var(--black);color:var(--white);border-radius:var(--r-pill);font-family:var(--sans);font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.act:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+
+/* ---------- sections ---------- */
+.hero{padding:var(--s7) 0 var(--s6)}
+.hero .l1{margin-top:var(--s3)}
+.hero p{margin-top:var(--s4);max-width:640px}
+.hero .l8{margin-top:var(--s4)}
+.lede{max-width:640px}
+.sec{padding:var(--s7) 0 0}
+.sec>.l2{margin-bottom:var(--s4)}
+.sec>.l8{max-width:640px}
+.note{max-width:640px;margin-top:var(--s3)}
+
+/* ---------- cards and grouped rows ---------- */
+.card{background:var(--white);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:hidden}
+.rows>.r{display:grid;gap:var(--s1);padding:var(--s5)}
+.rows>.r+.r{border-top:1px solid var(--line)}
+.r .head{display:flex;align-items:baseline;gap:var(--s3)}
+.r .num{font-family:var(--display);font-weight:800;font-size:20px;color:var(--grey);font-variant-numeric:tabular-nums;min-width:28px}
+.r .spec{margin-top:var(--s2);display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 var(--s3);border-radius:var(--r-pill);background:var(--row);font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--black);white-space:nowrap}
+.chip.g{background:var(--ivory);color:var(--grey)}
+.r .use{margin-top:var(--s2);font-family:var(--sans);font-size:14px;font-weight:500;color:var(--grey)}
+
+/* ---------- numbered rules ---------- */
+.rules>.r{display:grid;gap:var(--s1);padding:var(--s4) var(--s5)}
+.rules>.r+.r{border-top:1px solid var(--line)}
+.rules .n{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--grey)}
+.rules .t{font-family:var(--sans);font-weight:700;font-size:17px;line-height:1.4;color:var(--black)}
+.rules .d{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--black)}
+
+/* ---------- the check ---------- */
+.check .r{display:grid;gap:var(--s1);padding:var(--s4) var(--s5)}
+.check .r+.r{border-top:1px solid var(--line)}
+.check .k{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--black)}
+.check .h{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--black)}
+
+/* ---------- specimen ---------- */
+.specimen{margin-top:var(--s4);background:var(--white);border-radius:var(--r-card);box-shadow:var(--shadow);padding:var(--s5)}
+.specimen .srow{padding:var(--s3) 0}
+.specimen .srow+.srow{border-top:1px solid var(--line)}
+.specimen .pair{display:flex;align-items:baseline;gap:var(--s3);justify-content:space-between}
+.specimen .foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding-top:var(--s4);border-top:1px solid var(--line);margin-top:var(--s4)}
+.spec-tag{display:inline-flex;align-items:center;min-height:32px;padding:0 var(--s3);border-radius:var(--r-pill);background:var(--ivory);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey)}
+
+/* ---------- open items ---------- */
+.open .r{padding:var(--s4) var(--s5);display:grid;gap:var(--s1)}
+.open .r+.r{border-top:1px solid var(--line)}
+.open .t{font-family:var(--sans);font-weight:700;font-size:17px;color:var(--black)}
+.open .d{font-family:var(--sans);font-size:15px;line-height:1.6;color:var(--black)}
+
+/* ---------- footer ---------- */
+.foot-sec{padding:var(--s8) 0 var(--s9);margin-top:var(--s7);border-top:1px solid var(--line)}
+.foot-sec .links{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.foot-sec .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s5);border-radius:var(--r-pill);background:var(--white);box-shadow:var(--shadow-soft);font-family:var(--sans);font-weight:700;font-size:15px;color:var(--black);text-decoration:none}
+.foot-sec .links a:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.src{margin-top:var(--s4);max-width:640px}
+
+/* ---------- 900 and up ---------- */
+@media (min-width:900px){
+  .hero{padding:var(--s9) 0 var(--s8)}
+  .l1{font-size:44px}
+  .rows>.r{grid-template-columns:64px minmax(0,1fr) minmax(0,1.5fr);align-items:start;gap:var(--s4)}
+  .r .num{font-size:24px}
+  .r .head{grid-column:2 / -1}
+  .r .spec{grid-column:2;margin-top:var(--s1)}
+  .r .use{grid-column:3;margin-top:var(--s1)}
+  .rules>.r{grid-template-columns:48px minmax(0,1fr);gap:var(--s4) var(--s3)}
+  .rules .n{grid-row:1 / span 2}
+  .check .r{grid-template-columns:120px minmax(0,1fr);gap:var(--s4)}
+  .check .k{grid-row:1}
+}
+@media (max-width:359px){
+  .wrap{padding:0 var(--s3)}
+  .card,.specimen{border-radius:var(--r-card)}
+  .rows>.r,.rules>.r,.check .r,.open .r{padding:var(--s4) var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in">
+  <a class="mark" href="./ui-kit.html"><i></i><b>Accadon</b><span>design rule</span></a>
+  <span class="v1">v1</span>
+</div></div>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="l5">One base rule · eleven levels</p>
+    <h1 class="l1">One ranking, eleven levels</h1>
+    <p class="l8 lede">Every element on every Accadon screen belongs to exactly one of these eleven levels. The level decides its size, its weight, its colour and the space above and below it. If an element fits no level, the element is wrong, not the ladder.</p>
+    <p class="l9 note">Codified from the approved UI kit, the live token layer and the 15 Dec spec sheet. No new value is introduced.</p>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">01 · The ladder</h2>
+    <p class="l8">Sizes are the kit's eight steps: 44, 34, 24, 20, 17, 15, 14, 12. Weights are 800 for the display role and 400, 500, 700 for everything else. Space is the nine-step scale: 4, 8, 12, 16, 24, 32, 40, 48, 64.</p>
+
+    <div class="card rows" style="margin-top:var(--s5)">
+
+      <div class="r"><div class="head"><span class="num">01</span><span class="l3">Page title</span></div>
+        <div class="spec"><span class="chip">44</span><span class="chip">display 800 caps</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 0 above, 12 below. The name of the screen. One per screen.</p></div>
+
+      <div class="r"><div class="head"><span class="num">02</span><span class="l3">Section heading</span></div>
+        <div class="spec"><span class="chip">34</span><span class="chip">display 800 caps</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 40 above, 16 below. Opens a section. One in the viewport.</p></div>
+
+      <div class="r"><div class="head"><span class="num">03</span><span class="l3">Panel heading</span></div>
+        <div class="spec"><span class="chip">24</span><span class="chip">display 800 caps</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 32 above, 12 below. Opens a card or a panel.</p></div>
+
+      <div class="r"><div class="head"><span class="num">04</span><span class="l3">Group heading</span></div>
+        <div class="spec"><span class="chip">20</span><span class="chip">display 800 caps</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 24 above, 8 below. Opens a group inside a panel.</p></div>
+
+      <div class="r"><div class="head"><span class="num">05</span><span class="l3">Eyebrow</span></div>
+        <div class="spec"><span class="chip">12</span><span class="chip">mono 700 caps .06em</span><span class="chip g">muted #475569</span><span class="chip">proposed</span></div>
+        <p class="use">Space 16 above, 8 below. The group marker that sits above a heading.</p></div>
+
+      <div class="r"><div class="head"><span class="num">06</span><span class="l3">Label</span></div>
+        <div class="spec"><span class="chip">14</span><span class="chip">sans 500</span><span class="chip g">muted #475569</span><span class="chip">proposed</span></div>
+        <p class="use">Space 12 above, 4 below. Names the value under it. Never a shape, never a tab.</p></div>
+
+      <div class="r"><div class="head"><span class="num">07</span><span class="l3">Value</span></div>
+        <div class="spec"><span class="chip">17</span><span class="chip">sans 700 tabular</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 4 above, 12 below. The number or the answer. Own element, own separator.</p></div>
+
+      <div class="r"><div class="head"><span class="num">08</span><span class="l3">Body</span></div>
+        <div class="spec"><span class="chip">17</span><span class="chip">sans 400</span><span class="chip g">black #111111</span></div>
+        <p class="use">Space 8 above, 8 below. Running text at 1.6 line height.</p></div>
+
+      <div class="r"><div class="head"><span class="num">09</span><span class="l3">Metadata</span></div>
+        <div class="spec"><span class="chip">12</span><span class="chip">mono 400 caps .06em</span><span class="chip g">muted #475569</span><span class="chip">proposed</span></div>
+        <p class="use">Space 8 above, 8 below. Facts about the item: date, count, venue, ID.</p></div>
+
+      <div class="r"><div class="head"><span class="num">10</span><span class="l3">Action label</span></div>
+        <div class="spec"><span class="chip">17</span><span class="chip">sans 700</span><span class="chip g">white on black</span><span class="chip">weight proposed</span></div>
+        <p class="use">Inside the control: 48 tall, 52 large, 42 dense, hit area 44 or more. One per screen.</p></div>
+
+      <div class="r"><div class="head"><span class="num">11</span><span class="l3">Footnote</span></div>
+        <div class="spec"><span class="chip">12</span><span class="chip">sans 400</span><span class="chip g">muted #475569</span><span class="chip">proposed</span></div>
+        <p class="use">Space 16 above, nothing below. The last line of a surface: demo data, disclaimer, source.</p></div>
+
+    </div>
+
+    <p class="l8 note" style="margin-top:var(--s5)">Two levels share a size in three places, and only these three. 05 and 09 are both 12 mono: 05 is 700 and sits above a heading, 09 is 400 and sits with a value. 07 and 10 are both 17/700: 07 sits on a card, 10 sits on the action fill. 08 and 11 differ by size only.</p>
+    <p class="l8 note" style="margin-top:var(--s3)">Muted text is #475569, marked proposed. The token layer's grey #9998a6 measures 2.85 to 1 on white and cannot carry text at these sizes; #64748b measures 4.42, just under the 4.5 floor. #475569 is already the project's secondary button text colour.</p>
+    <p class="l8 note" style="margin-top:var(--s3)">15 is not a level. It is the body step for a second paragraph inside the same panel, and it never replaces a heading, label, value, metadata or footnote.</p>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">02 · The rules that follow</h2>
+    <div class="card rules" style="margin-top:var(--s5)">
+      <div class="r"><span class="n">01</span><p class="t">One element, one level.</p><p class="d">An element that fits no level is a defect in the element, not a reason for a twelfth level.</p></div>
+      <div class="r"><span class="n">02</span><p class="t">One focal point per screen.</p><p class="d">Exactly one level 1 per screen, at most one level 2 in the viewport. Two 44s is a defect.</p></div>
+      <div class="r"><span class="n">03</span><p class="t">One primary action per screen.</p><p class="d">Exactly one control in the action fill. Every other action is secondary: outline or plain. Two black buttons on one screen is a defect.</p></div>
+      <div class="r"><span class="n">04</span><p class="t">A filter is never styled like the action.</p><p class="d">A count, a filter, a tab or a chip reads one step below the title. The black count pill is a control, not the primary action.</p></div>
+      <div class="r"><span class="n">05</span><p class="t">A label is never shaped like a tab.</p><p class="d">If it does not switch content, it is not a tab. A chip that only groups something is level 6, not a control.</p></div>
+      <div class="r"><span class="n">06</span><p class="t">Two elements at the same level are never separated by a third.</p><p class="d">A block steps down 24, 20, 17, never 24, 17, 20. A heading never contains a bigger heading, and a card never contains a page title.</p></div>
+      <div class="r"><span class="n">07</span><p class="t">One accent per screen.</p><p class="d">Lime appears once: the action, or the live marker. Never both, never twice.</p></div>
+      <div class="r"><span class="n">08</span><p class="t">Adjacent runs never touch.</p><p class="d">No two inline runs may sit with a zero gap. A number and its label each get their own element with a separator from the spacing scale between them. "10 minWarm-up" and "Served11811910" are this rule broken.</p></div>
+      <div class="r"><span class="n">09</span><p class="t">Nothing below level 11.</p><p class="d">No text smaller than 12. No invented step, no 9, no 10, no 11.</p></div>
+      <div class="r"><span class="n">10</span><p class="t">A page may not restyle a level.</p><p class="d">A page reads the tokens. A page that writes its own size, weight, colour or gap is the defect.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">03 · Structure</h2>
+    <div class="card rules" style="margin-top:var(--s5)">
+      <div class="r"><span class="n">01</span><p class="t">Radius is proportionate.</p><p class="d">Smaller control, smaller radius: input and control 12, card 24, a control that must read as a pill 999. Never one radius everywhere.</p></div>
+      <div class="r"><span class="n">02</span><p class="t">Radius is concentric.</p><p class="d">Inner radius equals outer radius minus the gap between them. A panel inside a card inside a page has three radii, not one.</p></div>
+      <div class="r"><span class="n">03</span><p class="t">No one-side colour line on a tile.</p><p class="d">State is a whole-tile glow or shadow, never a coloured stripe down one edge. A hairline divider between rows inside one card is the pattern and is not a stripe.</p></div>
+      <div class="r"><span class="n">04</span><p class="t">Spacing is even.</p><p class="d">Only 4, 8, 12, 16, 24, 32, 40, 48, 64. No 5, 7, 10, 13, 18, 22, 26.</p></div>
+      <div class="r"><span class="n">05</span><p class="t">No native browser control.</p><p class="d">No select, no date picker, no raw file input, no default scrollbar.</p></div>
+      <div class="r"><span class="n">06</span><p class="t">No clipped border.</p><p class="d">Nothing touches a radius. Padding from the scale on all four sides.</p></div>
+      <div class="r"><span class="n">07</span><p class="t">Text is always readable on its card.</p><p class="d">4.5 to 1 for every level from 6 to 11, 3 to 1 only for a 24 or larger heading and for non-text marks, and never text on an image without a scrim.</p></div>
+      <div class="r"><span class="n">08</span><p class="t">Hit areas are 44 or more, motion is 300ms or less.</p><p class="d">Eased, never linear, and off under reduced motion.</p></div>
+      <div class="r"><span class="n">09</span><p class="t">One shell per role.</p><p class="d">Once signed in there is no site header and no site footer. The console and the academy workspace are one app.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">04 · The ladder on one card</h2>
+    <p class="l8">A specimen, not a screen. Levels 03 to 11 inside one panel; level 01 is the title at the top of this page and level 02 is each section heading. Nothing between two levels, nothing touching.</p>
+    <div class="specimen">
+      <div class="srow"><p class="l5">Workspace / Tournaments / Draws &amp; scoring</p></div>
+      <div class="srow"><h3 class="l3">Winter Smash Open</h3></div>
+      <div class="srow"><p class="l4">Aarav K vs Vihaan S</p></div>
+      <div class="srow"><div class="pair"><span class="l6">Games</span><span class="l7">2–1</span></div></div>
+      <div class="srow"><div class="pair"><span class="l6">Current game</span><span class="l7">9–7</span></div></div>
+      <div class="srow"><p class="l8">Best of five. Win by two from 10-all, service changes after every two points.</p></div>
+      <div class="srow"><p class="l9">Fri 16 Oct · 6:40 pm · Round 1 · Table 2 · Indoor hall</p></div>
+      <div class="srow foot"><span class="spec-tag">Sample data</span><button class="act" type="button">Mark result</button></div>
+      <div class="srow" style="border-top:0;padding-bottom:0"><p class="l11">Demo data for design review. Not a live tournament.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">05 · The check</h2>
+    <p class="l8">Run at 320, 390 and 1280 before any screen goes to him. The static rows run on every build in <b>npm run design:check</b> and the walk rows run in <b>scripts/design-check.mjs</b>, which already loads the app at the same three widths.</p>
+    <div class="card check" style="margin-top:var(--s5)">
+      <div class="r"><span class="k">H1 sizes</span><p class="h">Every computed font-size is one of 12, 14, 15, 17, 20, 24, 34, 44.</p></div>
+      <div class="r"><span class="k">H2 spacing</span><p class="h">Every margin, padding and gap is one of 4, 8, 12, 16, 24, 32, 40, 48, 64. Auto margins used for centring are the only exception.</p></div>
+      <div class="r"><span class="k">H3 radii</span><p class="h">Every border-radius is 12, 24 or 999, or a named circle.</p></div>
+      <div class="r"><span class="k">H4 no stripe</span><p class="h">No card or tile declares a single-side border in any colour other than the hairline. A hairline divider between rows is the pattern; a coloured stripe down one edge is the defect.</p></div>
+      <div class="r"><span class="k">H5 one action</span><p class="h">Exactly one element in the action fill per route.</p></div>
+      <div class="r"><span class="k">W1 runs</span><p class="h">Zero adjacent inline runs with a computed gap of 0.</p></div>
+      <div class="r"><span class="k">W2 focal</span><p class="h">Exactly one element at 44 per route, at most one at 34 in the viewport.</p></div>
+      <div class="r"><span class="k">W3 order</span><p class="h">Per block, the level sequence is monotone non-increasing.</p></div>
+      <div class="r"><span class="k">W4 width</span><p class="h">Document scrollWidth at or under the width, at all three sizes.</p></div>
+      <div class="r"><span class="k">W5 clipping</span><p class="h">scrollWidth is at or under clientWidth plus 1 on every text element.</p></div>
+      <div class="r"><span class="k">W6 hit areas</span><p class="h">Every button, link and control is at least 44 by 44.</p></div>
+      <div class="r"><span class="k">W7 contrast</span><p class="h">Every level from 6 to 11 reaches 4.5 to 1 against its surface. 3 to 1 is allowed only for a 24 or larger heading and for non-text marks.</p></div>
+      <div class="r"><span class="k">W8 concentric</span><p class="h">For every nested box, inner radius equals outer minus gap, within 1px.</p></div>
+      <div class="r"><span class="k">W9 filter</span><p class="h">No filter, count or tab control uses the action fill.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="l2">06 · Open items</h2>
+    <div class="card open" style="margin-top:var(--s5)">
+      <div class="r"><p class="t">Muted text colour</p><p class="d">The ten colours carry one grey, #9998a6, at 2.85 to 1 on white. That is below the readable floor for 12 to 17px text, and #64748b is only just under it at 4.42. This rule uses #475569, already the project's secondary button text colour, until the token layer adds a text step. It is the one place the rule asks for a change instead of codifying what ships.</p></div>
+      <div class="r"><p class="t">Card radius</p><p class="d">The 15 Dec sheet says cards 24 to 48 and inputs 24 to 30. The token layer ships card 24, input 12, button 999. This rule codifies what ships. If the larger card radius is wanted, one token moves.</p></div>
+      <div class="r"><p class="t">Action label weight</p><p class="d">The kit's button spec says 17 at 600. The weight scale has 400, 500, 700, 800. Level 10 uses 700 and is marked proposed until he says otherwise.</p></div>
+      <div class="r"><p class="t">The gate disagrees with the tokens</p><p class="d">The build check rejects a 999px radius outside its circle allowlist, while the token layer sets every button to 999. One of the two has to move before the next screen ships.</p></div>
+      <div class="r"><p class="t">docs/ui-rules.md is stale</p><p class="d">It still describes the pre-roam kit: orange primary, 12px buttons, purple fields. It needs reconciling with this rule, or retiring in its favour.</p></div>
+    </div>
+  </section>
+
+  <section class="foot-sec">
+    <p class="l5">Sources</p>
+    <p class="l8 src">The approved UI kit of 5 Dec, the live token layer in <b>kit-tokens.css</b> and the UR layer in <b>roam-theme.css</b>, and the 15 Dec spec sheet: type 44, 34, 24, 20, 17, 15, 14, 12; space 4, 8, 12, 16, 24, 32, 40, 48, 64; radius by class. Nothing here is a new value.</p>
+    <div class="links">
+      <a href="./ui-kit.html">Open the UI kit</a>
+      <a href="./index.html">Accadon demo</a>
+    </div>
+    <p class="l11" style="margin-top:var(--s5)">Accadon design rule v1 · applies to every screen, every role.</p>
+  </section>
+
+</main>
+</body>
+</html>
