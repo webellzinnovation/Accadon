@@ -1,0 +1,21 @@
+/* Design fixes from 2027-01-01 visual audit. Loaded last; identity preserved. */
+/* 1. Content visible by default: reveal animation only enhances. */
+.reveal,.software-feature,.system-node,.process-line{opacity:1}
+/* 2. Product-tour / preview cards: no oval clipping, safe internal padding. */
+.preview-tabs button,.tour-group button{border-radius:18px;padding-left:22px;padding-right:22px;overflow:visible}
+.software-feature{border-radius:22px;padding-left:24px;padding-right:24px;overflow:hidden}
+.preview-window,.preview-tour{overflow:visible}
+/* 3. No justified mono/metadata text (rivers of white space). */
+p,small,.format-note,.preview-info,.preview-disclaimer p,.tour-boundary,
+.software-stage-note,.small-print,.diagram-note,.eyebrow{text-align:left;word-spacing:normal}
+/* 4. Ticker: pause control reserves its own space, text never runs under it. */
+.ribbon-window{margin-right:8px}
+.ribbon-pause{position:relative;z-index:2;flex:none}
+.ribbon-set button{padding-right:20px}
+/* 5. One consistent primary button style. */
+.button.primary,.workspace-primary,.tour-card-action{
+  background:var(--orange,#b64c24);color:#fff;border-radius:999px;
+  font-weight:700;letter-spacing:.02em;text-decoration:none}
+.button.primary:hover,.workspace-primary:hover,.tour-card-action:hover{filter:brightness(1.08)}
+/* Eyebrow/meta contrast + size floor */
+.eyebrow{font-size:11px}

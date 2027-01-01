@@ -19,6 +19,7 @@ import './styles-2.css';
 import './styles-3.css';
 import './styles-4.css';
 import './app-theme.css';
+import './design-fixes.css';
 import { WorkflowReview } from './WorkflowReview';
 import { LiveWorkspace } from './LiveWorkspace';
 import { DemoAccess } from './DemoAccess';
@@ -40,10 +41,10 @@ function Landing() {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const context = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => gsap.from(el, { y: 28, opacity: 0, duration: .75, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
-        gsap.from('.software-feature', { y: 60, opacity: 0, rotation: 2, stagger: .13, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.software-feature-strip', start: 'top 86%', once: true } });
+        gsap.utils.toArray<HTMLElement>('.reveal').forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight) return; gsap.fromTo(el, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .75, immediateRender: false, clearProps: 'opacity,transform', scrollTrigger: { trigger: el, start: 'top 95%', once: true, toggleActions: 'play none none none' } }); });
+        gsap.from('.software-feature', { y: 24, opacity: 1, rotation: 2, stagger: .13, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.software-feature-strip', start: 'top 86%', once: true } });
         gsap.from('.process-line', { scaleX: 0, transformOrigin: 'left', duration: 1.2, scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } });
-        gsap.from('.system-node', { y: 25, opacity: 0, stagger: .2, duration: .8, scrollTrigger: { trigger: '.system-diagram', start: 'top 85%', once: true } });
+        gsap.from('.system-node', { y: 25, opacity: 1, stagger: .2, duration: .8, scrollTrigger: { trigger: '.system-diagram', start: 'top 85%', once: true } });
       }, root);
       return () => context.revert();
     });
