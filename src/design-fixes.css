@@ -549,3 +549,60 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .bottom-tab-bar .bottom-more-centre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--rk-ink);color:var(--rk-card);border:0;border-radius:16px;margin:6px 4px;min-height:52px;font:inherit;font-weight:800;cursor:pointer}
 .bottom-tab-bar .bottom-more-centre .kit-icon-art{width:24px;height:24px}
 .bottom-tab-bar .bottom-more-centre:active{transform:scale(.96)}
+
+/* Bottom bar in Accadon theme: cream/ivory, ink, rust active, lime sparingly.
+   Not a black bar, no orange outline. Floating rounded app bar + same-theme sheet. */
+@media(max-width:900px){
+ .rm-dock{
+  background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--rk-ink) 18%,transparent)!important;
+  border-radius:24px!important;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:8px!important;
+ }
+ .rm-dock>button{color:var(--rk-soft)!important;opacity:1!important;border-radius:16px!important}
+ .rm-dock>button span,.rm-dock>button small{color:inherit!important}
+ .rm-dock>button[aria-current=page]{
+  background:color-mix(in srgb,var(--rk-script) 14%,var(--rk-card))!important;
+  color:var(--rk-script)!important;opacity:1!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-script) 35%,transparent)}
+ .rm-dock>button:focus-visible{outline:2px solid var(--rk-script)!important;outline-offset:2px}
+ .rm-dock>button.rm-dock-centre,.rm-dock>button.rm-dock-more{
+  background:var(--rk-script)!important;color:var(--rk-card)!important;
+  border:1px solid var(--rk-script)!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--rk-script) 38%,transparent),0 0 0 4px var(--rk-paper)!important}
+ .rm-dock>button.rm-dock-more span{color:var(--rk-card)!important}
+ .rm-dock .rm-dock-centre svg,.rm-dock .rm-dock-centre svg *{color:var(--rk-card)!important;fill:none!important;stroke:currentColor!important}
+ .bottom-tab-bar{
+  left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right))!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;color:var(--rk-ink)!important;
+  border:1px solid color-mix(in srgb,var(--rk-ink) 18%,transparent)!important;border-radius:24px!important;
+  box-shadow:0 12px 32px color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;
+  padding:8px!important}
+ .bottom-tab-bar a{color:var(--rk-soft)!important;border-radius:16px!important}
+ .bottom-tab-bar a.is-active{
+  background:color-mix(in srgb,var(--rk-script) 14%,var(--rk-card))!important;color:var(--rk-script)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-script) 35%,transparent)}
+ .bottom-tab-bar .bottom-more-centre{
+  background:var(--rk-script)!important;color:var(--rk-card)!important;border:1px solid var(--rk-script)!important;
+  border-radius:18px!important;box-shadow:0 8px 20px color-mix(in srgb,var(--rk-script) 38%,transparent)!important}
+}
+.rm-more-sheet{
+ background:var(--rk-card)!important;color:var(--rk-ink)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 20%,transparent)!important;
+ border-radius:26px!important;
+ box-shadow:0 24px 56px color-mix(in srgb,var(--rk-ink) 22%,transparent)!important}
+.rm-more-sheet h2{color:var(--rk-ink)!important}
+.rm-more-sheet .cr-sub{color:var(--rk-soft)!important}
+.rm-more-group{color:var(--rk-script)!important;opacity:1!important}
+.rm-more-sheet li+li{border-top:1px solid var(--rk-hair)!important}
+.rm-more-sheet li>button,.rm-more-sheet li>a{color:var(--rk-ink)!important}
+.rm-more-sheet li>button.is-active{
+ background:color-mix(in srgb,var(--rk-lime) 42%,var(--rk-card))!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-ink) 22%,transparent)}
+.rm-more-icon{
+ background:color-mix(in srgb,var(--rk-script) 10%,var(--rk-card));
+ border:1px solid color-mix(in srgb,var(--rk-script) 38%,transparent)!important;
+ color:var(--rk-script)}
