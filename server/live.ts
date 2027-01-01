@@ -26,6 +26,16 @@ function trainingDays(dayType:string|null,weekly:number):string[]{
 const SLOT_TIMES:{[k:string]:string}={morning:'6:30 AM to 7:30 AM',evening:'5:00 PM to 6:00 PM',mixed:'Morning and evening'};
 function slotTiming(slot:string|null):string|null{return slot?(SLOT_TIMES[slot]||null):null}
 const dstr=(v:unknown):string|null=>{if(!v)return null;if(v instanceof Date)return v.toISOString().slice(0,10);const t=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(t)?t:null};
+/* Doubles display: an entry is one profile plus partner_name. Every draw,
+   group table, standings row and champion must read as the pair
+   "A / B", never the single entrant. Missing partner stays single. */
+async function applyPairNames(pool:pg.Pool,tournamentId:string,categoryId:string|null,matches:{player_a?:string|null;player_b?:string|null;winner_id?:string|null;player_a_name?:string|null;player_b_name?:string|null;winner_name?:string|null}[]){
+ const rows=(await pool.query("SELECT profile_id,partner_name,team_name FROM tournament_entries WHERE tournament_id=$1 AND category_id IS NOT DISTINCT FROM $2 AND (partner_name IS NOT NULL OR team_name IS NOT NULL)",[tournamentId,categoryId])).rows as {profile_id:string;partner_name:string|null;team_name:string|null}[];
+ if(!rows.length)return;
+ const extra=new Map(rows.map(r=>[r.profile_id,r.partner_name||r.team_name]));
+ const pair=(id:string|null|undefined,name:string|null|undefined)=>{const x=id?extra.get(id):null;return name&&x&&!name.includes(x)?`${name} / ${x}`:name};
+ for(const m of matches){m.player_a_name=pair(m.player_a,m.player_a_name);m.player_b_name=pair(m.player_b,m.player_b_name);m.winner_name=pair(m.winner_id,m.winner_name)}
+}
 const scrypt=promisify(scryptCb);
 async function requireApprovedAcademy(pool:pg.Pool|undefined,user:{role:string;academy_id?:string|null}){
  if(user.role!=='academy_admin'||!user.academy_id)return;
@@ -435,13 +445,14 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   if(!t||!['published','completed'].includes(t.status)||/^DEMO/i.test(String((t as {name?:string}).name||'')))throw new HttpError(404,'This tournament page is not available.');
   const activeDraws=(await pool!.query("SELECT id,format,category_id FROM tournament_draws WHERE tournament_id=$1 AND status='active' ORDER BY created_at",[id])).rows as {id:string;format:string;category_id:string|null}[];
   const draw=activeDraws.find(d=>!d.category_id);
-  const buildView=async(draw:{id:string;format:string}|undefined,bestOf:number|null=null)=>{
+  const buildView=async(draw:{id:string;format:string;category_id?:string|null}|undefined,bestOf:number|null=null)=>{
     const matches=draw?(await pool!.query(`SELECT m.round,m.position,m.status,m.score_a,m.score_b,m.sets,m.result_type,m.scheduled_at,m.court,m.group_label,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,aa.acad AS player_a_academy,aa.city AS player_a_city,pa.state AS player_a_state,ab.acad AS player_b_academy,ab.city AS player_b_city,pb.state AS player_b_state,m.player_a,m.player_b,m.winner_id FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id
       /* the draw shows each entrant's academy and city under the name, the way the
          design page does; a player with no academy on record gets no line at all */
       LEFT JOIN LATERAL (SELECT a.name AS acad,a.city AS city FROM academy_memberships am JOIN academies a ON a.id=am.academy_id WHERE am.profile_id=pa.id AND am.status='active' ORDER BY am.created_at LIMIT 1) aa ON true
       LEFT JOIN LATERAL (SELECT a.name AS acad,a.city AS city FROM academy_memberships am JOIN academies a ON a.id=am.academy_id WHERE am.profile_id=pb.id AND am.status='active' ORDER BY am.created_at LIMIT 1) ab ON true
       WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows:[];
+    if(draw)await applyPairNames(pool!,id,draw.category_id??null,matches);
     let standings:null|{name:string;played:number;won:number;drawn:number;lost:number;points:number}[]=null;
     if(draw&&draw.format==='round_robin'){
      const names=Object.fromEntries(matches.flatMap(m=>[[m.player_a,m.player_a_name],[m.player_b,m.player_b_name]]).filter(([k])=>k));
@@ -1033,6 +1044,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   const draw=wantCat?activeDraws.find(d=>d.category_id===wantCat):(activeDraws.find(d=>!d.category_id)||activeDraws[0]);
   if(!draw)throw new HttpError(404,wantCat?'No draw has been generated for this category yet.':'No draw has been generated for this tournament yet.');
   const all=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name,(SELECT ac.name FROM academy_memberships am JOIN academies ac ON ac.id=am.academy_id WHERE am.profile_id=m.player_a AND am.status='active' ORDER BY am.created_at LIMIT 1) AS player_a_academy,(SELECT ac.name FROM academy_memberships am JOIN academies ac ON ac.id=am.academy_id WHERE am.profile_id=m.player_b AND am.status='active' ORDER BY am.created_at LIMIT 1) AS player_b_academy FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  await applyPairNames(pool!,id,draw.category_id??null,all);
   // an entrant reads their own path only: the matches they play in, nothing from another player's side of the bracket
   let matches=all;
   if(ownOnly){
@@ -1407,6 +1419,7 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
   if(!draw&&!resCat)draw=(await pool!.query("SELECT d.* FROM tournament_draws d WHERE d.tournament_id=$1 AND d.status='active' AND (SELECT count(*) FROM tournament_categories c WHERE c.tournament_id=$1)=1 ORDER BY d.created_at LIMIT 1",[id])).rows[0];
   if(!draw)throw new HttpError(404,'No results yet - a draw has not been generated for this tournament.');
   const matches=(await pool!.query(`SELECT m.*,pa.display_name AS player_a_name,pb.display_name AS player_b_name,w.display_name AS winner_name FROM tournament_matches m LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b LEFT JOIN player_profiles w ON w.id=m.winner_id WHERE m.draw_id=$1 ORDER BY m.round,m.position`,[draw.id])).rows;
+  await applyPairNames(pool!,id,draw.category_id??null,matches);
   // every completed match in the event, for every role: the tab says all results
   const played=matches.filter(m=>m.status==='completed').map(m=>({id:m.id,round:m.round,position:m.position,player_a_name:m.player_a_name,player_b_name:m.player_b_name,winner_name:m.winner_name,score_a:m.score_a,score_b:m.score_b,sets:m.sets,result_type:m.result_type}));
   if(draw.format==='round_robin'){

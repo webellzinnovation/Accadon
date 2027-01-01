@@ -55,6 +55,16 @@ test('doubles: partner name required and stored',async()=>{const s=await setup()
  assert.equal(ok.status,201,JSON.stringify(ok.body));
  const row=await s.db.query('SELECT partner_name FROM tournament_entries WHERE id=$1',[ok.body.id]);
  assert.equal(row.rows[0].partner_name,'Player 2');
+ // pair display: accept + three more doubles entries, draw, public group view shows pairs
+ await s.db.query("UPDATE tournament_entries SET status='accepted' WHERE id=$1",[ok.body.id]);
+ const profs=(await s.db.query('SELECT id,display_name,account_id FROM player_profiles ORDER BY display_name')).rows;
+ for(const pr of profs.slice(1))await s.db.query("INSERT INTO tournament_entries(id,tournament_id,player_id,profile_id,category_id,partner_name,status) VALUES($1,$2,$3,$4,$5,$6,'accepted')",[randomUUID(),mk.body.id,pr.account_id,pr.id,cats[0].id,'Partner of '+pr.display_name]);
+ const gen=await request(s.app).post(`/api/live/tournaments/${mk.body.id}/draw`).set('Origin',origin).set('Cookie',admin).send({category_id:cats[0].id,groups:2});
+ assert.equal(gen.status,201,JSON.stringify(gen.body));
+ const pub=(await request(s.app).get(`/api/live/public/tournaments/${mk.body.id}`)).body;
+ const names=JSON.stringify(pub.category_draws);
+ assert(names.includes('Player 1 / Player 2'),names);
+ assert(names.includes('Partner of Player 3'),names);
 }finally{await s.db.close()}});
 
 test('registration: window enforced, category required, cap enforced',async()=>{const s=await setup();try{
