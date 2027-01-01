@@ -1408,3 +1408,17 @@ html[data-design="kit"] .door-header .wordmark{text-decoration:none}
 @media(max-width:360px){
  html[data-design="kit"] main.live-login .live-login-intro h1{font-size:24px}
 }
+/* the phone header keeps Login in the bar. The kit pages do not carry the legacy
+   header rules (the build scopes those to data-design="legacy"), so the bar login
+   and its panel are drawn here with the kit's own tokens. Hidden while the full
+   nav is on screen; the panel floats so the bar height never moves. */
+html[data-design="kit"] .header-login{display:none}
+@media(max-width:1000px){
+ html[data-design="kit"] .header-login{display:inline-flex;align-items:center;margin-left:auto;margin-right:var(--rk-s2)}
+ html[data-design="kit"] .header-login .login-menu{display:inline-flex;position:relative}
+ html[data-design="kit"] .header-login .login-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:70;min-width:240px;display:grid;gap:2px;padding:6px;background:var(--rk-card);border:1px solid var(--rk-ink);border-radius:var(--rk-r);box-shadow:0 18px 40px rgba(17,17,17,.18)}
+ html[data-design="kit"] .header-login .login-menu-panel a{display:grid;gap:2px;padding:10px 14px;border-radius:10px;color:var(--rk-ink);text-decoration:none}
+ html[data-design="kit"] .header-login .login-menu-panel a b{font-size:15px;font-weight:700}
+ html[data-design="kit"] .header-login .login-menu-panel a small{font-size:12px;color:var(--rk-soft)}
+ html[data-design="kit"] .header-login .login-menu-panel a:hover,html[data-design="kit"] .header-login .login-menu-panel a:focus-visible{background:var(--rk-paper);outline:none}
+}
