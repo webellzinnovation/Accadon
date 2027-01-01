@@ -230,3 +230,12 @@
    as a description one level below it rather than as the About statement. */
 .tour-page-card .tour-ws-state{margin:0 0 8px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rm-ink)}
 .tour-page-card .tour-ws-desc{margin:0;font-size:15px;line-height:1.6;color:var(--rm-ink-soft)}
+/* Defect 10: the section tabs come from the kit - one row on a hairline, the active tab a quiet
+   card edge rather than a black pill - and the Home grid stops leaving a dead area under the table. */
+.tour-ws .tour-ws-tabs{display:flex;flex-wrap:wrap;gap:4px;position:static;background:transparent;border-bottom:1px solid var(--rm-line);padding:0}
+.tour-ws .tour-ws-tabs button{background:transparent;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;padding:10px 14px;min-height:44px;font-size:15px;font-weight:600;color:var(--rm-ink-soft);letter-spacing:0}
+.tour-ws .tour-ws-tabs button:hover{color:var(--rm-ink);background:color-mix(in srgb,var(--rm-ink) 4%,transparent)}
+.tour-ws .tour-ws-tabs button[aria-selected=true]{background:var(--rm-card);border-color:var(--rm-line);border-bottom:1px solid var(--rm-card);color:var(--rm-ink);font-weight:700;margin-bottom:-1px}
+.tour-ws-home{align-items:start;min-height:0}
+.tour-ws-home .tour-page-card{margin-bottom:0}
+@media(max-width:650px){.tour-ws .tour-ws-tabs{overflow-x:auto;flex-wrap:nowrap}}
