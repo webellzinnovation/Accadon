@@ -239,3 +239,7 @@
 .tour-ws-home{align-items:start;min-height:0}
 .tour-ws-home .tour-page-card{margin-bottom:0}
 @media(max-width:650px){.tour-ws .tour-ws-tabs{overflow-x:auto;flex-wrap:nowrap}}
+
+/* The kit tab treatment has to beat the page-level pill rule, which loads after this file. */
+html .tour-ws .tour-ws-tabs button{border-radius:12px 12px 0 0!important}
+html .tour-ws .tour-ws-tabs button[aria-selected=true]{border-radius:12px 12px 0 0!important;background:var(--rm-card)!important;color:var(--rm-ink)!important;border:1px solid var(--rm-line)!important;border-bottom:1px solid var(--rm-card)!important}

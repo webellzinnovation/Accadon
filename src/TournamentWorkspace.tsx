@@ -177,7 +177,7 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     {next?<div className="tour-ws-next"><b>{next.player_a_name||'TBD'} <em>v</em> {next.player_b_name||'TBD'}</b><span>{next.scheduled_at?fmtWhen(next.scheduled_at):'Time not set'}{next.court?` · ${next.court}`:''}</span><small>{roundLabel(next.round)}</small></div>:
      <p className="live-muted">{matches.length?'Every fixture has been played.':'No fixtures yet. Accept entries, then draw the matches from the Draw & scoring panel.'}</p>}
     <h2>Progress</h2>
-    <dl className="tour-ws-facts"><div><dt>Fixtures</dt><dd>{matches.length}</dd></div><div><dt>Played</dt><dd>{completed.length}</dd></div><div><dt>Entries</dt><dd>{accepted.length} accepted · {pending.length} waiting</dd></div><div><dt>Champion</dt><dd>{results?.champion||'Not decided'}</dd></div></dl>
+    <dl className="tour-ws-facts"><div><dt>Fixtures</dt><dd>{matches.length}</dd></div><div><dt>Played</dt><dd>{completed.length}</dd></div><div><dt>Champion</dt><dd>{results?.champion||'Not decided'}</dd></div></dl>
     <h2>Organiser</h2><p className="tour-page-org-block">{t.academy_name}</p>
    </aside>
   </div>:null}
