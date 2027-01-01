@@ -606,3 +606,58 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
  background:color-mix(in srgb,var(--rk-script) 10%,var(--rk-card));
  border:1px solid color-mix(in srgb,var(--rk-script) 38%,transparent)!important;
  color:var(--rk-script)}
+
+/* Owner 2027-01-01: restore subtle cream grid everywhere + cleaner bottom bar.
+   Same-height tabs, smaller non-overlapping More, subtle active pill. */
+body:not(.glass-on):not(.pub-dark),
+body:not(.glass-on):not(.pub-dark) :is(.live-shell,.tb-shell,.app-shell,.tb-main,.app-content,.live-login,.pub-t,main){
+ background-color:var(--rk-paper)!important;
+ background-image:linear-gradient(color-mix(in srgb,var(--rk-ink) 7%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--rk-ink) 7%,transparent) 1px,transparent 1px)!important;
+ background-size:26px 26px!important;
+}
+body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
+ background-color:color-mix(in srgb,var(--rk-paper) 92%,transparent)!important;
+ background-image:linear-gradient(color-mix(in srgb,var(--rk-ink) 6%,transparent) 1px,transparent 1px),
+  linear-gradient(90deg,color-mix(in srgb,var(--rk-ink) 6%,transparent) 1px,transparent 1px)!important;
+ background-size:26px 26px!important;
+}
+@media(max-width:900px){
+ .rm-dock,.bottom-tab-bar{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:4px!important;
+  left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right))!important;
+  width:auto!important;max-width:460px!important;margin-inline:auto!important;transform:none!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  padding:6px!important;border-radius:22px!important;
+  background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;
+  box-shadow:0 10px 28px color-mix(in srgb,var(--rk-ink) 14%,transparent)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ }
+ .rm-dock>button,.bottom-tab-bar>a,.bottom-tab-bar>button{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:56px!important;min-height:56px!important;margin:0!important;padding:6px 2px!important;
+  border:0!important;border-radius:16px!important;background:transparent!important;
+  color:var(--rk-soft)!important;opacity:1!important;box-shadow:none!important;
+  font-size:12px!important;font-weight:700!important;line-height:1!important;text-transform:lowercase;
+ }
+ .rm-dock>button .kit-icon-art,.bottom-tab-bar .kit-icon-art{width:22px!important;height:22px!important;flex:none}
+ .rm-dock>button span,.bottom-tab-bar span{font-size:12px!important;font-weight:700!important;line-height:1!important;color:inherit!important}
+ .rm-dock>button[aria-current=page],.bottom-tab-bar>a.is-active,.bottom-tab-bar>button.is-active{
+  background:color-mix(in srgb,var(--rk-script) 13%,var(--rk-card))!important;
+  color:var(--rk-script)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-script) 28%,transparent)!important;
+ }
+ /* More: same size as every tab, rust tint only — no big overlapping circle. */
+ .rm-dock>button.rm-dock-centre,.rm-dock>button.rm-dock-more,.bottom-tab-bar .bottom-more-centre{
+  background:color-mix(in srgb,var(--rk-script) 10%,var(--rk-card))!important;
+  color:var(--rk-script)!important;border:0!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-script) 24%,transparent)!important;
+  transform:none!important;
+ }
+ .rm-dock>button.rm-dock-more span,.bottom-tab-bar .bottom-more-centre span{color:var(--rk-script)!important}
+ .rm-dock>button:active,.bottom-tab-bar>a:active,.bottom-tab-bar>button:active{transform:scale(.97)!important}
+ .tb-main,.app-content{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+}
