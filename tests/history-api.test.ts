@@ -113,6 +113,7 @@ test('coach sees own academy player tournament history; other academy coach does
  await match(d,1,1,parent,q1,21,10,parent);
  const mem=randomUUID();await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,'badminton','active',$4,now())",[mem,acad,kid,admin]);
  const coach=randomUUID();await query("INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,'view-coach@example.test','View Coach',$2,'coach',$3)",[coach,await hashPassword(pw),acad]);
+ const bt=randomUUID();await query("INSERT INTO batches(id,academy_id,coach_id,name,sport) VALUES($1,$2,$3,'View batch','badminton')",[bt,acad,coach]);await query('INSERT INTO batch_members(id,batch_id,membership_id,added_by) VALUES($1,$2,$3,$4)',[randomUUID(),bt,mem,admin]);
  const cc=await login('view-coach@example.test');
  const r=await request(app).get(`/api/live/academy/players/${kid}`).set('Cookie',cc);
  assert.equal(r.status,200,JSON.stringify(r.body));
