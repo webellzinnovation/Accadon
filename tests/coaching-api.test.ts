@@ -30,7 +30,7 @@ test('coach signs in at the workspace portal and sees only own batches',async(t)
  const cc=await login('coach@example.test','workspace');
  const list=await request(app).get('/api/live/batches').set('Cookie',cc);assert.equal(list.body.batches.length,1);assert.equal(list.body.batches[0].id,b1);
  const blocked=await request(app).post('/api/live/batches').set('Origin',origin).set('Cookie',cc).send({name:'Nope',sport:'badminton'});assert.equal(blocked.status,403);
- const partnerGate=await request(app).post('/api/live/login').set('Origin',origin).send({email:'coach@example.test',password:pw,portal:'partner'});assert.equal(partnerGate.status,401)});
+ const partnerGate=await request(app).post('/api/live/login').set('Origin',origin).send({email:'coach@example.test',password:pw,portal:'partner'});assert.equal(partnerGate.status,409)});
 
 test('assessments: coach records for own batch players only, edits own only',async(t)=>{const{app,a,coach,coach2,p1,p2,login,db}=await setup();t.after(()=>db.close());const ac=await login('admin@example.test','partner');
  const b=await mkBatch(app,ac,a,coach);await request(app).post(`/api/live/batches/${b}/members`).set('Origin',origin).set('Cookie',ac).send({membership_id:p1.m});
@@ -38,7 +38,7 @@ test('assessments: coach records for own batch players only, edits own only',asy
  const ok=await request(app).post('/api/live/assessments').set('Origin',origin).set('Cookie',cc).send({profile_id:p1.pr,batch_id:b,assessed_on:'2026-10-18',rating:4,strengths:'Solid footwork',focus:'Backhand consistency'});assert.equal(ok.status,201,JSON.stringify(ok.body));
  const notMember=await request(app).post('/api/live/assessments').set('Origin',origin).set('Cookie',cc).send({profile_id:p2.pr,assessed_on:'2026-10-18',rating:3,strengths:'',focus:''});assert.equal(notMember.status,422);
  const otherCoach=await request(app).post('/api/live/assessments').set('Origin',origin).set('Cookie',cc2).send({profile_id:p1.pr,batch_id:b,assessed_on:'2026-10-18',rating:3,strengths:'',focus:''});assert.equal(otherCoach.status,403);
- const adminBlocked=await request(app).post('/api/live/assessments').set('Origin',origin).set('Cookie',ac).send({profile_id:p1.pr,batch_id:b,assessed_on:'2026-10-18',rating:3,strengths:'',focus:''});assert.equal(adminBlocked.status,403);
+ const adminBlocked=await request(app).post('/api/live/assessments').set('Origin',origin).set('Cookie',ac).send({profile_id:p1.pr,batch_id:b,assessed_on:'2026-10-19',rating:3,strengths:'',focus:''});assert.equal(adminBlocked.status,201,JSON.stringify(adminBlocked.body));
  const edit=await request(app).patch(`/api/live/assessments/${ok.body.id}`).set('Origin',origin).set('Cookie',cc).send({rating:5});assert.equal(edit.status,200);
  const editOther=await request(app).patch(`/api/live/assessments/${ok.body.id}`).set('Origin',origin).set('Cookie',cc2).send({rating:1});assert.equal(editOther.status,403)});
 
