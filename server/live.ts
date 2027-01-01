@@ -184,8 +184,12 @@ async function recordAuth(action:'signin'|'demo_signin'|'signout'|'signin_failed
  router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next()});
  router.use((req,_res,next)=>{if(!['GET','HEAD','OPTIONS'].includes(req.method)){const origin=req.get('origin');const expected=process.env.PUBLIC_ORIGIN||(process.env.NODE_ENV!=='production'?'http://127.0.0.1:5173':undefined);if(!origin||!expected||origin!==expected){next(new HttpError(403,'Use the configured Accadon website.'));return}if(!req.is('application/json')){next(new HttpError(415,'JSON required.'));return}}next()});
  router.use((_req,_res,next)=>{if(!pool){next(new HttpError(503,'Live workspace storage is not configured. Nothing has been saved.'));return}next()});
+ const PORTALS=['all','workspace','partner','superadmin','player','parent','organiser','umpire','academy','coach','assistant','staff'] as const;
+ const portalRoles:Record<string,string[]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin'],player:['player','family'],parent:['parent','family'],organiser:['organizer'],umpire:[],academy:['academy_admin'],coach:['coach'],assistant:['assistant_coach'],staff:[]};
+ const portalAllows=async(user:any,portal:string)=>{if(portal==='all')return user.role!=='superadmin';const roles=[user.role,...(user.additional_roles||[])];if(portal==='staff')return !!user.academy_role_id;if(portal==='umpire')return !!(await pool!.query("SELECT 1 FROM tournament_staff WHERE user_id=$1 AND role='umpire' LIMIT 1",[user.id])).rows[0];return (portalRoles[portal]||[]).some(r=>roles.includes(r))};
+ const portalLabel:Record<string,string>={player:'Player',parent:'Parent',organiser:'Tournament organiser',umpire:'Umpire',academy:'Academy owner / admin',coach:'Coach',assistant:'Assistant coach',staff:'Custom staff',superadmin:'Super admin',partner:'Tournament organiser',workspace:'Player'};
  router.post('/login',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{await ensureAccessSchema(pool!);
-  const input=z.object({email:z.email().max(254),password:z.string().min(1).max(128),portal:z.enum(['workspace','partner','superadmin']).optional()}).parse(req.body);
+  const input=z.object({email:z.email().max(254),password:z.string().min(1).max(128),portal:z.enum(PORTALS).optional()}).parse(req.body);
   const found=await pool!.query('SELECT * FROM app_users WHERE email=$1 AND active=true',[input.email.toLowerCase()]);const user=found.rows[0];
   // Equal-cost derivation even for unknown accounts.
   const valid=await verifyPassword(input.password,user?.password_hash||'scrypt:00000000000000000000000000000000:'+ '00'.repeat(64));
@@ -196,20 +200,12 @@ async function recordAuth(action:'signin'|'demo_signin'|'signout'|'signin_failed
    throw new HttpError(401,'Email or password is incorrect.');
   }
   // Each sign-in portal honours only its own roles; everything else gets the same generic error.
-  const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
   /* The password has already been proved correct at this point, so a role that
      belongs to the other door is told which door it is - not that its password
      is wrong, which is what a valid organiser was being told on the player
      door. Nothing about the account is revealed to a wrong password. */
-  const portal=input.portal||'workspace';
-  const userRoles=[user.role,...(user.additional_roles||[])];if(!portalRoles[portal].some(r=>userRoles.includes(r))){
-   const home=user.role==='superadmin'?'superadmin':portalRoles.partner.includes(user.role)?'partner':'workspace';
-   throw new HttpError(409,home==='partner'
-    ?'That account signs in on the partner door. This door is for players, parents and coaches.'
-    :home==='superadmin'
-    ?'That account signs in on the superadmin console.'
-    :'That account signs in on the workspace door. This door is for organisers and academy staff.');
-  }
+  const portal=input.portal||'player';
+  if(!(await portalAllows(user,portal)))throw new HttpError(409,'That account does not sign in on the '+(portalLabel[portal]||portal)+' door. Choose your own user type from Login.');
   await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[digest(token),user.id]);
@@ -400,7 +396,7 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
  }
 
  router.post('/auth/google',rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-8',legacyHeaders:false}),async(req,res,next)=>{try{
-  const input=z.object({credential:z.string().min(20).max(8192),portal:z.enum(['workspace','partner','superadmin']).optional()}).parse(req.body);
+  const input=z.object({credential:z.string().min(20).max(8192),portal:z.enum(PORTALS).optional()}).parse(req.body);
   const clientId=process.env.GOOGLE_CLIENT_ID;
   if(!clientId)throw new HttpError(503,'Google sign-in is not configured yet.');
   let claims;try{claims=await verifyGoogleIdToken(input.credential,clientId)}catch{throw new HttpError(401,'Google sign-in could not be verified. Try again.')}
@@ -408,13 +404,12 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
   if(!user){user=(await pool!.query('SELECT * FROM app_users WHERE email=$1 AND active=true',[claims.email])).rows[0];
    if(user)await pool!.query('UPDATE app_users SET google_sub=$1 WHERE id=$2',[claims.sub,user.id]);}
   if(!user){
-   if((input.portal||'workspace')!=='workspace')throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
+   if(!['all','workspace','player','parent'].includes(input.portal||'player'))throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
    const id=randomUUID();
-   await pool!.query("INSERT INTO app_users(id,email,display_name,role,academy_id,google_sub,role_pending) VALUES($1,$2,$3,'player',NULL,$4,true)",[id,claims.email,claims.name.length>=2?claims.name:claims.email.split('@')[0].slice(0,100)||'Player',claims.sub]);
+   await pool!.query("INSERT INTO app_users(id,email,display_name,role,academy_id,google_sub,role_pending) VALUES($1,$2,$3,$5,NULL,$4,true)",[id,claims.email,claims.name.length>=2?claims.name:claims.email.split('@')[0].slice(0,100)||'Player',claims.sub,input.portal==='parent'?'parent':'player']);
    user=(await pool!.query('SELECT * FROM app_users WHERE id=$1',[id])).rows[0];
   }
-  const portalRoles:Record<string,Actor['role'][]>={workspace:['player','parent','family','coach','assistant_coach'],partner:['academy_admin','organizer'],superadmin:['superadmin']};
-  if(!portalRoles[input.portal||'workspace'].includes(user.role))throw new HttpError(401,'No Accadon account is linked to this Google account yet.');
+  if(!(await portalAllows(user,input.portal||'player')))throw new HttpError(401,'No Accadon account is linked to this Google account for this door.');
   await requireApprovedAcademy(pool,user);
   const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
   await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[digest(token),user.id]);

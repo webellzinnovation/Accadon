@@ -1,0 +1,15 @@
+export type DoorKey='player'|'parent'|'organiser'|'umpire'|'academy'|'coach'|'assistant'|'staff'|'superadmin';
+export type Door={key:DoorKey;label:string;group:string;hint:string;eyebrow:string;headline:string;copy:string;demoRole:string;roles:string[]};
+export const LOGIN_DOORS:Door[]=[
+ {key:'player',label:'Player',group:'Players & family',hint:'Entries, matches and progress',eyebrow:'PLAYER ACCESS',headline:'Your matches. Your progress.',copy:'Player sign-in only. Enter tournaments, see fixtures and results, and follow your assessments.',demoRole:'player',roles:['player','family']},
+ {key:'parent',label:'Parent',group:'Players & family',hint:'Children, entries and reminders',eyebrow:'PARENT ACCESS',headline:'Your child. Clearly followed.',copy:'Parent sign-in only. Manage your children, tournament entries, assessments and reminders.',demoRole:'parent',roles:['parent','family']},
+ {key:'organiser',label:'Tournament organiser',group:'Tournaments',hint:'Create and run tournaments',eyebrow:'ORGANISER ACCESS',headline:'Run the tournament.',copy:'Tournament organiser sign-in only. Create events, share entry links, assign umpires and publish results.',demoRole:'organizer',roles:['organizer']},
+ {key:'umpire',label:'Umpire',group:'Tournaments',hint:'Assigned tables and scoring',eyebrow:'UMPIRE ACCESS',headline:'Your table. Your match.',copy:'Umpire sign-in only, for officials assigned to a table. Score the match and finish it for everyone live.',demoRole:'umpire',roles:[]},
+ {key:'academy',label:'Academy owner / admin',group:'Academy',hint:'Players, batches, fees and plans',eyebrow:'ACADEMY OWNER ACCESS',headline:'Run your academy.',copy:'Academy owner and admin sign-in only. Manage your club, players, coaches, batches, fees and package plan.',demoRole:'academy_admin',roles:['academy_admin']},
+ {key:'coach',label:'Coach',group:'Academy',hint:'Batches and player assessments',eyebrow:'COACH ACCESS',headline:'Coach your players.',copy:'Coach sign-in only. See your assigned batches, assess players and follow tournament progress.',demoRole:'coach',roles:['coach']},
+ {key:'assistant',label:'Assistant coach',group:'Academy',hint:'Batches and assessments',eyebrow:'ASSISTANT COACH ACCESS',headline:'Support every batch.',copy:'Assistant coach sign-in only. Work with academy batches and record player assessments.',demoRole:'assistant_coach',roles:['assistant_coach']},
+ {key:'staff',label:'Custom staff',group:'Academy',hint:'Only the features assigned to you',eyebrow:'CUSTOM STAFF ACCESS',headline:'Your assigned work.',copy:'Custom staff sign-in only. You see only the academy features your admin assigned to your role.',demoRole:'custom',roles:[]},
+ {key:'superadmin',label:'Super admin',group:'Platform',hint:'Academies, plans and support',eyebrow:'SUPER ADMIN ACCESS',headline:'Platform control.',copy:'Super admin sign-in only. Create academies, assign package plans and support every user and tournament.',demoRole:'superadmin',roles:['superadmin']},
+];
+export const doorByKey=(key?:string|null)=>LOGIN_DOORS.find(d=>d.key===key)||null;
+export const doorPath=(key:DoorKey)=>'/login/'+key;

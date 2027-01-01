@@ -31,6 +31,7 @@ import './kit-chrome.css';
 import './design-fixes.css';
 import {ThemeToggle} from './ThemeToggle';
 import {LoginMenu} from './LoginMenu';
+import {LOGIN_DOORS,doorByKey,doorPath,type DoorKey} from './loginDoors';
 import {enabledSportNames} from './config/sports';
 import {initTheme} from './theme';
 initTheme();
@@ -48,10 +49,7 @@ const appUrl = (path:string) => {
 
 /* one door list, used by the header login on every width: on a phone the same
    Login sits in the header bar, so the CTA is never buried in the menu. */
-const loginItems = [
-  {label:'Player / Parent',hint:'Entries, family and progress',href:appUrl('/app')},
-  {label:'Tournament organizer',hint:'Create and run tournaments',href:appUrl('/partner')},
-  {label:'Academy',hint:'Approved academies only',href:appUrl('/partner')}];
+const loginItems = LOGIN_DOORS.map(d=>({label:d.label,hint:d.hint,group:d.group,href:appUrl(d.key==='superadmin'?'/superadmin':'/login?focus='+d.key)}));
 
 function Header({kit=false}:{kit?:boolean}) {
   const [open, setOpen] = useState(false);
@@ -115,7 +113,7 @@ function App() {
   /* The old stylesheets only match under html[data-design="legacy"], and the
      signed-in shell sets that itself. Every surface outside the shell has to say
      which design it is on, or it gets no old rule at all. One line, one map. */
-  const shellRoute = ['/app','/app/login','/superadmin','/partner','/live-preview','/signin-as'].includes(route) || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
+  const shellRoute = ['/app','/app/login','/login','/superadmin','/partner','/live-preview','/signin-as'].includes(route) || route.startsWith('/login/') || route.startsWith('/academy/') || route.startsWith('/app/tournaments/');
   const publicSurface = (r:string) => r === '/' ? 'public:home'
     : (r === '/tournaments'||r.startsWith('/tournaments/')) ? 'public:tournaments'
     : r.startsWith('/t/') ? 'public:tournament'
@@ -144,6 +142,8 @@ function App() {
   else if (route === '/inquiry') content = <SimplePage><div className="eyebrow">LET'S TALK ABOUT YOUR ACADEMY</div><h1>Start with<br/><em>a conversation.</em></h1><p>Tell us about your academy or sports club, the sports you offer and what you need from Accadon.</p><div className="form-panel"><h2>Academy software inquiry</h2><InquiryForm interest={validInterest} full/></div></SimplePage>;
   else if (route === '/privacy') content = <SimplePage><div className="eyebrow">DRAFT NOTICE / OWNER REVIEW REQUIRED</div><h1>Your inquiry<br/><em>details.</em></h1><p>This notice describes the phase-one inquiry form. It needs owner review before accepting real inquiries.</p><h2>What the form collects</h2><p>Your name, mobile number, academy or club name, sport or sports, city, role, software interest, consent and any optional email or message.</p><h2>Why it is collected</h2><p>To save your inquiry for Accadon to review and contact you about the academy software. An inquiry does not create an academy account, enroll a player or process payment. Do not include medical details, identity documents or payment information.</p><h2>Where it goes</h2><p>Inquiry details and a record of contact consent are stored in the configured Postgres database. This form does not send automatic email or WhatsApp messages. The website host handles network requests as part of serving this website.</p><h2>Before public launch</h2><p>The owner must approve this notice, configure a contact for privacy requests and decide retention and deletion practices. Those details are not yet configured. The site must not accept real personal information until that review is complete.</p></SimplePage>;
   else if (route.startsWith('/app/tournaments/')) content = <LiveWorkspace tournamentId={route.slice('/app/tournaments/'.length)}/>;
+  else if (route.startsWith('/login/')) { const d=doorByKey(route.slice('/login/'.length)==='organizer'?'organiser':route.slice('/login/'.length)); content = d ? <LiveWorkspace door={d.key as DoorKey}/> : <SimplePage><h1>Login door not found.</h1><p>Choose your user type from Login.</p></SimplePage>; }
+  else if (route==='/login') { const f=new URLSearchParams((location.hash.split('?')[1]||location.search.replace(/^\?/,''))).get('focus'); const d=doorByKey(f==='organizer'?'organiser':f); content=<LiveWorkspace door={(d?.key||'player') as DoorKey}/>; }
   else if (['/app','/app/login'].includes(route)) content = <LiveWorkspace/>;
   else if (route==='/superadmin') content = <LiveWorkspace portal="superadmin"/>;
   else if (route==='/partner') content = <LiveWorkspace portal="partner"/>;
