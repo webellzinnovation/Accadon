@@ -37,7 +37,7 @@ p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{te
   min-height:var(--ctl-h-sm);padding:0 16px;border-radius:var(--ctl-r);
   font-size:var(--ctl-font);font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
 .ui-chip,.tour-live-chip,.concept-pill,.td-chip{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
   min-height:var(--chip-h);padding:0 10px;border-radius:var(--ctl-r);
   font-size:12px;font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
 /* Ribbon: label and pause own their space; track never runs under either. */
@@ -247,3 +247,6 @@ html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{
     top:calc(74px + env(safe-area-inset-top))!important;bottom:auto!important;
     max-height:calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
 }
+
+/* A heading that starts a new group inside a form card gets its rule, per the grouping rule. */
+.live-form-card>h2,.live-form-card>h3{border-bottom:1px solid var(--rm-line);padding-bottom:8px;margin-bottom:16px}
