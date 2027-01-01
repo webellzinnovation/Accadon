@@ -6,7 +6,7 @@ declare global{interface Window{google?:{accounts:{id:{initialize:(c:{client_id:
 /** Official "Sign in with Google" button: loads the GSI client only when the
  *  server reports a configured client id, and hides itself (no fake button)
  *  when Google sign-in is not configured or the client cannot load. */
-export function GoogleButton({portal,onDone,onError}:{portal:'workspace'|'partner';onDone:()=>Promise<void>|void;onError:(message:string)=>void}){
+export function GoogleButton({portal,onDone,onError}:{portal:string;onDone:()=>Promise<void>|void;onError:(message:string)=>void}){
  const [clientId,setClientId]=useState<string|null>(null);
  const [failed,setFailed]=useState(false);
  const host=useRef<HTMLDivElement>(null);
