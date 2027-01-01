@@ -173,10 +173,10 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
     {!cats.length?<p className="live-muted">No categories yet. Add them from Settings / Categories before players can enter.</p>:
      <div className="tour-page-table"><table><thead><tr><th>Category</th><th>Event</th><th>Format</th><th>Entries</th><th>Fee</th></tr></thead><tbody>{cats.map(c=><tr key={c.id}><th>{c.label}</th><td>{c.event_type}{c.kind?` · ${c.kind}`:''}</td><td>{c.format?fmt(c.format):fmt(t.format)}</td><td>{c.entries||0}{c.max_entries?` / ${c.max_entries}`:''}</td><td>{c.fee_paise?inr(c.fee_paise):'Free'}</td></tr>)}</tbody></table></div>}
    </section>
-   <aside className="tour-page-card"><h2>Next up</h2>
+   <aside className="tour-page-card tour-ws-side">{results?.champion?<><h2>Result</h2><p className="tour-ws-champion-banner"><small>Champion</small><b>{results.champion}</b><span>Final played · tournament complete</span></p></>:<><h2>Next up</h2>
     {next?<div className="tour-ws-next"><b>{next.player_a_name||'TBD'} <em>v</em> {next.player_b_name||'TBD'}</b><span>{next.scheduled_at?fmtWhen(next.scheduled_at):'Time not set'}{next.court?` · ${next.court}`:''}</span><small>{roundLabel(next.round)}</small></div>:
      <p className="live-muted">{matches.length?'Every fixture has been played.':'No fixtures yet. Accept entries, then draw the matches from the Draw & scoring panel.'}</p>}
-    <h2>Progress</h2>
+    </>}<h2>Progress</h2>
     <dl className="tour-ws-facts"><div><dt>Fixtures</dt><dd>{matches.length}</dd></div><div><dt>Played</dt><dd>{completed.length}</dd></div><div><dt>Champion</dt><dd>{results?.champion||'Not decided'}</dd></div></dl>
     <h2>Organiser</h2><p className="tour-page-org-block">{t.academy_name}</p>
    </aside>
