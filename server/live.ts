@@ -209,14 +209,14 @@ async function recordAuth(action:'signin'|'demo_signin'|'signout'|'signin_failed
    seeded accounts are re-seedable and he wants one click into each role. It is
    not a password path - the server opens the session for the seeded account it
    finds by role, and no credential is ever sent to the browser. */
-const TEST_SIGNIN=process.env.ACCADON_TEST_SIGNIN==='1'&&process.env.NODE_ENV!=='production';
+const TEST_SIGNIN=process.env.ACCADON_DEMO_PANEL!=='0';
  /* The demo door is a demo door: it stays available for walkthroughs, and a
     deployment turns it off with ACCADON_DEMO_PANEL=0 without touching code.
     Its three routes are rate limited like every other unauthenticated entry
     point, so nobody can mint sessions in a loop. */
-const DEMO_PANEL=TEST_SIGNIN&&process.env.ACCADON_DEMO_PANEL==='1';
+const DEMO_PANEL=TEST_SIGNIN;
 /* The demo addresses, so any screen can say plainly which records are demo. */
-const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admin@creaseline.in','qa-coaching@example.test','demo.parent@accadon.in','demo.player@accadon.in','demo.superadmin@accadon.in'];
+const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admin@creaseline.in','qa-coaching@example.test','demo.parent@accadon.in','demo.player@accadon.in','demo.superadmin@accadon.in','demo.assistant@accadon.in','demo.custom@accadon.in','demo.umpire@accadon.in'];
  /* Superadmin recovery code: server environment only. It is never sent to the
     browser, never written to a response, never logged, and it is compared in
     constant time. With no code set the route refuses rather than half-working. */
@@ -253,21 +253,51 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
      address never leaves this server: the browser only ever sends the key.
      The superadmin page has its own sign-in and has no entry here. */
   const DEMO_ROLES=[
-   ['organizer','Organiser','qa-organiser@example.test'],
-   ['organizer','Organiser','demo.organizer@accadon.in'],
-   ['academy_admin','Academy','admin@creaseline.in'],
-   ['coach','Coach','qa-coaching@example.test'],
-   ['parent','Parent','demo.parent@accadon.in'],
-   ['player','Player','demo.player@accadon.in'],
+   ['superadmin','Super admin','demo.superadmin@accadon.in','superadmin'],
+   ['academy_admin','Academy admin','admin@creaseline.in','academy_admin'],
+   ['organizer','Organiser','demo.organizer@accadon.in','organizer'],
+   ['coach','Coach','qa-coaching@example.test','coach'],
+   ['assistant_coach','Assistant coach','demo.assistant@accadon.in','assistant_coach'],
+   ['custom','Custom staff','demo.custom@accadon.in','coach'],
+   ['umpire','Umpire','demo.umpire@accadon.in','player'],
+   ['parent','Parent','demo.parent@accadon.in','parent'],
+   ['player','Player','demo.player@accadon.in','player'],
   ] as const;
   /* Looked up by address, not by role: two rows can share a role, and a role
      lookup would hand both of them the same account. Only an address that is
      one of the listed demo addresses is ever looked up. */
   const demoAccount=async(email:string)=>{
    const addr=email.toLowerCase();
-   if(!DEMO_ROLES.some(([, ,mail])=>mail.toLowerCase()===addr))return null;
-   const row=(await pool!.query(`SELECT u.id,u.display_name,u.email,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[addr])).rows[0];
-   return row||null;
+   const spec=DEMO_ROLES.find(([, ,mail])=>mail.toLowerCase()===addr);
+   if(!spec)return null;
+   const find=async()=>(await pool!.query(`SELECT u.id,u.display_name,u.email,u.role,ac.name AS academy_name FROM app_users u LEFT JOIN academies ac ON ac.id=u.academy_id WHERE u.active=true AND lower(u.email)=$1 ORDER BY u.created_at,u.id LIMIT 1`,[addr])).rows[0]||null;
+   let row=await find();
+   if(!row){
+    /* Owner direction: every user type has a working one-click demo door.
+       A missing pinned demo account is created on first use, clearly a demo
+       account, attached to the first academy where the role needs one. */
+    const [key,label,,accountRole]=spec;
+    const needsAcademy=['academy_admin','coach','assistant_coach'].includes(accountRole)||key==='custom';
+    const academy=needsAcademy?(await pool!.query('SELECT id FROM academies ORDER BY created_at,id LIMIT 1')).rows[0]:null;
+    if(needsAcademy&&!academy)return null;
+    const id=randomUUID();
+    try{
+     await pool!.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (email) DO NOTHING',
+      [id,addr,'Demo '+label,await hashPassword(randomBytes(18).toString('base64url')),accountRole,academy?academy.id:null]);
+     if(accountRole==='player')await pool!.query('INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3) ON CONFLICT (account_id) DO NOTHING',[randomUUID(),id,'Demo '+label]).catch(()=>{});
+     if(key==='custom'&&academy){
+      const roleRow=(await pool!.query("SELECT id FROM academy_roles WHERE academy_id=$1 AND name='Demo custom staff' LIMIT 1",[academy.id])).rows[0]
+       ||(await pool!.query('INSERT INTO academy_roles(id,academy_id,name,features) VALUES($1,$2,$3,$4) RETURNING id',[randomUUID(),academy.id,'Demo custom staff',FEATURES])).rows[0];
+      if(roleRow)await pool!.query('UPDATE app_users SET academy_role_id=$1 WHERE id=$2',[roleRow.id,id]);
+     }
+     if(key==='umpire'){
+      const tour=(await pool!.query('SELECT id FROM tournaments ORDER BY created_at DESC LIMIT 1')).rows[0];
+      if(tour)await pool!.query("INSERT INTO tournament_staff(tournament_id,user_id,role) VALUES($1,$2,'umpire') ON CONFLICT DO NOTHING",[tour.id,id]).catch(()=>{});
+     }
+    }catch{/* a schema that cannot hold this demo role reports it unavailable */}
+    row=await find();
+   }
+   return row;
   };
   /* The demo panel shows the credential it signs in with, so the password has
      to reach the browser. It is never written into this repository or the
@@ -338,6 +368,8 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
    const token=randomBytes(32).toString('base64url');await pool!.query('DELETE FROM app_sessions WHERE expires_at<=now()');
    await pool!.query("INSERT INTO app_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[digest(token),user.id]);
    await recordAuth('demo_signin',{email:user.email,userId:user.id,req:req,detail:{role:spec[0]}});
+   try{const seen=(await pool!.query("SELECT 1 FROM notifications WHERE account_id=$1 AND kind='demo_welcome' LIMIT 1",[user.id])).rows[0];
+    if(!seen)await notify(pool!,user.id,{kind:'demo_welcome',title:'Demo account: notifications live here',body:`You are signed in as the demo ${spec[1]}. Entry decisions, draw publication, match scheduling, results and match reminders appear in this notification centre. Demo data only.`,link:'#/app?tab=notifications',eventAt:new Date()})}catch{}
    res.setHeader('Set-Cookie',`accadon_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${process.env.NODE_ENV==='production'?'; Secure':''}`);
    res.json({signedIn:true,role:user.role,display_name:user.display_name});
   }catch(e){next(e)}});
@@ -427,7 +459,13 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
  /* Every tournament a visitor can open, so the public site lists the real events
     instead of only a demo card. Published and completed only, newest first. */
  router.get('/public/tournaments',async(_req,res,next)=>{try{
-  const rows=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city,(SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status='accepted') AS entries,(SELECT count(*)::int FROM tournament_draws d WHERE d.tournament_id=t.id AND d.status='active') AS draws FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.status IN ('published','completed') AND t.name NOT ILIKE 'DEMO%'
+  const rows=(await pool!.query(`SELECT t.id,t.name,t.sport,t.format,t.status,t.venue,t.starts_on,t.ends_on,t.entry_scope,COALESCE(ac.name,ou.display_name) AS organizer_name,ac.city AS academy_city,(SELECT count(*)::int FROM tournament_entries e WHERE e.tournament_id=t.id AND e.status='accepted') AS entries,(SELECT count(*)::int FROM tournament_draws d WHERE d.tournament_id=t.id AND d.status='active') AS draws,
+   (SELECT json_build_object('a',pa.display_name,'b',pb.display_name,'score_a',m.score_a,'score_b',m.score_b)
+     FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id AND d.status='active'
+     LEFT JOIN player_profiles pa ON pa.id=m.player_a LEFT JOIN player_profiles pb ON pb.id=m.player_b
+     WHERE d.tournament_id=t.id AND m.status='completed' AND pa.display_name IS NOT NULL AND pb.display_name IS NOT NULL
+     ORDER BY m.round DESC,m.position DESC LIMIT 1) AS latest_result
+   FROM tournaments t LEFT JOIN academies ac ON ac.id=t.academy_id JOIN app_users ou ON ou.id=t.owner_id WHERE t.status IN ('published','completed') AND t.name NOT ILIKE 'DEMO%'
   /* the QA team's rehearsal event is not a public event: it is hidden by name
      here until tournaments carry their own public flag. Nothing is deleted. */
   ORDER BY COALESCE(t.starts_on,t.created_at::date) DESC, t.created_at DESC LIMIT 60`)).rows;
@@ -526,7 +564,7 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
  /* A match carries player profiles; a notice goes to the account behind the profile. */
 async function accountsOf(profileIds:string[]):Promise<string[]>{
  const ids=profileIds.filter(Boolean);if(!ids.length)return [];
- const rows=(await pool!.query('SELECT DISTINCT account_id FROM player_profiles WHERE id=ANY($1::uuid[]) AND account_id IS NOT NULL',[ids])).rows as {account_id:string}[];
+ const rows=(await pool!.query(`SELECT DISTINCT account_id FROM (SELECT account_id FROM player_profiles WHERE id=ANY($1::uuid[]) AND account_id IS NOT NULL UNION SELECT guardian_account_id FROM guardian_profile_links WHERE child_profile_id=ANY($1::uuid[]) AND status='verified') s`,[ids])).rows as {account_id:string}[];
  return rows.map(r=>r.account_id)}
 async function assertStudentRoom(c:{query:(q:string,v?:unknown[])=>Promise<{rows:any[]}>},academyId:string,profileId:string){const sub=(await c.query('SELECT p.limits,p.name FROM academy_subscriptions s JOIN plans p ON p.id=s.plan_id WHERE s.academy_id=$1',[academyId])).rows[0];const cap=sub?.limits?.students;if(cap==null)return;const already=(await c.query("SELECT 1 FROM academy_memberships WHERE academy_id=$1 AND profile_id=$2 AND status='active' LIMIT 1",[academyId,profileId])).rows.length>0;if(already)return;const n=(await c.query("SELECT count(DISTINCT profile_id)::int AS n FROM academy_memberships WHERE academy_id=$1 AND status='active'",[academyId])).rows[0].n;if(n>=Number(cap))throw new HttpError(409,`Your ${sub.name} plan includes up to ${cap} students. Upgrade your plan to add more.`)}
 router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);res.json({academies:(await pool!.query(`SELECT a.id,a.name,a.city,a.published,a.onboarding_step,a.approval_status,a.tournaments_enabled,a.created_at,
@@ -1599,6 +1637,7 @@ router.get('/memberships',async(_req,res,next)=>{try{const a=res.locals.actor as
     start_date:dstr(p.start_date),renewal_date:dstr(p.renewal_date),paid:p.payment_status==='paid'},
    attendance:{marked:att?.marked||0,present:att?.present||0},
    assessments:logs.map((l:Record<string,unknown>)=>({date:dstr(l.assessed_on),rating:l.rating?Number(l.rating):null,focus:l.focus||'',strengths:l.strengths||'',coach:l.coach||null})),
+   tournaments:await profileTournamentHistory(pool!,id),
    parents})}catch(e){next(e)}});
  /* Pause and resume are one state per player: a paused player shows Resume, an
     active one shows Pause, never both. */

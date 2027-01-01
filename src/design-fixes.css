@@ -34,7 +34,7 @@ p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{te
 .tour-status-tabs button,.home-sport-filters button,.tour-detail-tabs button,
 .preview-tabs button,.format-switcher button,.draw-tabs button,.draw-categories button{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:var(--ctl-h-sm);padding:0 16px;border-radius:var(--ctl-r);
+  min-height:var(--ctl-h);padding:0 16px;border-radius:var(--ctl-r);
   font-size:var(--ctl-font);font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
 .ui-chip,.tour-live-chip,.concept-pill,.td-chip{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -141,7 +141,7 @@ html[data-design="kit"] .header .login-link,html[data-design="kit"] .header .men
   display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
   height:44px!important;min-height:44px!important;max-height:44px!important;
   padding:0 16px!important;margin:0!important;box-sizing:border-box!important;flex:none!important;
-  border:1px solid var(--rk-ink)!important;border-radius:999px!important;
+  border:1px solid var(--rk-ink)!important;border-radius:var(--ctl-r)!important;
   font-size:13px!important;font-weight:700!important;letter-spacing:.06em!important;
   line-height:1!important;text-transform:uppercase!important;white-space:nowrap!important}
 html[data-design="kit"] .header .login-link,.header .login-link{
@@ -217,7 +217,7 @@ html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{
 .notif-count{position:absolute!important;top:-4px!important;right:-4px!important;z-index:2!important;
   min-width:20px!important;height:20px!important;padding:0 4px!important;box-sizing:border-box!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  border-radius:999px!important;border:2px solid var(--rk-paper)!important;
+  border-radius:var(--ctl-r)!important;border:2px solid var(--rk-paper)!important;
   font-size:12px!important;font-weight:800!important;line-height:1!important}
 /* Panel: title and Mark-all-read share one row with real spacing. */
 .notif-panel{position:absolute!important;right:0!important;left:auto!important;top:calc(100% + 10px)!important;z-index:90!important;
@@ -301,3 +301,151 @@ p{text-wrap:pretty}
 
 .workflows-hero{padding-top:32px!important;padding-bottom:8px!important}
 .workflows-hero h1{margin:8px 0}
+
+/* ---- Tournament-core demo pass (2027-01-01): dead space + truncation ----
+   Detail cards size to their content instead of stretching to the tallest
+   card in the row (the empty half-card under "About the event"). */
+.pub-t-info{align-items:start}
+.pub-t-info .pub-card{height:auto}
+/* Champion line is a pill that fits its text, not a full-width bar. */
+.pub-t .pub-champion{display:inline-flex;align-items:center;gap:8px;width:fit-content;max-width:100%;
+  margin:0 0 16px;padding:10px 16px;border-radius:var(--ctl-r);line-height:1.35}
+/* Player/pair names wrap instead of ending in an ellipsis: a name is the
+   content of a draw card, a standings row and the home match centre. */
+.pub-t .wttx-row .p b,.pub-t .ds-match-row b,.pub-t .ds-gs-nm,
+.score-competitors strong,.score-switcher span,.score-switcher b,
+.ap-sheet-logs span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.3}
+.pub-t .ds-match-row b{min-width:0}
+/* Bracket columns stay centred on their feeders (balanced tree); the
+   vertical space there is structural, not dead space to remove. */
+/* Workflows preview: window dots are drawn, not font glyphs; inline SVG
+   icons sit on the text line at label size. */
+.window-dots{display:inline-flex;gap:6px;align-items:center}
+.window-dots i{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.45}
+.check-indicator .kit-icon-art,.rail-icon .kit-icon-art,.rail-footer .kit-icon-art,
+.rail-checks .kit-icon-art,.workspace-primary .kit-icon-art,.table-pagination .kit-icon-art{
+  width:14px;height:14px;display:inline-block;vertical-align:-2px}
+
+/* ---- Suji design pass (2027-01-01): lime means live/winner only ---- */
+/* Finished board card: neutral, no lime edge, glow, scan line or pulse. */
+.live-board .status-event-card.is-final{border-color:var(--rm-ink);border-top-color:var(--rm-ink);
+  box-shadow:0 12px 32px rgba(17,17,17,.14)}
+.live-board .status-event-card.is-final:hover{box-shadow:0 18px 38px rgba(17,17,17,.19)}
+.live-event-card.is-final:before{content:none;animation:none}
+.live-event-card .board-status.is-final{background:var(--rk-ink,var(--rm-ink));border-color:var(--rk-ink,var(--rm-ink));color:var(--rk-card)}
+.live-event-card .board-status.is-final i,.live-event-card .board-status.is-final .rk-dot{
+  background:currentColor;box-shadow:none;animation:none}
+/* Featured score chip: lime only while live; FINAL/LEVEL is ink. */
+html[data-design="kit"] .score-tags span:last-child{background:transparent}
+html[data-design="kit"] .score-tags span.is-live{background:var(--rk-lime);color:var(--rk-ink)}
+html[data-design="kit"] .score-tags span.is-final{background:var(--rk-ink);border-color:var(--rk-ink);color:var(--rk-card)}
+.score-stage .score-tags>span:last-child{background:var(--rm-ink);color:var(--rm-peach);border-color:var(--rm-ink-soft)}
+.score-stage .score-tags>span.is-live{background:var(--app-win);color:var(--app-win-ink);border-color:var(--rm-lime-pale)}
+.score-stage .score-tags>span.is-final{background:var(--rm-ink);color:var(--rk-card);border-color:var(--rm-ink)}
+/* Mini score: highlight the winner's score only, never the first row. */
+html[data-design="kit"] .event-mini-score>div:first-child b{background:transparent;color:inherit;padding:0}
+html[data-design="kit"] .event-mini-score>div.is-winner b{padding:0 6px;border-radius:var(--rk-r-in);
+  background:var(--rk-lime);color:var(--rk-ink)}
+/* Hero CTA collapses to the share action when entries are closed. */
+.pub-hero-cta.is-closed{min-width:0;align-self:end}
+.pub-hero-cta.is-closed .button{width:auto;padding:0 18px}
+@media(max-width:700px){.pub-hero-cta.is-closed .button{flex:1}}
+/* Empty prize list: one quiet muted line, not a mono block. */
+.pub-t .pub-prize-empty{margin:0;font-family:inherit;font-size:14px;line-height:1.5;color:var(--rk-soft,var(--app-muted))}
+/* Bracket: 300px columns, 24px gutters; readable location lines; 44px round chips. */
+.pub-t .ds-draw-scroll{--br-col:300px;--br-gap:24px}
+@media(max-width:559px){.pub-t .ds-draw-scroll{--br-col:300px;--br-gap:24px}}
+.pub-t .ds-match-row .ds-loc{color:rgba(17,17,17,.78)}
+.pub-t .td-panel .ds-match.is-done .ds-match-row:not(.is-win) .ds-loc{color:rgba(17,17,17,.68)}
+.pub-t .ds-round-chips button{min-height:44px;padding:0 16px}
+/* Login: intro/form pair centred; stage note plain text; register CTA under primary. */
+@media(min-width:901px){main.live-login{align-items:center;align-content:center}}
+main.live-login .live-stage-note{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
+main.live-login .live-stage-note b{color:inherit}
+main.live-login .live-register-cta{display:flex;align-items:center;justify-content:center;min-height:44px;
+  width:100%;box-sizing:border-box;text-align:center;text-decoration:none}
+
+/* ---- Owner UX pass: smooth, visible, mobile-first (transform/opacity only,
+   so nothing shifts layout; every animation is removed for reduced motion) ---- */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--dur:220ms}
+button,a.button,.live-secondary,.demo-login-row,.tour-list-card,.live-record,
+.tour-status-tabs button,.home-sport-filters button,.tour-detail-tabs button,
+.ds-round-chips button,.ds-match{transition:transform var(--dur) var(--ease-out),
+  background-color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),
+  box-shadow var(--dur) var(--ease-out),color var(--dur) var(--ease-out)}
+button:active,.demo-login-row:active{transform:scale(.985)}
+@media(hover:hover){.tour-list-card:hover,.live-record:hover{transform:translateY(-2px)}}
+.route-in,.pub-panel{animation:ux-rise 280ms var(--ease-out)}
+@keyframes ux-rise{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.app-dialog[open]{animation:ux-pop 260ms var(--ease-out)}
+@keyframes ux-pop{from{opacity:.4;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+/* Demo rows arrive one after another, each clearly a demo door. */
+.demo-login-list li{animation:ux-rise 300ms var(--ease-out) backwards}
+.demo-login-row{min-height:56px;border-radius:var(--ctl-r)}
+.demo-login-row:hover{transform:translateX(3px)}
+.demo-login-role{font-weight:800}
+/* Custom-feeling dropdowns and date/time pickers: same control system,
+   drawn chevron, 44px target, 16px text so phones never zoom. */
+select,input[type="date"],input[type="time"],input[type="datetime-local"]{
+  min-height:44px;border-radius:var(--ctl-r);font-size:16px;box-sizing:border-box}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;
+  background-image:linear-gradient(45deg,transparent 49%,currentColor 50%),
+    linear-gradient(-45deg,transparent 49%,currentColor 50%);
+  background-position:calc(100% - 22px) 55%,calc(100% - 15px) 55%;
+  background-size:7px 7px;background-repeat:no-repeat}
+input[type="date"],input[type="time"],input[type="datetime-local"]{padding-right:12px}
+input,select,textarea{transition:border-color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--lime);outline-offset:1px}
+/* Notification centre: a clear mobile sheet, unread first by weight. */
+.notif-panel{animation:ux-pop 240ms var(--ease-out);transform-origin:top right}
+@media(max-width:700px){
+ .notif-panel{position:fixed;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));
+   width:auto;max-width:none;max-height:calc(100dvh - 96px);overflow:auto;border-radius:16px}
+ .notif-panel li,.notif-panel button{min-height:44px}
+}
+/* Mobile tournament results: score first, names wrap, tabs stay reachable. */
+@media(max-width:700px){
+ .pub-t .pub-bar{position:sticky;top:0;z-index:30;padding:8px 0;
+   background:var(--rk-card);backdrop-filter:none}
+ .pub-t .tour-detail-tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+ .pub-t .tour-detail-tabs button{flex:0 0 auto;min-height:44px}
+ .pub-t .ds-match{padding:14px}
+ .pub-t .ds-match-row{gap:8px}
+ .pub-t .ds-match-score{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+ .pub-t .pub-champion{font-size:16px}
+ .tour-directory-bar{position:sticky;top:0;z-index:25;padding:8px 0;background:var(--rk-card)}
+ .tour-status-tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+ .tour-status-tabs button{flex:0 0 auto}
+}
+/* Organiser dashboard on a phone: one clear column, actions full width,
+   headings and status easy to scan, nothing squeezed. */
+@media(max-width:700px){
+ .live-main{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+ .live-page-heading h1{font-size:30px;line-height:1.08}
+ .live-record{padding:16px;border-radius:16px}
+ .live-record-grid{grid-template-columns:1fr;gap:12px}
+ .live-record-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .live-record-actions :is(button,a){min-height:44px;justify-content:center;text-align:center}
+ .live-metrics{grid-template-columns:1fr 1fr;gap:10px}
+ .live-form-card{padding:16px;border-radius:16px}
+ .live-list-heading{flex-wrap:wrap;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .route-in,.pub-panel,.demo-login-list li,.notif-panel,.app-dialog[open]{animation:none}
+ button:active,.demo-login-row:active,.demo-login-row:hover{transform:none}
+}
+.needs-attention{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;
+  padding:12px 14px;border:1px solid var(--rk-ink);border-radius:var(--ctl-r);background:var(--rk-lime-pale,var(--rk-fill))}
+.needs-attention span{padding:4px 10px;border:1px solid var(--rk-ink);border-radius:var(--ctl-r);
+  background:var(--rk-card);font-size:13px;font-weight:700}
+.pub-updated{font-size:13px;color:var(--rk-soft);margin:6px 0 0}
+/* Sticky result action on phones: Save result stays under the thumb. */
+@media(max-width:700px){
+ .live-form-actions{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:35;
+   display:flex;gap:8px;padding:10px;background:var(--rk-card);border:1px solid var(--rk-ink);
+   border-radius:14px}
+ .live-form-actions :is(button,a){flex:1;min-height:48px}
+}

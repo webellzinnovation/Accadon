@@ -59,7 +59,7 @@ export function SignInAs(){
      <b>{r.label}</b>
      {r.available?<small>{r.display_name}{r.academy_name?' · '+r.academy_name:''}</small>:<small>No demo account seeded for this role</small>}
      <small className="signin-as-can">{CAN[r.role]||''}</small>
-     <span>{busy===r.role?'Signing in…':r.available?'Sign in as '+r.label.toLowerCase()+' →':'Not available'}</span>
+     <span>{busy===r.role?'Signing in…':r.available?'Sign in as '+r.label.toLowerCase()+' ':'Not available'}</span>
     </button>
    </li>)}</ul>
   </section>

@@ -29,5 +29,5 @@ export function CelebrationHost(){
 /* Tier one: a saved confirmation that lands and then leaves. */
 export function Flash({message,onDone}:{message:string;onDone:()=>void}){
  useEffect(()=>{const t=setTimeout(onDone,2400);return()=>clearTimeout(t)},[message,onDone]);
- return <p className="ap-flash" role="status"><span aria-hidden="true">✓</span>{message}</p>;
+ return <p className="ap-flash" role="status"><span aria-hidden="true"></span>{message}</p>;
 }

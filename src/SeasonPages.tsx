@@ -293,7 +293,7 @@ export function SeasonCreateDialog({onClose,onCreated}:{onClose:()=>void;onCreat
       <label>Ranking standard<input name="ranking_standard" maxLength={200} placeholder="e.g. Best of three, BWF laws"/></label>
       <label>Description<textarea name="description" rows={2} maxLength={2000}/></label>
       <div className="frow"><DateFormField label="Starts on" name="starts_on"/><DateFormField label="Ends on" name="ends_on"/></div>
-      <button className="button primary" disabled={busy}>{busy?'Creating…':'Create season ↗'}</button>
+      <button className="button primary" disabled={busy}>{busy?'Creating…':'Create season'}</button>
     </form>
   </AppDialog>;
 }

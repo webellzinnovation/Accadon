@@ -3,7 +3,7 @@ const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{env
 try{await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Fixture timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(timer);resolve()}})});browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
  for(const[label,width]of[['1440',1440],['390',390]]as const){const p=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:5173/live-preview');
-  await p.getByLabel('Email',{exact:true}).fill('history-parent@example.test');await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in ↗'}).click();
+  await p.getByLabel('Email',{exact:true}).fill('history-parent@example.test');await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await p.getByRole('button',{name:'Sign in'}).click();
   await p.getByRole('heading',{name:/Welcome, /}).waitFor();
   const nav=async(name:string)=>p.getByRole('navigation',{name:'Parent workspace'}).getByRole('button',{name,exact:false}).click();
   await nav('My kids');

@@ -40,7 +40,8 @@ type Viewer={role:string;can_switch:boolean};
 type Detail={player:{id:string;name:string;dob:string|null;gender:string|null;phone:string;email:string;code:string|null;sport:string;joined:string|null;paused:boolean;package_name:string|null;monthly_sessions:number|null;fee_paise:number|null;start_date:string|null;renewal_date:string|null;paid:boolean};
  attendance:{marked:number;present:number};
  assessments:{date:string|null;rating:number|null;focus:string;strengths:string;coach:string|null}[];
- parents:{display_name:string;email:string;relationship:string}[]};
+ parents:{display_name:string;email:string;relationship:string}[];
+ tournaments?:{id:string;name:string;status:string;tournament_status:string;starts_on:string|null;matches:{result:string}[];outcome:{kind:string;complete:boolean;champion?:boolean;rank?:number|null;of?:number;won?:number;played?:number}|null}[]};
 const WEEKDAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAY_CHIPS=['Any',...WEEKDAYS];
 
@@ -212,6 +213,11 @@ export function PlayersPage(){
       {detail.assessments.length?<ul className="ap-sheet-logs">{detail.assessments.map((l,i)=><li key={i}><b>{l.rating!==null?l.rating+'/5':'—'}</b><small>{dateOr(l.date,'Date not set')}{l.coach?' · '+l.coach:''}</small><span>{l.focus||l.strengths||'No focus recorded'}</span></li>)}</ul>
        :<p className="ap-sheet-note">No assessment yet. The first one sets the starting point.</p>}
      </div>
+     <div className="ap-sheet-block">
+      <h3>Tournament history <span>{detail.tournaments?.length?detail.tournaments.length+' entered':'none yet'}</span></h3>
+      {detail.tournaments?.length?<ul className="ap-sheet-logs">{detail.tournaments.map(t=>{const won=t.matches.filter(m=>m.result==='won').length;const played=t.matches.filter(m=>m.result==='won'||m.result==='lost').length;const outcome=t.outcome?.champion?'Champion':t.outcome?.kind==='round_robin'&&t.outcome.rank?`Finished ${t.outcome.rank} of ${t.outcome.of}`:played?`${won} of ${played} matches won`:t.status;return <li key={t.id}><b>{outcome}</b><small>{dateOr(t.starts_on,'Date not set')} · {t.tournament_status}</small><span>{t.name}</span></li>})}</ul>
+       :<p className="ap-sheet-note">No tournament entries yet. Entries, matches and results appear here for the coach to follow.</p>}
+     </div>
     </>}
    </div>
   </AppDialog>}
@@ -319,7 +325,7 @@ export function SubscriptionsPage(){
      </li>)}</ul>
     </div>}
   </>:<>
-   {!d.packages.length?<div className="ap-empty"><h3>No packages yet</h3><p>Create a package in Settings → Venues and packages, then assign it to a player.</p></div>:
+   {!d.packages.length?<div className="ap-empty"><h3>No packages yet</h3><p>Create a package in Settings / Venues and packages, then assign it to a player.</p></div>:
     <div className="ap-list">
      <ul>{d.packages.map(p=><li key={p.id} className="ap-list-row">
       <div className="ap-row-main">

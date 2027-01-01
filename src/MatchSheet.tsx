@@ -133,7 +133,7 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,
    <div className="msheet-card-top"><span className="msheet-where">{[...new Set((stageLabel?[stageLabel,where]:[round,match.position?`${match.position}`:'',where]).filter(Boolean))].join(' · ')}</span>{score?<b className="msheet-gamescore">{score}</b>:null}</div>
    <div className="msheet-rows" style={{['--msheet-cols' as string]:Math.max(1,sets.length)}}>
     <div className={'msheet-row'+(aWon?' is-win':'')}>
-     <span className="msheet-tick" aria-hidden={!aWon}>{aWon?'✓':''}</span>
+     <span className="msheet-tick" aria-hidden={!aWon}>{aWon?'':''}</span>
      <span className="msheet-who">
       <b>{match.player_a_name||(match.status==='bye'?'Bye':'To be decided')}{match.player_a_seed!=null?<em className="msheet-seed"> ({match.player_a_seed})</em>:null}</b>
       {line(match.player_a_name,match.player_a_academy,match.player_a_city,match.player_a_state)?<small>{line(match.player_a_name,match.player_a_academy,match.player_a_city,match.player_a_state)}</small>:null}
@@ -141,7 +141,7 @@ export function MatchSheet({match,lastRound,sport,tournament,stageLabel,actions,
      {sets.map((s,i)=><b key={i} className={'msheet-g'+(s.a>s.b?' g-win':'')}>{s.a}</b>)}
     </div>
     <div className={'msheet-row'+(bWon?' is-win':'')}>
-     <span className="msheet-tick" aria-hidden={!bWon}>{bWon?'✓':''}</span>
+     <span className="msheet-tick" aria-hidden={!bWon}>{bWon?'':''}</span>
      <span className="msheet-who">
       <b>{match.player_b_name||(match.status==='bye'?'Bye':'To be decided')}{match.player_b_seed!=null?<em className="msheet-seed"> ({match.player_b_seed})</em>:null}</b>
       {line(match.player_b_name,match.player_b_academy,match.player_b_city,match.player_b_state)?<small>{line(match.player_b_name,match.player_b_academy,match.player_b_city,match.player_b_state)}</small>:null}

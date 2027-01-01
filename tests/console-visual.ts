@@ -3,7 +3,7 @@ const server=spawn('node',['--import','tsx','tests/live-fixture-server.ts'],{std
 try{await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Fixture timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(timer);resolve()}})});await mkdir('artifacts/console',{recursive:true});browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 for(const width of [1440,390]){const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/superadmin');
- await page.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  const nav=page.getByRole('navigation',{name:'Superadmin console'});await nav.waitFor();
  // console nav contains ONLY superadmin pages
  assert.deepEqual(await nav.getByRole('button').allTextContents(),['Overview','Academies','Plans & subscriptions','Tournaments','Users & roles','My account'].map((s,i,a)=>s));
@@ -17,9 +17,9 @@ for(const width of [1440,390]){const page=await browser.newPage({viewport:{width
  // academies: create one, open detail, subscription card + assign form visible
  await nav.getByRole('button',{name:'Academies'}).click();
  await page.getByLabel('Academy name').fill('Console Test Academy');await page.getByLabel('City').fill('Testville');await page.getByRole('button',{name:'Create academy'}).click();
- await page.getByRole('button',{name:'Open academy ↗'}).first().click();
+ await page.getByRole('button',{name:'Open academy'}).first().click();
  await page.getByRole('heading',{name:'Console Test Academy'}).waitFor();
- assert(await page.getByRole('button',{name:'View as academy admin ↗'}).isVisible());
+ assert(await page.getByRole('button',{name:'View as academy admin'}).isVisible());
  assert(await page.getByRole('heading',{name:'Subscription',exact:true}).isVisible());
  await page.screenshot({path:`artifacts/console/academy-detail-${width}.png`,fullPage:true});
  // plans: seeded free/pro/premium visible

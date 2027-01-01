@@ -6,7 +6,7 @@ try{
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader']});
  for(const[label,width]of[['desktop',1440],['mobile',390],['narrow',320]]){
   const page=await browser.newPage({viewport:{width,height:1000}});
-  const signIn=async(email,pw)=>{await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();await page.locator('.live-role').waitFor()};
+  const signIn=async(email,pw)=>{await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(pw);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.locator('.live-role').waitFor()};
   await page.goto('http://127.0.0.1:5173/superadmin');await page.getByRole('heading',{name:'Superadmin sign in',exact:true}).waitFor();await signIn('synthetic-admin@example.test','Browser-test-only-password');
   await page.getByRole('navigation',{name:'Superadmin console'}).getByRole('button',{name:'Academies'}).click();
   await page.getByLabel('Academy name').fill(`PubT ${label}`);await page.getByLabel('City',{exact:true}).fill('Test city');

@@ -22,7 +22,7 @@ try{
    if(path==='/app')await page.screenshot({path:`artifacts/wizard/login-${SHOT}-${width}.png`,fullPage:true});
   }
   if(width===1440){
-   await page.goto('http://127.0.0.1:5173/superadmin');await page.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+   await page.goto('http://127.0.0.1:5173/superadmin');await page.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
    await page.locator('.live-role').waitFor();
    await page.waitForTimeout(1800);
    const rev=await page.evaluate(()=>{const els=[...document.querySelectorAll('[data-reveal-final]')];return{n:els.length,stuck:els.filter(e=>e.textContent!==e.dataset.revealFinal).map(e=>e.textContent)}});

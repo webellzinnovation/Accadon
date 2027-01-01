@@ -7,7 +7,7 @@ try{
  for(const width of [1440,390]){
   const page=await browser.newPage({viewport:{width,height:1000}});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
   await page.goto('http://127.0.0.1:5173/partner');
-  await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+  await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor();
   await page.waitForTimeout(1600);
   assert(await page.locator('main.live-shell.glass-theme').count(),'glass theme on by default');

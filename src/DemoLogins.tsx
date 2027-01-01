@@ -12,12 +12,24 @@ import {api} from './LiveWorkspace';
    addresses. With no password configured the row shows the address and says
    the password is not published, instead of inventing one. */
 const PAGE_ROLES:Record<string,string[]>={
- workspace:['player','coach','parent','umpire'],
- partner:['academy_admin','club_admin','organizer','club_organiser']
+ workspace:['coach','assistant_coach','custom','umpire','parent','player'],
+ partner:['academy_admin','organizer'],
+ superadmin:['superadmin']
+};
+const ROLE_USE:Record<string,string>={
+ superadmin:'Platform console, academies and plans',
+ academy_admin:'Academy players, batches, fees and tournaments',
+ organizer:'Create tournaments, draws, scoring and results',
+ coach:'Batches, assessments and player progress',
+ assistant_coach:'Batches and assessments, limited scope',
+ custom:'Custom staff role with chosen features',
+ umpire:'Umpiring page and fixture scoring',
+ parent:'Children, entries, progress and reminders',
+ player:'Entries, matches, results and history'
 };
 type DemoRole={role:string;label:string;available:boolean;display_name:string|null;email:string};
 
-export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner';onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
+export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner'|'superadmin';onDone:()=>Promise<void>|void;onError:(m:string)=>void}){
  const [roles,setRoles]=useState<DemoRole[]|null>(null);
  const [open,setOpen]=useState(false);
  const [busy,setBusy]=useState('');
@@ -41,12 +53,12 @@ export function DemoLogins({portal,onDone,onError}:{portal:'workspace'|'partner'
   }catch(e){onError((e as Error).message)}finally{setBusy('')}
  };
  return <div className="demo-logins">
-  <p className="demo-logins-head"><b>Demo accounts.</b> Tap a row to sign in as that role.</p>
-  <ul className="demo-login-list">{shown.map(r=><li key={r.role}>
+  <p className="demo-logins-head"><b>Demo accounts.</b> One tap signs you in as that user type. Demo data only, so you can see exactly what each role can do.</p>
+  <ul className="demo-login-list">{shown.map((r,i)=><li key={r.role} style={{animationDelay:(i*45)+'ms'}}>
    <button type="button" className="demo-login-row" disabled={!r.available||!!busy} onClick={()=>void signIn(r)}>
-    <span className="demo-login-role">{r.label}</span>
-    <span className="demo-login-cred"><b>{r.email}</b></span>
-    <span className="demo-login-go">{busy===r.role?'Signing in…':'Sign in ↗'}</span>
+    <span className="demo-login-role">Demo · {r.label}</span>
+    <span className="demo-login-cred"><b>{ROLE_USE[r.role]||r.email}</b>{!r.available&&<i>Demo account not seeded yet</i>}</span>
+    <span className="demo-login-go">{busy===r.role?'Signing in…':'Sign in'}</span>
    </button>
   </li>)}</ul>
  </div>;

@@ -8,15 +8,15 @@ try{await mkdir('artifacts/bracket',{recursive:true});browser=await chromium.lau
 for(const width of [1440,390]){const server=spawn('node',['--import','tsx','tests/bracket-fixture-server.ts'],{stdio:['ignore','pipe','inherit']});await new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Fixture timeout')),20000);server.stdout.on('data',d=>{if(String(d).includes('READY')){clearTimeout(timer);resolve()}})});
 try{const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:5173/partner');
- await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await page.getByLabel('Email',{exact:true}).fill('bracket-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();
  await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor();
  const ids:Record<string,string>={};
  for(const name of names){
-  ids[name]=await page.locator('.live-record').filter({hasText:name}).getByRole('link',{name:'Public page ↗'}).getAttribute('href') as string;
-  await page.locator('.live-record').filter({hasText:name}).getByRole('button',{name:'Draw & scoring ↗'}).click();
-  await page.getByRole('button',{name:'Generate draw ↗'}).click();
+  ids[name]=await page.locator('.live-record').filter({hasText:name}).getByRole('link',{name:'Public page'}).getAttribute('href') as string;
+  await page.locator('.live-record').filter({hasText:name}).getByRole('button',{name:'Draw & scoring'}).click();
+  await page.getByRole('button',{name:'Generate draw'}).click();
   await page.getByRole('heading',{name:'Final',exact:true}).waitFor();
-  await page.getByRole('button',{name:'← Back to tournaments'}).click();
+  await page.getByRole('button',{name:'Back to tournaments'}).click();
   await page.locator('.live-record').first().waitFor();
  }
  for(const name of names){

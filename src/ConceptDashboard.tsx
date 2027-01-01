@@ -46,10 +46,10 @@ export function ConceptDashboard({role}:{role:'academy'|'platform'}){
     data.cells=[
      {icon:'▦',value:String(ov.academies.total),label:'Academies'},
      {icon:'◍',value:String(ov.users.total),label:'Accounts'},
-     {icon:'◈',value:String(ov.users.players),label:'Players'},
+     {icon:'',value:String(ov.users.players),label:'Players'},
      {icon:'◇',value:String(ov.users.parents),label:'Parents'},
      {icon:'▤',value:String(ov.tournaments.total),label:'Tournaments'},
-     {icon:'✓',value:String(ov.tournaments.published),label:'Published'}];
+     {icon:'',value:String(ov.tournaments.published),label:'Published'}];
     data.money={figure:String(ov.organizers.total),change:'organisers on the platform',points:[],badge:'',months:[]};
     data.bottom={label:'Academies to open',figure:String(academies.length),cta:'Open academies',
      offers:academies.slice(0,4).map(a=>({logo:a.name.slice(0,2).toUpperCase(),rating:a.plan_name||'No plan',year:a.tournaments_enabled?'Tournaments on':'Tournaments off',price:String(a.students)+' students',cta:'Open'}))};
@@ -67,10 +67,10 @@ export function ConceptDashboard({role}:{role:'academy'|'platform'}){
    data.cells=[
     {icon:'◍',value:String(players.length||0),label:'Entries'},
     {icon:'▦',value:String(bl.length),label:'Batches'},
-    {icon:'◈',value:String((tours.tournaments||[]).length),label:'Tournaments'},
+    {icon:'',value:String((tours.tournaments||[]).length),label:'Tournaments'},
     {icon:'◇',value:String((tours.tournaments||[]).filter((t:{status:string})=>t.status==='published').length),label:'Published'},
     {icon:'▤',value:'—',label:'Unpaid'},
-    {icon:'✓',value:'—',label:'Never assessed'}];
+    {icon:'',value:'—',label:'Never assessed'}];
    const t0=(tours.tournaments||[]) as {name:string;status:string;starts_on:string|null;sport:string}[];
    data.bottom={label:'Next on your calendar',figure:String(t0.length),cta:'Open tournaments',
     offers:t0.slice(0,4).map(t=>({logo:t.name.slice(0,2).toUpperCase(),rating:t.status,year:t.starts_on?.slice(0,10)||'No date',price:t.sport.replace(/_/g,' '),cta:'Open'}))};
@@ -97,11 +97,11 @@ export function ConceptDashboard({role}:{role:'academy'|'platform'}){
     {!d.rows.length&&<p className="cd-empty">No sessions scheduled today. Add a batch to see it here.</p>}
    </section>
    <section className="cd-card">
-    <header><h2>Snapshot</h2><button type="button" className="cd-icon" aria-label="Expand snapshot">↗</button></header>
+    <header><h2>Snapshot</h2><button type="button" className="cd-icon" aria-label="Expand snapshot"></button></header>
     <div className="cd-cells">{d.cells.map(c=><div key={c.label}><span aria-hidden="true">{c.icon}</span><b>{c.value}</b><small>{c.label}</small></div>)}</div>
    </section>
    <section className="cd-card">
-    <header><h2>{role==='platform'?'Organisers':"This month's money"}</h2><button type="button" className="cd-icon" aria-label="Expand money">↗</button></header>
+    <header><h2>{role==='platform'?'Organisers':"This month's money"}</h2><button type="button" className="cd-icon" aria-label="Expand money"></button></header>
     <p className="cd-figure">{d.money.figure}</p>
     <p className="cd-change">{d.money.change}</p>
     <Line points={d.money.points}/>
@@ -115,7 +115,7 @@ export function ConceptDashboard({role}:{role:'academy'|'platform'}){
     <p className="cd-figure">{d.bottom.figure}</p>
     <button type="button" className="cd-pill-dark">{d.bottom.cta}</button>
    </section>
-   <div className="cd-offers">{d.bottom.offers.map(o=><article key={o.logo+o.price}><span className="cd-logo">{o.logo}</span><b>★ {o.rating}</b><small>{o.year}</small><strong>{o.price}</strong><span className="cd-cta">{o.cta} ↗</span></article>)}</div>
+   <div className="cd-offers">{d.bottom.offers.map(o=><article key={o.logo+o.price}><span className="cd-logo">{o.logo}</span><b>★ {o.rating}</b><small>{o.year}</small><strong>{o.price}</strong><span className="cd-cta">{o.cta}</span></article>)}</div>
   </div>
  </div>;
 }

@@ -40,7 +40,7 @@ const settled=rows=>{const last=rows[rows.length-1];return !!last&&!!last[1]&&la
  await p.goto('http://127.0.0.1:5173/superadmin');
  await p.getByLabel('Email',{exact:true}).fill('synthetic-admin@example.test');
  await p.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');
- await p.getByRole('button',{name:'Sign in ↗',exact:true}).click();
+ await p.getByRole('button',{name:'Sign in',exact:true}).click();
  await p.locator('.live-page-heading h1').waitFor();
  await p.waitForTimeout(1500);
  const first=await p.evaluate(()=>document.querySelector('.live-page-heading h1')?.textContent);

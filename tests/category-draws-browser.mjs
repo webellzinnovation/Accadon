@@ -6,8 +6,8 @@ try{
  const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader']});
  for(const width of [1440,390,320]){await start();
   const page=await browser.newPage({viewport:{width,height:1000}});
-  await page.goto('http://127.0.0.1:5173/partner');await page.getByLabel('Email',{exact:true}).fill('draws-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in ↗',exact:true}).click();await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor({timeout:8000}).catch(async e=>{await page.screenshot({path:'/tmp/dbg.png'});console.log((await page.locator('body').innerText()).slice(0,300));throw e});
-  await page.locator('.live-record').filter({hasText:'Two Category Cup'}).getByRole('button',{name:'Draw & scoring ↗'}).click();
+  await page.goto('http://127.0.0.1:5173/partner');await page.getByLabel('Email',{exact:true}).fill('draws-admin@example.test');await page.getByLabel('Password',{exact:true}).fill('Browser-test-only-password');await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('button',{name:'Tournaments',exact:true}).waitFor({timeout:8000}).catch(async e=>{await page.screenshot({path:'/tmp/dbg.png'});console.log((await page.locator('body').innerText()).slice(0,300));throw e});
+  await page.locator('.live-record').filter({hasText:'Two Category Cup'}).getByRole('button',{name:'Draw & scoring'}).click();
   const dp=page.locator('.live-main');await page.getByRole('heading',{name:'No draw yet'}).waitFor({timeout:8000}).catch(async e=>{await page.screenshot({path:'/tmp/dbg2.png'});throw e});
   const cat=async()=>await page.locator('.draw-cat-switch .kit-select-trigger, .draw-cat-switch button').first().innerText();
   console.log(width,'category switcher shows:',await cat());
