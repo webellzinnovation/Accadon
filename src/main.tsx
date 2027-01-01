@@ -29,6 +29,7 @@ import './roam-theme.css';
 import './roam-kit.css';
 import './kit-chrome.css';
 import './design-fixes.css';
+import './dashboard-shell.css';
 import {ThemeToggle} from './ThemeToggle';
 import {doorByKey,type DoorKey} from './loginDoors';
 import {enabledSportNames} from './config/sports';

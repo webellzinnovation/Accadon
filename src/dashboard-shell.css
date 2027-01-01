@@ -1,0 +1,198 @@
+/* ============================================================
+   Accadon dashboard shell — ONE consistent structure everywhere.
+   Layout concept: owner's Crextio references (People / Salary /
+   Welcome / Hello Valentina). Theme: Accadon only — cream grid,
+   ink, rust, lime sparingly. No yellow, no copied colours.
+   Scope: signed-in dashboards only (.tb-main). Landing untouched.
+   Structure every page follows:
+     top nav pill/header · title · summary bar + stats ·
+     filters/search/Add · list rows + status pills + highlighted row ·
+     left list / centre summary / right detail · stats below.
+   Mobile: same structure stacked, clean same-height bottom bar.
+   ============================================================ */
+
+/* --- shell container: one width, one padding, grid background --- */
+.tb-main{background-color:var(--rk-paper)!important;
+ background-image:linear-gradient(color-mix(in srgb,var(--rk-ink) 7%,transparent) 1px,transparent 1px),
+ linear-gradient(90deg,color-mix(in srgb,var(--rk-ink) 7%,transparent) 1px,transparent 1px)!important;
+ background-size:26px 26px!important}
+.tb-main .live-main,.tb-main .console-main{width:100%!important;max-width:1240px!important;
+ margin-inline:auto!important;padding:22px 22px 40px!important;box-sizing:border-box!important}
+@media(max-width:700px){.tb-main .live-main,.tb-main .console-main{padding:16px 14px 110px!important}}
+
+/* --- top nav pill / header: no overlap, one height --- */
+.tb-bar{max-width:1240px!important;margin-inline:auto!important;box-sizing:border-box!important}
+.tb-nav a,.tb-nav button{border-radius:var(--rk-r-pill,999px)!important;min-height:40px!important}
+.tb-nav .is-active,.tb-nav [aria-current=page]{background:var(--rk-ink)!important;color:var(--rk-card)!important}
+
+/* --- page title (Welcome greeting block) --- */
+.tb-main :is(.live-page-heading,.ap-head,.console-head){
+ display:flex!important;align-items:flex-end!important;justify-content:space-between!important;
+ gap:16px!important;flex-wrap:wrap!important;margin:4px 0 18px!important;padding:0!important}
+.tb-main :is(.live-page-heading,.ap-head,.console-head) h1{
+ font-size:clamp(30px,4.4vw,44px)!important;line-height:1.02!important;letter-spacing:-.01em!important;
+ margin:2px 0 6px!important;color:var(--rk-ink)!important}
+.tb-main :is(.live-page-heading,.ap-head,.console-head) p{
+ font-size:15px!important;line-height:1.5!important;max-width:68ch!important;margin:0!important;
+ color:color-mix(in srgb,var(--rk-ink) 72%,transparent)!important}
+.tb-main .eyebrow{font-size:12px!important;font-weight:900!important;letter-spacing:.14em!important;
+ text-transform:uppercase!important;color:var(--rk-script)!important}
+
+/* --- summary progress bar + stat tiles (People/Welcome top) --- */
+.ds-summary{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;
+ gap:18px!important;align-items:end!important;margin:0 0 18px!important}
+.ds-seg-labels{display:flex!important;gap:18px!important;flex-wrap:wrap!important;
+ font-size:13px!important;font-weight:700!important;color:color-mix(in srgb,var(--rk-ink) 75%,transparent)!important;margin-bottom:6px!important}
+.ds-seg-bar{display:flex!important;gap:4px!important;height:34px!important}
+.ds-seg{display:flex!important;align-items:center!important;padding:0 12px!important;border-radius:var(--rk-r-pill,999px)!important;
+ font-size:13px!important;font-weight:900!important;min-width:34px!important;overflow:hidden!important;white-space:nowrap!important}
+.ds-seg-ink{background:var(--rk-ink)!important;color:var(--rk-card)!important}
+.ds-seg-rust{background:var(--rk-script)!important;color:var(--rk-card)!important}
+.ds-seg-lime{background:var(--rk-lime)!important;color:var(--rk-ink)!important}
+.ds-seg-soft{background:color-mix(in srgb,var(--rk-ink) 14%,var(--rk-card))!important;color:var(--rk-ink)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-ink) 25%,transparent)!important}
+.ds-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.ds-stat{padding:12px 14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;display:grid!important;gap:1px!important}
+.ds-stat small{font-size:12px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+ color:color-mix(in srgb,var(--rk-ink) 65%,transparent)!important}
+.ds-stat strong{font-size:28px!important;line-height:1.05!important;color:var(--rk-ink)!important}
+.ds-stat span{font-size:12px!important;color:color-mix(in srgb,var(--rk-ink) 65%,transparent)!important}
+@media(max-width:900px){.ds-summary{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:560px){.ds-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .ds-stat{padding:10px!important}.ds-stat strong{font-size:22px!important}}
+
+/* --- three-panel structure (Salary / Hello Valentina) --- */
+.ds-grid,.rk-dash{display:grid!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr) minmax(0,.95fr)!important;
+ gap:16px!important;align-items:start!important;margin:0 0 18px!important}
+.ds-panel,.rk-panel{border-radius:18px!important;padding:18px!important;
+ background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;min-width:0!important}
+.ds-panel>header,.rk-panel>header{display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;margin:0 0 12px!important}
+.ds-panel h3,.rk-panel h3{font-size:17px!important;margin:0!important;color:var(--rk-ink)!important}
+.ds-panel ul,.rk-panel ul{list-style:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important}
+.ds-panel li,.rk-panel li{display:flex!important;align-items:center!important;gap:12px!important;
+ padding:11px 10px!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important;border-radius:12px!important}
+.ds-panel li:last-child,.rk-panel li:last-child{border-bottom:0!important}
+.ds-panel li:hover,.rk-panel li:hover{background:color-mix(in srgb,var(--rk-lime) 16%,transparent)!important}
+.ds-panel li.is-lead,.rk-panel li.is-lead{background:color-mix(in srgb,var(--rk-lime) 42%,var(--rk-card))!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-ink) 20%,transparent)!important}
+.ds-progress{display:block!important;height:6px!important;border-radius:var(--rk-r-pill,999px)!important;flex:1 1 auto!important;
+ background:color-mix(in srgb,var(--rk-ink) 14%,transparent)!important;overflow:hidden!important}
+.ds-progress i{display:block!important;height:100%!important;border-radius:var(--rk-r-pill,999px)!important;background:var(--rk-script)!important}
+@media(max-width:1100px){.ds-grid,.rk-dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(max-width:700px){.ds-grid,.rk-dash{grid-template-columns:minmax(0,1fr)!important}}
+
+/* --- filters / search / Add toolbar (People) --- */
+.tb-main :is(.console-filters,.ap-filters,.sched-tools,.entries-toolbar){
+ display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important;
+ padding:12px!important;margin:0 0 14px!important;border-radius:16px!important;
+ background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
+.tb-main :is(.console-filters,.ap-filters,.sched-tools) :is(input,select){
+ min-height:44px!important;padding:10px 14px!important;border-radius:12px!important;font-size:15px!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 25%,transparent)!important;background:var(--rk-card)!important;color:var(--rk-ink)!important}
+.tb-main :is(.console-filters,.ap-filters,.sched-tools) input[type=search]{flex:1 1 220px!important;border-radius:var(--rk-r-pill,999px)!important}
+
+/* --- list default everywhere; highlighted row; status pills --- */
+.tb-main :is(.ap-list,.live-record-grid,.ap-tiles){
+ display:flex!important;flex-direction:column!important;gap:0!important;border-radius:18px!important;overflow:hidden!important;
+ background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
+.tb-main :is(.ap-list-row,.ap-tile,.live-record){
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 16px!important;
+ width:100%!important;box-sizing:border-box!important;padding:14px 16px!important;margin:0!important;
+ border:0!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.tb-main :is(.ap-list-row,.ap-tile,.live-record):last-child{border-bottom:0!important}
+.tb-main :is(.ap-list-row,.ap-tile,.live-record):hover{background:color-mix(in srgb,var(--rk-lime) 14%,transparent)!important}
+.tb-main :is(.ap-list-row,.live-record).is-lead,.tb-main .live-record.is-active{
+ background:color-mix(in srgb,var(--rk-lime) 38%,var(--rk-card))!important}
+.tb-main :is(.ap-tile,.live-record) h3{margin:0!important;font-size:16px!important;line-height:1.3!important}
+.tb-main :is(.ap-tile,.live-record) p{margin:0!important;font-size:13px!important;
+ color:color-mix(in srgb,var(--rk-ink) 70%,transparent)!important}
+.tb-main .ui-chip{display:inline-flex!important;align-items:center!important;gap:6px!important;min-height:26px!important;
+ padding:2px 11px!important;border-radius:var(--rk-r-pill,999px)!important;font-size:12px!important;font-weight:900!important;
+ letter-spacing:.04em!important;text-transform:uppercase!important;white-space:nowrap!important;flex:none!important}
+.tb-main .ui-chip.green{background:color-mix(in srgb,var(--rk-lime) 55%,var(--rk-card))!important;color:var(--rk-ink)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-ink) 22%,transparent)!important}
+.tb-main .ui-chip.amber{background:color-mix(in srgb,var(--rk-script) 16%,var(--rk-card))!important;color:var(--rk-script)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk-script) 45%,transparent)!important}
+.tb-main .ui-chip.red{background:color-mix(in srgb,var(--rk-script) 88%,var(--rk-ink))!important;color:var(--rk-card)!important}
+/* tournament list rows keep their date-wise row layout inside the list shell */
+.tb-main .tour-list .live-record.tour-card-pop{display:grid!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important}
+.tb-main .tour-list .live-record.tour-card-pop::before{top:12px!important;bottom:12px!important;left:0!important;
+ width:5px!important;border-radius:0 6px 6px 0!important}
+
+/* --- tables: clean People-style rows --- */
+.tb-main table{width:100%!important;border-collapse:separate!important;border-spacing:0!important}
+.tb-main th{font-size:12px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase!important;
+ color:color-mix(in srgb,var(--rk-ink) 62%,transparent)!important;text-align:left!important;
+ padding:10px 12px!important;border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 20%,transparent)!important}
+.tb-main td{font-size:15px!important;padding:12px!important;vertical-align:middle!important;
+ border-bottom:1px solid color-mix(in srgb,var(--rk-ink) 10%,transparent)!important}
+.tb-main tbody tr:hover td{background:color-mix(in srgb,var(--rk-lime) 14%,transparent)!important}
+
+/* --- figures/stat strip below title (Welcome) --- */
+.tb-main .ap-figures{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;
+ padding:0!important;margin:0 0 18px!important;background:transparent!important;border:0!important}
+.tb-main .ap-figures article{padding:14px 16px!important;border-radius:16px!important;
+ background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;
+ border-left:4px solid var(--rk-lime)!important;display:grid!important;gap:2px!important}
+.tb-main .ap-figures small{font-size:12px!important;font-weight:800!important;letter-spacing:.06em!important;
+ text-transform:uppercase!important;color:color-mix(in srgb,var(--rk-ink) 65%,transparent)!important}
+.tb-main .ap-figures strong{font-size:26px!important;line-height:1.1!important}
+.tb-main .ap-figures span{font-size:13px!important;color:color-mix(in srgb,var(--rk-ink) 68%,transparent)!important}
+@media(max-width:900px){.tb-main .ap-figures{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* --- forms: Add opens popup/drawer; compact grouped fields, radius 12 --- */
+.tb-main .live-form-card{border-radius:18px!important;padding:20px!important;
+ background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important}
+.tb-main .live-form-card :is(input,select,textarea){min-height:44px!important;padding:10px 12px!important;
+ border-radius:12px!important;font-size:15px!important;width:100%!important;box-sizing:border-box!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 25%,transparent)!important;background:var(--rk-card)!important;color:var(--rk-ink)!important}
+.tb-main .live-form-card label{display:grid!important;gap:6px!important;font-size:13px!important;font-weight:700!important}
+dialog .live-form-card, [role=dialog] .live-form-card{border:0!important;padding:4px!important;background:transparent!important}
+
+/* --- buttons: one height/radius system --- */
+.tb-main :is(.button,.live-secondary,.live-danger){min-height:44px!important;padding:10px 18px!important;
+ border-radius:12px!important;font-size:15px!important;font-weight:800!important}
+.tb-main .button.primary{background:var(--rk-script)!important;color:var(--rk-card)!important;border-color:var(--rk-script)!important}
+.tb-main .live-secondary{background:var(--rk-card)!important;color:var(--rk-ink)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 30%,transparent)!important}
+
+/* --- empty states + notes: quiet panels, not cards-in-cards --- */
+.tb-main :is(.live-empty,.ap-empty,.live-stage-note){border-radius:18px!important;padding:22px!important;
+ background:color-mix(in srgb,var(--rk-card) 94%,transparent)!important;
+ border:1px dashed color-mix(in srgb,var(--rk-ink) 30%,transparent)!important;margin:0 0 14px!important}
+
+/* --- tournament detail: full width, hero/result, tabs (kept, aligned to shell) --- */
+.tb-main .tour-page{width:100%!important;max-width:none!important;margin:0!important}
+.tb-main .tour-ws-tabs{display:flex!important;gap:6px!important;flex-wrap:wrap!important;padding:6px!important;
+ border-radius:16px!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;margin:0 0 16px!important}
+.tb-main .tour-ws-tabs>button{min-height:44px!important;padding:10px 16px!important;border-radius:12px!important;font-weight:800!important}
+.tb-main .tour-ws-tabs>button[aria-selected=true]{background:var(--rk-script)!important;color:var(--rk-card)!important}
+
+/* --- schedule rows readable, grouped --- */
+.tb-main .tour-ws-fixture{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 16px!important;
+ padding:13px 16px!important;margin:0 0 8px!important;border-radius:14px!important;
+ background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--rk-ink) 14%,transparent)!important;border-left:5px solid var(--rk-script)!important}
+
+/* --- icons locked small everywhere in dashboards (no giant icons) --- */
+.tb-main :is(.kit-icon-art){width:20px!important;height:20px!important;max-width:20px!important;flex:none!important}
+.tb-main .live-empty-icon :is(svg,.kit-icon-art){width:28px!important;height:28px!important;max-width:28px!important}
+
+/* Parent/coach metric strips + list headings follow same shell */
+.tb-main .live-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0 0 18px!important}
+.tb-main .live-metrics article{padding:14px 16px!important;border-radius:16px!important;background:color-mix(in srgb,var(--rk-card) 97%,transparent)!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-left:4px solid var(--rk-script)!important;display:grid!important;gap:2px!important}
+.tb-main .live-metrics small{font-size:12px!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:color-mix(in srgb,var(--rk-ink) 65%,transparent)!important}
+.tb-main .live-metrics strong{font-size:26px!important;line-height:1.1!important}
+.tb-main .live-metrics span{font-size:13px!important;color:color-mix(in srgb,var(--rk-ink) 68%,transparent)!important}
+.tb-main .live-list-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;flex-wrap:wrap!important;margin:0 0 12px!important}
+.tb-main .live-list-heading h2{font-size:20px!important;margin:0!important}
+@media(max-width:900px){.tb-main .live-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
