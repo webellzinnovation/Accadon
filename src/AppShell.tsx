@@ -22,6 +22,11 @@ const DOCK_LABEL:Record<string,string>={dashboard:'Home',overview:'Home',entries
    centre button do not fit a phone at the label step. */
 const DOCK_WORD:Record<string,string>={players:'Players',assessments:'Tests',assessment:'Tests','player plans':'Plans','player plan':'Plans',plans:'Plans','plans & subscriptions':'Plans','users & roles':'People','academy plan':'Academy',academy:'Academy'};
 const dockLabel=(id:string,label:string)=>DOCK_LABEL[id]||DOCK_WORD[label.trim().toLowerCase()]||label;
+/* Every page gets its own icon, by meaning: events are a trophy, entries a
+   ticket, progress a chart, activity a pulse — never the same grid/list twice. */
+const NAV_ICON:Record<string,string>={home:'home',dashboard:'home',overview:'home',tournaments:'trophy',entries:'ticket',progress:'chart',activity:'pulse',batches:'batch',players:'people',children:'kids',profile:'user',account:'user','my account':'user',assessments:'clipboard',assess:'clipboard',subscriptions:'card',subs:'card',plans:'card',subscription:'card',staff:'shield',users:'shield',settings:'gear',academies:'building',academy:'building',umpiring:'flag',officiating:'flag',seasons:'layers',notifications:'bell',alerts:'bell',announcements:'megaphone',payments:'wallet',fees:'receipt',website:'globe',requests:'inbox',audit:'audit',attendance:'attend'};
+const navIcon=(it:ShellItem)=>it.icon||NAV_ICON[it.id]||NAV_ICON[it.label.trim().toLowerCase()]||'spark';
+const MORE_GROUP=(id:string)=>['tournaments','entries','seasons','officiating','umpiring'].includes(id)?'Play':['players','batches','attendance','assessments','assess','progress','activity','children','academies','website'].includes(id)?'Academy':['profile','account','settings'].includes(id)?'Account':'Manage';
 
 export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifications,children,flush,create,scope,fullHeader}:{
  brand:string;role:string;items:ShellItem[];active:string;onSelect:(id:string)=>void;
@@ -29,7 +34,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  /* the surface's design comes from one list, and the old stylesheets only match
     under [data-design="legacy"], so a converted surface cannot inherit an old rule */
  useEffect(()=>{document.documentElement.dataset.design=designOf((scope?scope+':':'')+active)},[scope,active]);
- const [drawer,setDrawer]=useState(false),[more,setMore]=useState(false),[account,setAccount]=useState(false),[createOpen,setCreateOpen]=useState(false);
+ const [drawer,setDrawer]=useState(false),[more,setMore]=useState(false),[account,setAccount]=useState(false),[createOpen,setCreateOpen]=useState(false),[moreOpen,setMoreOpen]=useState(false);
  /* the plus: one create action for this page, or the short list when the page has none */
  const here=typeof window!=='undefined'?window.location.pathname:'';
  const direct=create?createForRoute(here):undefined;
@@ -44,7 +49,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
  const dragProgress=Math.min(1,dragY/160);
  /* Escape and the back button both close the sheet, and the blur is derived from
     the sheet being present, so it cannot be left behind by either route. */
- useEffect(()=>{if(!createOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setCreateOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[createOpen]);
+ useEffect(()=>{if(!createOpen&&!moreOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'){setCreateOpen(false);setMoreOpen(false)}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[createOpen,moreOpen]);
  /* The nav can never paint under the icon cluster. It measures how many items
     fit in the space the bar leaves it and keeps the rest under More; the nav also
     clips, so a label can never draw over the bell even for the one frame before
@@ -89,7 +94,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
   setMore(true);
  };
  useEffect(()=>{if(!more)return;const close=()=>setMore(false);window.addEventListener('scroll',close,{passive:true});window.addEventListener('resize',close);return()=>{window.removeEventListener('scroll',close);window.removeEventListener('resize',close)}},[more]);
- const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);onSelect(id)};
+ const pick=(id:string)=>{setDrawer(false);setMore(false);setAccount(false);setMoreOpen(false);onSelect(id)};
  return <main className="live-shell app-shell tb-shell" data-scope={scope||''}>
   <div className="tb-band" data-header={fullHeader ? 'full' : undefined}>
   <header className="tb-bar" ref={barRef}>
@@ -113,10 +118,20 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
   </header>
   </div>
   <nav className="rm-dock" aria-label={role+' shortcuts'}>
-   {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'grid'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
-   <button type="button" className="rm-dock-centre" aria-label={create?'Create':'Open menu'} aria-expanded={create?createOpen:drawer} aria-controls={create?undefined:'tb-drawer'} aria-haspopup={create?'dialog':undefined} title={create?(direct?direct.label:'Create'):'Open menu'} onClick={openCreate}><KitIcon name="plus"/></button>
-   {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={it.icon||'list'}/><span>{dockLabel(it.id,it.label)}</span></button>)}
+   {items.slice(0,2).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={navIcon(it)}/><span>{dockLabel(it.id,it.label)}</span></button>)}
+   <button type="button" className="rm-dock-centre rm-dock-more" aria-label="More pages" aria-expanded={moreOpen} aria-haspopup="dialog" title="More pages" onClick={()=>setMoreOpen(true)}><KitIcon name="more"/><span>More</span></button>
+   {items.slice(2,4).map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={navIcon(it)}/><span>{dockLabel(it.id,it.label)}</span></button>)}
   </nav>
+  {moreOpen&&<div className="cr-backdrop rm-more-backdrop" onClick={e=>{if(e.target===e.currentTarget)setMoreOpen(false)}}>
+   <div className="cr-sheet rm-more-sheet" role="dialog" aria-label="More pages" aria-modal="true">
+    <header><h2>More pages</h2><button type="button" className="app-circle-button" aria-label="Close more pages" onClick={()=>setMoreOpen(false)}><KitIcon name="close"/></button></header>
+    <p className="cr-sub">{role} · every page, grouped. Tap one to open it.</p>
+    {create&&<><h3 className="rm-more-group">Create</h3><ul>{CREATE_ACTIONS.map(a=><li key={a.id}><button type="button" onClick={()=>{setMoreOpen(false);goCreate(a)}}><span className="rm-more-icon"><KitIcon name="plus"/></span><span><b>{a.label}</b><small>{a.hint}</small></span><KitIcon name="arrow"/></button></li>)}</ul></>}
+    {['Play','Academy','Manage','Account'].map(g=>{const rows=items.filter(it=>MORE_GROUP(it.id)===g);if(!rows.length)return null;return <div key={g}><h3 className="rm-more-group">{g}</h3><ul>{rows.map(it=><li key={it.id}><button type="button" aria-current={active===it.id?'page':undefined} className={active===it.id?'is-active':undefined} onClick={()=>pick(it.id)}><span className="rm-more-icon"><KitIcon name={navIcon(it)}/></span><span><b>{it.label}</b><small>{dockLabel(it.id,it.label)}</small></span><KitIcon name="arrow"/></button></li>)}</ul></div>})}
+    <h3 className="rm-more-group">Session</h3>
+    <ul><li><button type="button" onClick={()=>{setMoreOpen(false);onSignOut()}}><span className="rm-more-icon"><KitIcon name="left"/></span><span><b>Sign out</b><small>{user.name}</small></span><KitIcon name="arrow"/></button></li></ul>
+   </div>
+  </div>}
   {createOpen&&create&&<div className="cr-backdrop" style={{background:`rgba(17,17,17,calc(var(--cr-tint,.22) * ${(1-0.6*dragProgress).toFixed(2)}))`,backdropFilter:`blur(calc(var(--cr-blur,6px) * ${(1-0.55*dragProgress).toFixed(2)}))`}} onClick={e=>{if(e.target===e.currentTarget)setCreateOpen(false)}}>
    <div className={'cr-sheet'+(dragY>0?' is-dragging':'')} role="dialog" aria-label="Create" aria-modal="true"
     style={{transform:`translateY(${dragY}px)`}}
@@ -127,7 +142,7 @@ export function AppShell({brand,role,items,active,onSelect,user,onSignOut,notifi
    </div>
   </div>}
   {drawer&&<nav id="tb-drawer" className="tb-drawer" aria-label={role+' navigation'}>
-   {items.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}>{it.label}</button>)}
+   {items.map(it=><button type="button" key={it.id} aria-current={active===it.id?'page':undefined} onClick={()=>pick(it.id)}><KitIcon name={navIcon(it)}/> {it.label}</button>)}
    <button type="button" onClick={onSignOut}>Sign out</button>
   </nav>}
   <section className="tb-main">

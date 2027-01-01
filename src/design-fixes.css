@@ -526,3 +526,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{
 .demo-login-group h3{margin:0 0 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .demo-login-group.is-focus{border-color:var(--rk-ink);box-shadow:0 0 0 2px var(--rk-lime)}
 .login-create-links{display:grid;gap:8px;margin-top:10px}
+
+/* Bottom nav: centre More (not plus), grouped pop-up sheet, distinct icons. */
+.rm-dock>button.rm-dock-more{flex-direction:column!important;gap:1px!important;width:56px!important;height:56px!important;flex:0 0 56px!important}
+.rm-dock>button.rm-dock-more span{font-size:12px!important;font-weight:800;line-height:1}
+.rm-dock>button.rm-dock-more .kit-icon-art{width:22px;height:22px}
+.rm-more-backdrop{z-index:130}
+.rm-more-sheet{animation:rm-more-in .28s cubic-bezier(.22,.9,.24,1) both;max-height:82vh}
+@keyframes rm-more-in{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rm-more-sheet{animation:none}}
+.rm-more-group{margin:18px 0 6px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+.rm-more-sheet ul{list-style:none;margin:0;padding:0}
+.rm-more-sheet li+li{border-top:1px solid var(--rk-hair)}
+.rm-more-sheet li>button,.rm-more-sheet li>a{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 8px;cursor:pointer;color:inherit;text-decoration:none;font:inherit}
+.rm-more-sheet li>button.is-active{background:var(--rk-lime)}
+.rm-more-sheet li>button>span:nth-child(2),.rm-more-sheet li>a>span:nth-child(2){flex:1;min-width:0}
+.rm-more-sheet li b{display:block;font-size:15px}
+.rm-more-sheet li small{display:block;font-size:12px;opacity:.68;margin-top:2px}
+.rm-more-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border:1.5px solid currentColor;border-radius:12px}
+.rm-more-icon .kit-icon-art{width:20px;height:20px}
+.bottom-tab-bar-more{grid-template-columns:repeat(5,1fr)!important}
+.bottom-tab-bar .bottom-more-centre{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--rk-ink);color:var(--rk-card);border:0;border-radius:16px;margin:6px 4px;min-height:52px;font:inherit;font-weight:800;cursor:pointer}
+.bottom-tab-bar .bottom-more-centre .kit-icon-art{width:24px;height:24px}
+.bottom-tab-bar .bottom-more-centre:active{transform:scale(.96)}
