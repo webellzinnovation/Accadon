@@ -1486,3 +1486,9 @@ html[data-design="kit"] .showcase-window .ui-chip{font-weight:600;color:var(--rk
    inline neighbours in a preview window get the separator gap, whatever they are. */
 html[data-design="kit"] .showcase-window :is(span,b,strong,small,time,em,i)+:is(span,b,strong,small,time,em,i){margin-left:var(--rk-s2)}
 html[data-design="kit"] .showcase-window button+button{margin-left:var(--rk-s2)}
+/* the last mashed runs are a label followed by its <small> sublabel inside one
+   inline element ("Player A" + "Serving next"): the sublabel gets its own line,
+   the way the kit stacks every other label/value pair, and an icon keeps a gap
+   from the word after it. */
+html[data-design="kit"] .showcase-window :is(span,strong,b,button)>small{display:block;margin-top:2px;font-size:12px;font-weight:400;letter-spacing:.02em;color:var(--rk-soft)}
+html[data-design="kit"] .showcase-window button>span:first-child{margin-right:var(--rk-s2)}
