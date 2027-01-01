@@ -282,6 +282,8 @@ const DEMO_EMAILS=['qa-organiser@example.test','demo.organizer@accadon.in','admi
     if(needsAcademy&&!academy)return null;
     const id=randomUUID();
     try{
+     await pool!.query('UPDATE app_users SET active=true,role=$2 WHERE lower(email)=$1',[addr,accountRole]).catch(()=>{});
+     row=await find();if(row)return row;
      await pool!.query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (email) DO NOTHING',
       [id,addr,'Demo '+label,await hashPassword(randomBytes(18).toString('base64url')),accountRole,academy?academy.id:null]);
      if(accountRole==='player')await pool!.query('INSERT INTO player_profiles(id,account_id,display_name) VALUES($1,$2,$3) ON CONFLICT (account_id) DO NOTHING',[randomUUID(),id,'Demo '+label]).catch(()=>{});
