@@ -9,12 +9,12 @@ export function LiveEventCard({fixture:f,expanded,onOpen,children,compact=false}
  const finished=f.status==='completed';
  return <article className={`home-event-card live-event-card tournament-event-card status-event-card ${compact?'compact-status-card':''} ${finished?'is-final':'is-inplay'}`} data-state={finished?'final':'in-play'}>
   <div className="event-card-top">
-   <span className="board-sport"><span className="board-sport-icon"><SportIcon sport={f.sport}/></span>{f.sport}</span>
+   <span className="board-sport"><span className="board-sport-icon"><SportIcon sport={f.sport}/></span>{f.stage}</span>
    <span className={`board-status ${finished?'is-final':'is-live'}`}><i className="rk-dot" aria-hidden="true"/>{finished?'FINAL':'LIVE'}</span>
   </div>
   <div className="board-event-heading"><h3>{f.event}</h3></div>
   <div className="tournament-location"><KitIcon name="pin"/><div><b>{f.academy}</b><span>{f.city}</span></div></div>
-  <div className="tournament-location"><KitIcon name="calendar"/><div><b>{f.stage}</b><span>{f.place}</span></div></div>
+  <div className="tournament-location"><KitIcon name="calendar"/><div><b>{f.place||'Venue to confirm'}</b><span>{f.detail}</span></div></div>
   <div className="tournament-category-status"><ul>{f.names.map((n,i)=><li key={n}><i className="rk-dot" aria-hidden="true"/><b>{n}</b><span>{f.scores[i]??''}</span></li>)}</ul></div>
   <div className="board-footnote">{f.detail}</div>
   <button className="event-open" aria-expanded={expanded} onClick={onOpen}><span>{expanded?'Close match sheet':'Match sheet'}</span><span className="board-open-icon"><KitIcon name={expanded?'close':'arrow'}/></span></button>
