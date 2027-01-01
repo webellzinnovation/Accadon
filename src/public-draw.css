@@ -1182,3 +1182,8 @@ body:has(#f-menu:checked) .ds-create-sheet{opacity:1;visibility:visible;transfor
 .grp-dlg .ds-mx thead th.ds-mx-sum{padding:9px 8px}
 .grp-dlg .ds-mx tbody th{padding:9px 12px}
 @media(max-width:600px){.app-dialog.grp-dlg{width:calc(100vw - 28px)}}
+
+/* The popup width above is overridden further down the cascade by a dialog rule at 420px, so this
+   one carries the importance: tabular popups size to their content, the phone still scrolls. */
+html .app-dialog.grp-dlg{width:fit-content!important;max-width:min(1240px,calc(100vw - 28px))!important}
+@media(max-width:600px){html .app-dialog.grp-dlg{width:calc(100vw - 28px)!important}}
