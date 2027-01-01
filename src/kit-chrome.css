@@ -38,7 +38,7 @@
  color:var(--kit-shell-ink)!important;
  padding:0 12px!important;min-height:44px!important;
 }
-.tb-nav>button:hover,.tb-more>button:hover{background:rgba(35,17,57,.08)!important;color:var(--shell-sidebar)!important}
+.tb-nav>button:hover,.tb-more>button:hover{background:rgba(17,17,17,.08)!important;color:var(--shell-sidebar)!important}
 .tb-nav>button[aria-current=page],.tb-more>button[aria-expanded=true]{background:var(--shell-sidebar)!important;color:var(--surface-card)!important}
 /* the dropdown escapes the nav's clip: it is positioned from the button's own
    rect at open time, so it is never cut by the nav's overflow */

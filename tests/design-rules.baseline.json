@@ -12,7 +12,7 @@
   "hardcoded-colour|src/tournament-workspace.css": 24,
   "hit-area-under-44px|src/app-theme.css": 3,
   "native-select|src/AcademyPages.tsx": 1,
-  "native-select|src/TournamentWizard.tsx": 10,
+  "native-select|src/TournamentWizard.tsx": 9,
   "pill-radius|src/app-theme.css": 2,
   "pill-radius|src/roam-theme.css": 5,
   "type-below-12px|src/app-theme.css": 11,
