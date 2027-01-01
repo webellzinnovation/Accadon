@@ -53,15 +53,13 @@ export function TournamentPage({t,role,onBack,onEdit,onDelete,refreshKey=0}:{t:T
     </dl>
    </div>
    <div className="tph-figure">
-    <p className="tour-ws-hero"><strong>{entries.length}</strong><small>{entries.length===1?'entry':'entries'}</small></p>
     <dl className="tour-ws-facts">
      {/* on a phone the big number reads as a label with a hole beside it: same fact, as a row */}
      <div className="tph-entries-row"><dt>Entries</dt><dd>{entries.length}</dd></div>
      <div><dt>Accepted</dt><dd>{accepted.length}</dd></div>
      <div><dt>Waiting</dt><dd>{pending.length}</dd></div>
     </dl>
-    <p className="tph-reg"><i aria-hidden="true"/><span>{t.status==='published'?'Registration open':'Registration closed'}</span></p>
-    <p className="tph-reg-note">{t.registration_closes?`Closes ${dateLabel(t.registration_closes)}`:'No closing date set'}</p>
+    <p className="tph-reg"><i aria-hidden="true"/><span>{t.status==='published'?(t.registration_closes?`Registration open · closes ${dateLabel(t.registration_closes)}`:'Registration open'):(t.registration_closes?`Registration closed on ${dateLabel(t.registration_closes)}`:'Registration closed')}</span></p>
    </div>
   </header>
   {(t.venue_latitude!=null&&t.venue_longitude!=null)&&<section className="tour-venue" aria-label="Venue on the map">

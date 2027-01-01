@@ -217,3 +217,12 @@
 @media (max-width:480px){.msheet-eyebrow{flex-direction:column;gap:2px}.msheet-eyebrow-dot{display:none}}
 
 .msheet-stage-part{white-space:nowrap}
+
+/* Defect 10: the tournament facts are label/value pairs in one fixed label column, grouped and
+   evenly spaced, instead of values floating to a different x on every row. */
+.tour-page .tour-ws-facts{display:grid;grid-template-columns:1fr;gap:0;margin:12px 0 16px;max-width:560px}
+.tour-page .tour-ws-facts>div{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:baseline;gap:4px 16px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--rm-ink) 10%,transparent)}
+.tour-page .tour-ws-facts>div:last-child{border-bottom:0}
+.tour-page .tour-ws-facts dt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft);margin:0}
+.tour-page .tour-ws-facts dd{margin:0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rm-ink);text-align:left}
+@media(max-width:600px){.tour-page .tour-ws-facts>div{grid-template-columns:104px minmax(0,1fr)}}
