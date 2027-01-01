@@ -166,7 +166,9 @@ export function TournamentWorkspace({t,role,cats,entries,prizes,canManage,onEdit
 
   {tab==='home'?<div className="tour-ws-home">
    <section className="tour-page-card"><h2>About this tournament</h2>
-    {t.description?<p>{t.description}</p>:<p className="live-muted">No description yet. Add one from Settings → Information so players know the format, rules and what to bring.</p>}
+    {/* the state line comes from the event itself: champion, fixtures played, or nothing drawn */}
+    <p className="tour-ws-state">{results?.champion?`Champion: ${results.champion}`:matches.length?(completed.length<matches.length?`${completed.length} of ${matches.length} fixtures played.`:'Every fixture has been played.'):'No fixtures yet. Accept entries, then draw the matches.'}</p>
+    {t.description?<p className="tour-ws-desc">{t.description}</p>:<p className="live-muted">No description yet. Add one from Settings → Information so players know the format, rules and what to bring.</p>}
     <h3>Categories</h3>
     {!cats.length?<p className="live-muted">No categories yet. Add them from Settings → Categories before players can enter.</p>:
      <div className="tour-page-table"><table><thead><tr><th>Category</th><th>Event</th><th>Format</th><th>Entries</th><th>Fee</th></tr></thead><tbody>{cats.map(c=><tr key={c.id}><th>{c.label}</th><td>{c.event_type}{c.kind?` · ${c.kind}`:''}</td><td>{c.format?fmt(c.format):fmt(t.format)}</td><td>{c.entries||0}{c.max_entries?` / ${c.max_entries}`:''}</td><td>{c.fee_paise?inr(c.fee_paise):'Free'}</td></tr>)}</tbody></table></div>}

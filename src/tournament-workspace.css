@@ -226,3 +226,7 @@
 .tour-page .tour-ws-facts dt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft);margin:0}
 .tour-page .tour-ws-facts dd{margin:0;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rm-ink);text-align:left}
 @media(max-width:600px){.tour-page .tour-ws-facts>div{grid-template-columns:104px minmax(0,1fr)}}
+/* Defect 10: the About card states the event's own state first, and the stored description reads
+   as a description one level below it rather than as the About statement. */
+.tour-page-card .tour-ws-state{margin:0 0 8px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rm-ink)}
+.tour-page-card .tour-ws-desc{margin:0;font-size:15px;line-height:1.6;color:var(--rm-ink-soft)}
