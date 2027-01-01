@@ -283,3 +283,29 @@ body .app-calendar-heading{display:flex!important;flex-direction:row!important;a
 body .app-calendar-heading h3{flex:1 1 auto!important;text-align:center!important}
 dialog.app-dialog{width:min(420px,calc(100vw - 28px))!important;max-width:min(420px,calc(100vw - 28px))!important;padding-left:18px!important;padding-right:18px!important}
 body .app-calendar-grid button{min-height:44px!important;font-size:15px!important}
+
+/* Wizard (defects 11 and 12): the dialog opens to fit its step, the title leads the surface,
+   the option cards come from the radius rule with one clear selected state, and the action sits
+   in the footer on the content grid. */
+.wzw .dlg.wzw-dlg{height:auto;max-height:min(92dvh,1000px);overflow:hidden;display:flex;flex-direction:column}
+.wzw .wiz{overflow-y:auto;min-height:0;flex:1 1 auto}
+.wzw .panel{display:flex;flex-direction:column;min-height:0}
+.wzw .dlg-head{padding:24px 28px 0}
+.wzw .dlg-head b{font-size:34px;line-height:1.1;letter-spacing:-.01em;color:var(--rm-ink)}
+.wzw .stepline b{font-size:22px;line-height:1.2}
+.wzw .prog{margin-top:18px}
+.wzw .prog .track{height:6px}
+.wzw .sports{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.wzw .etype{position:relative;border-radius:20px;height:100%;min-height:112px;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+.wzw .etype b{font-size:17px}
+.wzw .etype.on{border-color:var(--rm-ink);background:var(--rm-fill);box-shadow:none;padding-right:44px}
+.wzw .etype.on::after{content:'';position:absolute;top:16px;right:16px;width:20px;height:20px;border-radius:999px;background:var(--rm-ink)}
+.wzw .etype.on::before{content:'';position:absolute;top:22px;right:22px;width:9px;height:5px;border-left:2px solid var(--rm-card);border-bottom:2px solid var(--rm-card);transform:rotate(-45deg);z-index:1}
+.wzw .actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:24px;padding:16px 0 0;border-top:1px solid var(--rm-line)}
+.wzw .actions .btn.pri{width:auto;min-width:220px}
+@media(max-width:700px){
+ .wzw .dlg.wzw-dlg{height:100dvh;max-height:100dvh;border-radius:0}
+ .wzw .sports{grid-template-columns:1fr}
+ .wzw .actions{position:sticky;bottom:0;background:var(--rm-card);padding:12px 0;margin-top:16px}
+ .wzw .actions .btn.pri{flex:1 1 auto}
+}

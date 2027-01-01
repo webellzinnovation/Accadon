@@ -1056,3 +1056,19 @@ html[data-design] .live-form-card label{min-width:0;max-width:100%}
 .header-login{display:none}
 @media(max-width:1000px){.header-login{display:inline-flex;align-items:center;margin-left:auto;margin-right:4px}}
 @media(min-width:901px) and (max-width:1000px){html[data-design="kit"] .header-login{display:none}}@media(max-width:1000px){.header-login .login-menu-panel{position:absolute;right:0;top:calc(100% + 8px);min-width:240px}}
+
+/* Defect 13: the notifications panel anchors inside the viewport and reads down the ladder -
+   kind as the eyebrow, the notice as the value, the time as metadata on its own line, grouped by day. */
+.notif-panel{max-height:min(72vh,540px);overflow-y:auto;max-width:min(400px,calc(100vw - 32px));right:0;left:auto}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-bottom:1px solid var(--rm-line)}
+.notif-head b{font-size:17px;font-weight:700}
+.notif-groups{display:block}
+.notif-day{margin:14px 16px 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.notif-list{list-style:none;margin:0;padding:0 8px 8px}
+.notif-item{display:grid;gap:4px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;border:1px solid transparent}
+.notif-item .notif-kind{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--rm-ink-soft)}
+.notif-item .notif-value{font-size:15px;font-weight:500;line-height:1.45;color:var(--rm-ink-soft)}
+.notif-item .notif-meta{font-size:12px;color:var(--rm-ink-soft);opacity:.85}
+.notif-item.unread{background:var(--rm-card);border-color:var(--rm-line)}
+.notif-item.unread .notif-value{font-weight:700;color:var(--rm-ink)}
+.notif-item:hover{border-color:var(--rm-line)}
