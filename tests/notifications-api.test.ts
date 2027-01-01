@@ -118,3 +118,43 @@ test('allocated match reminder reaches player and parent once',async()=>{
   assert(parentNotes.body.notifications.some((n:{kind:string})=>n.kind==='match_reminder'));
  }finally{await db.close()}
 });
+
+test('notification matrix: allocation and match over reach player parent coach organiser umpire',async()=>{
+ const{db,query,app,a,admin,player,profile,t,login}=await setup();
+ try{
+  const hash=await hashPassword(pw);
+  const mk=async(email:string,role:string,academy:string|null)=>{const id=randomUUID();
+   await query('INSERT INTO app_users(id,email,display_name,password_hash,role,academy_id) VALUES($1,$2,$3,$4,$5,$6)',[id,email,email,hash,role,academy]);return id};
+  const parent=await mk('matrix-parent@example.test','parent',null);
+  await query("INSERT INTO guardian_profile_links(guardian_account_id,child_profile_id,relationship,status,verified_at) VALUES($1,$2,'parent','verified',now())",[parent,profile]);
+  const coach=await mk('matrix-coach@example.test','coach',a);
+  const membership=randomUUID();
+  await query("INSERT INTO academy_memberships(id,academy_id,profile_id,sport,status,invited_by,accepted_at) VALUES($1,$2,$3,'table_tennis','active',$4,now())",[membership,a,profile,admin]);
+  const batch=randomUUID();
+  await query("INSERT INTO batches(id,academy_id,name,sport,coach_id) VALUES($1,$2,'Matrix batch','table_tennis',$3)",[batch,a,coach]);
+  await query('INSERT INTO batch_members(id,batch_id,membership_id,added_by) VALUES($1,$2,$3,$4)',[randomUUID(),batch,membership,admin]);
+  const umpire=await mk('matrix-umpire@example.test','player',null);
+  await query("INSERT INTO tournament_staff(tournament_id,user_id,role) VALUES($1,$2,'umpire')",[t,umpire]);
+  const opp=randomUUID();await query("INSERT INTO player_profiles(id,display_name) VALUES($1,'Opponent')",[opp]);
+  const draw=randomUUID();await query("INSERT INTO tournament_draws(id,tournament_id,format,status,created_by) VALUES($1,$2,'round_robin','active',$3)",[draw,t,admin]);
+  const match=randomUUID();
+  await query("INSERT INTO tournament_matches(id,draw_id,round,position,player_a,player_b,status) VALUES($1,$2,1,1,$3,$4,'scheduled')",[match,draw,profile,opp]);
+  const ac=await login('admin@example.test','partner');
+  const sched=await request(app).patch(`/api/live/matches/${match}/schedule`).set('Cookie',ac).set('Origin',origin)
+   .send({scheduled_at:new Date(Date.now()+86400000).toISOString(),court:'Table 3'});
+  assert.equal(sched.status,200,JSON.stringify(sched.body));
+  const kinds=async(id:string)=>(await query('SELECT kind,body FROM notifications WHERE account_id=$1',[id])).rows as {kind:string;body:string}[];
+  assert((await kinds(player)).some(n=>n.kind==='match_scheduled'&&n.body.includes('Table 3')));
+  assert((await kinds(parent)).some(n=>n.kind==='match_scheduled'));
+  assert((await kinds(coach)).some(n=>n.kind==='match_allocated_coach'&&n.body.includes('Table 3')));
+  assert((await kinds(umpire)).some(n=>n.kind==='fixture_ready'));
+  const scored=await request(app).post(`/api/live/matches/${match}/score`).set('Cookie',ac).set('Origin',origin)
+   .send({result_type:'played',score_a:3,score_b:1});
+  assert.equal(scored.status,200,JSON.stringify(scored.body));
+  assert((await kinds(player)).some(n=>n.kind==='match_result'));
+  assert((await kinds(parent)).some(n=>n.kind==='match_result'));
+  assert((await kinds(coach)).some(n=>n.kind==='match_result_coach'));
+  assert((await kinds(admin)).some(n=>n.kind==='match_over_organiser'));
+  assert((await kinds(umpire)).some(n=>n.kind==='match_over_umpire'));
+ }finally{await db.close()}
+});

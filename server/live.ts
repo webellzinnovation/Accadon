@@ -568,6 +568,17 @@ async function accountsOf(profileIds:string[]):Promise<string[]>{
  const ids=profileIds.filter(Boolean);if(!ids.length)return [];
  const rows=(await pool!.query(`SELECT DISTINCT account_id FROM (SELECT account_id FROM player_profiles WHERE id=ANY($1::uuid[]) AND account_id IS NOT NULL UNION SELECT guardian_account_id FROM guardian_profile_links WHERE child_profile_id=ANY($1::uuid[]) AND status='verified') s`,[ids])).rows as {account_id:string}[];
  return rows.map(r=>r.account_id)}
+/* Notification matrix (in-app): allocation/table -> player, parent/guardian,
+   coach and table umpire; match over/result -> player, parent/guardian,
+   coach, organiser and umpire; reminder -> player and parent/guardian.
+   Push/WhatsApp/SMS are not configured and never claimed. */
+async function coachesOf(profileIds:string[]):Promise<string[]>{
+ const ids=profileIds.filter(Boolean);if(!ids.length)return [];
+ try{const rows=(await pool!.query(`SELECT DISTINCT b.coach_id AS id FROM batch_members bm
+   JOIN academy_memberships am ON am.id=bm.membership_id
+   JOIN batches b ON b.id=bm.batch_id AND b.active=true
+   WHERE am.profile_id=ANY($1::uuid[]) AND b.coach_id IS NOT NULL`,[ids])).rows as {id:string}[];
+  return rows.map(r=>r.id)}catch{return []}}
 async function assertStudentRoom(c:{query:(q:string,v?:unknown[])=>Promise<{rows:any[]}>},academyId:string,profileId:string){const sub=(await c.query('SELECT p.limits,p.name FROM academy_subscriptions s JOIN plans p ON p.id=s.plan_id WHERE s.academy_id=$1',[academyId])).rows[0];const cap=sub?.limits?.students;if(cap==null)return;const already=(await c.query("SELECT 1 FROM academy_memberships WHERE academy_id=$1 AND profile_id=$2 AND status='active' LIMIT 1",[academyId,profileId])).rows.length>0;if(already)return;const n=(await c.query("SELECT count(DISTINCT profile_id)::int AS n FROM academy_memberships WHERE academy_id=$1 AND status='active'",[academyId])).rows[0].n;if(n>=Number(cap))throw new HttpError(409,`Your ${sub.name} plan includes up to ${cap} students. Upgrade your plan to add more.`)}
 router.get('/academies',async(_req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin']);res.json({academies:(await pool!.query(`SELECT a.id,a.name,a.city,a.published,a.onboarding_step,a.approval_status,a.tournaments_enabled,a.created_at,
     s.plan_id,s.status AS plan_status,p.name AS plan_name,
@@ -1167,16 +1178,23 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
     const nxt=(await c.query('SELECT id,round FROM tournament_matches WHERE draw_id=$1 AND round=$2 AND position=$3',[m.draw_id,m.round+1,np])).rows[0];
     if(nxt)await c.query(`UPDATE tournament_matches SET ${m.position%2?'player_a':'player_b'}=$2,updated_at=now() WHERE id=$1`,[nxt.id,winner]);
     else{await c.query("UPDATE tournaments SET status='completed',updated_at=now() WHERE id=$1",[m.tournament_id]);champion=winner}}
-   const names=(await c.query('SELECT id,display_name FROM app_users WHERE id=ANY($1::uuid[])',[[m.player_a,m.player_b,winner].filter(Boolean)])).rows;
+   const names=(await c.query('SELECT id,display_name FROM player_profiles WHERE id=ANY($1::uuid[])',[[m.player_a,m.player_b,winner].filter(Boolean)])).rows;
    const nm=Object.fromEntries(names.map((r:{id:string;display_name:string})=>[r.id,r.display_name]));
    const setLine=sets?` (${sets.map(g=>`${g.a}-${g.b}`).join(', ')})`:'';
    const body=i.result_type==='walkover'?`Walkover in ${m.tournament_name}: ${nm[winner as string]} goes through.`:i.result_type==='retired'?`${nm[winner===m.player_a?m.player_b:m.player_a]} retired${sets?` after ${sets.map(g=>`${g.a}-${g.b}`).join(', ')}`:''} in ${m.tournament_name}. ${nm[winner as string]} goes through.`:`Result in ${m.tournament_name}: ${nm[m.player_a]} ${scoreA}-${scoreB} ${nm[m.player_b]}${setLine}.`;
    await audit(c,a,'match_scored',id,m.academy_id);
-   notice={players:[m.player_a,m.player_b],body,academy:m.academy_id};
+   notice={players:[m.player_a,m.player_b],body,academy:m.academy_id,tournament:m.tournament_id,owner:m.owner_id,court:m.court} as never;
    if(champion){const entrants=(await c.query("SELECT player_id FROM tournament_entries WHERE tournament_id=$1 AND status='accepted'",[m.tournament_id])).rows.map((r:{player_id:string})=>r.player_id);(notice as {champion?:{players:string[];body:string}}).champion={players:entrants,body:`Champion decided in ${m.tournament_name}: ${nm[champion]} takes the title.`}}
   });
   const n=notice as {players:string[];body:string;academy:string|null;champion?:{players:string[];body:string}}|null;
-  if(n){for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_result',title:'Match result recorded',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+  if(n){for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_result',title:'Match over: result recorded',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+   const nn=n as unknown as {tournament:string;owner:string;court:string};
+   const organisers=new Set<string>([nn.owner].filter(Boolean));
+   try{for(const r of (await pool!.query("SELECT id FROM app_users WHERE academy_id=$1 AND role='academy_admin' AND active=true",[n.academy])).rows)organisers.add(r.id)}catch{}
+   for(const o of organisers)await notify(pool!,o,{kind:'match_over_organiser',title:'Match over on your table',body:n.body+(nn.court?` Table: ${nn.court}.`:''),link:'#/app?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+   for(const coach of await coachesOf(n.players))await notify(pool!,coach,{kind:'match_result_coach',title:'Your player: match over',body:n.body+(nn.court?` Table: ${nn.court}.`:''),link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+   try{for(const u of (await pool!.query("SELECT user_id FROM tournament_staff WHERE tournament_id=$1 AND role='umpire'",[nn.tournament])).rows)
+    await notify(pool!,u.user_id,{kind:'match_over_umpire',title:'Match over',body:n.body+(nn.court?` Table: ${nn.court}.`:''),link:'#/live-preview?tab=officiating',academyId:n.academy,eventAt:new Date()}).catch(()=>{})}catch{}
    if(n.champion)for(const pl of n.champion.players)await notify(pool!,pl,{kind:'champion_decided',title:'Champion decided',body:n.champion.body,link:'#/app/draws',academyId:n.academy,eventAt:new Date()}).catch(()=>{})}
   res.json({saved:true})}catch(e){next(e)}});
  router.patch('/matches/:id/schedule',async(req,res,next)=>{try{const a=res.locals.actor as Actor;requireRole(a,['superadmin','academy_admin','organizer']);const id=z.uuid().parse(req.params.id);
@@ -1191,20 +1209,21 @@ router.get('/partner/subscription',async(_req,res,next)=>{try{const a=res.locals
    await c.query('UPDATE tournament_matches SET scheduled_at=$2,court=$3,updated_at=now() WHERE id=$1',[id,at,court]);
    await audit(c,a,'match_scheduled',id,m.academy_id);
    if(m.player_a&&m.player_b){
-    const names=(await c.query('SELECT id,display_name FROM app_users WHERE id=ANY($1::uuid[])',[[m.player_a,m.player_b]])).rows;
+    const names=(await c.query('SELECT id,display_name FROM player_profiles WHERE id=ANY($1::uuid[])',[[m.player_a,m.player_b]])).rows;
     const nm=Object.fromEntries(names.map((r:{id:string;display_name:string})=>[r.id,r.display_name]));
     const when=at?new Date(at).toUTCString():'';
     const body=when?`Fixture update in ${m.tournament_name}: ${nm[m.player_a]} vs ${nm[m.player_b]} is set for ${when}${court?`, ${court}`:''}.`:`Fixture update in ${m.tournament_name}: ${nm[m.player_a]} vs ${nm[m.player_b]}${court?` plays at ${court}`:' has no set time yet'}.`;
-    notice={players:[m.player_a,m.player_b],body,academy:m.academy_id};
+    notice={players:[m.player_a,m.player_b],body,academy:m.academy_id,tournament:m.tournament_id,owner:m.owner_id,court:m.court} as never;
    }
   });
   const n=notice as {players:string[];body:string;academy:string|null}|null;
-  if(n)for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_scheduled',title:'Fixture scheduled',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+  if(n){for(const pl of await accountsOf(n.players))await notify(pool!,pl,{kind:'match_scheduled',title:'Table allocated: fixture scheduled',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{});
+   for(const coach of await coachesOf(n.players))await notify(pool!,coach,{kind:'match_allocated_coach',title:'Your player has a table',body:n.body,link:'#/live-preview?tab=tournaments',academyId:n.academy,eventAt:new Date()}).catch(()=>{})}
   // A fixture that has both players and a table is ready for that table's umpire.
   try{const row=(await pool!.query(`SELECT m.court,m.player_a,m.player_b,t.id AS tournament_id,t.name,t.academy_id FROM tournament_matches m JOIN tournament_draws d ON d.id=m.draw_id JOIN tournaments t ON t.id=d.tournament_id WHERE m.id=$1`,[id])).rows[0];
    if(row&&row.court&&row.player_a&&row.player_b){
     const umps=(await pool!.query("SELECT s.user_id,vc.name AS court_name FROM tournament_staff s LEFT JOIN venue_courts vc ON vc.id=s.court_id WHERE s.tournament_id=$1 AND s.role='umpire'",[row.tournament_id])).rows;
-    const names=(await pool!.query('SELECT id,display_name FROM app_users WHERE id=ANY($1::uuid[])',[[row.player_a,row.player_b]])).rows;
+    const names=(await pool!.query('SELECT id,display_name FROM player_profiles WHERE id=ANY($1::uuid[])',[[row.player_a,row.player_b]])).rows;
     const label=names.map((x:{display_name:string})=>x.display_name).join(' vs ');
     for(const u of umps)if(!u.court_name||u.court_name===row.court)await notify(pool!,u.user_id,{kind:'fixture_ready',title:'A fixture is ready on your table',body:`${label} · ${row.court} · ${row.name}`,link:'#/live-preview?tab=officiating',academyId:row.academy_id,subject:row.name,eventAt:new Date()}).catch(()=>{});
    }}catch{/* scheduling stands even if the notice fails */}
