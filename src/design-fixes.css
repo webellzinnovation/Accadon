@@ -757,3 +757,16 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .tour-list .tour-card-pop::before{top:0!important;bottom:0!important;left:0!important;border-radius:16px 0 0 16px!important}
 .tour-list .tour-card-pop::before{top:12px!important;bottom:12px!important;left:0!important;width:5px!important;border-radius:0 6px 6px 0!important}
 .live-record.tour-card-pop:not(.tour-list .live-record)::before{left:14px!important;right:14px!important;border-radius:0 0 6px 6px!important}
+
+/* Tournament detail root layout: one full-width column aligned with header.
+   No centered 1180px workspace offset inside a wider page (owner screenshot). */
+.tour-page{width:100%!important;max-width:none!important;margin:0!important;justify-items:stretch!important}
+.tour-page>*{width:100%!important;max-width:none!important;margin-inline:0!important;min-width:0!important}
+.tour-page .tour-ws{width:100%!important;max-width:none!important;margin:0!important}
+.tour-page-hero{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr)!important;gap:20px!important;align-items:stretch!important;padding:22px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 18%,transparent)!important;border-radius:20px!important;background:color-mix(in srgb,var(--rk-card) 94%,transparent)!important}
+.tour-page-hero-main{min-width:0!important}
+.tour-page-hero .tph-figure{display:grid!important;align-content:start!important;gap:12px!important;padding:18px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-left:5px solid var(--rk-lime)!important;border-radius:16px!important;background:var(--rk-card)!important}
+.tour-page .tour-ws-tabs{width:100%!important;max-width:none!important;margin:0!important}
+.tour-page .tour-ws-home{width:100%!important;max-width:none!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr)!important;gap:18px!important;align-items:start!important}
+.tour-page .tour-page-card{width:100%!important;max-width:none!important;margin:0!important;padding:20px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 16%,transparent)!important;border-radius:18px!important;background:color-mix(in srgb,var(--rk-card) 96%,transparent)!important}
+@media(max-width:900px){.tour-page-hero,.tour-page .tour-ws-home{grid-template-columns:minmax(0,1fr)!important}.tour-page-hero{padding:16px!important}}
