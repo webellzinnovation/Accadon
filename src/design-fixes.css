@@ -8,7 +8,7 @@ p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{te
 .ribbon-pause{position:relative;z-index:2;flex:none}
 .live-ribbon .ribbon-window{margin-right:8px}
 /* Eyebrow/meta size floor for readability. */
-.eyebrow{font-size:max(11px,.72rem)}
+.eyebrow{font-size:max(12px,.75rem)}
 
 /* ---- Live-issues batch (2027-01-01): one control system on every page ---- */
 :root{--ctl-h:44px;--ctl-h-sm:36px;--ctl-r:12px;--ctl-font:13px;--ctl-weight:700;--ctl-pad:0 18px;--chip-h:28px}
