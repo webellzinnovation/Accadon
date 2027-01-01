@@ -739,3 +739,21 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
  .tour-list .live-record.tour-card-pop{grid-template-columns:minmax(0,1fr)!important}
  .tour-list .tour-card-pop .live-record-actions{grid-column:1!important;grid-row:auto!important;flex-direction:row!important;flex-wrap:wrap!important;margin-top:10px!important}
 }
+
+/* Schedule: search/filter, readable rows, no endless tiny list. */
+.sched-tools{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin:10px 0 14px!important}
+.sched-tools input[type=search]{flex:1 1 220px!important;min-height:44px!important;padding:10px 14px!important;border-radius:12px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 25%,transparent)!important;background:var(--rk-card)!important;color:var(--rk-ink)!important;font-size:15px!important}
+.sched-tools .ui-chip{min-height:40px!important;padding:8px 14px!important;cursor:pointer!important;font-weight:800!important}
+.sched-more{margin:8px 0 4px!important;min-height:44px!important}
+.tour-ws-fixture{padding:12px 14px!important;border-left:5px solid var(--rk-script)!important;border-radius:14px!important;margin-bottom:8px!important}
+.tour-ws-fixture-players{font-size:16px!important;font-weight:800!important}
+.tour-ws-round>h3{font-size:17px!important;color:var(--rk-script)!important;margin:18px 0 8px!important}
+/* Participants seed list compact */
+.tour-page-table td small,.tour-page-table th small{display:block!important;font-size:12px!important;opacity:.65}
+.walkin-inside{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important;margin:0 0 16px!important;padding:14px!important;border-radius:16px!important;background:color-mix(in srgb,var(--rk-script) 8%,var(--rk-card))!important}
+.walkin-inside h3{flex:1 1 100%!important;margin:0!important}
+.walkin-inside input{flex:1 1 180px!important;min-height:44px!important;padding:10px 12px!important;border-radius:12px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 25%,transparent)!important}
+.live-record.tour-card-pop,.tour-list .live-record.tour-card-pop{overflow:hidden!important;isolation:isolate}
+.tour-list .tour-card-pop::before{top:0!important;bottom:0!important;left:0!important;border-radius:16px 0 0 16px!important}
+.tour-list .tour-card-pop::before{top:12px!important;bottom:12px!important;left:0!important;width:5px!important;border-radius:0 6px 6px 0!important}
+.live-record.tour-card-pop:not(.tour-list .live-record)::before{left:14px!important;right:14px!important;border-radius:0 0 6px 6px!important}
