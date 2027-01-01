@@ -755,3 +755,5 @@ body:not(.glass-on):not(.pub-dark) :is(.tb-band,.header,.door-header){
 .walkin-inside input{flex:1 1 180px!important;min-height:44px!important;padding:10px 12px!important;border-radius:12px!important;border:1px solid color-mix(in srgb,var(--rk-ink) 25%,transparent)!important}
 .live-record.tour-card-pop,.tour-list .live-record.tour-card-pop{overflow:hidden!important;isolation:isolate}
 .tour-list .tour-card-pop::before{top:0!important;bottom:0!important;left:0!important;border-radius:16px 0 0 16px!important}
+.tour-list .tour-card-pop::before{top:12px!important;bottom:12px!important;left:0!important;width:5px!important;border-radius:0 6px 6px 0!important}
+.live-record.tour-card-pop:not(.tour-list .live-record)::before{left:14px!important;right:14px!important;border-radius:0 0 6px 6px!important}
