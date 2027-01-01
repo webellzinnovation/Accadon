@@ -59,7 +59,7 @@
 .tour-ws-venue-head b{font-size:15px;color:var(--ur-black)}
 .tour-ws-venue-head span{font-size:14px;color:#111111;flex:1 1 200px}
 .tour-ws-courts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.tour-ws-courts .ui-chip{display:inline-flex;align-items:center;gap:6px}
+.tour-ws-courts .ui-chip{display:inline-flex;align-items:center;gap:8px}
 .tour-ws-court-x{border:0;background:none;color:var(--danger-ink);font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
 .tour-ws-court-add,.tour-ws-venue-add{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tour-ws-court-add input{flex:1 1 160px}

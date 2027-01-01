@@ -12,7 +12,7 @@
  --surface-base:#f8fafc;--surface-page:#f7f3ff;--surface-card:#ffffff;--surface-line:#e2e8f0;--surface-row:#f1f5f9;
  --meter-track:#e9e5f6;--meter-track-2:#f7f4fe;
  /* the chrome layer's own values, all read from the approved kit page */
- --kit-surface-base:#f8fafc;--kit-surface-row:#f1f5f9;--kit-surface-line:#e2e8f0;--kit-ink-muted:#64748b;
+ --kit-surface-base:#f8fafc;--kit-surface-row:#f1f5f9;--kit-surface-line:#e2e8f0;--kit-ink-muted:#475569;
  --kit-shell-line:var(--app-line);--kit-shell-ink:var(--app-ink);
  --ink-strong:#111111;--ink-body:#111111;--ink-muted:#9998A6;--ink-faint:#9998A6;
  /* Colour — action and accent */

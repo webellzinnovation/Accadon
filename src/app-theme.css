@@ -1074,4 +1074,4 @@ html[data-design] .live-form-card label{min-width:0;max-width:100%}
 .notif-item:hover{border-color:var(--rm-line)}
 
 /* The unread count sits clear of the bell glyph rather than on top of it. */
-html .notif-count{top:-8px;right:-8px;transform:translate(4px,-4px)}
+html .notif-count{top:-10px;right:-10px;transform:translate(6px,-6px)}

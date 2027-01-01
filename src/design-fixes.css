@@ -33,7 +33,7 @@ p,small,.format-note,.software-stage-note,.small-print,.diagram-note,.eyebrow{te
 /* Tabs, filters and chips: same tokens on home, tournaments, detail, workflows. */
 .tour-status-tabs button,.home-sport-filters button,.tour-detail-tabs button,
 .preview-tabs button,.format-switcher button,.draw-tabs button,.draw-categories button{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
   min-height:var(--ctl-h-sm);padding:0 16px;border-radius:var(--ctl-r);
   font-size:var(--ctl-font);font-weight:var(--ctl-weight);line-height:1;box-sizing:border-box}
 .ui-chip,.tour-live-chip,.concept-pill,.td-chip{
@@ -215,7 +215,7 @@ html[data-design="kit"] .header .menu-toggle,.header .menu-toggle{
 .notif{position:relative;display:inline-flex;flex:none}
 .notif-button{position:relative!important;overflow:visible!important}
 .notif-count{position:absolute!important;top:-4px!important;right:-4px!important;z-index:2!important;
-  min-width:20px!important;height:20px!important;padding:0 5px!important;box-sizing:border-box!important;
+  min-width:20px!important;height:20px!important;padding:0 4px!important;box-sizing:border-box!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   border-radius:999px!important;border:2px solid var(--rk-paper)!important;
   font-size:12px!important;font-weight:800!important;line-height:1!important}

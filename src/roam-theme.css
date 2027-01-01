@@ -646,7 +646,7 @@ body,.tb-main,.app-content,.live-shell,.tb-shell,.app-shell{
 /* the working tokens now resolve to system values */
 :root{
  --rm-page:#f8fafc;--rm-grid:rgba(153,152,166,.18);
- --rm-ink:var(--ur-black);--rm-ink-soft:#64748b;
+ --rm-ink:var(--ur-black);--rm-ink-soft:#475569;
  --rm-blue:var(--ur-cobalt);--rm-lime:var(--ur-lime);
  --rm-lime-pale:var(--ur-ivory);--rm-lav-pale:var(--ur-ivory);--rm-peach:var(--ur-ivory);
  --rm-fill:#f1f5f9;--rm-line:#e2e8f0;--rm-card:var(--ur-white);

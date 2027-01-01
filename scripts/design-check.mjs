@@ -53,7 +53,7 @@ const collect = () => {
   const scale = [44,34,24,20,17,15,14,12];
   const spacing = [4,8,12,16,24,32,40,48,64];
   const radii = [0,8,11,12,999];
-  const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)'];
+  const palette = ['rgb(35, 17, 57)' /* --shell-sidebar, a kit token */,'rgb(17, 17, 17)','rgb(247, 245, 239)','rgb(255, 255, 255)','rgb(241, 239, 230)','rgb(231, 228, 217)','rgb(107, 103, 94)','rgb(215, 255, 53)','rgb(47, 91, 255)','rgb(182, 76, 36)','rgb(176, 0, 32)','rgb(71, 85, 105)' /* --rm-ink-soft, the muted-text grey: #475569, the one step that clears 4.5:1 at 12-17px */];
   const v = { type: [], spacing: [], radius: [], colour: [], gap: [], badge: [], hit: [], table: [], column: [], action: [], rule: [], label: [], transition: [], align: [], bleed: [], clip: [], empty: [], overlap: [], stray: [], stacked: [], occlude: [], facts: [], placeholder: [], coverage: [] };
   const seen = new Set();
   for (const el of Array.from(document.querySelectorAll('body *'))) {
